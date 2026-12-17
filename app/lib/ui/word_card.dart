@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../app/app_model.dart';
 import '../app/dictionaries.dart';
 import '../app/i18n.dart';
+import '../app/speech.dart';
 import '../app/theme.dart';
 import '../core/dictionary.dart';
 import '../core/models.dart';
@@ -339,6 +340,12 @@ class _WordCard extends StatelessWidget {
               Padding(padding: const EdgeInsets.only(bottom: 3), child: LevelChip(headword)),
             ]),
           ),
+        ),
+        // The word read aloud by the phone's voice, for people who can't read it yet.
+        IconButton(
+          tooltip: tr('발음 듣기'),
+          icon: Icon(Icons.volume_up_rounded, size: 22, color: t.textTertiary),
+          onPressed: () => Speech.instance.say(headword),
         ),
         if (meaning != null)
           IconButton(

@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'models.dart';
+import 'reading.dart';
 
 /// One fill-in-the-blank question built from a lyric line.
 class QuizQuestion {
@@ -72,9 +73,15 @@ class QuizBuilder {
 
   static bool canQuiz(List<LyricLine> lines) => eligibleLines(lines, 1).length >= 3;
 
-  static List<QuizQuestion> build({required List<LyricLine> lines, required Map<int, String> translations, required int level, Random? rng}) {
+  /// [readings] are the lines' 발음: a line whose reading doesn't pair word by word is left out,
+  /// since the whole-line reading would say the missing word aloud.
+  static List<QuizQuestion> build(
+      {required List<LyricLine> lines, required Map<int, String> translations, Map<int, String> readings = const {}, required int level, Random? rng}) {
     final r = rng ?? Random();
-    final pool = eligibleLines(lines, level)..shuffle(r);
+    final pool = eligibleLines(lines, level)
+        .where((l) => readings[l.index] == null || splitReading(l.text, readings[l.index]!) != null)
+        .toList()
+      ..shuffle(r);
     // Distractors come from the same song, so they sound plausible.
     final vocab = <String>{
       for (final l in lines)

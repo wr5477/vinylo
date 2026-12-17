@@ -10,6 +10,7 @@ import '../app/platform_services.dart';
 import '../app/theme.dart';
 import '../core/models.dart';
 import '../core/playback.dart';
+import '../core/reading.dart';
 import 'components.dart';
 import 'line_detail.dart';
 import 'player_controls.dart';
@@ -556,6 +557,48 @@ class _PlayerViewState extends State<PlayerView> with TickerProviderStateMixin {
     ]);
   }
 
+  List<Widget> _lineWithReading(String text, String? reading, bool active) {
+    final textStyle = TextStyle(
+      fontFamily: AppTheme.fontFamilyOverride,
+      fontSize: 18,
+      height: 24 / 18,
+      fontWeight: FontWeight.w700,
+      letterSpacing: -0.36,
+      color: active ? PlayerPalette.fg : PlayerPalette.placeholder,
+    );
+    final readingStyle = TextStyle(
+      fontFamily: AppTheme.fontFamilyOverride,
+      fontSize: 12,
+      height: 16 / 12,
+      letterSpacing: -0.12,
+      color: active ? PlayerPalette.subtle : PlayerPalette.placeholder,
+    );
+    Widget styled(TextStyle s, Widget child) =>
+        AnimatedDefaultTextStyle(duration: const Duration(milliseconds: 200), style: s, child: child);
+    final parts = reading == null ? null : splitReading(text, reading);
+    if (parts != null) {
+      return [
+        // The screen reader hears the line once, not word by word with its sounds.
+        Semantics(
+          label: text,
+          excludeSemantics: true,
+          child: Wrap(spacing: 6, runSpacing: 4, children: [
+            for (final p in parts)
+              Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                styled(textStyle, Text(p.word)),
+                styled(readingStyle, Text(p.reading)),
+              ]),
+          ]),
+        ),
+      ];
+    }
+    return [
+      styled(textStyle, Text(text)),
+      if (reading != null)
+        Padding(padding: const EdgeInsets.only(top: 2), child: styled(readingStyle, Text(reading))),
+    ];
+  }
+
   Widget _lyricRow(AppModel model, Song song, List<LyricLine> lines, LyricLine line, int? current, _Mode mode) {
     // In study-only or plain mode every line is readable at full strength; while recording, the
     // line just tapped (the one being sung) stands out (QA #72).
@@ -603,34 +646,9 @@ class _PlayerViewState extends State<PlayerView> with TickerProviderStateMixin {
                           : _openLine(line.index, mode),
               onLongPress: rec != null ? null : () => _openLine(line.index, mode),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                // 발음 sits right above the original line, small, like ruby text.
-                if (reading != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 2),
-                    child: AnimatedDefaultTextStyle(
-                      duration: const Duration(milliseconds: 200),
-                      style: TextStyle(
-                        fontFamily: AppTheme.fontFamilyOverride,
-                        fontSize: 12,
-                        height: 16 / 12,
-                        letterSpacing: -0.12,
-                        color: active ? PlayerPalette.subtle : PlayerPalette.placeholder,
-                      ),
-                      child: Text(reading),
-                    ),
-                  ),
-                AnimatedDefaultTextStyle(
-                  duration: const Duration(milliseconds: 200),
-                  style: TextStyle(
-                    fontFamily: AppTheme.fontFamilyOverride,
-                    fontSize: 18,
-                    height: 24 / 18,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.36,
-                    color: active ? PlayerPalette.fg : PlayerPalette.placeholder,
-                  ),
-                  child: Text(line.text),
-                ),
+                // 발음 sits under each word, small (Apple Music style): a word and its sound wrap
+                // together. A line whose reading doesn't pair word by word keeps it whole, below.
+                ..._lineWithReading(line.text, reading, active),
                 // The translation is always shown (feedback 11/19 #8).
                 // A translation fades and grows in the moment it arrives.
                   AnimatedSize(

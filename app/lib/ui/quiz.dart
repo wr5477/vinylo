@@ -6,7 +6,9 @@ import '../app/platform_services.dart';
 import '../app/screen_tracker.dart';
 import '../app/theme.dart';
 import '../core/models.dart';
+import '../app/dictionaries.dart';
 import '../core/quiz.dart';
+import '../core/reading.dart';
 import 'components.dart';
 import 'covers.dart';
 import 'word_card.dart';
@@ -192,6 +194,16 @@ class _QuizSessionViewState extends State<QuizSessionView> {
   bool finished = false, conqueredNow = false;
   final _typed = TextEditingController();
 
+  /// 발음 under each word of the sentence: on at first, then as the user last left it (this device).
+  static const readingKey = 'quizShowReading';
+  late bool showReading = context.readModel.prefs.getBool(readingKey) ?? true;
+  Map<int, String> readings = {};
+
+  void _setReading(bool on) {
+    setState(() => showReading = on);
+    context.readModel.prefs.setBool(readingKey, on);
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -206,7 +218,13 @@ class _QuizSessionViewState extends State<QuizSessionView> {
 
   void _start() {
     final model = context.readModel;
-    questions = QuizBuilder.build(lines: model.collection.linesFor(widget.songID), translations: model.translationsFor(widget.songID), level: level);
+    final lines = model.collection.linesFor(widget.songID);
+    final target = model.targetFor(widget.songID).code;
+    readings = {
+      for (final l in lines)
+        if (model.collection.readingText(widget.songID, l.index, target) case final r? when r.trim().isNotEmpty) l.index: r,
+    };
+    questions = QuizBuilder.build(lines: lines, translations: model.translationsFor(widget.songID), readings: readings, level: level);
     index = 0;
     correct = 0;
     picked = null;
@@ -265,10 +283,57 @@ class _QuizSessionViewState extends State<QuizSessionView> {
       appBar: AppBar(
         leading: IconButton(tooltip: tr('닫기'), icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context)),
         title: Text(tr(QuizBuilder.levelTitles[level - 1]), style: const TextStyle(fontSize: 15)),
+        actions: [
+          if (!finished && readings.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: _ReadingSwitch(on: showReading, onChanged: _setReading),
+            ),
+        ],
       ),
       body: SafeArea(child: finished ? _result(model, t, song) : _question(t, song)),
     );
   }
+
+  /// The sentence's words with their 발음 and where the blank sits, when the reading is on and
+  /// pairs word by word.
+  ({List<WordReading> words, int blank, String prefix, String suffix})? _wordReadings(QuizQuestion q) {
+    final reading = readings[q.lineIndex];
+    if (!showReading || reading == null) return null;
+    final text = q.before + q.answer + q.after;
+    final words = splitReading(text, reading);
+    if (words == null) return null;
+    // The word that holds the answer, and what sticks to it ("enemy's" → "", "world," → ",").
+    var at = 0;
+    for (final (i, w) in words.indexed) {
+      final start = text.indexOf(w.word, at);
+      if (start < 0) return null;
+      final end = start + w.word.length;
+      if (q.before.length >= start && q.before.length < end) {
+        final from = q.before.length - start;
+        if (from + q.answer.length > w.word.length) return null;
+        return (words: words, blank: i, prefix: w.word.substring(0, from), suffix: w.word.substring(from + q.answer.length));
+      }
+      at = end;
+    }
+    return null;
+  }
+
+  Widget _blank(AppTheme t, QuizQuestion q, bool answered) => Container(
+        constraints: BoxConstraints(minWidth: 18.0 * q.answer.length.clamp(3, 10)),
+        margin: const EdgeInsets.symmetric(horizontal: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        decoration: BoxDecoration(
+          color: answered ? (checked! ? t.brand.withValues(alpha: 0.2) : const Color(0x33E5484D)) : t.surfaceRaised,
+          borderRadius: BorderRadius.circular(8),
+          border: Border(bottom: BorderSide(color: answered ? (checked! ? t.brand : const Color(0xFFE5484D)) : t.textTertiary, width: 2)),
+        ),
+        child: Text(
+          answered ? q.answer : (q.typed ? '${q.answer[0]}…' : (picked ?? ' ')),
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: t.textPrimary),
+        ),
+      );
 
   Widget _question(AppTheme t, Song song) {
     final q = this.q;
@@ -315,6 +380,18 @@ class _QuizSessionViewState extends State<QuizSessionView> {
                 ),
               const SizedBox(height: 20),
               // Words open a small dictionary card, as on the lyrics page (QA #124).
+              if (_wordReadings(q) case final parts?)
+                _ReadingSentence(
+                  key: ValueKey(index),
+                  parts: parts,
+                  blank: _blank(t, q, answered),
+                  answered: answered,
+                  target: context.model.targetFor(widget.songID).code,
+                  translation: q.translation,
+                  songID: widget.songID,
+                  lineIndex: q.lineIndex,
+                )
+              else
               TappableLine(
                 key: ValueKey(index),
                 text: q.before,
@@ -325,24 +402,7 @@ class _QuizSessionViewState extends State<QuizSessionView> {
                 songID: widget.songID,
                 index: q.lineIndex,
                 compact: true,
-                gap: WidgetSpan(
-                      alignment: PlaceholderAlignment.middle,
-                      child: Container(
-                        constraints: BoxConstraints(minWidth: 18.0 * q.answer.length.clamp(3, 10)),
-                        margin: const EdgeInsets.symmetric(horizontal: 2),
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: answered ? (checked! ? t.brand.withValues(alpha: 0.2) : const Color(0x33E5484D)) : t.surfaceRaised,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border(bottom: BorderSide(color: answered ? (checked! ? t.brand : const Color(0xFFE5484D)) : t.textTertiary, width: 2)),
-                        ),
-                        child: Text(
-                          answered ? q.answer : (q.typed ? '${q.answer[0]}…' : (picked ?? ' ')),
-                          textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: t.textPrimary),
-                        ),
-                      ),
-                    ),
+                gap: WidgetSpan(alignment: PlaceholderAlignment.middle, child: _blank(t, q, answered)),
               ),
               const SizedBox(height: 28),
               if (q.typed)
@@ -431,6 +491,105 @@ class _QuizSessionViewState extends State<QuizSessionView> {
           SecondaryButton(tr('닫기'), onPressed: () => Navigator.pop(context)),
         ],
       ),
+    );
+  }
+}
+
+/// The quiz's 발음 switch, top right: "발음 보기" while hidden, "발음 가리기" while shown.
+class _ReadingSwitch extends StatelessWidget {
+  final bool on;
+  final ValueChanged<bool> onChanged;
+  const _ReadingSwitch({required this.on, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.theme;
+    return Semantics(
+      toggled: on,
+      label: tr('발음 표시'),
+      excludeSemantics: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(99),
+        onTap: () => onChanged(!on),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: on ? t.marker : Colors.transparent,
+            borderRadius: BorderRadius.circular(99),
+            border: Border.all(color: on ? Colors.transparent : t.stroke),
+          ),
+          child: Text(on ? tr('발음 가리기') : tr('발음 보기'),
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: on ? t.brandInk : t.textSecondary)),
+        ),
+      ),
+    );
+  }
+}
+
+/// The quiz sentence with each word's 발음 under it, small; the blank's own reading shows only
+/// once the question is answered. Words the dictionaries cover open the small word card.
+class _ReadingSentence extends StatelessWidget {
+  final ({List<WordReading> words, int blank, String prefix, String suffix}) parts;
+  final Widget blank;
+  final bool answered;
+  final String target;
+  final String? translation;
+  final String songID;
+  final int lineIndex;
+
+  const _ReadingSentence({
+    super.key,
+    required this.parts,
+    required this.blank,
+    required this.answered,
+    required this.target,
+    required this.translation,
+    required this.songID,
+    required this.lineIndex,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.theme;
+    final wordStyle = TextStyle(fontSize: 22, height: 1.4, color: t.textPrimary);
+    final readingStyle = TextStyle(fontSize: 12, height: 16 / 12, color: t.textTertiary);
+    Widget column(Widget top, String reading) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [top, Text(reading, style: readingStyle)],
+        );
+    return Wrap(
+      spacing: 6,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.end,
+      children: [
+        for (final (i, w) in parts.words.indexed)
+          if (i == parts.blank)
+            column(
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                if (parts.prefix.isNotEmpty) Text(parts.prefix, style: wordStyle),
+                blank,
+                if (parts.suffix.isNotEmpty) Text(parts.suffix, style: wordStyle),
+              ]),
+              answered ? w.reading : '',
+            )
+          else
+            column(_word(context, t, w.word, wordStyle), w.reading),
+      ],
+    );
+  }
+
+  Widget _word(BuildContext context, AppTheme t, String word, TextStyle style) {
+    if (!Dictionaries.covers(word, target)) return Text(word, style: style);
+    return GestureDetector(
+      onTapUp: (d) => showWordCard(context,
+          at: d.globalPosition, word: word, target: target, translation: translation, songID: songID, index: lineIndex, compact: true),
+      child: Text(word,
+          style: style.copyWith(
+            decoration: TextDecoration.underline,
+            decorationStyle: TextDecorationStyle.dotted,
+            decorationColor: t.textTertiary,
+          )),
     );
   }
 }

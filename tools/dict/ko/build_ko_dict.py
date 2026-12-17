@@ -15,6 +15,7 @@ into base + rest and keeps the splits found in both tables.
 """
 import collections
 import gzip
+import html
 import json
 import re
 import sys
@@ -76,6 +77,7 @@ OVERRIDE = {
     '그럼': ['then', 'of course'], '그렇게': ['like that', 'so'], '그러면': ['then', 'if so'],
     '그런': ['such', 'like that'], '누가': ['who'], '귀하': ['you (formal)'], '그러니': ['so', 'since that is so'],
     '그러고': ['and then'], '그러다가': ['and then', 'while doing so'], '그러면서': ['while doing so'],
+    '어떡하다': ['what to do', 'how to deal with'],
 }
 
 
@@ -126,8 +128,9 @@ def meanings(senses, lemma, limit=3):
             if f.get('language', [''])[0] != '영어':
                 continue
             if f.get('definition'):
-                defs.append(f['definition'][0].strip())
-            for m in re.split(r'[;,]', (f.get('lemma') or [''])[0]):
+                defs.append(html.unescape(f['definition'][0].strip()))
+            # unescape first: "one&apos;s favorite" must not split at its ;
+            for m in re.split(r'[;,]', html.unescape((f.get('lemma') or [''])[0])):
                 m = re.sub(r'\s+', ' ', m).strip().strip('.')
                 if not m or looks_romanized(m, head) or m.startswith('('):
                     continue
@@ -157,19 +160,28 @@ C_FIN = '''고 고요 고는 고도 고서 곤 지 지요 죠 지만 지만요 �
 던가 던지 더라 더라도 더라고 더라고요 더니 더군 네 네요 는 는데 는데요 는데도 는지 는지도 는가 는구나 는군 는군요
 는다 는다고 는다면 는대 는대요 는걸 니 나 나요 냐 느냐 잖아 잖아요 자 자고 자마자 거나 거든 거든요 건 건데 도록
 듯 듯이 든지 든 구나 군 군요 습니다 습니까 습니다만 거야 거예요 걸 겠다
-기보단 기보다 기보다는 게도 게는 게만 고파 고파요 고프다 고픈 고픈데 고픈데요 고프면 고플 고팠어 고팠던'''.split()
+기보단 기보다 기보다는 게도 게는 게만 고파 고파요 고프다 고픈 고픈데 고픈데요 고프면 고플 고팠어 고팠던
+길 길요 기를요 는단 는다는 는다며 는다니 는다면서 는답니다 는대도 다는데 지마요 지만은 더라니 던걸 던걸요 는걸요
+다니까 다니깐 잖니 니까 지않아 기엔 기에는 기만을 기까지 다시피'''.split()  # 길: 행복하길 (기를); the rest seen in lyrics
 U_FIN = '''으니 으니까 으니깐 으면 으면서 으며 으면은 으러 으려고 으려면 으려 은 은데 은데요 은지 은가 은걸 은들 을 을까
 을까요 을게 을게요 을래 을래요 을걸 을지 을수록 을테니 을거야 음 읍시다 으세요 으셔요 으십시오 으라 으라고
-으래 으렴 은다 은대 은다고 은다면 읍니다 읍니까'''.split()
-A_FIN = '''어 어요 어서 어서요 어도 어도요 어야 어야지 어야죠 어라 어다가 어야만 어서야'''.split()
+으래 으렴 은다 은대 은다고 은다면 읍니다 읍니까
+은단 은다는 은다며 은다니 은다면서 은답니다 은대도 으면서도 으면서부터 으니깐요 을께 을께요 을껄 을꺼야 을텐데 을텐데요
+을테야 을걸요 을거예요 을거에요 을수록요 음은 음을 음이 음에 음도 음의 음만 음이야 음으로 음과 으려는 으려나 으리 으리라
+은걸요 은가요 을까봐 을까 을지도 을지라도 을래도'''.split()  # 은단: 사랑한단; 음은: 기다림은; 을께: spoken 을게
+A_FIN = '''어 어요 어서 어서요 어도 어도요 어야 어야지 어야죠 어라 어다가 어야만 어서야 어줘 어줘요 어봐 어봐요 어도돼
+어야만 어서는 어선 어라고 어야해 어야겠어 어진'''.split()
 C_NOPRE = {'겠다'}  # listed only for '겠' handling below
 
 PARTICLES = '''가 이 는 은 를 을 ㄴ ㄹ 의 에 에서 에게 에게서 한테 한테서 께 께서 로 으로 와 과 랑 이랑 하고 도 만 까지 부터
 조차 마저 처럼 보다 같이 마다 밖에 뿐 대로 만큼 만치 이나 나 이든 든 든지 이든지 이라도 라도 야 아 여 이여 요 이요
 들 에다 에다가 으로서 로서 으로써 로써 으로부터 로부터 이야말로 야말로 커녕 은커녕 는커녕 치고 이란 란 이라고 라고
-서 보단 보다는 나마 이나마'''.split()  # 서: 거리서 (에서)
-PART_HEAD = '에서 에게 한테 까지 부터 으로 로 에 와 과 랑 이랑 하고 처럼 만 들 보다 마다 밖에 만큼 조차 마저'.split()
-PART_TAIL = '는 은 ㄴ 도 만 요 까지 을 를 이 가 의 에 에서 에게 한테 처럼 보다 하고 랑'.split()  # ㄴ: 결국엔, 에선
+서 보단 보다는 나마 이나마
+씩 따라 이서 서야 에서야 이라는 라는 이라면 라면 이란다 란다 이니까 니까 뿐인 뿐이야 뿐인데 뿐이라 뿐이었던 뿐인걸
+뿐이에요 뿐이죠 답게 다운 다워 다웠던 같이 처럼은 이며 며 으론 론 에겐 한텐 께선 에선 이든간에 이건 건 이라서 라서
+이었던 였던 인 이야말로 쯤 쯤은 쯤이면 쯤에 쯤엔 쯤이야 토록'''.split()  # 서: 거리서 (에서); 씩: 하나씩; 답게: 나답게
+PART_HEAD = '에서 에게 한테 까지 부터 으로 로 에 와 과 랑 이랑 하고 처럼 만 들 보다 마다 밖에 만큼 조차 마저 씩 따라 뿐 에게서 한테서'.split()
+PART_TAIL = '는 은 ㄴ 도 만 요 까지 을 를 이 가 의 에 에서 에게 한테 처럼 보다 하고 랑 나 이나 야 이야 라도 서야'.split()  # ㄴ: 결국엔, 에선
 
 AUX = {'보다', '주다', '버리다', '있다', '없다', '싶다', '가다', '오다', '놓다', '두다', '내다', '지다',
        '대다', '않다', '말다', '계시다', '드리다', '못하다', '하다', '되다', '척하다', '체하다', '듯하다', '뻔하다'}
@@ -182,13 +194,27 @@ SPECIAL = {
     '거': ['것', ''], '그건': ['그것', '은'], '이건': ['이것', '은'], '저건': ['저것', '은'],
     '그걸': ['그것', '을'], '이걸': ['이것', '을'], '저걸': ['저것', '을'], '그게': ['그것', '이'],
     '이게': ['이것', '이'], '내게': ['나', '에게'], '네게': ['너', '에게'], '제게': ['저', '에게'], '저게': ['저것', '이'], '누가': ['누구', '가'], '얜': ['이 아이', '는'],
+    # seen in lyrics (2026-12-17)
+    '내겐': ['나', '에게 + ㄴ'], '네겐': ['너', '에게 + ㄴ'], '니겐': ['너', '에게 + ㄴ'], '제겐': ['저', '에게 + ㄴ'],
+    '내게로': ['나', '에게로'], '네게로': ['너', '에게로'], '내게서': ['나', '에게서'], '네게서': ['너', '에게서'],
+    '내게만': ['나', '에게 + 만'], '네게만': ['너', '에게 + 만'], '내게도': ['나', '에게 + 도'], '네게도': ['너', '에게 + 도'],
+    '테니': ['터', '이니'], '테니까': ['터', '이니까'], '텐데': ['터', '인데'], '텐데요': ['터', '인데요'], '텐데도': ['터', '인데도'],
+    '내꺼': ['나', '의 + 것'], '니꺼': ['너', '의 + 것'], '네꺼': ['너', '의 + 것'], '내껀': ['나', '의 + 것 + 은'],
+    '너넨': ['너희', '는'], '너네': ['너희', ''], '너네가': ['너희', '가'], '너넬': ['너희', '를'], '니들': ['너', '들'],
+    '걘': ['걔', '는'], '쟨': ['쟤', '는'], '걜': ['걔', '를'], '걔네': ['걔', '네'], '쟤네': ['쟤', '네'], '걔넨': ['걔', '네 + 는'],
+    '쟤넨': ['쟤', '네 + 는'], '걔네가': ['걔', '네 + 가'], '쟤네가': ['쟤', '네 + 가'], '쟤네는': ['쟤', '네 + 는'], '걔네는': ['걔', '네 + 는'],
 }
+
+# spoken spellings 한국어기초사전 does not list, read as the standard word
+ALIAS = {'걍': '그냥', '괜시리': '괜스레', '맘': '마음', '첨': '처음', '젤': '제일', '쫌': '좀', '암튼': '아무튼', '근데': '그런데',
+         '어케': '어떻게', '이쁘다': '예쁘다', '땜에': '때문에', '설레임': '설렘', '보라빛': '보랏빛', '메세지': '메시지',
+         '미스테리': '미스터리', '쬐끔': '조금', '쪼끔': '조금', '울엄마': '엄마', '젤로': '제일'}
 
 ADV_FIRST = ['참', '안', '정말', '진짜', '제일', '다']
 
 # irregular forms the dictionary does not list: 하지 마, 돼
 MANUAL_BASES = [('말다', '마', 'a'), ('되다', '돼', 'a'), ('하다', '해', 'a'), ('집어치우다', '집어쳐', 'a'),
-                ('놓다', '놔', 'a'), ('아니다', '아니여', 'a')]
+                ('놓다', '놔', 'a'), ('아니다', '아니여', 'a'), ('아니다', '아니에', 'a')]
 
 YO = jamo('요')
 EU_J, EO_J = jamo('으'), jamo('어')
@@ -258,7 +284,8 @@ def build_rest():
         cop[jamo('이었') + r] = '이다 + 었 + ' + lab
         cop[jamo('이었었') + r] = '이다 + 었 + 었 + ' + lab
     copv = {}
-    for x in ['라', '야', '예요', '라서', '라도', '라고', '라면', '란', '래', '여', '지', '지만', '고', '죠', '네', '니까', '면', '잖아', '잖아요', '던']:
+    for x in ['라', '야', '예요', '라서', '라도', '라고', '라면', '란', '래', '여', '지', '지만', '고', '죠', '네', '니까', '면', '잖아', '잖아요', '던',
+              '냐', '냐고', '니', '겠죠', '겠지', '겠어', '길래', '라니', '라는', '랍니다', '랑']:
         copv[jamo(x)] = '이다 + ' + x
     for r, lab in after_c_full.items():
         copv[jamo('였') + r] = '이다 + 었 + ' + lab
@@ -268,6 +295,10 @@ def build_rest():
             copv[r] = '이다 + ' + lab
     other = {'': '', jamo('요'): '요', jamo('도'): '도', jamo('는'): '는', jamo('만'): '만', jamo('은'): '은',
              jamo('이'): '이', jamo('가'): '가', jamo('을'): '을', jamo('를'): '를'}
+    # seen after adverbs in lyrics: 함께라면, 언젠간, 꽤나, 없인, 이제서야, 혹시라도, 아직까지
+    for x in ['ㄴ', '나', '이나', '라면', '이라면', '라도', '이라도', '서야', '야', '이야', '까지', '부터', '만큼', '처럼',
+              '도요', '은요', '는요', '만은', '씩', '씩은', '까지나', '라는', '이라는', '란', '이란', '쯤', '쯤은', '쯤이면']:
+        other.setdefault(jamo(x), x)
     # 하지 said as 치 (익숙치, 편치 않아): after the stem of a 하다 word without 하
     h = {jamo(x): '지' + x[1:] for x in ['치', '치도', '치는', '치만', '치가', '치요']}
     return {'c': c, 'u': u, 'a': a, 'd': d, 'n': n, 'k': cop, 'kv': copv, 'o': other, 'h': h}
@@ -374,6 +405,8 @@ def main(src, dst, en_card=None):
                 ms = OVERRIDE[lemma]
             if (lemma, pos) in OVERRIDE_POS and (not ms or len(ms[0]) > 40):
                 ms = OVERRIDE_POS[(lemma, pos)]
+            if pos == '' and lemma.endswith('다') and len(lemma) > 2:
+                pos = 'v'  # 어떡하다 (어떠하게 하다) has no part of speech: conjugate it like a verb
             if not ms:
                 continue
             entries[lemma].append((lv or 9, hom, pos, ms))
@@ -390,9 +423,34 @@ def main(src, dst, en_card=None):
     for w in ADV_FIRST:
         hs = out_e.get(w, [])
         out_e[w] = [h for h in hs if h[0] == 'adv'] + [h for h in hs if h[0] != 'adv']
+    # 테니, 텐데 (터 + 이니): the bound noun 'situation', not the noun 'site'
+    out_e['터'] = sorted(out_e.get('터', []), key=lambda h: h[0] != 'bn')
     for h in out_e.get('참', []):
         if h[0] == 'adv':
             h[2] = ['really', 'very'] + [m for m in h[2] if m not in ('really', 'very')]
+    for alias, word in ALIAS.items():
+        if alias not in out_e and word in out_e:
+            out_e[alias] = [list(h) for h in out_e[word]]
+    # words lyrics use that 한국어기초사전 lacks, meanings from Wiktionary (lyrics_words.py)
+    # then the AI-written ones (ai_fill.py, ai_merge.py) for what no free dictionary explains
+    here = os.path.dirname(os.path.abspath(__file__))
+    extra = {}
+    if not os.environ.get('NO_LYRICS_WORDS'):  # set when making lyrics_words.json
+        for p in (os.path.join(here, 'lyrics_words.json'), os.environ.get('LYRICS_WORDS_AI') or os.path.join(here, 'lyrics_words_ai.json'),
+                  os.path.join(here, 'grow_words.json'),  # grow_words: everyday 우리말샘 words (grow_ko.py, ai_fill.py kogrow)
+                  os.path.join(here, 'slang_words.json')):  # slang and new words (../slang.py)
+            if os.path.exists(p):
+                for k, v in json.load(open(p, encoding='utf-8')).items():
+                    extra.setdefault(k, v)
+    if extra:
+        for lemma, v in extra.items():
+            if lemma in out_e:
+                continue
+            if isinstance(v, str):
+                if v[1:] in out_e:
+                    out_e[lemma] = [list(h) for h in out_e[v[1:]]]
+            else:
+                out_e[lemma] = [[v[0], 0, v[1]]]
     # loanwords 한국어기초사전 lacks (아이라이너, 재킷): read the English card dictionary backwards
     back = collections.defaultdict(list)
     for word, c in en.items():
@@ -414,8 +472,18 @@ def main(src, dst, en_card=None):
             bases[b].add((lemma, cls))
         if stem.endswith('하') and len(stem) > 1:
             bases[jamo(stem[:-1])].add((lemma, 'h'))
+        if stem.endswith('스럽') and len(stem) > 2:
+            bases[jamo(stem[:-1] + '러')].add((lemma, 'd'))  # spoken 비밀스런 (비밀스러운)
     for lemma, base, cls in MANUAL_BASES:
         bases[jamo(base)].add((lemma, cls))
+    # spoken 어 for 아 (알어 = 알아, 같애 = 같아), common in lyrics
+    for b, v in list(bases.items()):
+        c = compose(b)
+        for lemma, cls in list(v):
+            if cls == 'a' and len(c) >= 2 and c.endswith('아'):
+                bases[jamo(c[:-1] + '어')].add((lemma, 'a'))
+                if c.endswith('같아'):
+                    bases[jamo(c[:-1] + '애')].add((lemma, 'a'))
     # copula is the particle 이다 in the dictionary: handled by the noun tables
     out_b = {b: sorted([list(x) for x in v]) for b, v in bases.items()}
 
@@ -427,7 +495,6 @@ def main(src, dst, en_card=None):
     n_pred = sum(1 for k, hs in out_e.items() if any(h[0] in PRED for h in hs))
     print(f'{len(out_e)} headwords ({n_pred} verbs/adjectives), {len(out_b)} bases, '
           f'rest tables {[(k, len(v)) for k, v in rest.items()]}')
-    import os
     print(f'{len(raw) // 1024} KB raw, {os.path.getsize(dst) // 1024} KB gzip')
 
 

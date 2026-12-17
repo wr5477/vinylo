@@ -1224,6 +1224,15 @@
     ],
     "meaning": "non-existent",
     "matched": false
+   },
+   {
+    "lemma": "없",
+    "parts": [
+     "없",
+     "는"
+    ],
+    "meaning": "to not have",
+    "matched": false
    }
   ]
  },
@@ -1422,21 +1431,21 @@
     "matched": false
    },
    {
+    "lemma": "모다",
+    "parts": [
+     "모다",
+     "든"
+    ],
+    "meaning": "gather",
+    "matched": false
+   },
+   {
     "lemma": "모드",
     "parts": [
      "모드",
      "ㄴ"
     ],
     "meaning": "mode",
-    "matched": false
-   },
-   {
-    "lemma": "모",
-    "parts": [
-     "모",
-     "든"
-    ],
-    "meaning": "so-and-so",
     "matched": false
    }
   ]
@@ -1671,6 +1680,15 @@
     ],
     "meaning": "be forgotten",
     "matched": true
+   },
+   {
+    "lemma": "잊혀지다",
+    "parts": [
+     "잊혀지다",
+     "을까"
+    ],
+    "meaning": "going to be forgotten",
+    "matched": true
    }
   ]
  },
@@ -1831,6 +1849,15 @@
     ],
     "meaning": "wind",
     "matched": true
+   },
+   {
+    "lemma": "바라다",
+    "parts": [
+     "바라다",
+     "음이"
+    ],
+    "meaning": "want",
+    "matched": false
    }
   ]
  },
@@ -1925,6 +1952,15 @@
     ],
     "meaning": "beautiful",
     "matched": true
+   },
+   {
+    "lemma": "아름",
+    "parts": [
+     "아름",
+     "다운"
+    ],
+    "meaning": "span of one´s arms held in a circle",
+    "matched": false
    }
   ]
  },
@@ -2234,6 +2270,24 @@
     ],
     "meaning": "sleep",
     "matched": true
+   },
+   {
+    "lemma": "자다",
+    "parts": [
+     "자다",
+     "음을"
+    ],
+    "meaning": "sleep",
+    "matched": true
+   },
+   {
+    "lemma": "잘다",
+    "parts": [
+     "잘다",
+     "음을"
+    ],
+    "meaning": "small",
+    "matched": false
    }
   ]
  },
@@ -2540,7 +2594,7 @@
     "parts": [
      "밖에"
     ],
-    "meaning": "A postpositional particle that means &quot;except for that&quot; or &quot;other than…",
+    "meaning": "bakke",
     "matched": false
    }
   ]
@@ -2665,6 +2719,15 @@
     ],
     "meaning": "see",
     "matched": true
+   },
+   {
+    "lemma": "보고프다",
+    "parts": [
+     "보고프다",
+     "은데"
+    ],
+    "meaning": "whether I miss you",
+    "matched": false
    }
   ]
  },
@@ -2771,7 +2834,7 @@
      "아",
      "ㄴ"
     ],
-    "meaning": "The name of the vowel &quot;ㅏ&quot; in the Korean alphabet.",
+    "meaning": "oh",
     "matched": false
    }
   ]
@@ -2995,6 +3058,15 @@
     ],
     "meaning": "dance",
     "matched": true
+   },
+   {
+    "lemma": "추다",
+    "parts": [
+     "추다",
+     "음을"
+    ],
+    "meaning": "dance",
+    "matched": true
    }
   ]
  },
@@ -3036,11 +3108,12 @@
     "matched": false
    },
    {
-    "lemma": "그건",
+    "lemma": "그",
     "parts": [
-     "그건"
+     "그",
+     "건"
     ],
-    "meaning": "that",
+    "meaning": "he",
     "matched": false
    }
   ]

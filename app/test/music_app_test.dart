@@ -138,6 +138,15 @@ void main() {
     expect(CatalogMatch.pick(const TrackKey(title: 'Through the Night', artist: 'Adele', duration: 253), [iu]), isNull);
   });
 
+  test("the artist's other song closer in length does not beat the song with the title", () {
+    // Both by CORTIS; GO! only matches by artist and length, JoyRide by its title.
+    const go = CatalogSong(id: 'go', title: 'GO!', artist: 'CORTIS', duration: 170);
+    const joyride = CatalogSong(id: 'jr', title: 'JoyRide', artist: 'CORTIS', duration: 174);
+    const want = TrackKey(title: 'JOYRIDE', artist: 'CORTIS', duration: 171);
+    expect(CatalogMatch.pick(want, [go, joyride])?.id, 'jr');
+    expect(CatalogMatch.pick(want, [joyride, go])?.id, 'jr');
+  });
+
   test('seeking is refused politely when the music app cannot seek', () async {
     await model.attachMusicApp();
     sessions.add(report(canSeek: false));

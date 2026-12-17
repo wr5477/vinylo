@@ -56,12 +56,15 @@ class CatalogMatch {
     return a == b || a.contains(b) || b.contains(a);
   }
 
-  /// The catalog song for [want], or null when none is that song. A live recording only when
-  /// [want]'s title says live; then the closest length.
+  /// The catalog song for [want], or null when none is that song. A song with [want]'s title and
+  /// artist first: one the artist's other song only matches by length (GO! for JoyRide, both by
+  /// CORTIS) must not win by being closer in length. Then a live recording only when [want]'s title
+  /// says live; then the closest length.
   static CatalogSong? pick(TrackKey want, Iterable<CatalogSong> found) {
     final wantLive = _live.hasMatch(want.title);
     final same = [for (final c in found) if (sameSong(want, c)) c];
     if (same.isEmpty) return null;
+    int namesOff(CatalogSong c) => TrackMatcher.sameNames(want, c.trackKey) ? 0 : 1;
     int liveOff(CatalogSong c) => isLive(c.title, c.album) == wantLive ? 0 : 1;
     double lengthOff(CatalogSong c) {
       final a = want.duration, b = c.duration;
@@ -71,6 +74,8 @@ class CatalogMatch {
     // A stable sort keeps the catalog's order among equals.
     final ranked = [for (final (i, c) in same.indexed) (i, c)]
       ..sort((x, y) {
+        final byNames = namesOff(x.$2).compareTo(namesOff(y.$2));
+        if (byNames != 0) return byNames;
         final byLive = liveOff(x.$2).compareTo(liveOff(y.$2));
         if (byLive != 0) return byLive;
         final byLength = lengthOff(x.$2).compareTo(lengthOff(y.$2));

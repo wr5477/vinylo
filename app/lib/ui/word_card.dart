@@ -141,6 +141,32 @@ Future<void> showWordCard(
   );
 }
 
+/// "Lv.12": the word's level from the level files (QA #124), or nothing for a phrase or an
+/// unknown word. Shows at once when the file has been read, else when it has.
+class LevelChip extends StatelessWidget {
+  final String word;
+  const LevelChip(this.word, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final now = Dictionaries.instance.levelNow(word);
+    if (now != null) return _chip(context, now);
+    return FutureBuilder<int?>(
+      future: Dictionaries.instance.level(word).catchError((Object _) => null),
+      builder: (context, snap) => snap.data == null ? const SizedBox.shrink() : _chip(context, snap.data!),
+    );
+  }
+
+  static Widget _chip(BuildContext context, int level) {
+    final t = context.theme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(color: t.marker, borderRadius: BorderRadius.circular(6)),
+      child: Text('Lv.$level', style: TextStyle(fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w700, color: t.brandInk)),
+    );
+  }
+}
+
 /// What the word book keeps for a word: the dictionary's meanings, the line's own first, at most
 /// two ("시간, 시각"). Null when the dictionary has none.
 String? savedMeaning(DictCard? card) => card == null || card.meanings.isEmpty ? null : card.meanings.take(2).join(', ');
@@ -276,6 +302,7 @@ class _WordCard extends StatelessWidget {
               Text(headword, style: TextStyle(fontSize: 20, height: 26 / 20, fontWeight: FontWeight.w700, letterSpacing: -0.4, color: t.textPrimary)),
               if (card != null && card.pos.isNotEmpty)
                 Padding(padding: const EdgeInsets.only(bottom: 3), child: Text(posLabel(card.pos), style: small)),
+              Padding(padding: const EdgeInsets.only(bottom: 3), child: LevelChip(headword)),
             ]),
           ),
         ),

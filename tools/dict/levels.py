@@ -16,7 +16,7 @@ nikl/learn_vocab.utf8.txt (the NIKL list converted from CP949). Writes <out>/en_
 <out>/ko_levels.json (word -> level) and <out>/levels_sample.tsv to look over.
 The app ships them gzipped as assets/dict/en_levels.json.gz and ko_levels.json.gz:
 {"time": 1, "hour": 2, ...} (English keys as in en_ko.json.gz, Korean keys as ko_en.json.gz 'e').
-Proper nouns have no level yet.
+Every word has a level, names too.
 """
 import collections
 import csv
@@ -63,6 +63,7 @@ ranked = sorted((w for w in en if zipf[w] > 0), key=lambda w: -zipf[w])
 en_rank = {w: i + 1 for i, w in enumerate(ranked)}
 
 heads = [w for w, e in en.items() if e.get('p') != '고유명사' and not e.get('b')]
+names = [w for w, e in en.items() if e.get('p') == '고유명사']
 en_lv = {}
 for band, (lo, hi) in CEFR_RANGE.items():
     en_lv.update(spread_in([w for w in heads if cefr.get(w) == band], en_rank, lo, hi))
@@ -90,6 +91,16 @@ for w in unlisted:
     else:
         en_lv[w] = lv
 en_lv.update(spread_in(rare, en_rank, 21, 30))
+# Names are on no list: a common one gets the level of listed words as common, the rest Lv.21-30.
+rare_names = []
+for w in names:
+    r = en_rank.get(w)
+    lv = by_curve(r) if r is not None and r <= curve[-1][0] else 30
+    if lv >= 21:
+        rare_names.append(w)
+    else:
+        en_lv[w] = lv
+en_lv.update(spread_in(rare_names, en_rank, 21, 30))
 for w, e in en.items():  # an inflected form takes its base word's level (held -> hold)
     if e.get('p') != '고유명사' and e.get('b'):
         r = en_rank.get(w)

@@ -7,6 +7,7 @@ import '../core/models.dart';
 import 'components.dart';
 import 'covers.dart';
 import 'line_detail.dart';
+import 'word_card.dart';
 
 /// FG-08 Phrase box (RQ-12, RQ-13 statistics), with the word book beside it (QA #124): saved
 /// sentences in one tab, saved words and expressions in the other. No share/export in MVP.
@@ -164,10 +165,13 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text.rich(TextSpan(children: [
-                TextSpan(text: w.text, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: t.textPrimary)),
-                if (full != null) TextSpan(text: '  = $full', style: TextStyle(fontSize: 14, color: t.textTertiary)),
-              ])),
+              Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, runSpacing: 4, children: [
+                Text.rich(TextSpan(children: [
+                  TextSpan(text: w.text, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: t.textPrimary)),
+                  if (full != null) TextSpan(text: '  = $full', style: TextStyle(fontSize: 14, color: t.textTertiary)),
+                ])),
+                LevelChip(w.text),
+              ]),
               if (w.meaning.isNotEmpty) ...[
                 const SizedBox(height: 6),
                 Text(w.meaning, style: TextStyle(fontSize: 15, height: 1.4, color: t.textPrimary)),

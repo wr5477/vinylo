@@ -11,6 +11,8 @@ class Dictionaries {
 
   Future<KoDict>? _ko;
   Future<EnDict>? _en;
+  Future<Map<String, int>>? _enLevels, _koLevels;
+  Map<String, int>? _enLevelsNow, _koLevelsNow;
 
   static final _hangul = RegExp(r'[가-힣]');
   static final _latin = RegExp(r'[A-Za-z]');
@@ -33,6 +35,50 @@ class Dictionaries {
       return (c) => d.card(word, translation: c);
     }
     return (_) => null;
+  }
+
+  /// A word's level, Lv.1 (easy) to Lv.30 (hard): Korean words by their dictionary form
+  /// (사랑하다), English words as written, lowercased (held has the level of hold). Null for a
+  /// phrase or a word no level file has. From assets/dict/*_levels.json.gz (tools/dict/levels.py).
+  Future<int?> level(String word) async {
+    final ko = _hangul.hasMatch(word);
+    final map = await (ko ? (_koLevels ??= _loadLevels('ko')) : (_enLevels ??= _loadLevels('en')));
+    return levelIn(map, word, korean: ko);
+  }
+
+  /// The level when its file has been read already, else null; see [level].
+  int? levelNow(String word) {
+    final ko = _hangul.hasMatch(word);
+    final map = ko ? _koLevelsNow : _enLevelsNow;
+    return map == null ? null : levelIn(map, word, korean: ko);
+  }
+
+  static int? levelIn(Map<String, int> map, String word, {required bool korean}) {
+    final w = word.trim();
+    if (w.isEmpty || w.contains(RegExp(r'\s'))) return null;
+    if (korean) return map[w];
+    final k = w.toLowerCase().replaceAll('’', "'").replaceAll(RegExp(r"[^a-z']"), '');
+    return map[k] ?? map[k.replaceAll(RegExp(r"^'+|'+$"), '')] ?? (k.endsWith("in'") ? map['${k.substring(0, k.length - 1)}g'] : null);
+  }
+
+  Future<Map<String, int>> _loadLevels(String lang) async {
+    try {
+      final b = await _read('assets/dict/${lang}_levels.json.gz');
+      final m = await Isolate.run(() => decodeDictionary(b).map((k, v) => MapEntry(k, (v as num).toInt())));
+      if (lang == 'ko') {
+        _koLevelsNow = m;
+      } else {
+        _enLevelsNow = m;
+      }
+      return m;
+    } catch (_) {
+      if (lang == 'ko') {
+        _koLevels = null;
+      } else {
+        _enLevels = null;
+      }
+      rethrow;
+    }
   }
 
   Future<KoDict> ko() => _ko ??= _loadKo();

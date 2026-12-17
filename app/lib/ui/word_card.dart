@@ -141,6 +141,49 @@ Future<void> showWordCard(
   );
 }
 
+/// What the word book keeps for a word: the dictionary's meanings, the line's own first, at most
+/// two ("시간, 시각"). Null when the dictionary has none.
+String? savedMeaning(DictCard? card) => card == null || card.meanings.isEmpty ? null : card.meanings.take(2).join(', ');
+
+/// The dictionary meaning for a one-word expression of the explanation (its star in the line
+/// sheet), so "hour" saved there reads the same as from the word card. Null for a longer phrase
+/// or a word no dictionary covers.
+Future<({String headword, String meaning})?> dictionaryEntry(String phrase, String target, String? context) async {
+  final w = phrase.trim();
+  if (w.isEmpty || w.contains(RegExp(r'\s')) || !Dictionaries.covers(w, target)) return null;
+  try {
+    final card = (await Dictionaries.instance.cardMaker(w, target))(context);
+    final m = savedMeaning(card);
+    return card == null || m == null ? null : (headword: card.headword, meaning: m);
+  } catch (_) {
+    return null;
+  }
+}
+
+/// The explanation's meaning for this word, when one of its expressions contains it.
+/// An expression that is the word itself wins over a longer phrase around it
+/// ("hour" before "in my hour of darkness").
+Expression? wordLineMeaning(Explanation? e, String word, String? headword) {
+  if (e == null) return null;
+  String norm(String s) => s.toLowerCase().replaceAll('’', "'").replaceAll(RegExp(r"[^\p{L}\p{N}' ]", unicode: true), '');
+  final w = norm(word).trim();
+  if (w.isEmpty) return null;
+  final h = headword == null ? null : norm(headword).trim();
+  for (final x in e.expressions) {
+    final p = norm(x.phrase).trim();
+    if (p == w || (h != null && h.isNotEmpty && p == h)) return x;
+  }
+  final words = RegExp(r"[\p{L}\p{N}']+", unicode: true);
+  for (final x in e.expressions) {
+    final p = norm(x.phrase);
+    final tokens = words.allMatches(p).map((m) => m[0]!).toSet();
+    // a whole word of the phrase: "go" must not match "going through"
+    if (tokens.contains(w) || (headword != null && tokens.contains(norm(headword)))) return x;
+    if (RegExp(r'[가-힣]').hasMatch(w) && p.contains(w)) return x;
+  }
+  return null;
+}
+
 class _WordCard extends StatelessWidget {
   final Future<DictCard? Function(String? context)> future;
   final String word;
@@ -169,23 +212,6 @@ class _WordCard extends StatelessWidget {
 
   static String _norm(String s) => s.toLowerCase().replaceAll('’', "'").replaceAll(RegExp(r"[^\p{L}\p{N}']", unicode: true), '');
 
-  /// The explanation's meaning for this word, when one of its expressions contains it.
-  static Expression? lineMeaning(Explanation? e, String word, String? headword) {
-    if (e == null) return null;
-    String norm(String s) => s.toLowerCase().replaceAll('’', "'").replaceAll(RegExp(r"[^\p{L}\p{N}' ]", unicode: true), '');
-    final w = norm(word).trim();
-    if (w.isEmpty) return null;
-    final words = RegExp(r"[\p{L}\p{N}']+", unicode: true);
-    for (final x in e.expressions) {
-      final p = norm(x.phrase);
-      final tokens = words.allMatches(p).map((m) => m[0]!).toSet();
-      // a whole word of the phrase: "go" must not match "going through"
-      if (tokens.contains(w) || (headword != null && tokens.contains(norm(headword)))) return x;
-      if (RegExp(r'[가-힣]').hasMatch(w) && p.contains(w)) return x;
-    }
-    return null;
-  }
-
   @override
   Widget build(BuildContext context) {
     final t = context.theme;
@@ -209,9 +235,9 @@ class _WordCard extends StatelessWidget {
                 // First the translation picks the meaning; the explanation, once here, joins in
                 // (들어 올리다 "to lift … '들다' (to lift/hold)" moves 들다 above 듣다).
                 final first = make(translation);
-                final inLine = lineMeaning(e, word, first?.headword);
+                final inLine = wordLineMeaning(e, word, first?.headword);
                 final card = inLine == null ? first : make([translation, inLine.meaning].whereType<String>().join(' '));
-                return _body(context, t, card, inLine ?? lineMeaning(e, word, card?.headword));
+                return _body(context, t, card, inLine ?? wordLineMeaning(e, word, card?.headword));
               },
             );
           },
@@ -226,7 +252,8 @@ class _WordCard extends StatelessWidget {
     // The explanation's meaning is the word's own only when its phrase is the word; for a longer
     // phrase (sweep → "sweep the streets") the card saves the dictionary meaning.
     final sameWord = inLine != null && _norm(inLine.phrase) == _norm(card?.word ?? word);
-    final meaning = (sameWord ? inLine.meaning : null) ?? card?.meanings.firstOrNull ?? inLine?.meaning;
+    // The word book keeps the dictionary's meaning; the explanation's only when the dictionary has none.
+    final meaning = savedMeaning(card) ?? inLine?.meaning;
     final saved = model.collection.isWordSaved(headword);
     final small = TextStyle(fontSize: 13, height: 18 / 13, color: t.textTertiary);
     final body = TextStyle(fontSize: 15, height: 21 / 15, letterSpacing: -0.2, color: t.textPrimary);
@@ -261,10 +288,30 @@ class _WordCard extends StatelessWidget {
       ]),
       if (build != null) Padding(padding: const EdgeInsets.only(top: 2, right: 8), child: Text(build, style: small)),
       const SizedBox(height: 10),
+      if (card == null)
+        Padding(padding: const EdgeInsets.only(right: 8), child: Text(tr('사전에서 찾지 못했어요.'), style: body.copyWith(color: t.textSecondary)))
+      else ...[
+        for (final (i, m) in card.meanings.indexed)
+          Padding(
+            padding: const EdgeInsets.only(right: 8, bottom: 2),
+            child: Text('${i + 1}. $m',
+                style: i == 0 && card.matchedTranslation ? body.copyWith(fontWeight: FontWeight.w700) : body),
+          ),
+        if (card.others.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Text(tr('다른 뜻'), style: small),
+          for (final (h, m) in card.others)
+            Padding(
+              padding: const EdgeInsets.only(top: 2, right: 8),
+              child: Text('$h · $m', style: body.copyWith(fontSize: 14, color: t.textSecondary)),
+            ),
+        ],
+      ],
+      // The dictionary first, then what this line makes of the word.
       if (inLine != null)
         Container(
           width: double.infinity,
-          margin: const EdgeInsets.only(right: 8, bottom: 10),
+          margin: const EdgeInsets.only(top: 12, right: 8),
           padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
           decoration: BoxDecoration(color: t.marker, borderRadius: BorderRadius.circular(8)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -276,26 +323,6 @@ class _WordCard extends StatelessWidget {
             Text(inLine.meaning, style: body),
           ]),
         ),
-      if (card == null)
-        Padding(padding: const EdgeInsets.only(right: 8), child: Text(tr('사전에서 찾지 못했어요.'), style: body.copyWith(color: t.textSecondary)))
-      else ...[
-        for (final (i, m) in card.meanings.indexed)
-          Padding(
-            padding: const EdgeInsets.only(right: 8, bottom: 2),
-            child: Text('${i + 1}. $m',
-                style: i == 0 && card.matchedTranslation ? body.copyWith(fontWeight: FontWeight.w700) : body),
-          ),
-        if (card.matchedTranslation) Padding(padding: const EdgeInsets.only(top: 2), child: Text(tr('이 줄에 맞는 뜻'), style: small)),
-        if (card.others.isNotEmpty) ...[
-          const SizedBox(height: 10),
-          Text(tr('다른 뜻'), style: small),
-          for (final (h, m) in card.others)
-            Padding(
-              padding: const EdgeInsets.only(top: 2, right: 8),
-              child: Text('$h · $m', style: body.copyWith(fontSize: 14, color: t.textSecondary)),
-            ),
-        ],
-      ],
     ]);
   }
 }

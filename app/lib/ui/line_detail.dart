@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -46,7 +48,11 @@ class LineDetailView extends StatefulWidget {
   final int index;
   final bool canReplay;
   final ScrollController? scroll;
-  const LineDetailView({super.key, required this.songID, required this.index, required this.canReplay, this.scroll});
+
+  /// The engine for the first explanation; null uses the cache, then the current engine.
+  @visibleForTesting
+  final TranslationEngine? engine;
+  const LineDetailView({super.key, required this.songID, required this.index, required this.canReplay, this.scroll, this.engine});
 
   @override
   State<LineDetailView> createState() => _LineDetailViewState();
@@ -63,7 +69,7 @@ class _LineDetailViewState extends State<LineDetailView> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load(engine: widget.engine));
   }
 
   @override
@@ -72,29 +78,50 @@ class _LineDetailViewState extends State<LineDetailView> {
     super.dispose();
   }
 
+  /// Past this the sheet stops spinning and offers a retry; the answer may still come (QA #124).
+  static const _timeout = Duration(seconds: 15);
+  int _attempt = 0;
+
   Future<void> _load({TranslationEngine? engine}) async {
     final model = context.readModel;
     if (engine == null) {
       final cached = model.cachedExplanation(widget.songID, widget.index);
       if (cached != null) {
-        setState(() => explanation = cached);
+        setState(() {
+          explanation = cached;
+          error = null;
+        });
         return;
       }
     }
+    final attempt = ++_attempt;
     setState(() {
       isLoading = true;
       error = null;
       if (engine != null) explanation = null;
     });
+    final pending = model.explain(widget.songID, widget.index, engine: engine);
+    bool current() => mounted && attempt == _attempt;
     try {
-      final e = await model.explain(widget.songID, widget.index, engine: engine);
-      if (mounted) setState(() => explanation = e);
+      final e = await pending.timeout(_timeout);
+      if (current()) setState(() => explanation = e);
+    } on TimeoutException {
+      if (current()) setState(() => error = LLMError(LLMErrorKind.unavailable, detail: tr('응답이 15초 넘게 오지 않았어요.')));
+      // A late answer is still cached by the model, and shown here if nothing newer started.
+      unawaited(pending.then((e) {
+        if (current()) {
+          setState(() {
+            explanation = e;
+            error = null;
+          });
+        }
+      }, onError: (Object _) {}));
     } on LLMError catch (e) {
-      if (mounted) setState(() => error = e);
+      if (current()) setState(() => error = e);
     } catch (_) {
-      if (mounted) setState(() => error = LLMError(LLMErrorKind.unavailable, detail: tr('해설을 불러오지 못했어요.')));
+      if (current()) setState(() => error = LLMError(LLMErrorKind.unavailable, detail: tr('해설을 불러오지 못했어요.')));
     } finally {
-      if (mounted) setState(() => isLoading = false);
+      if (current()) setState(() => isLoading = false);
     }
   }
 
@@ -319,7 +346,17 @@ class _LineDetailViewState extends State<LineDetailView> {
         padding: EdgeInsets.zero,
         tooltip: saved ? tr('단어장에서 빼기') : tr('단어장에 저장'),
         icon: Icon(saved ? Icons.star_rounded : Icons.star_outline_rounded, size: 22, color: saved ? t.brand : t.textTertiary),
-        onPressed: () => model.toggleWord(x.phrase, x.meaning, kind: WordKind.expression, songID: widget.songID, index: widget.index),
+        onPressed: () async {
+          if (saved) {
+            model.toggleWord(x.phrase, x.meaning, kind: WordKind.expression, songID: widget.songID, index: widget.index);
+            return;
+          }
+          // A single word the dictionary knows is saved with the dictionary's meaning.
+          final translation = model.translationSkipped(widget.songID) ? null : model.collection.translationText(widget.songID, widget.index, model.targetFor(widget.songID).code);
+          final d = await dictionaryEntry(x.phrase, model.targetFor(widget.songID).code, [translation, x.meaning].whereType<String>().join(' '));
+          if (!mounted || model.collection.isWordSaved(x.phrase)) return;
+          model.toggleWord(x.phrase, d?.meaning ?? x.meaning, kind: d == null ? WordKind.expression : WordKind.word, songID: widget.songID, index: widget.index);
+        },
       ),
     );
   }

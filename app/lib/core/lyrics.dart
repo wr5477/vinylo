@@ -2,6 +2,7 @@ import 'dart:math';
 
 
 import 'models.dart';
+import 'versions.dart';
 
 // ─────────────────────────────── LRC parsing ───────────────────────────────
 
@@ -176,11 +177,19 @@ class TrackMatcher {
   static const durationTolerance = 2.0;
 
   static bool matches(TrackKey a, TrackKey b) {
-    if (!sameNames(a, b)) return false;
+    if (!sameNames(a, b) || !sameRecordingKind(a.title, b.title)) return false;
     if (a.duration != null && b.duration != null) {
       return (a.duration! - b.duration!).abs() <= durationTolerance;
     }
     return true;
+  }
+
+  /// Not another recording of the song: "Haru Haru (Acoustic Version)" playing is not the "Haru
+  /// Haru" of the collection, though the names and nearly the length agree. A remaster is the same
+  /// recording ("Yesterday - Remastered 2009").
+  static bool sameRecordingKind(String a, String b) {
+    final x = {...VersionTags.ofTitle(a)}..remove('remaster'), y = {...VersionTags.ofTitle(b)}..remove('remaster');
+    return x.length == y.length && x.containsAll(y);
   }
 
   /// Same title and primary artist, whatever the length.
@@ -210,7 +219,7 @@ class TrackMatcher {
   /// The same song with a length from another release: same names, length within [looseShare],
   /// and no other song in [songs] with these names.
   static bool looselyMatches(TrackKey song, TrackKey playing, Iterable<TrackKey> songs) {
-    if (!sameNames(song, playing)) return false;
+    if (!sameNames(song, playing) || !sameRecordingKind(song.title, playing.title)) return false;
     final a = song.duration, b = playing.duration;
     if (a != null && b != null && (a - b).abs() > max(durationTolerance, max(a, b) * looseShare)) return false;
     return songs.where((s) => sameNames(s, playing)).length == 1;

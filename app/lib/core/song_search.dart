@@ -3,8 +3,10 @@ import 'dart:math';
 
 import 'package:http/http.dart' as http;
 
+import 'catalog_match.dart';
 import 'lyrics.dart';
 import 'models.dart';
+import 'versions.dart';
 
 /// One song found by the search: names, length, cover address and, from LRCLIB, its page.
 /// Lyrics are never part of it.
@@ -14,11 +16,17 @@ class SongHit {
   final double? duration;
   final String? artworkURL;
 
+  /// The recording's ISRC, from the Apple Music catalog; the player plays this very recording.
+  final String? isrc;
+
+  /// The length of the LRCLIB upload the lyrics come from (the recording they are timed to).
+  final double? lyricsDuration;
+
   /// The track's number on LRCLIB; null for an iTunes result.
   final int? lrclibID;
   final bool synced;
 
-  const SongHit({required this.title, required this.artist, this.album, this.duration, this.artworkURL, this.lrclibID, this.synced = false});
+  const SongHit({required this.title, required this.artist, this.album, this.duration, this.artworkURL, this.isrc, this.lyricsDuration, this.lrclibID, this.synced = false});
 
   Uri? get lyricsPage => lrclibID == null ? null : Uri.https('lrclib.net', '/tracks/$lrclibID');
   TrackKey get trackKey => TrackKey(title: title, artist: artist, album: album, duration: duration);
@@ -50,7 +58,9 @@ class SongHit {
     bool asian(String s) => SongSearch._asian.hasMatch(s);
     bool latin(String s) => SongSearch._latin.hasMatch(s.toLowerCase());
     final asianOnly = asian(rest) && !latin(rest), latinOnly = latin(rest) && !asian(rest);
-    bool alias(String inside) => (asianOnly && latin(inside) && !asian(inside)) || (latinOnly && asian(inside) && !latin(inside));
+    // "하루하루 (Acoustic Ver.)" is another recording, not 하루하루 named in English.
+    bool alias(String inside) =>
+        VersionTags.of(inside).isEmpty && ((asianOnly && latin(inside) && !asian(inside)) || (latinOnly && asian(inside) && !latin(inside)));
     final aliases = [for (final m in _bracketed.allMatches(name)) if (alias(m[1]!)) m[1]!.trim()];
     final plain = name.replaceAllMapped(_bracketed, (m) => alias(m[1]!) ? '' : m[0]!).trim();
     return [plain, ...aliases];
@@ -196,7 +206,9 @@ class SongSearch {
     return w.isNotEmpty && w.every((x) => _asian.hasMatch(x) && !_latin.hasMatch(x));
   }
 
-  /// The iTunes songs that match [q], each once, in iTunes order.
+  /// The iTunes songs that match [q], each once, in iTunes order; but the recording [q] asks for
+  /// first: the original before its acoustic, live, remix or inst. version unless [q] names that
+  /// version ("하루하루 acoustic").
   static List<SongHit> topSongs(String q, List<SongHit> itunes) {
     final otherScript = _onlyAsian(q);
     final byKey = <String, SongHit>{};
@@ -204,7 +216,22 @@ class SongSearch {
       final names = '${h.title} ${h.artist}';
       if (matches(q, h) || (otherScript && i < crossScriptTop && !_asian.hasMatch(names))) byKey.putIfAbsent(h.key, () => h);
     }
-    return byKey.values.toList();
+    return versionsAsked(q, byKey.values.toList());
+  }
+
+  /// [hits] with the recordings [q] asks for first, in their order otherwise. A tag word of the
+  /// title itself ("Live While We're Young") does not ask for a live recording.
+  static List<SongHit> versionsAsked(String q, List<SongHit> hits) {
+    final typed = VersionTags.of(q);
+    int off(SongHit h) {
+      final base = h.title.replaceAll(RegExp(r'\s*[\(\[\{][^\)\]\}]*[\)\]\}]'), ' ');
+      final asked = typed.difference({...VersionTags.of(base), ...VersionTags.of(h.artist)});
+      return VersionTags.distance(asked, VersionTags.ofTitle(h.title));
+    }
+
+    final ranked = [for (final (i, h) in hits.indexed) (i, off(h), h)]
+      ..sort((a, b) => a.$2 != b.$2 ? a.$2.compareTo(b.$2) : a.$1.compareTo(b.$1));
+    return [for (final r in ranked) r.$3];
   }
 
   static Future<List<SongHit>?> _try(Future<List<SongHit>> Function() f) async {
@@ -255,8 +282,36 @@ class SongSearch {
             artworkURL: (a['artwork'] as Map?)?['url'] is String
                 ? ((a['artwork'] as Map)['url'] as String).replaceAll('{w}', '600').replaceAll('{h}', '600')
                 : null,
+            isrc: a['isrc'] is String ? a['isrc'] as String : null,
           ),
     ];
+  }
+
+  /// Apple Music's catalog songs for [q] with their ids, for Android to ask Apple Music for the
+  /// very song (its own search plays the acoustic 하루하루); empty without a token. Each song comes
+  /// under the storefront's names first ("하루하루" in Korea, which Apple Music on the phone
+  /// knows), then under its English ones ("Haru Haru"), so a song added under either is found.
+  Future<List<CatalogSong>> appleCatalog(String q) async {
+    final token = await appleMusicToken?.call();
+    if (token == null || q.trim().isEmpty) return const [];
+    Future<List<CatalogSong>> ask(String? lang) async {
+      final r = await client.get(
+        Uri.https('api.music.apple.com', '/v1/catalog/${storefront()}/search',
+            {'term': plainQuotes(q.trim()), 'types': 'songs', 'limit': '25', 'l': ?lang}),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 6));
+      if (r.statusCode != 200) return const [];
+      final songs = ((((jsonDecode(utf8.decode(r.bodyBytes)) as Map)['results'] as Map?)?['songs'] as Map?)?['data'] as List?) ?? const [];
+      return [
+        for (final s in songs.whereType<Map>())
+          if (s['attributes'] case final Map a)
+            ?CatalogSong.fromMap({'id': s['id'], 'title': a['name'], 'artist': a['artistName'], 'album': a['albumName'], 'durationMs': a['durationInMillis'], 'isrc': a['isrc']}),
+      ];
+    }
+
+    // The storefront's names only, one request: those Apple Music on the phone shows and
+    // searches (asked in English, 하루하루 still came back as "하루하루").
+    return ask(null);
   }
 
   Future<List<SongHit>> itunes(String q) async {
@@ -364,7 +419,7 @@ class SongSearch {
       }
       final page = best(uploads, (i == 0 ? duration : null) ?? s.duration);
       // iTunes' names, length and cover; LRCLIB's page.
-      hits.add(SongHit(title: s.title, artist: s.artist, album: s.album, duration: s.duration, artworkURL: s.artworkURL, lrclibID: page.lrclibID, synced: page.synced));
+      hits.add(SongHit(title: s.title, artist: s.artist, album: s.album, duration: s.duration, artworkURL: s.artworkURL, isrc: s.isrc, lyricsDuration: page.duration, lrclibID: page.lrclibID, synced: page.synced));
     }
     for (final e in groups.entries) {
       if (!known.contains(e.key)) hits.add(best(e.value, hits.isEmpty ? duration : null));

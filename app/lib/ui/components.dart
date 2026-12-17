@@ -502,8 +502,10 @@ class BannerView extends StatelessWidget {
   final String message;
   final String? actionTitle;
   final VoidCallback? action;
+  final String? secondTitle;
+  final VoidCallback? second;
   final VoidCallback dismiss;
-  const BannerView({super.key, required this.message, this.actionTitle, this.action, required this.dismiss});
+  const BannerView({super.key, required this.message, this.actionTitle, this.action, this.secondTitle, this.second, required this.dismiss});
 
   @override
   Widget build(BuildContext context) {
@@ -526,6 +528,8 @@ class BannerView extends StatelessWidget {
             TextButton(
                 onPressed: action,
                 child: Text(actionTitle!, style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w600))),
+          if (secondTitle != null && second != null)
+            TextButton(onPressed: second, child: Text(secondTitle!, style: TextStyle(color: t.textSecondary))),
           IconButton(
               onPressed: dismiss, icon: Icon(Icons.close, size: 18, color: t.textPrimary), tooltip: tr('닫기')),
         ]),

@@ -137,6 +137,8 @@ class _SearchViewState extends State<SearchView> {
     FocusScope.of(context).unfocus();
     model.push(AddRoute(AddSongDraft.forTrack(h.trackKey)
       ..coverURL = h.artworkURL
+      ..isrc = h.isrc
+      ..lyricsDuration = h.lyricsDuration ?? (h.lrclibID != null ? h.duration : null)
       ..setLyricsPage(h.lyricsPage, synced: h.synced)));
   }
 

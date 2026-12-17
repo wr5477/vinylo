@@ -10,6 +10,9 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/audio_links.dart';
+import '../core/audio_match.dart';
+import '../core/catalog_match.dart';
 import '../core/collection.dart';
 import '../core/llm.dart';
 import '../core/lyrics.dart';
@@ -120,6 +123,12 @@ class AddSongDraft {
 
   /// The Spotify track this song came from, so playback links to it exactly.
   String? spotifyTrackID;
+
+  /// The ISRC of the recording picked in the song search, so the music app plays that one.
+  String? isrc;
+
+  /// The length of the LRCLIB upload found by the song search ([Song.lyricsDuration]).
+  double? lyricsDuration;
 
   /// Translation language chosen on the add screen; null follows the app setting.
   String? targetLanguage;
@@ -308,7 +317,11 @@ class AppBanner {
 
   /// What the action button does; without it the button opens settings.
   final VoidCallback? onAction;
-  AppBanner(this.message, {this.actionTitle, this.onAction});
+
+  /// A second answer, for a question ("이 곡 맞아요?" [맞아요] [아니에요]).
+  final String? secondTitle;
+  final VoidCallback? onSecond;
+  AppBanner(this.message, {this.actionTitle, this.onAction, this.secondTitle, this.onSecond});
 }
 
 /// App-wide state. Views read from it; all business rules live in lib/core (PR-5).
@@ -445,11 +458,31 @@ class AppModel extends ChangeNotifier {
       baseDir: base,
     )
       .._applyNewDefaults()
+      .._repairLengths()
       ..listenForLinks()
       ..refreshSourceConnection()
       ..fillCovers()
       ..resumeServerSync()
       ..refreshWallet();
+  }
+
+  /// Songs whose kept length ends before their lyrics do (another recording's length kept by an
+  /// older version, a remix of 2:31 for lyrics of 4:09) lose it: the player goes by the lyrics or
+  /// the recording playing until a confirmed one gives it back ([_repairLyricsLength]).
+  void _repairLengths() {
+    final bad = [
+      for (final s in collection.songs)
+        if (_lyricsEnd(s) case final end? when (s.lyricsDuration ?? s.duration ?? double.infinity) < end - AudioMatch.endSlack) s.id,
+    ];
+    if (bad.isEmpty) return;
+    _mutate((c) {
+      for (final id in bad) {
+        c.updateSong(id, (x) {
+          x.lyricsDuration = null;
+          x.duration = null;
+        });
+      }
+    });
   }
 
   /// Moves settings saved by an older version to the current defaults, once.
@@ -651,6 +684,9 @@ class AppModel extends ChangeNotifier {
       artist: draft.artist.trim(),
       album: draft.album,
       duration: draft.duration,
+      isrc: draft.isrc,
+      // The lyrics page's length while the lyrics are from it; typed or pasted lyrics have none.
+      lyricsDuration: draft.sourceProvider.startsWith('lrclib:') ? draft.lyricsDuration ?? draft.duration : null,
       lyricsType: doc.type,
       sourceProvider: draft.sourceProvider,
       curatedShelfID: draft.curatedShelfID,
@@ -993,14 +1029,14 @@ class AppModel extends ChangeNotifier {
   static const _trackSongsKey = 'track.songs.v1';
 
   /// [snap] plays [song]: remember its track id, and take the music app's length when ours is off.
-  void _linkPlaying(Song song, PlaybackSnapshot snap) {
+  void _linkPlaying(Song song, PlaybackSnapshot snap, {bool keepLength = false}) {
     final id = snap.trackID;
     if (id != null && _trackSongs[id] != song.id) {
       _trackSongs[id] = song.id;
       prefs.setString(_trackSongsKey, jsonEncode(_trackSongs));
     }
     final d = snap.track.duration;
-    if (d != null && d > 0 && (song.duration == null || (song.duration! - d).abs() > TrackMatcher.durationTolerance)) {
+    if (!keepLength && d != null && d > 0 && (song.duration == null || (song.duration! - d).abs() > TrackMatcher.durationTolerance)) {
       _mutate((c) => c.updateSong(song.id, (x) => x.duration = d));
     }
   }
@@ -1943,7 +1979,15 @@ class AppModel extends ChangeNotifier {
   Future<String?> _trackIDFor(Song song) async {
     final known = _spotifyIDs[song.id];
     if (known != null || !spotifyAuth.hasToken) return known;
-    final hit = await spotifyLibrary.findTrack(song.title, song.artist);
+    // Confirmed by others (docs/audio_matching.md §2-1), asked while Spotify is searched.
+    final searching = spotifyLibrary.findTrack(song.title, song.artist, album: song.album, duration: _lyricsLength(song), isrc: song.isrc);
+    final shared = (await _sharedLink(song, MusicService.spotify.id).timeout(const Duration(milliseconds: 500), onTimeout: () => null))?.trackId;
+    if (shared != null) {
+      searching.ignore();
+      _rememberSpotifyID(song.id, shared);
+      return shared;
+    }
+    final hit = await searching;
     if (hit == null) return null;
     _rememberSpotifyID(song.id, hit.id);
     // Use Spotify's length so the playing track links to this song's lyrics.
@@ -1960,7 +2004,13 @@ class AppModel extends ChangeNotifier {
   Future<void> playSong(Song song, {double at = 0}) async {
     // iOS with another app chosen: Apple Music is never started instead of it (#104).
     if (playsElsewhere) return;
+    if (_manualPick?.songID != song.id) _dropManualPick();
     _seek = _SeekOverride(song.id, at, DateTime.now(), true);
+    // Songs added before the lyrics' length was kept: their length now stands for it, before a
+    // music app's release replaces it.
+    if (song.lyricsDuration == null && song.duration != null && _lyricsLength(song) != null) {
+      _mutate((c) => c.updateSong(song.id, (x) => x.lyricsDuration = x.duration));
+    }
     notifyListeners();
     void fail(String message, {String? action, VoidCallback? onAction}) {
       if (_seek?.songID == song.id) _seek = null;
@@ -1974,9 +2024,14 @@ class AppModel extends ChangeNotifier {
         if (player != null) {
           final id = await _trackIDFor(song);
           if (id == null) {
-            fail(tr('Spotify에서 이 곡을 찾지 못했어요.'));
+            if (_seek?.songID == song.id) _seek = null;
+            _pendingStart = null;
+            _notFound(song, MusicService.spotify.id);
             return;
           }
+          // Checked when Spotify reports it (docs/audio_matching.md §2-4).
+          _startPending(_PendingStart(song.id, at, DateTime.now(),
+              before: nowPlaying?.track, known: audioLink(song.id, MusicService.spotify.id)), song, MusicService.spotify.id);
           final err = await player.playTrack('spotify:track:$id', position: at);
           if (err != null) fail(err);
           return;
@@ -2006,7 +2061,8 @@ class AppModel extends ChangeNotifier {
         }
         return;
       }
-      // Already the track in the music app: just resume there.
+      // Already the track in the music app: just resume there ([TrackMatcher.matches] is not
+      // another recording of it, the acoustic one).
       if (app.last != null && TrackMatcher.matches(song.trackKey, app.last!.track)) {
         source = app;
         activeSourceID = app.id;
@@ -2014,11 +2070,39 @@ class AppModel extends ChangeNotifier {
         await app.play();
         return;
       }
-      _pendingStart = _PendingStart(song.id, at, DateTime.now());
+      // The recording confirmed before for this music app (this phone, else others), and the
+      // check of what plays (docs/audio_matching.md §2).
+      final service = _playService;
+      // Confirmed on this phone; else asked of the server while the music app is searched, and not
+      // waited for long (§2-1).
+      final known = service == null ? null : audioLink(song.id, service);
+      final p = _PendingStart(song.id, at, DateTime.now(), before: app.last?.track, known: known);
+      final knownSoon = known != null || service == null
+          ? null
+          : _sharedLink(song, service).timeout(const Duration(milliseconds: 500), onTimeout: () => null).then((l) {
+              if (l != null) p.known ??= l;
+              return l;
+            });
+      _startPending(p, song, service);
       // The app the user chose, and only that one; otherwise the last one used.
       final chosen = musicService?.androidPackage;
-      final err = await app.playFromSearch(searchQuery(song), want: song.trackKey, package: chosen ?? _lastMusicPackage, only: chosen != null, opened: () {
-        _pendingStart = null;
+      final err = await app.playFromSearch(searchQuery(song),
+          want: song.trackKey,
+          isrc: song.isrc,
+          lyricsLength: _lyricsLength(song),
+          known: known,
+          knownSoon: knownSoon,
+          package: chosen ?? _lastMusicPackage,
+          only: chosen != null,
+          picked: (c, v) => p
+            ..asked = c
+            ..askedVerdict = v,
+          notFound: () {
+        if (identical(_pendingStart, p)) _pendingStart = null;
+        if (_seek?.songID == song.id) _seek = null;
+        _notFound(song, service);
+      }, opened: () {
+        if (identical(_pendingStart, p)) _pendingStart = null;
         Clipboard.setData(ClipboardData(text: searchQuery(song)));
         showBanner(AppBanner(tr('곡 이름을 복사했어요. {0}에서 붙여넣어 검색해 주세요.', [tr(musicService!.label)])));
       });
@@ -2108,18 +2192,353 @@ class AppModel extends ChangeNotifier {
       final song = collection.song(p.songID);
       if (song == null || DateTime.now().difference(p.at) > const Duration(seconds: 20)) {
         _pendingStart = null;
-      } else if (TrackMatcher.sameNames(song.trackKey, snap.track) || TrackMatcher.sameArtistAndLength(song.trackKey, snap.track)) {
-        // The song the app asked for: it is this song whatever length the music app's release
-        // has, or whatever title it shows (CROOKED for 삐딱하게). Its id and length are kept so the
-        // lyrics follow it from now on.
-        _pendingStart = null;
-        _linkPlaying(song, snap);
-        if (p.position > 1) from.seek(p.position);
+      } else if (snap.isPlaying && snap.track.title.isNotEmpty && snap.track != p.before) {
+        _judgeStart(p, song, from, snap);
       }
     }
+    _askManualPick(from, snap);
     if (from == _musicApp) _artFromMusicApp(snap);
     _updateEndWatch();
     notifyListeners();
+  }
+
+  // ── Which recording plays a song (docs/audio_matching.md) ──
+
+  static const _audioLinksKey = 'audio.links.v1';
+
+  /// Recordings confirmed on this phone: song id → music app → recording.
+  late final Map<String, Map<String, AudioLink>> _audioLinks = () {
+    try {
+      final j = jsonDecode(prefs.getString(_audioLinksKey) ?? '{}') as Map;
+      final out = <String, Map<String, AudioLink>>{};
+      for (final e in j.entries) {
+        for (final l in e.value is Map ? (e.value as Map).values : const []) {
+          final a = AudioLink.fromJson(l);
+          if (a != null) (out['${e.key}'] ??= {})[a.service] = a;
+        }
+      }
+      return out;
+    } catch (_) {
+      return <String, Map<String, AudioLink>>{};
+    }
+  }();
+
+  /// The recording confirmed on this phone for [songID] in [service].
+  AudioLink? audioLink(String songID, String service) => _audioLinks[songID]?[service];
+
+  void _keepAudioLink(String songID, AudioLink link) {
+    (_audioLinks[songID] ??= {})[link.service] = link;
+    _storeAudioLinks();
+  }
+
+  void _forgetAudioLink(String songID, String service) {
+    if (_audioLinks[songID]?.remove(service) != null) _storeAudioLinks();
+  }
+
+  void _storeAudioLinks() => prefs.setString(_audioLinksKey,
+      jsonEncode({for (final e in _audioLinks.entries) e.key: {for (final l in e.value.values) l.service: l.toJson()}}));
+
+  /// The music app [playSong] plays in ([MusicService.id]; `pkg:<package>` for another app).
+  String? get _playService {
+    if (spotifyConnected) return MusicService.spotify.id;
+    if (isIOS) return MusicService.appleMusic.id;
+    final pkg = musicService?.androidPackage ?? _lastMusicPackage;
+    return pkg == null ? null : _serviceOfPackage(pkg);
+  }
+
+  static String _serviceOfPackage(String pkg) => MusicService.values.where((s) => s.androidPackage == pkg).firstOrNull?.id ?? 'pkg:$pkg';
+
+  String _serviceOf(NowPlayingSource from, PlaybackSnapshot snap) {
+    if (from.id == SourceID.spotify) return MusicService.spotify.id;
+    if (isIOS) return MusicService.appleMusic.id;
+    return snap.appPackage == null ? 'unknown' : _serviceOfPackage(snap.appPackage!);
+  }
+
+  /// The recording [snap] reports, as a link of [service]: with the id the app can play it by
+  /// (Spotify's, Apple Music's catalog id on iOS).
+  static AudioLink _linkOf(String service, PlaybackSnapshot snap) {
+    String? trackId;
+    final id = snap.trackID;
+    if (id != null) {
+      final bare = id.contains('|') ? id.split('|').last : id;
+      if (service == MusicService.spotify.id || (service == MusicService.appleMusic.id && RegExp(r'^\d+$').hasMatch(bare))) trackId = bare;
+    }
+    final t = snap.track;
+    return AudioLink(service: service, trackId: trackId, title: t.title, artist: t.artist, album: t.album, duration: t.duration);
+  }
+
+  /// The recording others confirmed for [song] in [service] (§4): "네, 맞아요" at least once and
+  /// more often than "아니요", else Vinylo's own silent matches ("자동 확인") with no "아니요".
+  Future<AudioLink?> _sharedLink(Song song, String service) async {
+    if (!accountApi.isConfigured) return null;
+    try {
+      final links = await accountApi.audioLinks(service: service, storefront: _storefront, song: AudioLink.songKey(song));
+      for (final l in links) {
+        final yes = (l['yes'] as num?) ?? 0, no = (l['no'] as num?) ?? 0, auto = (l['auto'] as num?) ?? 0;
+        if (((yes >= 1 && yes > no) || (no == 0 && auto >= 1)) && l['link'] is Map) {
+          final link = AudioLink.fromJson({...(l['link'] as Map), 'service': service});
+          if (link != null) return link;
+        }
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  /// [vote]: yes, no, or auto (matched without a question).
+  void _vote(Song song, AudioLink link, String vote) {
+    if (!accountApi.isConfigured) return;
+    unawaited(accountApi
+        .voteAudioLink(
+            service: link.service, storefront: _storefront, song: AudioLink.songKey(song), title: song.title, artist: song.artist,
+            link: link.toJson(), vote: vote, token: _serverToken, device: _installID)
+        .catchError((_) {}));
+  }
+
+  /// Waits for what the music app starts for [p]; nothing new within 20 s: not found (§2-2).
+  void _startPending(_PendingStart p, Song song, String? service) {
+    _pendingStart?.timer?.cancel();
+    _pendingStart = p;
+    p.timer = Timer(const Duration(seconds: 20), () {
+      if (!identical(_pendingStart, p)) return;
+      _pendingStart = null;
+      if (_seek?.songID == song.id) _seek = null;
+      _notFound(song, service);
+      notifyListeners();
+    });
+  }
+
+  /// "{앱}에서 이 곡을 찾지 못했어요" [직접 찾기].
+  void _notFound(Song song, String? service) {
+    final name = MusicApp.picksCatalogSong && service != MusicService.spotify.id ? 'Apple Music' : tr(MusicService.byId(service)?.label ?? '음악 앱');
+    showBanner(AppBanner(tr('{0}에서 이 곡을 찾지 못했어요. 한 번만 직접 틀어 주시면 다음부터는 바로 재생해 드릴게요.', [name]),
+        actionTitle: tr('직접 찾기'), onAction: () => findAudioManually(song, service)));
+  }
+
+  /// "이 음원이 가사와 같은 곡인가요?" [네, 맞아요] [아니요] — after an unsure start, and for a track
+  /// the user played after "직접 찾기".
+  AppBanner _askAudio(Song song, AudioLink link, {required VoidCallback yes, required VoidCallback no}) => AppBanner(
+        tr('이 음원이 가사와 같은 곡인가요? ({0} · 음원 {1} / 가사 {2})',
+            ['${link.title} · ${link.artist}', AudioMatch.clock(link.duration), AudioMatch.clock(_lyricsLength(song) ?? _lyricsEnd(song))]),
+        actionTitle: tr('네, 맞아요'),
+        onAction: yes,
+        secondTitle: tr('아니요'),
+        onSecond: no,
+      );
+
+  /// What the music app started for [p] (§2-4): a match plays on, an unsure one plays and is
+  /// asked about, a wrong one is paused.
+  void _judgeStart(_PendingStart p, Song song, NowPlayingSource from, PlaybackSnapshot snap) {
+    _pendingStart = null;
+    p.timer?.cancel();
+    final link = _linkOf(_serviceOf(from, snap), snap);
+    final known = p.known, asked = p.asked;
+    final bool sure;
+    final bool fromKnown = known != null && AudioMatch.sameAsKnown(known.trackKey, snap.track);
+    if (fromKnown) {
+      sure = true;
+    } else if (asked != null && AudioMatch.sameRecording(asked.trackKey, snap.track)) {
+      // The catalog song Vinylo picked plays (under whichever of its names).
+      sure = (p.askedVerdict ?? AudioMatch.judge(song.trackKey, asked.trackKey, lyricsLength: _lyricsLength(song))) == AudioVerdict.match;
+    } else {
+      sure = AudioMatch.judge(song.trackKey, snap.track, lyricsLength: _lyricsLength(song)) == AudioVerdict.match;
+    }
+    if (sure) {
+      _linkPlaying(song, snap);
+      if (p.position > 1) from.seek(p.position);
+      // Shared once per phone: the first time this recording is kept here.
+      if (!fromKnown && audioLink(song.id, link.service) == null) _vote(song, link, 'auto');
+      _keepAudioLink(song.id, link);
+      _repairLyricsLength(song, link);
+      return;
+    }
+    // Anything else plays on, follows the lyrics (not yet with its length) and is asked about:
+    // nothing is called another song.
+    _linkPlaying(song, snap, keepLength: true);
+    if (p.position > 1) from.seek(p.position);
+    showBanner(_askAudio(song, link, yes: () => confirmAudio(song.id, link), no: () => rejectAudio(song.id, link)));
+  }
+
+  /// When the last line of [song]'s synced lyrics ends.
+  double? _lyricsEnd(Song song) {
+    double? end;
+    for (final l in collection.linesFor(song.id)) {
+      final t = l.end ?? l.start;
+      if (t != null && t > 0 && (end == null || t > end)) end = t;
+    }
+    return end;
+  }
+
+  /// [song]'s lyrics length, unless the lyrics run past it (a music app's length kept by mistake).
+  double? _lyricsLength(Song song) => AudioMatch.lyricsLengthOf(song.lyricsLength, _lyricsEnd(song));
+
+  /// A confirmed recording gives a song whose lyrics' length was lost its length back.
+  void _repairLyricsLength(Song song, AudioLink link) {
+    final d = link.duration;
+    if (d == null) return;
+    // The confirmed recording's length is the song's (the player's) length.
+    if (_lyricsLength(song) != null) {
+      if (song.duration != d) _mutate((c) => c.updateSong(song.id, (x) => x.duration = d));
+      return;
+    }
+    _mutate((c) => c.updateSong(song.id, (x) {
+          x.lyricsDuration = d;
+          x.duration = d;
+        }));
+  }
+
+  /// "맞아요": [link] is [songID]'s recording in its music app, on this phone and for others.
+  void confirmAudio(String songID, AudioLink link) {
+    showBanner(null);
+    final song = collection.song(songID);
+    if (song == null) return;
+    _keepAudioLink(songID, link);
+    _repairLyricsLength(song, link);
+    if (link.service == MusicService.spotify.id && link.trackId != null) _rememberSpotifyID(songID, link.trackId!);
+    _vote(song, link, 'yes');
+  }
+
+  /// "아니에요": [link] is not [songID]'s recording; the user finds it in the music app.
+  void rejectAudio(String songID, AudioLink link) {
+    showBanner(null);
+    final song = collection.song(songID);
+    if (song == null) return;
+    _forgetAudioLink(songID, link.service);
+    if (link.service == MusicService.spotify.id && _spotifyIDs.remove(songID) != null) prefs.setString(_spotifyIDsKey, jsonEncode(_spotifyIDs));
+    _unlinkPlaying(song);
+    _vote(song, link, 'no');
+    if (_seek?.songID == song.id) _seek = null;
+    if (nowPlaying?.isPlaying ?? false) unawaited(source?.pause());
+    _offerManualFind(song, link.service);
+  }
+
+  /// After "아니에요": the right recording is for the user to find ([findAudioManually]).
+  void _offerManualFind(Song song, String? service) {
+    showBanner(AppBanner(tr('한 번만 직접 골라 주시면 다음부터는 이 음원으로 바로 재생해 드릴게요.'),
+        actionTitle: tr('직접 찾기'), onAction: () => findAudioManually(song, service)));
+  }
+
+  /// The playing track is not [song] after all: the lyrics stop following it and the song gets
+  /// back the lyrics' length.
+  void _unlinkPlaying(Song song) {
+    final id = nowPlaying?.trackID;
+    if (id != null && _trackSongs[id] == song.id) {
+      _trackSongs.remove(id);
+      prefs.setString(_trackSongsKey, jsonEncode(_trackSongs));
+    }
+    final l = song.lyricsDuration;
+    if (l != null && song.duration != l) _mutate((c) => c.updateSong(song.id, (x) => x.duration = l));
+  }
+
+  _ManualPick? _manualPick;
+
+  /// "직접 찾기" (§3): pauses, copies the title, opens the music app; what the user plays there
+  /// in the next 10 minutes is asked about ([_askManualPick]).
+  Future<void> findAudioManually(Song song, String? service) async {
+    showBanner(null);
+    _pendingStart = null;
+    if (_seek?.songID == song.id) _seek = null;
+    final playing = nowPlaying;
+    _manualPick = _ManualPick(song.id, DateTime.now(), playing?.track, service);
+    if (playing?.isPlaying ?? false) await source?.pause();
+    // The title alone, as the user would type it (Apple Music on Android opens its search empty:
+    // the title is on the clipboard to paste).
+    await Clipboard.setData(ClipboardData(text: song.title));
+    final app = MusicService.byId(service);
+    final pkg = isIOS ? null : app?.androidPackage ?? (service != null && service.startsWith('pkg:') ? service.substring(4) : playing?.appPackage);
+    var opened = false;
+    final link = app?.searchLink(song.title);
+    if (isIOS) {
+      if (link != null) {
+        try {
+          await Links.open(link);
+          opened = true;
+        } catch (_) {}
+      }
+    } else {
+      opened = await MusicAppSource.openSearch(pkg, link);
+    }
+    showBanner(AppBanner(opened
+        ? tr('곡 이름을 복사해 두었어요. 음악 앱에서 틀고 이 화면으로 돌아와 주세요.')
+        : tr('곡 이름을 복사해 두었어요. 음악 앱을 열어 틀고 이 화면으로 돌아와 주세요.')));
+  }
+
+  void _dropManualPick() {
+    final m = _manualPick;
+    _manualPick = null;
+    if (m != null && m.banner != null && identical(banner, m.banner)) banner = null;
+  }
+
+  /// [songID]'s lyrics are on screen (the player page).
+  bool _onSongPage(String songID) {
+    final r = libraryPath.lastOrNull;
+    return selectedTab == AppTab.library && r is PlayerRoute && r.songID == songID;
+  }
+
+  @override
+  void notifyListeners() {
+    _followManualPick();
+    super.notifyListeners();
+  }
+
+  /// The "맞아요?" of [_askManualPick] is only on the song's page: hidden elsewhere, asked again
+  /// on coming back.
+  void _followManualPick() {
+    final m = _manualPick;
+    if (m == null) return;
+    if (DateTime.now().difference(m.at) > const Duration(minutes: 10)) {
+      _dropManualPick();
+      return;
+    }
+    final onPage = _onSongPage(m.songID);
+    if (!onPage && m.banner != null) {
+      if (identical(banner, m.banner)) banner = null;
+      m.banner = null;
+      m.lastAsked = null;
+    } else if (onPage && m.banner == null && !identical(banner, m.offer)) {
+      final snap = nowPlaying, from = source;
+      if (snap != null && from != null) _askManualPick(from, snap, notify: false);
+    }
+  }
+
+  /// A track the user played after "직접 찾기" (§3): it follows the song's lyrics right away, so
+  /// the user can hear whether they fit, and is asked about — on the song's page only.
+  void _askManualPick(NowPlayingSource from, PlaybackSnapshot snap, {bool notify = true}) {
+    final m = _manualPick;
+    if (m == null || !snap.isPlaying || snap.track.title.isEmpty || snap.track == m.lastAsked || snap.track == m.rejected) return;
+    final song = collection.song(m.songID);
+    if (song == null || DateTime.now().difference(m.at) > const Duration(minutes: 10)) {
+      _dropManualPick();
+      return;
+    }
+    if (!_onSongPage(song.id)) return;
+    m.lastAsked = snap.track;
+    final link = _linkOf(_serviceOf(from, snap), snap);
+    _linkPlaying(song, snap, keepLength: true);
+    final b = _askAudio(
+      song,
+      link,
+      yes: () {
+        _manualPick = null;
+        confirmAudio(song.id, link);
+      },
+      no: () {
+        // Not this one either: it stops following the lyrics, and the user looks again.
+        m.banner = null;
+        m.rejected = snap.track;
+        _unlinkPlaying(song);
+        _vote(song, link, 'no');
+        if (nowPlaying?.isPlaying ?? false) unawaited(source?.pause());
+        _offerManualFind(song, m.service);
+        m.offer = banner;
+      },
+    );
+    m.banner = b;
+    if (notify) {
+      showBanner(b);
+    } else {
+      _bannerTimer?.cancel();
+      banner = b;
+    }
   }
 
   // ── Any music app (Android media sessions) ──
@@ -2136,7 +2555,7 @@ class AppModel extends ChangeNotifier {
       notifyListeners();
       return false;
     }
-    final app = MusicAppSource(onIdle: _onMusicAppIdle);
+    final app = MusicAppSource(onIdle: _onMusicAppIdle, catalog: songSearch.appleCatalog);
     try {
       await app.start();
     } catch (_) {
@@ -2313,7 +2732,7 @@ class AppModel extends ChangeNotifier {
         if (song.coverPath != null || song.sourceProvider == 'demo' || !_coverTried.add(song.id)) continue;
         try {
           final url = useSpotify
-              ? (await spotifyLibrary.findTrack(song.title, song.artist))?.imageUrl
+              ? (await spotifyLibrary.findTrack(song.title, song.artist, album: song.album, duration: _lyricsLength(song), isrc: song.isrc))?.imageUrl
               : await webArtwork.find(song.title, song.artist);
           if (url == null) continue;
           final bytes = await SpotifyLibrary.download(url);
@@ -2548,5 +2967,33 @@ class _PendingStart {
   final String songID;
   final double position;
   final DateTime at;
-  const _PendingStart(this.songID, this.position, this.at);
+
+  /// What played when the song was asked for: a report of it is not the answer.
+  final TrackKey? before;
+
+  /// The recording confirmed before for this music app, if any (the server's arrives later).
+  AudioLink? known;
+
+  /// Not found when nothing new plays in time ([AppModel._startPending]).
+  Timer? timer;
+
+  /// The catalog song the app asked Apple Music for: anything else playing is another song.
+  CatalogSong? asked;
+  AudioVerdict? askedVerdict;
+  _PendingStart(this.songID, this.position, this.at, {this.before, this.known});
+}
+
+/// "직접 찾기": the user plays the song in the music app; each new track there is asked about.
+class _ManualPick {
+  final String songID;
+  final DateTime at;
+  final String? service;
+  TrackKey? lastAsked;
+
+  /// Answered "아니에요": not asked about again.
+  TrackKey? rejected;
+
+  /// The question showing, and the "직접 찾기" offered after "아니에요".
+  AppBanner? banner, offer;
+  _ManualPick(this.songID, this.at, this.lastAsked, this.service);
 }

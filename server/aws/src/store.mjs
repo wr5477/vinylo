@@ -10,6 +10,9 @@
 //                          sk = report#<time>#<rand>         pointer to a report (deleted with the user)
 //   pk = ptoken#<hash>     sk = owner                        a purchase token can belong to one user only
 //   pk = reports           sk = <time>#<rand>                AI translation reports
+//   pk = alink#<service>#<country>#<song>  sk = <recording>    a recording users confirmed as the
+//                                                            song's in that music app (counts)
+//   pk = alinkvote#<voter hash>  sk = <alink pk>|<recording>  one answer per phone or account
 import {
   BatchWriteItemCommand, DeleteItemCommand, DynamoDBClient, GetItemCommand, PutItemCommand, QueryCommand,
   TransactWriteItemsCommand, UpdateItemCommand,
@@ -481,4 +484,28 @@ export async function countReport(who, day, limit, now) {
     if (e instanceof ConditionFailed) return false;
     throw e;
   }
+}
+
+// ── Audio links (docs/audio_matching.md §4) ──
+
+/**
+ * One answer to "이 음원이 가사와 같은 곡인가요?" for the recording [sk] of the song partition [pk]:
+ * yes, no, or auto (the app matched it without asking). Counted once per [voter] (a hash); a
+ * changed answer moves the count; a person's yes or no is not replaced by an auto. False when it
+ * was not counted.
+ */
+export async function voteAudioLink(pk, sk, voter, vote, fields, now) {
+  const vk = key(`alinkvote#${voter}`, `${pk}|${sk}`);
+  const was = fromItem((await send(new GetItemCommand({ TableName: table(), Key: vk }))).Item)?.vote;
+  if (was === vote || (vote === 'auto' && was)) return false;
+  await send(new PutItemCommand({ TableName: table(), Item: toItem({ pk: `alinkvote#${voter}`, sk: `${pk}|${sk}`, vote, at: new Date(now).toISOString() }) }));
+  const d = (v) => (vote === v ? 1 : 0) - (was === v ? 1 : 0);
+  const { names, values, expr } = setExpr({ ...fields, updatedAt: new Date(now).toISOString() },
+    ['#yes = if_not_exists(#yes, :zero) + :dy', '#no = if_not_exists(#no, :zero) + :dn', '#auto = if_not_exists(#auto, :zero) + :da']);
+  await send(new UpdateItemCommand({
+    TableName: table(), Key: key(pk, sk), UpdateExpression: expr,
+    ExpressionAttributeNames: { ...names, '#yes': 'yes', '#no': 'no', '#auto': 'auto' },
+    ExpressionAttributeValues: { ...values, ':zero': toAttr(0), ':dy': toAttr(d('yes')), ':dn': toAttr(d('no')), ':da': toAttr(d('auto')) },
+  }));
+  return true;
 }

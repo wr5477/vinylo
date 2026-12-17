@@ -87,10 +87,13 @@ class MediaSessionBridge(private val context: Context, messenger: BinaryMessenge
                     call.argument<String>("query") ?: "",
                     call.argument<String>("title"),
                     call.argument<String>("artist"),
+                    call.argument<String>("album"),
                     call.argument<String>("package"),
                     call.argument<Boolean>("only") == true,
                     result,
                 )
+                "openApp" -> result.success(openApp(call.argument<String>("package")))
+                "openSearch" -> result.success(openSearch(call.argument<String>("package"), call.argument<String>("url")))
                 "artwork" -> result.success(artwork(call.argument<String>("title")))
                 else -> result.notImplemented()
             }
@@ -239,9 +242,11 @@ class MediaSessionBridge(private val context: Context, messenger: BinaryMessenge
 
     /**
      * With [title] the search says it is a song (title + artist), not free text: "Coldplay Viva La
-     * Vida" alone made Apple Music play the album "Viva La Vida" from its first track.
+     * Vida" alone made Apple Music play the album "Viva La Vida" from its first track. With [album]
+     * (and the album in [query]) Apple Music plays that release: "BIGBANG 하루하루" alone played the
+     * acoustic version, "BIGBANG 하루하루 Stand Up - EP" plays the original.
      */
-    private fun searchExtras(query: String, title: String?, artist: String?): Bundle = Bundle().apply {
+    private fun searchExtras(query: String, title: String?, artist: String?, album: String?): Bundle = Bundle().apply {
         putString(SearchManager.QUERY, query)
         if (title.isNullOrBlank()) {
             putString(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*")
@@ -249,11 +254,36 @@ class MediaSessionBridge(private val context: Context, messenger: BinaryMessenge
             putString(MediaStore.EXTRA_MEDIA_FOCUS, MediaStore.Audio.Media.ENTRY_CONTENT_TYPE)
             putString(MediaStore.EXTRA_MEDIA_TITLE, title)
             if (!artist.isNullOrBlank()) putString(MediaStore.EXTRA_MEDIA_ARTIST, artist)
+            if (!album.isNullOrBlank()) putString(MediaStore.EXTRA_MEDIA_ALBUM, album)
         }
     }
 
-    private fun playFromSearch(query: String, title: String?, artist: String?, pkg: String?, only: Boolean, result: MethodChannel.Result) {
-        val extras = searchExtras(query, title, artist)
+    /** "직접 찾기": opens [pkg] (else the app being followed) for the user to find the song there. */
+    /** Opens [url] (the app's search link) in [pkg] only; false when that app does not take it. */
+    private fun openSearch(pkg: String?, url: String?): Boolean {
+        val p = pkg ?: current?.packageName ?: return false
+        if (url == null) return false
+        return try {
+            context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)).setPackage(p).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun openApp(pkg: String?): Boolean {
+        val p = pkg ?: current?.packageName ?: return false
+        val launch = context.packageManager.getLaunchIntentForPackage(p) ?: return false
+        return try {
+            context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun playFromSearch(query: String, title: String?, artist: String?, album: String?, pkg: String?, only: Boolean, result: MethodChannel.Result) {
+        val extras = searchExtras(query, title, artist, album)
         val c = current
         if (c != null && (pkg == null || c.packageName == pkg) &&
             (c.playbackState?.actions ?: 0L) and PlaybackState.ACTION_PLAY_FROM_SEARCH != 0L) {

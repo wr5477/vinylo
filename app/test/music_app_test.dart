@@ -5,11 +5,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lyrics_translator/app/app_model.dart';
 import 'package:lyrics_translator/app/platform_services.dart';
+import 'package:lyrics_translator/core/audio_match.dart';
 import 'package:lyrics_translator/core/catalog_match.dart';
 import 'package:lyrics_translator/core/collection.dart';
 import 'package:lyrics_translator/core/lyrics.dart';
 import 'package:lyrics_translator/core/models.dart';
 import 'package:lyrics_translator/core/playback.dart';
+import 'package:lyrics_translator/core/romanize.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // Any music app, followed through Android's media sessions; the platform channels are simulated.
@@ -108,7 +110,8 @@ void main() {
       ];
       await model.playSong(song);
       expect(calls.where((c) => c.method == 'playFromSearch'), isEmpty);
-      expect(calls.where((c) => c.method == 'catalogSearch').single.arguments['query'], 'Team Morning');
+      // The title alone first (docs/audio_matching.md §2).
+      expect(calls.where((c) => c.method == 'catalogSearch').first.arguments['query'], 'Morning');
       expect(calls.where((c) => c.method == 'playCatalogSong').single.arguments, {'id': 'studio'});
       expect(model.banner, isNull);
     });
@@ -119,7 +122,8 @@ void main() {
       ];
       await model.playSong(song);
       expect(calls.where((c) => c.method == 'playCatalogSong'), isEmpty);
-      expect(model.banner?.message, 'Apple Music에서 찾을 수 없어요.');
+      expect(model.banner?.message, 'Apple Music에서 이 곡을 찾지 못했어요. 한 번만 직접 틀어 주시면 다음부터는 바로 재생해 드릴게요.');
+      expect(model.banner?.actionTitle, '직접 찾기');
       expect(model.isPlayingSong(song), isFalse);
     });
   });
@@ -161,5 +165,161 @@ void main() {
     await model.playSong(song);
     expect(model.isPlayingSong(song), isFalse);
     expect(model.banner?.actionTitle, isNotNull);
+  });
+
+  group('which recording is the song (docs/audio_matching.md §1)', () {
+    const haru = TrackKey(title: 'Haru Haru', artist: 'BIGBANG');
+    TrackKey apple(String title, String artist, double seconds, {String? album}) => TrackKey(title: title, artist: artist, album: album, duration: seconds);
+
+    test('lengths: 3 s is the same, 10 s similar, more is far, shorter or longer alike', () {
+      expect(AudioMatch.length(256, 258), LengthFit.same);
+      expect(AudioMatch.length(266, 256), LengthFit.near);
+      expect(AudioMatch.length(250, 150), LengthFit.far);
+      expect(AudioMatch.length(150, 250), LengthFit.far);
+      expect(AudioMatch.length(null, 150), LengthFit.unknown);
+      // A kept length the lyrics run past (a remix's 2:31 for lyrics to 4:08) is not theirs.
+      expect(AudioMatch.lyricsLengthOf(151, 248.8), isNull);
+      expect(AudioMatch.lyricsLengthOf(256, 248.8), 256);
+    });
+
+    test('Hangul is compared by sound, without AI', () {
+      expect(Romanize.hangul('하루하루'), 'haruharu');
+      expect(Romanize.sameSound('하루하루', 'Haru Haru'), isTrue);
+      expect(Romanize.sameSound('빅뱅', 'BIGBANG'), isTrue);
+      expect(Romanize.sameSound('붉은 노을', 'Red Sunset'), isFalse);
+      expect(Romanize.soundKey('IU'), '', reason: 'too short to tell');
+    });
+
+    test('확실: same artist, title (by sound too), version and length', () {
+      expect(AudioMatch.judge(haru, apple('하루하루', 'BIGBANG', 256.4), lyricsLength: 256), AudioVerdict.match);
+      expect(AudioMatch.judge(haru, apple('Haru Haru', 'BIGBANG', 255), lyricsLength: 256), AudioVerdict.match);
+    });
+
+    test('애매 ①: the title search\'s first, in another language, length not far', () {
+      expect(AudioMatch.judge(const TrackKey(title: 'Red Sunset', artist: 'BIGBANG'), apple('붉은 노을', 'BIGBANG', 205), top: true), AudioVerdict.unsure);
+      expect(AudioMatch.judge(const TrackKey(title: 'Palette', artist: 'IU'), apple('팔레트', '아이유', 217), top: true), AudioVerdict.unsure);
+      expect(AudioMatch.judge(const TrackKey(title: 'Palette', artist: 'IU'), apple('팔레트', '아이유', 217)), AudioVerdict.wrong, reason: 'not the first');
+      expect(AudioMatch.judge(const TrackKey(title: 'Palette', artist: 'IU'), apple('팔레트', '아이유', 100), top: true, lyricsLength: 217), AudioVerdict.wrong);
+    });
+
+    test('애매 ②: a similar title or artist with a similar length; the length unknown, both', () {
+      expect(AudioMatch.judge(haru, apple('하루하루', 'BIGBANG', 256), lyricsLength: 266), AudioVerdict.unsure);
+      expect(AudioMatch.judge(haru, apple('하루하루', 'BIGBANG', 256)), AudioVerdict.unsure);
+      expect(AudioMatch.judge(const TrackKey(title: 'Red Sunset', artist: 'BIGBANG'), apple('Monster', 'BIGBANG', 247), lyricsLength: 249), AudioVerdict.unsure);
+      expect(AudioMatch.judge(const TrackKey(title: 'Red Sunset', artist: 'BIGBANG'), apple('Monster', 'BIGBANG', 247)), AudioVerdict.wrong);
+      expect(AudioMatch.judge(haru, apple('Haru Haru', 'Vandebo & Anir', 235)), AudioVerdict.wrong);
+    });
+
+    test('제외: far lengths, another song\'s live version; the song\'s own acoustic one is asked about', () {
+      expect(AudioMatch.judge(haru, apple('Haru Haru (Trance Remix) [Mixed]', 'BIGBANG', 152), lyricsLength: 256), AudioVerdict.wrong);
+      expect(AudioMatch.judge(const TrackKey(title: 'Red Sunset', artist: 'BIGBANG'), apple('붉은 노을 (Live)', '엠씨 더 맥스', 336), top: true), AudioVerdict.wrong);
+      expect(AudioMatch.judge(haru, apple('하루하루 (Acoustic Version)', 'BIGBANG', 264.6), lyricsLength: 266), AudioVerdict.unsure);
+    });
+
+    test('what plays is the song asked for by artist, album and length, whatever name the app shows', () {
+      final asked = apple('하루하루', 'BIGBANG', 256.36, album: 'Stand Up - EP');
+      expect(AudioMatch.sameRecording(asked, apple('Haru Haru', 'BIGBANG', 256, album: 'Stand Up - EP')), isTrue);
+      expect(AudioMatch.sameRecording(asked, apple('하루하루 (Acoustic Version)', 'BIGBANG', 264.6, album: 'Remember')), isFalse);
+    });
+
+    test('Haru Haru on Apple Music: the original is picked from the title search, the acoustic one not', () {
+      final found = [
+        CatalogSong(id: 'o', title: '하루하루', artist: 'BIGBANG', album: 'Stand Up - EP', duration: 256.36),
+        CatalogSong(id: 'a', title: '하루하루 (Acoustic Version)', artist: 'BIGBANG', album: 'Remember', duration: 264.64),
+        CatalogSong(id: 'v', title: 'Haru Haru', artist: 'Vandebo & Anir', album: 'Haru Haru - Single', duration: 235),
+        CatalogSong(id: 't', title: 'Haru Haru (Trance Remix) [Mixed]', artist: 'BIGBANG', album: 'Cakeshop', duration: 152),
+      ];
+      // Lyrics length unknown (pasted lyrics): asked about.
+      final unknown = CatalogMatch.rank(haru, found, topId: 'o');
+      expect((unknown.first.$1.id, unknown.first.$2), ('o', AudioVerdict.unsure));
+      expect(unknown.map((r) => r.$1.id), isNot(contains('v')));
+      // LRCLIB's 4:16: the original is certain, the remix far.
+      expect(CatalogMatch.rank(haru, found, topId: 'o', lyricsLength: 256).map((r) => (r.$1.id, r.$2)), [('o', AudioVerdict.match), ('a', AudioVerdict.unsure)]);
+    });
+  });
+
+  group('what plays is checked (docs/audio_matching.md §2-3)', () {
+    Map<String, Object?> track(String title, int seconds, {bool playing = true}) =>
+        {...report(title: title, playing: playing), 'durationMs': seconds * 1000, 'mediaId': title};
+
+    String question(String track, String length) => '이 음원이 가사와 같은 곡인가요? ($track · Team · 음원 $length / 가사 2:00)';
+
+    /// Something else plays first, so the song is asked for (not resumed).
+    Future<void> start() async {
+      expect(await model.attachMusicApp(), isTrue);
+      sessions.add(track('Evening', 200));
+      await settle();
+      calls.clear();
+      await model.playSong(song);
+    }
+
+    test('the same recording plays on without a question and is kept', () async {
+      await start();
+      sessions.add(track('Morning', 121));
+      await settle();
+      expect(model.banner, isNull);
+      expect(model.nowPlayingSong?.id, song.id);
+      expect(model.audioLink(song.id, 'youtube_music')?.title, 'Morning');
+    });
+
+    test('an acoustic version plays and is asked about; "네, 맞아요" keeps it for next time', () async {
+      await start();
+      sessions.add(track('Morning (Acoustic Version)', 122));
+      await settle();
+      expect(model.banner?.message, question('Morning (Acoustic Version)', '2:02'));
+      expect((model.banner?.actionTitle, model.banner?.secondTitle), ('네, 맞아요', '아니요'));
+      expect(model.nowPlayingSong?.id, song.id, reason: 'the lyrics follow it meanwhile');
+      model.banner!.onAction!();
+      expect(model.audioLink(song.id, 'youtube_music')?.title, 'Morning (Acoustic Version)');
+      sessions.add(track('Evening', 200));
+      await settle();
+      calls.clear();
+      await model.playSong(song);
+      expect(calls.where((c) => c.method == 'playFromSearch').single.arguments['title'], 'Morning (Acoustic Version)');
+      sessions.add(track('Morning (Acoustic Version)', 122));
+      await settle();
+      expect(model.banner, isNull);
+    });
+
+    test('another song is not called wrong: it is asked about; "아니요" leads to 직접 찾기, asked on the song\'s page', () async {
+      await start();
+      sessions.add(track('Monster', 150));
+      await settle();
+      expect(model.banner?.message, question('Monster', '2:30'));
+      expect(calls.any((c) => c.method == 'pause'), isFalse);
+      model.banner!.onSecond!();
+      await settle();
+      expect(calls.any((c) => c.method == 'pause'), isTrue);
+      expect((model.banner?.message, model.banner?.actionTitle), ('한 번만 직접 골라 주시면 다음부터는 이 음원으로 바로 재생해 드릴게요.', '직접 찾기'));
+      expect(model.nowPlayingSong?.id, isNot(song.id));
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (_) async => null);
+      model.banner!.onAction!();
+      await settle();
+      // The app's search, else the app.
+      expect(calls.where((c) => c.method == 'openSearch').single.arguments,
+          {'package': 'com.google.android.apps.youtube.music', 'url': 'https://music.youtube.com/search?q=Morning'});
+      expect(model.banner?.message, '곡 이름을 복사해 두었어요. 음악 앱을 열어 틀고 이 화면으로 돌아와 주세요.');
+      // Away from the song's lyrics nothing is asked…
+      sessions.add(track('Monster', 150, playing: false));
+      sessions.add(track('Morning (Live)', 125));
+      await settle();
+      expect(model.banner?.message, isNot(startsWith('이 음원이')));
+      // …on its page it is, the same question, and the track follows the lyrics meanwhile.
+      model.libraryPath = [PlayerRoute(song.id)];
+      model.notifyListeners();
+      expect(model.banner?.message, question('Morning (Live)', '2:05'));
+      expect(model.nowPlayingSong?.id, song.id);
+      // "아니요" again: 직접 찾기 again, and that track is not asked about again.
+      model.banner!.onSecond!();
+      expect(model.banner?.actionTitle, '직접 찾기');
+      expect(model.nowPlayingSong?.id, isNot(song.id));
+      sessions.add(track('Morning', 120));
+      await settle();
+      expect(model.banner?.message, question('Morning', '2:00'));
+      model.banner!.onAction!();
+      expect(model.audioLink(song.id, 'youtube_music')?.title, 'Morning');
+      expect(model.nowPlayingSong?.id, song.id);
+      messenger.setMockMethodCallHandler(SystemChannels.platform, null);
+    });
   });
 }

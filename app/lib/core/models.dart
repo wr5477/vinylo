@@ -75,6 +75,18 @@ class Song {
   /// Track duration in seconds.
   double? duration;
 
+  /// The ISRC of the recording added (Apple Music catalog), so playback picks that recording and
+  /// not an acoustic or live one of the same name.
+  String? isrc;
+
+  /// The length of the recording the lyrics were made for (the LRCLIB upload). [duration] follows
+  /// the music app's release; this one stays, to judge what the music app plays
+  /// (docs/audio_matching.md §1-3).
+  double? lyricsDuration;
+
+  /// [lyricsDuration], else [duration] (songs added before it was kept).
+  double? get lyricsLength => lyricsDuration ?? duration;
+
   /// File name inside the app's covers directory. Covers are never uploaded (RQ-6).
   String? coverPath;
 
@@ -108,6 +120,8 @@ class Song {
     required this.artist,
     this.album,
     this.duration,
+    this.isrc,
+    this.lyricsDuration,
     this.coverPath,
     this.galleryCover,
     this.pinterestCover,
@@ -140,6 +154,8 @@ class Song {
     };
     _put(m, 'album', album);
     _put(m, 'duration', duration);
+    _put(m, 'isrc', isrc);
+    _put(m, 'lyricsDuration', lyricsDuration);
     _put(m, 'coverPath', coverPath);
     _put(m, 'galleryCover', galleryCover);
     _put(m, 'pinterestCover', pinterestCover);
@@ -157,6 +173,8 @@ class Song {
         artist: j['artist'] as String,
         album: j['album'] as String?,
         duration: _toDouble(j['duration']),
+        isrc: j['isrc'] as String?,
+        lyricsDuration: _toDouble(j['lyricsDuration']),
         coverPath: j['coverPath'] as String?,
         galleryCover: j['galleryCover'] as String?,
         pinterestCover: j['pinterestCover'] as String?,

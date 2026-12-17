@@ -15,6 +15,7 @@ import {
   songInput, subscriptionStatus, TokenCache, tokenHash, tokenProvider, unlimitedActive, verifyIdToken, verifySession,
 } from './core.mjs';
 import * as db from './store.mjs';
+import { AUDIO_VOTES_PER_DAY, linkKey, linkPartition, listInput, ranked, voteInput } from './audio_links.mjs';
 
 const env = process.env;
 const ssm = new SSMClient({});
@@ -271,6 +272,17 @@ async function redeem(event, now) {
   return reply(200, { coins: r.coins, coinBalance: p?.coinBalance ?? null });
 }
 
+/** "이 곡 맞아요?" answered (docs/audio_matching.md §3). */
+async function voteAudio(event, now) {
+  const v = voteInput(jsonBody(event));
+  const who = await reporter(event, now);
+  if (!(await db.countReport(`alink#${who}`, today(now), AUDIO_VOTES_PER_DAY, now))) throw new HttpError(429, 'too many answers today');
+  const voter = createHash('sha256').update(who).digest('hex').slice(0, 24);
+  const counted = await db.voteAudioLink(linkPartition(v), linkKey(v.link), voter, v.vote,
+    { link: JSON.stringify(v.link), songTitle: v.songTitle, songArtist: v.songArtist }, now);
+  return reply(200, { counted });
+}
+
 async function report(event, now) {
   const input = reportInput(jsonBody(event));
   const who = await reporter(event, now);
@@ -325,6 +337,10 @@ async function route(event, now) {
   // Reports and feedback come from anyone, signed in or not; so do coupons.
   if (path === '/v1/reports' && method === 'POST') return report(event, now);
   if (path === '/v1/coupons/redeem' && method === 'POST') return redeem(event, now);
+  // Which recording is a song's in a music app: read by anyone, answered by anyone (counted once
+  // per phone or account).
+  if (path === '/v1/audio-links' && method === 'GET') return reply(200, { links: ranked(await db.allItems(linkPartition(listInput(event.queryStringParameters)))) });
+  if (path === '/v1/audio-links' && method === 'POST') return voteAudio(event, now);
 
   const who = await caller(event.headers, { now });
   const uid = who.userId;

@@ -15,6 +15,7 @@ privacy policy draft (Notion, week of 11/19):
 | purchases | productId, purchaseToken, orderId, platform, status, purchasedAt, acknowledged |
 | entitlements | unlimitedUpload, unlimitedExpiresAt (subscriptions) on the user |
 | AI translation reports | title, artist, line number, reason, comment, engine, model, prompt version, language |
+| audio links | per music app + country + lyrics (LRCLIB id or title|artist): the recording's title, artist, album, length, track id, ISRC; counts of yes / no / auto; each answer: a hash of the account or phone, vote, at |
 
 **Never kept:** lyrics, translations, quiz questions (they contain lyrics), covers the user
 picked, the Gemini API key, card details. The server refuses bodies with `lyrics`, `lines`,
@@ -45,6 +46,8 @@ the other calls take the session token (or a fresh Google/Apple token).
 | `POST /v1/purchases` | `{platform: "android", productId, purchaseToken}`: checked with Google Play, acknowledged, granted once; 202 while pending, 409 if the token belongs to another account |
 | `POST /v1/coupons/redeem` | `{code}`, signed in or not (`x-vinylo-device`): 404 unknown, 410 expired or used up, 409 used by you, 422 wallet already full (not used up), 429 after 10 tries a day; signed out, `have` = the LP on the phone |
 | `POST /v1/reports` | `kind: interest` records a fake door tap `{item: coins_3/premium/ad, source, notify, comment}`. AI translation report: `{reason: wrong/awkward/offensive/reading/other, title, artist, lineIndex, comment, engine, model, promptVersion, targetLanguage, appVersion}` |
+| `GET /v1/audio-links?service&storefront&song` | No token. The recordings people confirmed for a song in one music app and country, most confirmed first: `{links: [{link, yes, no, auto}]}` (docs/audio_matching.md) |
+| `POST /v1/audio-links` | Token optional (`x-vinylo-device` without one). `{service, storefront, song, title, artist, link, vote: yes/no/auto}`; one answer per account or phone, 100 a day |
 | `GET /apple-music/token` | Apple Music developer token for the Android app |
 | `GET /health` | Liveness check |
 

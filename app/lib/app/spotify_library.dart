@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
+import '../core/catalog_match.dart';
 import '../core/models.dart';
 import 'i18n.dart';
 import 'platform_services.dart';
@@ -200,12 +201,22 @@ class SpotifyLibrary {
   }
 
   /// Best match for a song in the collection, used to fetch its album cover.
-  Future<SpotifyTrack?> findTrack(String title, String artist) async {
-    final j = await _get('search', {'q': 'track:$title artist:$artist', 'type': 'track', 'limit': '1'});
-    final items = ((j['tracks'] as Map?)?['items'] as List?) ?? const [];
-    if (items.isEmpty) return null;
-    final m = items.first as Map;
-    return SpotifyTrack.fromJson(m)?.withImage(pickImage((m['album'] as Map?)?['images'], target: 640));
+  /// The Spotify track of a collection song: among the first answers, the one [CatalogMatch.pick]
+  /// takes (the original, not the acoustic or live version listed first); null when none is the
+  /// song (docs/audio_matching.md §1). [duration] is the lyrics' length.
+  Future<SpotifyTrack?> findTrack(String title, String artist, {String? album, double? duration, String? isrc}) async {
+    final j = await _get('search', {'q': 'track:$title artist:$artist', 'type': 'track', 'limit': '10'});
+    final items = [...(((j['tracks'] as Map?)?['items'] as List?) ?? const []).whereType<Map>()];
+    final tracks = [for (final m in items) (m, SpotifyTrack.fromJson(m))];
+    final found = [
+      for (final (m, t) in tracks)
+        if (t != null)
+          CatalogSong(id: t.id, title: t.title, artist: t.artist, album: t.album, duration: t.duration, isrc: (m['external_ids'] as Map?)?['isrc'] as String?),
+    ];
+    final pick = CatalogMatch.pick(TrackKey(title: title, artist: artist, album: album, duration: duration), found, isrc: isrc);
+    if (pick == null) return null;
+    final (m, t) = tracks.firstWhere((x) => x.$2?.id == pick.id);
+    return t?.withImage(pickImage((m['album'] as Map?)?['images'], target: 640));
   }
 
   /// Downloads a cover image to a temporary file (for the add screen's cover preview).

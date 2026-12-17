@@ -9,6 +9,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/audio_links.dart';
+import '../core/audio_match.dart';
 import '../core/catalog_match.dart';
 import '../core/llm.dart';
 import '../core/lyrics.dart' show TrackNormalizer;
@@ -718,7 +720,14 @@ class MusicAppSource implements NowPlayingSource {
   bool _canSeek = true;
   bool _canSkip = true;
 
-  MusicAppSource({this.onIdle});
+  /// Apple Music's catalog search: on Android the app picks the song and asks Apple Music for its
+  /// exact names and album, since Apple Music's own search plays another recording (the acoustic
+  /// 하루하루).
+  final Future<List<CatalogSong>> Function(String query)? catalog;
+
+  MusicAppSource({this.onIdle, this.catalog});
+
+  static const appleMusicPackage = 'com.apple.android.music';
 
   /// Starts following the sessions. Throws a [PlatformException] without notification access.
   Future<void> start() async {
@@ -781,20 +790,62 @@ class MusicAppSource implements NowPlayingSource {
     } catch (_) {}
   }
 
-  /// Asks a music app to find and play [query]: the followed app first, then [package], then any.
-  /// Returns a message when no app can.
   /// Asks a music app to play [query]. With [only], just [package] (the app the user chose); when
   /// it cannot play from a search it is opened and [opened] is called, for the user to search there.
-  /// On iOS ([MusicApp.picksCatalogSong]) with [want], the catalog song that is [want] plays (not
-  /// a live recording of it, not another song); none → "Apple Music에서 찾을 수 없어요." (#86, #105).
-  Future<String?> playFromSearch(String query, {TrackKey? want, String? package, bool only = false, void Function()? opened}) async {
-    if (want != null && MusicApp.picksCatalogSong) return _playCatalogSong(query, want);
+  ///
+  /// With [want] the app picks the recording itself where it can (docs/audio_matching.md §2):
+  /// - [known], a recording confirmed before for this music app, plays first;
+  /// - Apple Music (iOS, and Android when it is the app): the catalog is searched by the title
+  ///   alone (then with the artist), [CatalogMatch] picks; iOS plays it by id, Android asks Apple
+  ///   Music for its exact names and album (Apple Music's own search played the acoustic 하루하루);
+  ///   none fits → [notFound];
+  /// - any other app gets the search and picks itself; the app checks what plays afterwards.
+  /// [isrc] is the recording picked in the song search, [lyricsLength] the lyrics' length.
+  Future<String?> playFromSearch(String query,
+      {TrackKey? want,
+      String? isrc,
+      double? lyricsLength,
+      AudioLink? known,
+      Future<AudioLink?>? knownSoon,
+      String? package,
+      bool only = false,
+      void Function()? opened,
+      void Function()? notFound,
+      void Function(CatalogSong, AudioVerdict)? picked}) async {
+    if (want != null && MusicApp.picksCatalogSong) return _playCatalogSong(query, want, isrc, lyricsLength, known, knownSoon, notFound, picked);
+    final isApple = (package ?? last?.appPackage) == appleMusicPackage;
+    String? title = want?.title, artist = want?.artist, album;
+    var q = query;
+    // The search runs while the server is asked (§2-1): a confirmed recording wins.
+    final searching = known == null && want != null && isApple && catalog != null ? _appleMusicSong(query, want, isrc, lyricsLength) : null;
+    known ??= await knownSoon;
+    if (known != null) {
+      title = known.title;
+      artist = known.artist;
+      album = isApple ? known.album : null;
+    } else if (searching != null) {
+      final (found, empty) = await searching;
+      if (found == null && !empty) {
+        notFound?.call();
+        return null;
+      }
+      if (found != null) {
+        final song = found.$1;
+        picked?.call(song, found.$2);
+        // Apple Music is asked by the names it shows in the storefront, with the album.
+        title = song.localTitle ?? song.title;
+        artist = song.localArtist ?? song.artist;
+        album = song.localAlbum ?? song.album;
+      }
+    }
+    if (known != null || album != null) q = '${TrackNormalizer.primaryArtist(artist ?? '')} $title ${album ?? ''}'.trim();
     try {
       final how = await MusicApp.call('playFromSearch', {
-        'query': query,
+        'query': q,
         // A song search (title + artist), so the app does not play an album of the same name.
-        'title': want?.title,
-        'artist': want == null ? null : TrackNormalizer.primaryArtist(want.artist),
+        'title': title,
+        'artist': artist == null ? null : TrackNormalizer.primaryArtist(artist),
+        'album': album,
         'package': package,
         'only': only,
       });
@@ -806,17 +857,84 @@ class MusicAppSource implements NowPlayingSource {
     }
   }
 
-  Future<String?> _playCatalogSong(String query, TrackKey want) async {
+  /// Searches the catalog by [want]'s title alone, then with [query] (artist and title) when no
+  /// song of the title fits; ranked by [CatalogMatch.rank].
+  static Future<(List<(CatalogSong, AudioVerdict)>, bool empty)> rankCatalog(
+      Future<List<CatalogSong>> Function(String) search, String query, TrackKey want, String? isrc, double? lyricsLength) async {
+    var empty = true;
+    final title = want.title.trim();
+    // One search for most songs: the title alone; "artist title" only when nothing fits.
+    for (final q in {title, query.trim()}) {
+      if (q.isEmpty) continue;
+      final found = await search(q);
+      if (found.isNotEmpty) empty = false;
+      final ranked = CatalogMatch.rank(want, found, isrc: isrc, lyricsLength: lyricsLength, topId: q == title ? found.firstOrNull?.id : null);
+      if (ranked.isNotEmpty) return (ranked, false);
+    }
+    return (const <(CatalogSong, AudioVerdict)>[], empty);
+  }
+
+  /// Android with Apple Music: the catalog song to ask for, or null; [empty] when the catalog gave
+  /// nothing at all (no token, offline), so the search goes to Apple Music as before.
+  Future<((CatalogSong, AudioVerdict)?, bool empty)> _appleMusicSong(String query, TrackKey want, String? isrc, double? lyricsLength) async {
     try {
-      final found = await MusicApp.call('catalogSearch', {'query': query});
-      final songs = [for (final m in found is List ? found : const []) ?CatalogSong.fromMap(m)];
-      final song = CatalogMatch.pick(want, songs);
-      if (song == null) return tr('Apple Music에서 찾을 수 없어요.');
-      await MusicApp.call('playCatalogSong', {'id': song.id});
+      final (ranked, empty) = await rankCatalog(catalog!, query, want, isrc, lyricsLength);
+      return (ranked.firstOrNull, empty);
+    } catch (_) {
+      return (null, true);
+    }
+  }
+
+  Future<String?> _playCatalogSong(String query, TrackKey want, String? isrc, double? lyricsLength, AudioLink? known, Future<AudioLink?>? knownSoon,
+      void Function()? notFound, void Function(CatalogSong, AudioVerdict)? picked) async {
+    try {
+      Future<List<CatalogSong>> search(String q) async {
+        final found = await MusicApp.call('catalogSearch', {'query': q});
+        return [for (final m in found is List ? found : const []) ?CatalogSong.fromMap(m)];
+      }
+
+      final searching = known == null ? rankCatalog(search, query, want, isrc, lyricsLength) : null;
+      known ??= await knownSoon;
+      if (known?.trackId case final id?) {
+        try {
+          await MusicApp.call('playCatalogSong', {'id': id});
+          searching?.ignore();
+          return null;
+        } on PlatformException catch (e) {
+          if (e.code != 'not_found') rethrow;
+        }
+      }
+      final (ranked, _) = await (searching ?? rankCatalog(search, query, want, isrc, lyricsLength));
+      if (ranked.isEmpty) {
+        if (notFound == null) return tr('Apple Music에서 찾을 수 없어요.');
+        notFound();
+        return null;
+      }
+      picked?.call(ranked.first.$1, ranked.first.$2);
+      await MusicApp.call('playCatalogSong', {'id': ranked.first.$1.id});
       return null;
     } on PlatformException catch (e) {
       if (e.code == 'not_found') return tr('Apple Music에서 찾을 수 없어요.');
       return tr('이 곡을 틀어 줄 음악 앱을 찾지 못했어요. 음악 앱에서 직접 재생해 주세요.');
+    }
+  }
+
+  /// Opens [package] on [search] (its search link), else just opens it ([openApp]).
+  static Future<bool> openSearch(String? package, Uri? search) async {
+    if (search != null) {
+      try {
+        if (await MusicApp.call('openSearch', {'package': package, 'url': '$search'}) == true) return true;
+      } catch (_) {}
+    }
+    return openApp(package);
+  }
+
+  /// Opens a music app (Android: [package]; iOS: Apple Music) for the user to find a song there.
+  static Future<bool> openApp(String? package) async {
+    try {
+      return await MusicApp.call('openApp', {'package': package}) == true;
+    } catch (_) {
+      return false;
     }
   }
 

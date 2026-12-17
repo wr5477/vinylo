@@ -80,7 +80,8 @@ class _PlaybackControlsState extends State<PlaybackControls> with SingleTickerPr
   }
 
   static double durationOf(AppModel model, Song song, List<LyricLine> lines) {
-    final d = song.duration ?? (model.isNowPlaying(song) ? model.nowPlaying?.track.duration : null);
+    // The recording playing for the song first: the bar is its length, whatever was kept before.
+    final d = (model.isNowPlaying(song) ? model.nowPlaying?.track.duration : null) ?? song.duration;
     if (d != null && d > 0) return d;
     final last = lines.lastWhere((l) => l.start != null, orElse: () => LyricLine(songID: song.id, index: 0, start: 0, text: ''));
     return (last.start ?? 0) + 5;

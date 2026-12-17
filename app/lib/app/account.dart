@@ -219,6 +219,27 @@ class AccountApi {
   Future<void> sendReport(Map<String, Object?> body, {String? token, required String device}) =>
       _sendOpen('/v1/reports', body, token: token, device: device);
 
+  /// Recordings confirmed for a song in a music app (docs/audio_matching.md §4), the most
+  /// confirmed first: `{link, yes, no}` each. Open to everyone; nothing but names, lengths and ids.
+  Future<List<Map<String, dynamic>>> audioLinks({required String service, required String storefront, required String song}) async {
+    final uri = Uri.parse('$base/v1/audio-links').replace(queryParameters: {'service': service, 'storefront': storefront, 'song': song});
+    final http.Response r;
+    try {
+      r = await _client.get(uri).timeout(const Duration(seconds: 3));
+    } catch (_) {
+      throw const AccountApiException('network');
+    }
+    if (r.statusCode != 200) throw AccountApiException('server', r.statusCode);
+    final links = (jsonDecode(r.body) as Map)['links'];
+    return [for (final l in links is List ? links : const []) if (l is Map) Map<String, dynamic>.from(l)];
+  }
+
+  /// One answer to "이 곡 맞아요?": [yes] or not, for [link] of [song] (an AudioLink key).
+  Future<void> voteAudioLink({required String service, required String storefront, required String song, required String title, required String artist,
+          required Map<String, Object?> link, required String vote, String? token, required String device}) =>
+      _sendOpen('/v1/audio-links', {'service': service, 'storefront': storefront, 'song': song, 'title': title, 'artist': artist, 'link': link, 'vote': vote},
+          token: token, device: device);
+
   /// A POST that works signed in or not: the install id stands for the phone without an account.
   Future<Map<String, dynamic>?> _sendOpen(String path, Map<String, Object?> body, {String? token, required String device}) async {
     final req = http.Request('POST', Uri.parse('$base$path'))

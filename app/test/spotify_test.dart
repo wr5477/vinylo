@@ -117,13 +117,28 @@ void main() {
     await expectLater(denied.tracks(SpotifyList.liked), throwsA(isA<SpotifyLibraryException>().having((e) => e.status, 'status', 403)));
   });
 
-  test('cover search for collection songs asks for one result', () async {
+  test('cover search for collection songs asks for the first results', () async {
     final lib = library({
       '/v1/search': {'tracks': {'items': [_track('Yellow')]}},
     });
-    final hit = await lib.findTrack('Yellow', 'Coldplay');
+    final hit = await lib.findTrack('Yellow', 'Artist A');
     expect(hit?.imageUrl, 'https://i.scdn.co/640');
-    expect(calls.single.queryParameters['limit'], '1');
+    expect(calls.single.queryParameters['limit'], '10');
     expect(calls.single.queryParameters['type'], 'track');
+  });
+
+  test('a collection song links to the original, not the acoustic version Spotify lists first', () async {
+    Map<String, dynamic> t(String id, String name, {String? isrc}) => {
+          ..._track(name),
+          'id': id,
+          'artists': [{'name': 'BIGBANG'}],
+          if (isrc != null) 'external_ids': {'isrc': isrc},
+        };
+    final lib = library({
+      '/v1/search': {'tracks': {'items': [t('ac', '하루하루 (Acoustic Ver.)', isrc: 'AC'), t('orig', '하루하루', isrc: 'KRA340800027')]}},
+    });
+    expect((await lib.findTrack('하루하루', 'BIGBANG'))?.id, 'orig');
+    expect((await lib.findTrack('하루하루 (Acoustic Ver.)', 'BIGBANG'))?.id, 'ac');
+    expect((await lib.findTrack('하루하루', 'BIGBANG', isrc: 'AC'))?.id, 'ac');
   });
 }

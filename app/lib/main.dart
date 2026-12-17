@@ -188,6 +188,8 @@ class _MainTabViewState extends State<MainTabView> with SingleTickerProviderStat
                   message: b.message,
                   actionTitle: b.actionTitle,
                   action: b.actionTitle == null ? null : (b.onAction ?? model.openSettings),
+                  secondTitle: b.secondTitle,
+                  second: b.onSecond,
                   dismiss: () => model.showBanner(null),
                 ),
               ),

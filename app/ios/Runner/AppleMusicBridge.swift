@@ -133,6 +133,10 @@ final class AppleMusicBridge: NSObject, FlutterStreamHandler {
       guard requireAccess(result) else { return }
       let id = (call.arguments as? [String: Any])?["id"] as? String ?? ""
       Task { @MainActor in await self.playCatalogSong(id, result) }
+    case "openApp":
+      // "직접 찾기": the Music app, for the user to find the song there (docs/audio_matching.md §3).
+      guard let url = URL(string: "music://") else { return result(false) }
+      UIApplication.shared.open(url) { ok in result(ok) }
     default:
       result(FlutterMethodNotImplemented)
     }
@@ -177,7 +181,7 @@ final class AppleMusicBridge: NSObject, FlutterStreamHandler {
   }
 
   /// The first catalog songs for [query] (in the user's storefront), for the app to pick the one
-  /// that is the song (#86, #105): id, title, artist, album, durationMs.
+  /// that is the song (#86, #105): id, title, artist, album, durationMs, isrc.
   @MainActor
   private func catalogSearch(_ query: String, _ result: FlutterResult) async {
     guard !query.isEmpty else {
@@ -190,7 +194,7 @@ final class AppleMusicBridge: NSObject, FlutterStreamHandler {
       let songs = try await request.response().songs
       result(songs.map { s in
         Self.entry([("id", s.id.rawValue), ("title", s.title), ("artist", s.artistName), ("album", s.albumTitle),
-                    ("durationMs", s.duration.map { Self.millis($0) })])
+                    ("durationMs", s.duration.map { Self.millis($0) }), ("isrc", s.isrc)])
       })
     } catch {
       result(FlutterError(code: "player_error", message: "\(error)", details: nil))

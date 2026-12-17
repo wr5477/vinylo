@@ -1,4 +1,4 @@
-# swe_2026-2: Vinylo (formerly DAY-OFF / LyricsTranslator)
+# Vinylo (formerly DAY-OFF / LyricsTranslator)
 
 Learn a language with the songs you already listen to. You log in with Spotify and add songs; Vinylo translates the lyrics line by line with an LLM. Songs play through the Spotify app while the current line follows the music. Tap a line to jump there, open an explanation of slang and idioms, save lines, and take lyric quizzes.
 

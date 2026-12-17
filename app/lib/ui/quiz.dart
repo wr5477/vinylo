@@ -9,6 +9,7 @@ import '../core/models.dart';
 import '../core/quiz.dart';
 import 'components.dart';
 import 'covers.dart';
+import 'word_card.dart';
 
 /// Quiz tab (Notion b/d): fill-in-the-blank questions from the user's own songs, in three levels.
 /// Clearing every level conquers the song.
@@ -313,12 +314,18 @@ class _QuizSessionViewState extends State<QuizSessionView> {
                   ),
                 ),
               const SizedBox(height: 20),
-              Text.rich(
-                TextSpan(
-                  style: TextStyle(fontSize: 22, height: 1.6, color: t.textPrimary),
-                  children: [
-                    TextSpan(text: q.before),
-                    WidgetSpan(
+              // Words open a small dictionary card, as on the lyrics page (QA #124).
+              TappableLine(
+                key: ValueKey(index),
+                text: q.before,
+                after: q.after,
+                style: TextStyle(fontSize: 22, height: 1.6, color: t.textPrimary),
+                target: context.model.targetFor(widget.songID).code,
+                translation: q.translation,
+                songID: widget.songID,
+                index: q.lineIndex,
+                compact: true,
+                gap: WidgetSpan(
                       alignment: PlaceholderAlignment.middle,
                       child: Container(
                         constraints: BoxConstraints(minWidth: 18.0 * q.answer.length.clamp(3, 10)),
@@ -336,9 +343,6 @@ class _QuizSessionViewState extends State<QuizSessionView> {
                         ),
                       ),
                     ),
-                    TextSpan(text: q.after),
-                  ],
-                ),
               ),
               const SizedBox(height: 28),
               if (q.typed)

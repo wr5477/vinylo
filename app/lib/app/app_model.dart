@@ -1548,6 +1548,25 @@ class AppModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The music app played another recording (an acoustic or live one, another song) or none:
+  /// the song's names, album, length, ISRC when known, and which music app.
+  Future<void> reportAudio(String songID, {required AudioReportReason reason, String? comment}) async {
+    final song = collection.song(songID);
+    if (song == null) return;
+    await _report({
+      'kind': 'audio',
+      'reason': reason.id,
+      'title': song.title,
+      'artist': song.artist,
+      'album': song.album,
+      'duration': song.duration,
+      'service': settings.musicService,
+      'comment': comment,
+    });
+    _reported.add('$songID#audio');
+    notifyListeners();
+  }
+
   /// My page → 피드백 보내기. [email] only when the user wants an answer.
   Future<void> sendFeedback({required FeedbackKind kind, required String message, String? email}) => _report({
         'kind': 'feedback',

@@ -17,24 +17,24 @@ class Dictionaries {
   static final _hangul = RegExp(r'[가-힣]');
   static final _latin = RegExp(r'[A-Za-z]');
 
-  /// Whether a lyric word gets a card when lines are translated into `target`:
-  /// Korean words for English learners, English words for Korean learners.
+  /// Whether a lyric word gets a card when lines are translated into `target` (English or
+  /// Korean): Korean words open the Korean-English card, English words the English-Korean one.
+  /// Both, whichever way the song is translated: a K-pop line mixes the two, and a learner of
+  /// either language wants both words.
   static bool covers(String word, String target) =>
-      (target == 'en' && _hangul.hasMatch(word)) || (target == 'ko' && _latin.hasMatch(word) && !_hangul.hasMatch(word));
+      (target == 'en' || target == 'ko') && (_hangul.hasMatch(word) || _latin.hasMatch(word));
 
   /// Makes the card for a word once its dictionary is read. The card is made again with more
   /// context (the line's translation, then its explanation) as that arrives; null when no
   /// dictionary covers the word or none has a reading of it.
   Future<DictCard? Function(String? context)> cardMaker(String word, String target) async {
-    if (target == 'en' && _hangul.hasMatch(word)) {
+    if (!covers(word, target)) return (_) => null;
+    if (_hangul.hasMatch(word)) {
       final d = await ko();
       return (c) => d.card(word, translation: c);
     }
-    if (target == 'ko' && _latin.hasMatch(word)) {
-      final d = await en();
-      return (c) => d.card(word, translation: c);
-    }
-    return (_) => null;
+    final d = await en();
+    return (c) => d.card(word, translation: c);
   }
 
   /// A word's level, Lv.1 (easy) to Lv.30 (hard): Korean words by their dictionary form

@@ -94,6 +94,17 @@ enum LyricsReportReason {
   const LyricsReportReason(this.id);
 }
 
+/// Why a user reports the recording the music app played (server: AUDIO_REASONS).
+enum AudioReportReason {
+  otherVersion('other_version'),
+  wrongSong('wrong_song'),
+  notFound('not_found'),
+  other('other');
+
+  final String id;
+  const AudioReportReason(this.id);
+}
+
 /// What feedback is about (server: FEEDBACK_KINDS).
 enum FeedbackKind { bug, idea, other }
 

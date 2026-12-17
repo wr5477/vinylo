@@ -258,7 +258,7 @@ test('AI translation reports keep song, line number and engine, never lyric text
   assert.equal(stored[0].reason.S, 'offensive');
 });
 
-test('reports and feedback: anyone may send; three kinds; up to 3 lines of text; a daily limit; Discord is told', async () => {
+test('reports and feedback: anyone may send; four kinds; up to 3 lines of text; a daily limit; Discord is told', async () => {
   const { params } = await import('./stubs/ssm.mjs');
   params.set('/vinylo/discord', 'https://discord.test/hook');
   process.env.DISCORD_WEBHOOK_PARAM = '/vinylo/discord';
@@ -283,14 +283,18 @@ test('reports and feedback: anyone may send; three kinds; up to 3 lines of text;
     assert.equal((await anon({ ...translation, lines })).status, 400, 'at most 3 lines');
     assert.equal((await anon({ ...translation, lyrics: 'whole song' })).status, 400);
     assert.equal((await anon({ kind: 'lyrics', reason: 'wrong_song', title: '한강', artist: '더콰이엇', lrclibId: 7, duration: 398 })).status, 200);
+    assert.equal((await anon({ kind: 'audio', reason: 'other_version', title: '하루하루', artist: 'BIGBANG', album: 'Stand Up', duration: 255, service: 'apple_music' })).status, 200);
+    assert.equal((await anon({ kind: 'audio', reason: 'too_loud', title: '하루하루', artist: 'BIGBANG' })).status, 400);
     assert.equal((await anon({ kind: 'feedback', category: 'idea', message: '좋아요', email: 'a@b.co' })).status, 200);
     assert.equal((await anon({ kind: 'feedback', category: 'idea', message: 'x', email: 'nope' })).status, 400);
     const stored = [...table.values()].filter((i) => i.pk.S === 'reports' && i.userId.S.startsWith('anon#'));
-    assert.equal(stored.length, 3);
+    assert.equal(stored.length, 4);
+    assert.equal(stored.find((i) => i.kind.S === 'audio').service.S, 'apple_music');
     assert.ok(stored.every((i) => Number(i.expiresAt.N) > T0 / 1000 + 360 * 86400), 'kept a year');
     assert.equal(JSON.parse(stored.find((i) => i.kind.S === 'translation').lines.S)[0].translation, '별을 봐');
-    assert.equal(sent.length, 3);
+    assert.equal(sent.length, 4);
     assert.match(JSON.stringify(sent[0]), /Look at the stars/);
+    assert.match(JSON.stringify(sent.find((m) => JSON.stringify(m).includes('🎧'))), /apple_music/);
     // 30 a day per phone.
     let last;
     for (let i = 0; i < 30; i++) last = await anon({ kind: 'feedback', category: 'bug', message: `m${i}` }, 'phone-2');

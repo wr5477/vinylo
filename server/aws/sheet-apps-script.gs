@@ -5,6 +5,7 @@
 //   피드백 (마이페이지)   feedback sent from My page
 //   피드백 (가짜 문)      every tap on something not on sale yet, with its feedback if any
 //   가사 신고             lyrics import reports
+//   음원 신고             the music app played another version or song
 //   AI 번역 신고          AI translation reports
 //
 // Setup: paste into the Sheet's Extensions → Apps Script and keep your SECRET line. To start
@@ -58,6 +59,14 @@ const TABS = {
     ['길이(초)', (b) => (b.duration == null ? '' : Math.round(b.duration))], ['의견', (b) => b.comment || ''],
     ['로그인', who], ['기기', (b) => b.platform || ''], ['앱 버전', (b) => b.appVersion || ''], ['ID', (b) => b.id],
   ]],
+  audio: ['음원 신고', [
+    ['시각 (한국)', time], ['이유', (b) => ({ other_version: '다른 버전 (어쿠스틱·라이브 등)', wrong_song: '다른 곡', not_found: '음원 없음', other: '기타' })[b.reason] || b.reason],
+    ['곡', (b) => b.title], ['아티스트', (b) => b.artist], ['앨범', (b) => b.album || ''],
+    ['길이(초)', (b) => (b.duration == null ? '' : Math.round(b.duration))],
+    ['음악 앱', (b) => ({ apple_music: 'Apple Music', spotify: 'Spotify', youtube_music: 'YouTube Music', melon: '멜론', genie: '지니뮤직', flo: 'FLO', soundcloud: 'SoundCloud' })[b.service] || b.service || ''],
+    ['의견', (b) => b.comment || ''],
+    ['로그인', who], ['기기', (b) => b.platform || ''], ['앱 버전', (b) => b.appVersion || ''], ['ID', (b) => b.id],
+  ]],
   translation: ['AI 번역 신고', [
     ['시각 (한국)', time], ['이유', (b) => ({ wrong: '뜻이 틀림', awkward: '어색함', offensive: '부적절함', reading: '발음 표기', other: '기타' })[b.reason] || b.reason],
     ['곡', (b) => b.title], ['아티스트', (b) => b.artist],
@@ -66,7 +75,7 @@ const TABS = {
     ['로그인', who], ['기기', (b) => b.platform || ''], ['앱 버전', (b) => b.appVersion || ''], ['ID', (b) => b.id],
   ]],
 };
-const ORDER = ['요약', '피드백 (마이페이지)', '피드백 (가짜 문)', '가사 신고', 'AI 번역 신고'];
+const ORDER = ['요약', '피드백 (마이페이지)', '피드백 (가짜 문)', '가사 신고', '음원 신고', 'AI 번역 신고'];
 
 function doPost(e) {
   const body = JSON.parse(e.postData.contents || '{}');
@@ -144,6 +153,8 @@ function summary() {
   const book = SpreadsheetApp.getActiveSpreadsheet();
   const old = book.getSheetByName('요약');
   if (old) book.deleteSheet(old);
+  // Every kind's tab first, so the formulas below never point at a tab that is not there yet.
+  for (const kind of Object.keys(TABS)) tab(kind);
   const s = book.insertSheet('요약', 0);
   const fd = `'${TABS.interest[0]}'!`;
   const c = (h) => col('interest', h);
@@ -178,6 +189,7 @@ function summary() {
     ['피드백 (마이페이지)', 'feedback', null],
     ['피드백 (가짜 문) · 의견 있는 것', 'interest', '의견'],
     ['가사 신고', 'lyrics', null],
+    ['음원 신고', 'audio', null],
     ['AI 번역 신고', 'translation', null],
   ];
   todo.forEach(([label, kind, needs], i) => {

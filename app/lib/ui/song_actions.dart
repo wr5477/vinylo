@@ -189,6 +189,7 @@ Future<void> showReport(BuildContext context, String songID, {int? lineIndex}) a
           const SizedBox(height: 8),
           for (final (id, icon, title, sub) in [
             ('lyrics', Icons.lyrics_outlined, tr('가사 불러오기 신고'), tr('다른 노래 가사가 들어왔거나, 싱크가 안 맞아요')),
+            ('audio', Icons.music_note_outlined, tr('음원 신고'), tr('다른 버전이나 다른 노래가 재생돼요')),
             ('translation', Icons.translate_rounded, tr('AI 번역 신고'), tr('번역이 틀렸거나 어색해요')),
           ])
             ListTile(
@@ -204,7 +205,13 @@ Future<void> showReport(BuildContext context, String songID, {int? lineIndex}) a
     ),
   );
   if (kind == null || !context.mounted) return;
-  return _openReportSheet(context, kind == 'lyrics' ? _LyricsReportSheet(songID: songID) : _TranslationReportSheet(songID: songID));
+  return _openReportSheet(
+      context,
+      switch (kind) {
+        'lyrics' => _LyricsReportSheet(songID: songID),
+        'audio' => _AudioReportSheet(songID: songID),
+        _ => _TranslationReportSheet(songID: songID),
+      });
 }
 
 /// My page → 피드백 보내기.
@@ -235,6 +242,13 @@ String lyricsReportReasonLabel(LyricsReportReason r) => switch (r) {
       LyricsReportReason.sync => tr('싱크가 안 맞아요'),
       LyricsReportReason.missing => tr('가사가 빠졌거나 잘렸어요'),
       LyricsReportReason.other => tr('기타'),
+    };
+
+String audioReportReasonLabel(AudioReportReason r) => switch (r) {
+      AudioReportReason.otherVersion => tr('다른 버전이 나와요 (어쿠스틱·라이브·리믹스)'),
+      AudioReportReason.wrongSong => tr('다른 노래가 나와요'),
+      AudioReportReason.notFound => tr('음원을 못 찾아요'),
+      AudioReportReason.other => tr('기타'),
     };
 
 /// The frame every report sheet shares: title, subtitle, body, what is sent, the send button.
@@ -440,6 +454,44 @@ class _LyricsReportSheetState extends State<_LyricsReportSheet> {
       note: tr('노래 제목·아티스트, 길이, 가사를 가져온 곳(LRCLIB 번호)만 보내요. 가사는 보내지 않아요.'),
       ready: _reason != null,
       send: () => model.reportLyrics(widget.songID, reason: _reason!, comment: _comment.text),
+      done: tr('신고를 보냈어요. 고마워요!'),
+    );
+  }
+}
+
+/// 음원 신고: the music app played another recording, or none.
+class _AudioReportSheet extends StatefulWidget {
+  final String songID;
+  const _AudioReportSheet({required this.songID});
+  @override
+  State<_AudioReportSheet> createState() => _AudioReportSheetState();
+}
+
+class _AudioReportSheetState extends State<_AudioReportSheet> {
+  AudioReportReason? _reason;
+  final _comment = TextEditingController();
+
+  @override
+  void dispose() {
+    _comment.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final model = context.model;
+    final song = model.collection.song(widget.songID);
+    return _ReportFrame(
+      title: tr('음원 신고'),
+      subtitle: song == null ? null : '${song.title} · ${song.artist}',
+      body: [
+        _reasons<AudioReportReason>(context, AudioReportReason.values, _reason, audioReportReasonLabel, (v) => setState(() => _reason = v)),
+        const SizedBox(height: 8),
+        OutlinedField(controller: _comment, hint: tr('자세한 내용 (선택)'), minLines: 2, maxLines: 4),
+      ],
+      note: tr('노래 제목·아티스트·앨범, 길이, 쓰는 음악 앱만 보내요.'),
+      ready: _reason != null,
+      send: () => model.reportAudio(widget.songID, reason: _reason!, comment: _comment.text),
       done: tr('신고를 보냈어요. 고마워요!'),
     );
   }

@@ -301,6 +301,8 @@ export const REPORT_REASONS = ['wrong', 'awkward', 'offensive', 'reading', 'othe
 /** AI translation report: which song and line, what is wrong, which engine. No lyric text. */
 /** Lyrics import reports: another song's lyrics, time tags off, lines missing. */
 export const LYRICS_REASONS = ['wrong_song', 'sync', 'missing', 'other'];
+/** Music reports: the music app played another version (acoustic, live), another song, or none. */
+export const AUDIO_REASONS = ['other_version', 'wrong_song', 'not_found', 'other'];
 export const FEEDBACK_KINDS = ['bug', 'idea', 'other'];
 /** What is not on sale yet but may be tapped (fake door test): a coin pack, Vinylo Premium, an ad. */
 export const INTEREST_ITEMS = ['coins_3', 'premium', 'ad'];
@@ -325,6 +327,7 @@ export const REPORT_LINES = 3;
  *   translation}: the only lyric text the server ever keeps, for reviewing the translation, and
  *   only for a year.
  * - lyrics: reason, the song's names and length, and which LRCLIB upload the lyrics came from.
+ * - audio: reason, the song's names, album and length, and which music app played it.
  * - feedback: kind (bug/idea/other), message, optional email for a reply.
  * Anything else that looks like lyrics is refused.
  */
@@ -365,7 +368,13 @@ export function reportInput(body) {
     if (duration != null && !(duration >= 0 && duration < 7200)) throw new InputError('bad duration');
     return { ...common, ...song, reason: body.reason, lrclibId, duration, source: str(body.source, 40, 'source') };
   }
-  if (kind !== 'translation') throw new InputError('kind must be translation, lyrics, feedback or interest');
+  if (kind === 'audio') {
+    if (!AUDIO_REASONS.includes(body.reason)) throw new InputError(`reason must be one of ${AUDIO_REASONS.join(', ')}`);
+    const duration = body.duration == null ? null : Number(body.duration);
+    if (duration != null && !(duration >= 0 && duration < 7200)) throw new InputError('bad duration');
+    return { ...common, ...song, reason: body.reason, album: str(body.album, 300, 'album'), duration, service: str(body.service, 40, 'service') };
+  }
+  if (kind !== 'translation') throw new InputError('kind must be translation, lyrics, audio, feedback or interest');
   if (!REPORT_REASONS.includes(body.reason)) throw new InputError(`reason must be one of ${REPORT_REASONS.join(', ')}`);
   const index = (v) => {
     const n = Number(v);
@@ -403,6 +412,7 @@ export const REPORTS_PER_DAY = 30;
 export function discordMessage(r) {
   const cut = (s, n) => (s == null ? '' : `${s}`.length > n ? `${`${s}`.slice(0, n - 1)}…` : `${s}`);
   const title = r.kind === 'feedback' ? `💬 피드백 · ${r.category}` : r.kind === 'lyrics' ? `🎵 가사 불러오기 · ${r.reason}`
+    : r.kind === 'audio' ? `🎧 음원 · ${r.reason}`
     : r.kind === 'interest' ? `🚪 가짜 문 · ${r.item}` : `🌐 AI 번역 · ${r.reason}`;
   const fields = [];
   const add = (name, value) => value != null && value !== '' && fields.push({ name, value: cut(value, 1000), inline: false });
@@ -417,6 +427,11 @@ export function discordMessage(r) {
   if (r.kind === 'lyrics') {
     add('LRCLIB', r.lrclibId == null ? r.source ?? '직접 입력' : `https://lrclib.net/tracks/${r.lrclibId}`);
     add('길이', r.duration == null ? null : `${Math.round(r.duration)}초`);
+  }
+  if (r.kind === 'audio') {
+    add('앨범', r.album);
+    add('길이', r.duration == null ? null : `${Math.round(r.duration)}초`);
+    add('음악 앱', r.service);
   }
   if (r.kind === 'feedback') {
     add('내용', r.message);

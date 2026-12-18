@@ -14,7 +14,6 @@ import 'song_actions.dart';
 import '../app/account.dart';
 import '../app/app_model.dart';
 import '../app/i18n.dart';
-import '../app/natural_voice.dart';
 import '../app/platform_services.dart';
 import '../app/theme.dart';
 import '../core/collection.dart';
@@ -282,7 +281,6 @@ class _SettingsViewState extends State<SettingsView> {
               onChanged: (v) => model.updateSettings((x) => x.showReading = v),
             ),
           ]),
-          _group('voice', tr('발음 목소리'), VoiceModel.isInstalled ? tr('자연스러운 목소리') : tr('폰 기본 목소리'), [_voiceRows()]),
           // The music app the user listens with (songs started from the home go there), and whether
           // Vinylo can follow it: notification access on Android, Apple Music (MusicKit) on iOS. iOS
           // can follow no other app yet.
@@ -519,6 +517,8 @@ class _SettingsViewState extends State<SettingsView> {
               tr('버전'),
               trailing: '$appVersion (${Platform.isIOS ? 'iOS' : 'Android'})',
             ),
+            // The voice model's license asks for its terms to be shown, and that the voice is AI.
+            _nav(tr('AI 목소리 이용 조건'), _showVoiceTerms),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
               child: Text(
@@ -742,72 +742,6 @@ class _SettingsViewState extends State<SettingsView> {
     );
   }
 
-  /// The natural voice: optional, made on the phone. The model's terms are shown with it.
-  Widget _voiceRows() => ValueListenableBuilder<double?>(
-    valueListenable: VoiceModel.progress,
-    builder: (_, p, _) {
-      final t = context.theme;
-      final small = TextStyle(fontSize: 12, height: 1.5, color: t.textTertiary);
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            child: Text(
-              tr('단어와 퀴즈 문장을 두 가지 목소리로 더 자연스럽게 읽어 드려요. AI가 만든 목소리이고, 소리는 폰 안에서만 만들어져요.'),
-              style: small,
-            ),
-          ),
-          if (p != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          tr('목소리 내려받는 중… {0} / {1}', [
-                            StorageMeter.format((p * VoiceModel.totalBytes).round()),
-                            StorageMeter.format(VoiceModel.totalBytes),
-                          ]),
-                          style: TextStyle(color: t.textPrimary),
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: VoiceModel.cancelDownload,
-                        child: Text(tr('취소'), style: TextStyle(color: t.textSecondary)),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  LinearProgressIndicator(value: p),
-                  const SizedBox(height: 6),
-                  Text(tr('Wi-Fi에서 받는 걸 권장해요. 중간에 멈춰도 이어서 받아요.'), style: small),
-                ],
-              ),
-            )
-          else if (VoiceModel.isInstalled)
-            _destructive(tr('목소리 삭제'), () {
-              VoiceModel.delete();
-              setState(() {});
-            })
-          else
-            ListTile(
-              title: Text(
-                tr('목소리 내려받기 ({0})', [StorageMeter.format(VoiceModel.totalBytes)]),
-                style: TextStyle(color: t.accent),
-              ),
-              subtitle: Text(tr('내려받으면 모델 이용 조건에 동의하는 것으로 봐요.'), style: small),
-              onTap: _downloadVoice,
-            ),
-          _nav(tr('모델 이용 조건'), _showVoiceTerms),
-        ],
-      );
-    },
-  );
-
   Future<void> _showVoiceTerms() async {
     final text = await rootBundle.loadString('assets/licenses/supertonic_openrail_m.txt');
     if (!mounted) return;
@@ -815,12 +749,12 @@ class _SettingsViewState extends State<SettingsView> {
       context,
       MaterialPageRoute(
         builder: (_) => Scaffold(
-          appBar: AppBar(title: Text(tr('모델 이용 조건'))),
+          appBar: AppBar(title: Text(tr('AI 목소리 이용 조건'))),
           body: SingleChildScrollView(
             padding: const EdgeInsets.all(20),
             child: SafeArea(
               child: Text(
-                'Supertonic 3 · Copyright (c) 2026 Supertone Inc.\n\n$text',
+                '${tr('단어와 퀴즈 문장은 AI가 만든 목소리로 읽어 드려요. 소리는 폰 안에서만 만들어져요.')}\n\nSupertonic 3 · Copyright (c) 2026 Supertone Inc.\n\n$text',
                 style: const TextStyle(fontSize: 13, height: 1.5),
               ),
             ),
@@ -828,21 +762,6 @@ class _SettingsViewState extends State<SettingsView> {
         ),
       ),
     );
-  }
-
-  Future<void> _downloadVoice() async {
-    String said;
-    try {
-      await VoiceModel.download();
-      said = tr('목소리를 설치했어요.');
-    } on CancelledException {
-      said = tr('다운로드를 멈췄어요. 다시 누르면 이어서 받아요.');
-    } catch (_) {
-      said = tr('목소리를 내려받지 못했어요. 다시 시도하면 이어서 받아요.');
-    }
-    if (!mounted) return;
-    setState(() {});
-    showMessage(context, said);
   }
 
   String _endpointSummary(AppModel model) {

@@ -3,12 +3,10 @@ import 'dart:io';
 import 'dart:isolate';
 import 'dart:math';
 
-import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
-import 'package:http/http.dart' as http;
+import 'package:flutter/services.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
 
-import '../core/llm.dart' show CancelledException;
 import 'platform_services.dart' show LocalLlama;
 
 /// The two people who read aloud, by their place in the model's voice file.
@@ -21,93 +19,49 @@ enum Voice {
   Voice get other => this == f1 ? m2 : f1;
 }
 
-/// The natural voice's files: Supertonic 3, int8, as packed by the sherpa-onnx author (145 MB).
-/// Optional; without them the phone's own voice reads. Each file resumes from a `.part` and is
-/// checked against its hash. The weights are under OpenRAIL-M (assets/licenses).
+/// The natural voice's files, part of the app: Supertonic 3 with 8-bit weights (tools/voice). The
+/// weights are under OpenRAIL-M (assets/licenses).
 class VoiceModel {
-  static const _revision = 'cca5a0e6c96e1d2c720986bf7e75fcc81dee3ae4';
-  static const _repo = 'https://huggingface.co/csukuangfj2/sherpa-onnx-supertonic-3-tts-int8-2026-05-11/resolve/$_revision';
-  static const files = <String, (int, String)>{
-    'tts.json': (8253, '42078d3aef1cd43ab43021f3c54f47d2d75ceb4e75f627f118890128b06a0d09'),
-    'unicode_indexer.bin': (262144, '8402ca48e5189a8950138580b0fff64db6f072f24ac07cd54ba8b2fbb9883b30'),
-    'voice.bin': (517168, '67d5209b0ee8ce6c74105ffbe12fe6a7628aea3b4ba2fcb308a4a67938a93ce8'),
-    'duration_predictor.int8.onnx': (3700147, 'c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db'),
-    'vocoder.int8.onnx': (25991073, 'e923d60f53f95eb1ce235f1dc33ec56d9c057823c96fa6f8acf98f32b0da6152'),
-    'text_encoder.int8.onnx': (36416150, 'c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff'),
-    'vector_estimator.int8.onnx': (78400833, '20cd86fa5c6effedfda0e7cffe5b0569ca401c440a0c3a1d72bf39286c0db3fd'),
+  /// New for every change of the files, so that the phone's copy is replaced.
+  static const _version = '1';
+  static const files = <String, int>{
+    'duration_predictor.onnx': 3700147,
+    'text_encoder.onnx': 9731456,
+    'tts.json': 8253,
+    'unicode_indexer.bin': 262144,
+    'vector_estimator.onnx': 65858951,
+    'vocoder.onnx': 25819210,
+    'voice.bin': 517168,
   };
-  static final int totalBytes = files.values.fold(0, (n, f) => n + f.$1);
 
+  /// Where the copy goes; null where there is no natural voice, such as in tests.
   static Directory? baseDir;
-  static String get path => '${baseDir!.path}/Voice';
+  static Future<String>? _installing;
 
-  /// 0 to 1 while downloading, else null. It outlives the settings screen.
-  static final progress = ValueNotifier<double?>(null);
-  static bool _cancel = false;
+  /// The folder with the files. The model is read from real files: iOS keeps the app's own that way,
+  /// Android needs a copy, made once.
+  static Future<String> install() => _installing ??= _install().whenComplete(() => _installing = null);
 
-  static bool get isInstalled =>
-      baseDir != null && files.entries.every((f) => FileStat.statSync('$path/${f.key}').size == f.value.$1);
+  static bool _whole(String dir) => files.entries.every((f) => FileStat.statSync('$dir/${f.key}').size == f.value);
 
-  static void cancelDownload() => _cancel = true;
-
-  static Future<void> download({http.Client? client}) async {
-    if (progress.value != null) return;
-    _cancel = false;
-    progress.value = 0;
-    final web = client ?? http.Client();
-    try {
-      Directory(path).createSync(recursive: true);
-      var before = 0;
-      for (final MapEntry(key: name, value: (size, hash)) in files.entries) {
-        final file = File('$path/$name');
-        if (!file.existsSync() || file.lengthSync() != size) {
-          await _fetch(web, name, file, size, hash, (got) => progress.value = (before + got) / totalBytes);
-        }
-        before += size;
-        progress.value = before / totalBytes;
-      }
-      NaturalVoice.instance.reset();
-    } finally {
-      web.close();
-      progress.value = null;
+  static Future<String> _install() async {
+    if (Platform.isIOS) {
+      final own = '${File(Platform.resolvedExecutable).parent.path}/Frameworks/App.framework/flutter_assets/assets/voice';
+      if (_whole(own)) return own;
     }
-  }
-
-  static Future<void> _fetch(http.Client web, String name, File file, int size, String hash, void Function(int) got) async {
-    final part = File('${file.path}.part');
-    var have = part.existsSync() ? part.lengthSync() : 0;
-    if (have < size) {
-      final req = http.Request('GET', Uri.parse('$_repo/$name'));
-      if (have > 0) req.headers['range'] = 'bytes=$have-';
-      final res = await web.send(req);
-      if (res.statusCode != 200 && res.statusCode != 206) throw HttpException('HTTP ${res.statusCode}');
-      if (res.statusCode == 200) have = 0;
-      final sink = part.openWrite(mode: have > 0 ? FileMode.append : FileMode.write);
-      try {
-        await for (final chunk in res.stream) {
-          if (_cancel) throw const CancelledException();
-          sink.add(chunk);
-          got(have += chunk.length);
-        }
-      } finally {
-        await sink.close();
-      }
+    final all = Directory('${baseDir!.path}/Voice'), dir = Directory('${all.path}/$_version');
+    if (_whole(dir.path)) return dir.path;
+    if (all.existsSync()) await all.delete(recursive: true);
+    await dir.create(recursive: true);
+    for (final name in files.keys) {
+      final d = await rootBundle.load('assets/voice/$name');
+      final part = File('${dir.path}/$name.part');
+      await part.writeAsBytes(d.buffer.asUint8List(d.offsetInBytes, d.lengthInBytes), flush: true);
+      await part.rename('${dir.path}/$name');
+      await LocalLlama.excludeFromBackup('${dir.path}/$name');
     }
-    if (part.lengthSync() < size) throw FileSystemException('incomplete', name);
-    if (part.lengthSync() != size || '${await sha256.bind(part.openRead()).first}' != hash) {
-      part.deleteSync();
-      throw FileSystemException('checksum mismatch', name);
-    }
-    part.renameSync(file.path);
-    await LocalLlama.excludeFromBackup(file.path);
-  }
-
-  static void delete() {
-    _cancel = true;
-    NaturalVoice.instance.reset();
-    try {
-      if (baseDir != null && Directory(path).existsSync()) Directory(path).deleteSync(recursive: true);
-    } catch (_) {}
+    if (!_whole(dir.path)) throw FileSystemException('incomplete', dir.path);
+    return dir.path;
   }
 }
 
@@ -140,7 +94,7 @@ class NaturalVoice {
   Timer? _rest;
   bool _broken = false;
 
-  bool get ready => !_broken && VoiceModel.isInstalled;
+  bool get ready => !_broken && VoiceModel.baseDir != null;
 
   /// [text] as a WAV file, or null when it couldn't be made. What the user waits for goes first.
   Future<Uint8List?> make(String text, Voice voice, {bool wanted = false}) {
@@ -214,8 +168,10 @@ class NaturalVoice {
           port.close();
       }
     });
-    Isolate.spawn(_work, (port.sendPort, VoiceModel.path, library), onError: port.sendPort, errorsAreFatal: true)
-        .then<void>((_) {}, onError: (Object e) {
+    VoiceModel.install().then<void>((dir) async {
+      if (!identical(port, _port)) return port.close();
+      await Isolate.spawn(_work, (port.sendPort, dir, library), onError: port.sendPort, errorsAreFatal: true);
+    }).catchError((Object e) {
       port.close();
       if (!identical(port, _port)) return;
       debugPrint('natural voice: $e');
@@ -246,7 +202,7 @@ class NaturalVoice {
     _port = null;
   }
 
-  /// Forgets everything, such as when the files change.
+  /// Forgets everything.
   void reset({bool broken = false}) {
     _broken = broken;
     final jobs = [?_current, ..._queue];
@@ -265,10 +221,10 @@ class NaturalVoice {
     final tts = sherpa.OfflineTts(sherpa.OfflineTtsConfig(
       model: sherpa.OfflineTtsModelConfig(
         supertonic: sherpa.OfflineTtsSupertonicModelConfig(
-          durationPredictor: '$dir/duration_predictor.int8.onnx',
-          textEncoder: '$dir/text_encoder.int8.onnx',
-          vectorEstimator: '$dir/vector_estimator.int8.onnx',
-          vocoder: '$dir/vocoder.int8.onnx',
+          durationPredictor: '$dir/duration_predictor.onnx',
+          textEncoder: '$dir/text_encoder.onnx',
+          vectorEstimator: '$dir/vector_estimator.onnx',
+          vocoder: '$dir/vocoder.onnx',
           ttsJson: '$dir/tts.json',
           unicodeIndexer: '$dir/unicode_indexer.bin',
           voiceStyle: '$dir/voice.bin',

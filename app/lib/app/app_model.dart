@@ -379,7 +379,7 @@ class AppModel extends ChangeNotifier {
   /// In-memory model for widget tests and screenshots.
   @visibleForTesting
   factory AppModel.test({required CollectionSnapshot collection, required AppSettings settings, required SharedPreferences prefs, required Directory baseDir, List<CuratedShelf> shelves = const []}) {
-    ModelManager.baseDir = VoiceModel.baseDir = baseDir;
+    ModelManager.baseDir = baseDir;
     CoverStore.dir = Directory('${baseDir.path}/Covers');
     return AppModel._(
       repository: InMemoryRepository(collection),
@@ -397,7 +397,9 @@ class AppModel extends ChangeNotifier {
     await _loadAppVersion();
     final support = await getApplicationSupportDirectory();
     final base = Directory('${support.path}/LyricsTranslator');
-    ModelManager.baseDir = VoiceModel.baseDir = base;
+    ModelManager.baseDir = base;
+    // Android's folder for what stays out of backups: they fail above 25 MB.
+    VoiceModel.baseDir = Platform.isAndroid ? Directory('${support.parent.path}/no_backup') : support;
     ModelManager.removeLegacy();
     CoverStore.dir = Directory('${base.path}/Covers');
     final repo = JSONFileRepository(File('${base.path}/collection.json'));
@@ -2890,7 +2892,6 @@ class AppModel extends ChangeNotifier {
       if (CoverStore.dir.existsSync()) CoverStore.dir.deleteSync(recursive: true);
     } catch (_) {}
     ModelManager.deleteModel();
-    VoiceModel.delete();
     await secureStore.deleteAll();
     await prefs.remove(AppSettings.key);
     quiz.clear();

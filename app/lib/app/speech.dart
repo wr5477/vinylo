@@ -6,8 +6,8 @@ import 'package:flutter_tts/flutter_tts.dart';
 
 import 'natural_voice.dart';
 
-/// Says a word or a line aloud: with the natural voice when it is downloaded, else with the phone's
-/// own. The song that is playing keeps playing: it only gets quieter for the moment (ducking), on
+/// Says a word or a line aloud: with the natural voice, or with the phone's own when that one can't
+/// in time. The song that is playing keeps playing: it only gets quieter for the moment (ducking), on
 /// Android through transient audio focus, on iOS through a mixing session that lets go after.
 class Speech {
   Speech._();

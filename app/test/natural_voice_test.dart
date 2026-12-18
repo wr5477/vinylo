@@ -5,8 +5,6 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:lyrics_translator/app/natural_voice.dart';
 import 'package:lyrics_translator/app/speech.dart';
 import 'package:lyrics_translator/ui/say_button.dart';
@@ -48,23 +46,18 @@ void main() {
     NaturalVoice.toWav(Float32List(10), rate); // silence only
   });
 
-  test('a download goes on where it stopped, and a wrong file is not installed', () async {
+  test('the files in the app are the ones expected, and are copied once', () async {
     final dir = Directory.systemTemp.createTempSync('voice');
     addTearDown(() => dir.deleteSync(recursive: true));
     VoiceModel.baseDir = dir;
-    final name = VoiceModel.files.keys.first, size = VoiceModel.files.values.first.$1;
-    Directory(VoiceModel.path).createSync();
-    File('${VoiceModel.path}/$name.part').writeAsBytesSync(Uint8List(100));
-    String? range;
-    final web = MockClient((r) async {
-      range = r.headers['range'];
-      return http.Response.bytes(Uint8List(size - 100), 206);
-    });
-    await expectLater(VoiceModel.download(client: web), throwsA(isA<FileSystemException>()));
-    expect(range, 'bytes=100-');
-    expect(Directory(VoiceModel.path).listSync(), isEmpty);
-    expect(VoiceModel.isInstalled, isFalse);
-    expect(VoiceModel.progress.value, isNull);
+    File('${dir.path}/Voice/0/old').createSync(recursive: true);
+    final [path, again] = await Future.wait([VoiceModel.install(), VoiceModel.install()]);
+    expect(again, path);
+    expect({for (final f in Directory(path).listSync().cast<File>()) f.uri.pathSegments.last: f.lengthSync()}, VoiceModel.files);
+    expect(Directory('${dir.path}/Voice').listSync(), hasLength(1));
+    final at = File('$path/voice.bin').lastModifiedSync();
+    expect(await VoiceModel.install(), path);
+    expect(File('$path/voice.bin').lastModifiedSync(), at);
   });
 
   testWidgets('a word card takes turns between the voices, a quiz question keeps one', (tester) async {
@@ -105,13 +98,12 @@ void main() {
     expect(Speech.instance.speaking.value, isFalse);
   });
 
-  // The real model: VOICE_DIR holds a folder "Voice" with its files, VOICE_LIB the native libraries.
+  // The real model: VOICE_DIR is a folder to work in, VOICE_LIB the native libraries.
   final real = Platform.environment['VOICE_DIR'];
   test('the real model speaks', () async {
     VoiceModel.baseDir = Directory(real!);
     // Windows has an older one of its own, which would be found first.
     if (Platform.isWindows) DynamicLibrary.open('${Platform.environment['VOICE_LIB']}/onnxruntime.dll');
-    expect(VoiceModel.isInstalled, isTrue);
     final voice = NaturalVoice(library: Platform.environment['VOICE_LIB']);
     expect(voice.ready, isTrue);
     final ahead = [for (final w in ['하나', '둘', '셋', '넷', '다섯', '여섯']) voice.make(w, Voice.f1)];

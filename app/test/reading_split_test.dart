@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lyrics_translator/core/models.dart';
 import 'package:lyrics_translator/core/quiz.dart';
@@ -12,9 +14,15 @@ void main() {
     });
 
     test('works for a Korean line read in Latin letters', () {
-      final p = splitReading('풀 수 없는 숙제 같아 넌', 'pul su eop neun suk je ga ta neon');
-      expect(p, isNull, reason: '6 words, 9 sounds: no safe pairing');
       expect(splitReading('정말 모르겠어 널', 'jeongmal moreugesseo neol')!.last.reading, 'neol');
+    });
+
+    test('a Korean reading spelled one syllable at a time goes back to its words', () {
+      final p = splitReading('풀 수 없는 숙제 같아 넌', 'pul su eop neun suk je ga ta neon')!;
+      expect(p.map((w) => w.reading), ['pul', 'su', 'eopneun', 'sukje', 'gata', 'neon']);
+      final mixed = splitReading("(난 너를 사랑해) let's go", "(nan neo reul sa rang hae) let's go")!;
+      expect(mixed.map((w) => w.reading), ['(nan', 'neoreul', 'saranghae)', "let's", 'go']);
+      expect(splitReading('꼭 이렇게 날', 'kkok il ke ha ra meul'), isNull, reason: 'the sounds do not add up');
     });
 
     test('gives up when the reading merges words', () {
@@ -47,13 +55,16 @@ void main() {
       2: '나우 인 더 모닝 아이 슬립 어론',
       3: '스윕 더 스트리츠 아이 유즈드 투 오운',
     };
-    for (var level = 1; level <= 3; level++) {
-      final qs = QuizBuilder.build(lines: lines, translations: const {}, readings: readings, level: level);
-      expect(qs.map((q) => q.lineIndex), isNot(contains(0)));
-      expect(qs, isNotEmpty);
+    Iterable<int> blanked(Map<int, String> readings, int level, int seed) => QuizBuilder.build(
+          lines: lines, translations: const {}, readings: readings, level: level, rng: Random(seed))
+        .where((q) => const {QuizKind.blank, QuizKind.blanks, QuizKind.half}.contains(q.kind))
+        .map((q) => q.lineIndex);
+    for (var seed = 0; seed < 10; seed++) {
+      for (var level = 1; level <= 3; level++) {
+        expect(blanked(readings, level, seed), allOf(isNotEmpty, isNot(contains(0))));
+      }
     }
-    // Without readings every line can be used, as before.
-    final all = QuizBuilder.build(lines: lines, translations: const {}, level: 1);
-    expect(all.map((q) => q.lineIndex).toSet(), {0, 1, 2, 3});
+    // Without readings every line can have a blank.
+    expect({for (var seed = 0; seed < 10; seed++) ...blanked(const {}, 1, seed)}, {0, 1, 2, 3});
   });
 }

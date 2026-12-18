@@ -29,6 +29,13 @@ class Speech {
   /// The voice for [text]: Korean for Hangul, else English.
   static String languageOf(String text) => RegExp(r'[가-힣]').hasMatch(text) ? 'ko-KR' : 'en-US';
 
+  /// Silence, if a word is being spoken.
+  Future<void> stop() async {
+    try {
+      await _tts?.stop();
+    } catch (_) {}
+  }
+
   /// Speaks [text]; a word spoken while another is still sounding cuts it off.
   Future<void> say(String text) async {
     final w = text.trim();

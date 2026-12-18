@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -70,31 +69,10 @@ void main() {
 
   group('QuizBuilder', () {
     test('repeated lines count once and filler lines are skipped', () {
-      final eligible = QuizBuilder.eligibleLines(_sample(), 1).map((l) => l.index).toList();
+      final eligible = QuizBuilder.eligibleLines(_sample()).map((l) => l.index).toList();
       expect(eligible, isNot(contains(2)));
       expect(eligible, isNot(contains(6)));
       expect(QuizBuilder.canQuiz(_sample()), isTrue);
-    });
-
-    test('levels 1–2 have four distinct choices with the answer; the blank rebuilds the line', () {
-      for (final level in [1, 2]) {
-        final qs = QuizBuilder.build(lines: _sample(), translations: {0: '아침 햇살이 창문에 내려요'}, level: level, rng: Random(1));
-        expect(qs.length, 5);
-        for (final q in qs) {
-          expect(q.choices.length, 4);
-          expect(q.choices.toSet().length, 4);
-          expect(q.choices, contains(q.answer));
-          expect('${q.before}${q.answer}${q.after}', _lines[q.lineIndex]);
-          if (level == 2) expect(QuizBuilder.clean(q.answer).length, greaterThanOrEqualTo(5));
-        }
-      }
-    });
-
-    test('level 3 is typed and forgiving about case and punctuation', () {
-      final q = QuizBuilder.build(lines: _sample(), translations: const {}, level: 3, rng: Random(2)).first;
-      expect(q.typed, isTrue);
-      expect(q.isCorrect(' ${q.answer.toUpperCase()}! '), isTrue);
-      expect(q.isCorrect('zzz'), isFalse);
     });
   });
 
@@ -107,7 +85,11 @@ void main() {
       expect(p.level('a'), 2);
       p.markToday();
       expect(p.streak, 1);
+      p.recordRun('a', 1, combo: 4, seconds: 90);
+      p.recordRun('a', 1, combo: 2, seconds: 60);
+      expect(p.runs['a'], {'1': {'combo': 4, 'seconds': 60}});
       p.forget('a');
+      expect(p.runs, isEmpty);
       expect(p.level('a'), 0);
     });
   });

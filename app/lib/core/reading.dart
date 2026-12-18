@@ -21,8 +21,23 @@ List<WordReading>? splitReading(String line, String reading) {
   }
   // A stray dash or bracket on one side only: pair the real words, give the rest no reading.
   final spoken = sounds.where(_letter.hasMatch).toList();
-  if (words.where(_letter.hasMatch).length != spoken.length) return null;
+  if (words.where(_letter.hasMatch).length != spoken.length) return _bySyllable(words, spoken);
   var j = 0;
   return [for (final w in words) (word: w, reading: _letter.hasMatch(w) ? spoken[j++] : '')];
 }
 
+final _syllable = RegExp('[가-힣]');
+
+/// The engine sometimes spells Korean one syllable at a time ("사랑해" → "sa rang hae"): then each
+/// word takes as many sounds as it has syllables. Null when that doesn't add up either.
+List<WordReading>? _bySyllable(List<String> words, List<String> spoken) {
+  final counts = [
+    for (final w in words)
+      !_letter.hasMatch(w) ? 0 : (_syllable.hasMatch(w) ? _syllable.allMatches(w).length : 1),
+  ];
+  if (counts.fold(0, (a, b) => a + b) != spoken.length) return null;
+  var j = 0;
+  return [
+    for (final (i, w) in words.indexed) (word: w, reading: spoken.sublist(j, j += counts[i]).join()),
+  ];
+}

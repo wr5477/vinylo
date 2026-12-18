@@ -1093,6 +1093,30 @@ class QuizProgress {
     return best;
   }
 
+  /// The best combo and the quickest time (seconds) per song and stage. Only kept, not shown yet:
+  /// they are for a later ranking.
+  static const _runsKey = 'quiz.runs.v1';
+
+  Map<String, dynamic> get runs {
+    try {
+      return Map<String, dynamic>.from(jsonDecode(prefs.getString(_runsKey) ?? '{}') as Map);
+    } catch (_) {
+      return {};
+    }
+  }
+
+  void recordRun(String songID, int level, {required int combo, required int seconds}) {
+    final m = runs;
+    final song = Map<String, dynamic>.from(m[songID] as Map? ?? const {});
+    final old = song['$level'] as Map?;
+    song['$level'] = {
+      'combo': max(combo, (old?['combo'] as num?)?.toInt() ?? 0),
+      'seconds': min(seconds, (old?['seconds'] as num?)?.toInt() ?? seconds),
+    };
+    m[songID] = song;
+    prefs.setString(_runsKey, jsonEncode(m));
+  }
+
   void pass(String songID, int level) {
     final m = _levels;
     if ((m[songID] ?? 0) >= level) return;
@@ -1103,6 +1127,7 @@ class QuizProgress {
   void forget(String songID) {
     final m = _levels..remove(songID);
     prefs.setString(_levelsKey, jsonEncode(m));
+    prefs.setString(_runsKey, jsonEncode(runs..remove(songID)));
     final s = scores..remove(songID);
     prefs.setString(
       _scoresKey,
@@ -1140,6 +1165,7 @@ class QuizProgress {
   void clear() {
     prefs.remove(_levelsKey);
     prefs.remove(_daysKey);
+    prefs.remove(_runsKey);
   }
 }
 

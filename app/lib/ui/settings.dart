@@ -29,11 +29,53 @@ import 'engine_settings.dart';
 import 'onboarding.dart';
 import 'share_card.dart';
 
-/// FG-09 Settings (RQ-14, RQ-15, RQ-18, PR-10).
+/// The "My page" tab: who the user is and what they collected. Everything to set is behind the gear.
+class MyPageView extends StatelessWidget {
+  const MyPageView({super.key});
+
+  static void _openSettings(BuildContext context, {String? group}) =>
+      Navigator.push(context, MaterialPageRoute<void>(builder: (_) => SettingsView(openGroup: group)));
+
+  @override
+  Widget build(BuildContext context) {
+    final model = context.model;
+    if (model.settingsAsked) {
+      model.settingsAsked = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) _openSettings(context, group: 'engine');
+      });
+    }
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(tr('마이페이지')),
+        automaticallyImplyLeading: false,
+        actions: [
+          IconButton(tooltip: tr('설정'), icon: const Icon(Icons.settings_outlined), onPressed: () => _openSettings(context)),
+          const SizedBox(width: 4),
+        ],
+      ),
+      body: ListView(
+        padding: EdgeInsets.fromLTRB(16, 0, 16, 32 + MediaQuery.paddingOf(context).bottom),
+        children: [
+          if (model.account case final a?) _ProfileHeader(account: a),
+          const SizedBox(height: 12),
+          const MyStats(),
+          const SizedBox(height: 16),
+          Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: SectionLabel(tr('내 컬렉션 달력'))),
+          const CollectionCalendar(),
+          const SizedBox(height: 16),
+          SecondaryButton(tr('쿠폰 입력'), icon: Icons.confirmation_number_outlined, onPressed: () => showCouponDialog(context)),
+        ],
+      ),
+    );
+  }
+}
+
+/// FG-09 Settings (RQ-14, RQ-15, RQ-18, PR-10), opened from My page.
 class SettingsView extends StatefulWidget {
-  /// Shown as the "My page" tab (no close button) or pushed as a full-screen page.
-  final bool asTab;
-  const SettingsView({super.key, this.asTab = false});
+  /// The group that starts open, if any.
+  final String? openGroup;
+  const SettingsView({super.key, this.openGroup});
   @override
   State<SettingsView> createState() => _SettingsViewState();
 }
@@ -41,8 +83,8 @@ class SettingsView extends StatefulWidget {
 class _SettingsViewState extends State<SettingsView> {
   double? downloadProgress;
 
-  /// The one group that is open (one at a time); all start closed.
-  String? _open;
+  /// The one group that is open (one at a time).
+  late String? _open = widget.openGroup;
 
   /// Spotify's login is left out of builds for now (no client ID); its row stays hidden.
   static const _spotifyRow = false;
@@ -54,77 +96,19 @@ class _SettingsViewState extends State<SettingsView> {
     final s = model.settings;
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.asTab ? tr('마이페이지') : tr('설정')),
-        automaticallyImplyLeading: false,
-        actions: [
-          if (!widget.asTab)
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(
-                tr('완료'),
-                style: TextStyle(
-                  color: t.textPrimary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-        ],
+        title: Text(tr('설정')),
       ),
       body: ListView(
         padding: EdgeInsets.only(bottom: 32 + MediaQuery.paddingOf(context).bottom),
         children: [
-          if (widget.asTab) ...[
-            if (model.account case final a?) _ProfileHeader(account: a),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: MyStats(),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
-                    child: SectionLabel(tr('내 컬렉션 달력')),
-                  ),
-                  const CollectionCalendar(),
-                ],
-              ),
-            ),
-            // LP coins and the study streak (QA #108); the coupon is entered here.
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: SectionLabel(tr('LP · 연속 학습')),
-                ),
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(12)),
-                  child: const WalletPanel(),
-                ),
-              ]),
-            ),
-            if (model.collection.songs.isNotEmpty)
-              _section(null, [
-                _nav(tr('내 컬렉션 자랑하기'), () => showShareCard(context)),
-              ]),
-          ],
-          // A trial for the team's survey: where the stack shows the front song, and whether it shows
-          // a lyric line.
+          if (model.collection.songs.isNotEmpty)
+            _section(null, [
+              _nav(tr('내 컬렉션 자랑하기'), () => showShareCard(context)),
+            ]),
           const SizedBox(height: 8),
-          _group('design', tr('디자인 실험'), s.stackLift ? tr('나오기 켜짐') : tr('나오기 꺼짐'), [
-            _choice<bool>(t, tr('앞으로 나오기'), s.stackLift, {true: tr('켜기'), false: tr('끄기')},
-                (v) => model.updateSettings((x) => x.stackLift = v)),
-            _choice<StackInfo>(t, tr('곡 정보'), s.stackInfo, {StackInfo.bottomRight: tr('오른쪽 아래'), StackInfo.topLeft: tr('왼쪽 위')},
-                (v) => model.updateSettings((x) => x.stackInfo = v)),
-            _choice<StackLyric>(t, tr('대표 가사'), s.stackLyric,
-                {StackLyric.none: tr('없음'), StackLyric.bottomRight: tr('오른쪽 아래'), StackLyric.center: tr('가운데')},
-                (v) => model.updateSettings((x) => x.stackLyric = v)),
-            _choice<bool>(t, tr('퀴즈 아이콘'), s.quizLpIcon, {false: tr('앱 아이콘'), true: 'LP'},
-                (v) => model.updateSettings((x) => x.quizLpIcon = v)),
+          // Looks on trial go here, to be chosen between on the phone.
+          _group('design', tr('디자인 실험'), tr('없음'), [
+            ListTile(title: Text(tr('지금은 진행 중인 실험이 없어요'), style: TextStyle(fontSize: 14, color: t.textTertiary))),
           ]),
           _group('theme', tr('테마'), '${tr(s.themeBase.label)} · ${tr(s.accent.label)}', [
             ListTile(
@@ -574,24 +558,6 @@ class _SettingsViewState extends State<SettingsView> {
     );
   }
 
-  /// A row with a two- or three-way switch, as the 테마 rows.
-  Widget _choice<T>(AppTheme t, String title, T value, Map<T, String> options, ValueChanged<T> onChanged) => ListTile(
-        title: Text(title, style: TextStyle(color: t.textPrimary)),
-        trailing: SegmentedButton<T>(
-          showSelectedIcon: false,
-          style: SegmentedButton.styleFrom(
-            selectedBackgroundColor: t.accent,
-            selectedForegroundColor: t.onAccent,
-            foregroundColor: t.textSecondary,
-            side: BorderSide(color: t.stroke),
-            visualDensity: VisualDensity.compact,
-          ),
-          segments: [for (final e in options.entries) ButtonSegment(value: e.key, label: Text(e.value, style: const TextStyle(fontSize: 13)))],
-          selected: {value},
-          onSelectionChanged: (v) => onChanged(v.first),
-        ),
-      );
-
   /// A closed row with the group's title and its current setting; tapped, its settings open under
   /// it and any other group closes.
   Widget _group(String id, String title, String summary, List<Widget> children) {
@@ -1011,7 +977,7 @@ class _SettingsViewState extends State<SettingsView> {
     );
     if (!ok || !mounted) return;
     final model = context.readModel;
-    if (!widget.asTab) Navigator.pop(context);
+    Navigator.pop(context);
     await model.deleteAll();
   }
 }
@@ -1246,7 +1212,7 @@ class _ProfileHeader extends StatelessWidget {
         ? null
         : String.fromCharCode(title.runes.first).toUpperCase();
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
+      padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
       child: Row(
         children: [
           Container(

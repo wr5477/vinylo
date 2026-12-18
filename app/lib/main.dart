@@ -162,7 +162,7 @@ class _MainTabViewState extends State<MainTabView> with SingleTickerProviderStat
                 faded(const PhraseBoxView()),
                 faded(const QuizHomeView()),
                 faded(const GalleryView()),
-                faded(const SettingsView(asTab: true)),
+                faded(const MyPageView()),
               ],
             ),
             // Swipe right from the left edge to go back (iOS and Android alike).

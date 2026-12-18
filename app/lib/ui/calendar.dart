@@ -85,6 +85,7 @@ class _CollectionCalendarState extends State<CollectionCalendar> {
           const SizedBox(height: 6),
           GridView.builder(
             shrinkWrap: true,
+            padding: EdgeInsets.zero, // else it takes the screen's, the tab bar's height included
             physics: const NeverScrollableScrollPhysics(),
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 7, mainAxisSpacing: 4, crossAxisSpacing: 4),
             itemCount: lead + days,

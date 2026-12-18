@@ -8,8 +8,6 @@ import '../app/i18n.dart';
 import '../app/theme.dart';
 import '../core/models.dart';
 import '../core/wallet.dart';
-import 'components.dart';
-import 'streak.dart';
 
 // LP coins (QA #108). The coin is a mini LP (design M4, assets/icons/lp_coin.svg); the sheet to get
 // more follows Duolingo's big, chunky cards.
@@ -576,102 +574,6 @@ class _CouponDialogState extends State<_CouponDialog> {
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('취소'))),
         TextButton(onPressed: _busy ? null : _use, child: Text(tr('사용하기'))),
-      ],
-    );
-  }
-}
-
-/// My page's wallet: LP left, the study streak and its goal, how to get LP, and the coupon.
-class WalletPanel extends StatelessWidget {
-  const WalletPanel({super.key});
-
-  @override
-  Widget build(BuildContext c) {
-    final model = c.model;
-    final t = c.theme;
-    final w = model.wallet;
-    final today = model.walletDay;
-    final streak = w.streakOn(today);
-    final goal = w.streakGoal ?? Wallet.goals.first;
-    final next = w.nextReward;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            const LpCoin(size: 44),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    w.unlimited ? tr('LP 무제한') : tr('LP {0}개', [w.coins]),
-                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: t.textPrimary),
-                  ),
-                  Text(tr('최대 {0}개까지 모여요 · 노래 1곡 = LP 1개', [Wallet.cap]), style: TextStyle(fontSize: 13, color: t.textSecondary)),
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 20),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(16)),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  StreakFlameIcon(size: 22, active: w.studiedOn(today)),
-                  const SizedBox(width: 6),
-                  Text(
-                    tr('연속 학습 {0}일', [streak]),
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: t.textPrimary),
-                  ),
-                  const Spacer(),
-                  Text(w.studiedOn(today) ? tr('오늘 완료') : tr('오늘 아직'), style: TextStyle(fontSize: 12, color: w.studiedOn(today) ? t.brandInk : t.textTertiary)),
-                ],
-              ),
-              const SizedBox(height: 10),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(value: min(1, streak / goal), minHeight: 8, color: streakOrange, backgroundColor: t.surfaceRaised),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                next == null ? tr('목표 {0}일 · 퀴즈 한 단계를 통과하면 하루가 채워져요', [goal]) : tr('목표 {0}일 · {1}일 연속이면 LP {2}개', [goal, next.$1, next.$2]),
-                style: TextStyle(fontSize: 12, color: t.textSecondary),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        Text(
-          tr('LP 받는 방법'),
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.textPrimary),
-        ),
-        const SizedBox(height: 8),
-        for (final line in [
-          tr('곡을 정복하면 LP 1개를 돌려받아요 (곡마다 한 번)'),
-          tr('연속 학습 7일 · 14일 · 30일에 LP 1 · 2 · 3개 (한 번씩)'),
-          tr('LP가 {0}개로 가득 차 있으면 받지 못해요', [Wallet.cap]),
-        ])
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('·  ', style: TextStyle(fontSize: 13, color: t.textSecondary)),
-                Expanded(
-                  child: Text(line, style: TextStyle(fontSize: 13, height: 1.4, color: t.textSecondary)),
-                ),
-              ],
-            ),
-          ),
-        const SizedBox(height: 12),
-        SecondaryButton(tr('쿠폰 입력'), icon: Icons.confirmation_number_outlined, onPressed: () => showCouponDialog(c)),
       ],
     );
   }

@@ -188,8 +188,7 @@ class _TabsState extends State<_Tabs> with SingleTickerProviderStateMixin {
                     caption: tr('퀴즈'),
                     on: selected == AppTab.quiz,
                     onTap: () => choose(AppTab.quiz),
-                    // 디자인 실험 → 퀴즈 아이콘: the app icon, or an LP mark in the bar's ink.
-                    icon: (on, color) => model.settings.quizLpIcon ? LpTabIcon(size: 30, color: t.textPrimary) : const QuizTabIcon(size: 36),
+                    icon: (on, color) => LpTabIcon(size: 30, color: t.textPrimary),
                   ),
                   _TabButton(
                     label: tr('갤러리'),
@@ -278,7 +277,7 @@ class _TabButtonState extends State<_TabButton> {
   }
 }
 
-/// The quiz tab as a plain LP (QA #78 trial, after Apple Music's solid glyphs): a filled disc in
+/// The quiz tab as a plain LP (QA #78, after Apple Music's solid glyphs): a filled disc in
 /// [color] (black on white, white on dark) with a label ring and spindle hole cut out.
 class LpTabIcon extends StatelessWidget {
   final double size;
@@ -315,29 +314,6 @@ class _LpPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_LpPainter old) => old.color != color;
-}
-
-/// The quiz tab: the app icon's record, round and filled (draft, QA #78).
-class QuizTabIcon extends StatelessWidget {
-  final double size;
-  const QuizTabIcon({super.key, this.size = 36});
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 6, offset: const Offset(0, 2))],
-    ),
-    child: ClipOval(
-      // The icon's record fills about 70% of its square; zoom so the record fills the circle.
-      child: Transform.scale(
-        scale: 1.42,
-        child: Image.asset('assets/brand/app_icon.png', width: size, height: size, fit: BoxFit.cover, filterQuality: FilterQuality.medium),
-      ),
-    ),
-  );
 }
 
 /// The gallery tab: a frame of four panels split by wavy lines (like sleeves on a shelf).

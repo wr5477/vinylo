@@ -724,58 +724,28 @@ class _StackViewState extends State<_StackView> with TickerProviderStateMixin {
         },
         child: Stack(clipBehavior: Clip.hardEdge, children: [
           for (final i in order) _plane(model, i, i - pos, w, h, card),
-          _info(model, t, front, pos, w, h, card),
+          _info(t, front, pos, w),
         ]),
       );
     });
   }
 
-  /// The front song (My page → 스택 디자인): its names at the bottom right or the top left, and its
-  /// featured lyric line, one long line with its translation, at the bottom right or across the
-  /// middle at the bottom. Below the stack, which sits high enough to leave the bottom free.
-  Widget _info(AppModel model, AppTheme t, Song front, double pos, double w, double h, double card) {
-    final info = model.settings.stackInfo, place = model.settings.stackLyric;
-    final line = place == StackLyric.none ? null : model.featuredLine(front.id);
+  /// The front song's names, at the bottom right. Below the stack, which sits high enough to leave
+  /// the bottom free.
+  Widget _info(AppTheme t, Song front, double pos, double w) {
     final opacity = (1 - (pos - pos.roundToDouble()).abs() * 1.8).clamp(0.0, 1.0);
-    final topLeft = info == StackInfo.topLeft;
-    final names = Column(crossAxisAlignment: topLeft ? CrossAxisAlignment.start : CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
-      Text('${_front + 1} / $n', style: TextStyle(fontSize: 12, color: t.textTertiary, fontFeatures: const [FontFeature.tabularFigures()])),
-      const SizedBox(height: 4),
-      Text(front.title, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: topLeft ? TextAlign.left : TextAlign.right, style: _titleStyle(t)),
-      Text(front.artist, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: topLeft ? TextAlign.left : TextAlign.right, style: _artistStyle(t)),
-    ]);
-    Widget? lyric;
-    if (line != null) {
-      final right = place == StackLyric.bottomRight;
-      final align = right ? TextAlign.right : TextAlign.center;
-      lyric = Column(crossAxisAlignment: right ? CrossAxisAlignment.end : CrossAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
-        Text('“${line.$1}”', maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: align,
-            style: TextStyle(fontSize: 15, height: 1.35, fontStyle: FontStyle.italic, color: t.textSecondary)),
-        if (line.$2 != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Text(line.$2!, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: align, style: TextStyle(fontSize: 12, color: t.brandInk)),
-          ),
-      ]);
-    }
-    return Positioned.fill(
+    return Positioned(
+      right: 20,
+      bottom: 16,
+      width: w * 0.55,
       child: IgnorePointer(
         child: Opacity(
           opacity: opacity,
-          child: Stack(children: [
-            if (topLeft) Positioned(left: 20, top: 8, width: w * 0.55, child: names),
-            Positioned(
-              left: 20,
-              right: 20,
-              bottom: 16,
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-                if (!topLeft) Align(alignment: Alignment.centerRight, child: SizedBox(width: w * 0.55, child: names)),
-                if (lyric != null) ...[
-                  if (!topLeft) const SizedBox(height: 10),
-                  Align(alignment: place == StackLyric.bottomRight ? Alignment.centerRight : Alignment.center, child: lyric),
-                ],
-              ]),
-            ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
+            Text('${_front + 1} / $n', style: TextStyle(fontSize: 12, color: t.textTertiary, fontFeatures: const [FontFeature.tabularFigures()])),
+            const SizedBox(height: 4),
+            Text(front.title, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: _titleStyle(t)),
+            Text(front.artist, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: _artistStyle(t)),
           ]),
         ),
       ),
@@ -787,13 +757,13 @@ class _StackViewState extends State<_StackView> with TickerProviderStateMixin {
   static const _pitch = 0.50, _yaw = 0.66, _gap = 0.66, _depth = 0.0010;
 
   /// Height of the front album's centre on the view: high enough to leave room for the song's
-  /// names and lyric line under the stack.
+  /// names under the stack.
   static const _centerY = 0.50;
 
   /// How far the settled front album slides out (share of its width), and how much it is scaled
   /// back for coming nearer.
   static const _slide = 0.50, _shrink = 0.035;
-  double _liftOf(int i, double d) => i == _front && d.abs() < 0.05 && context.readModel.settings.stackLift ? _lift.value : 0.0;
+  double _liftOf(int i, double d) => i == _front && d.abs() < 0.05 ? _lift.value : 0.0;
 
   /// One cover as a glass plane. d = 0 is the front cover; d > 0 lies further back (up and right on
   /// screen), d < 0 has passed the viewer and fades out at the bottom left.

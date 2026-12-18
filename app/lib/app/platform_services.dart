@@ -272,7 +272,7 @@ class EngineFactory {
           ? LocalLlamaEngine(LocalLlama.complete, modelName: ModelManager.modelName)
           : const UnavailableEngine(
               EngineKind.onDevice,
-              '온디바이스 모델을 먼저 내려받아 주세요. 마이페이지 → 번역 엔진에서 받을 수 있어요.',
+              '온디바이스 모델을 먼저 내려받아 주세요. 마이페이지의 설정 → 번역 엔진에서 받을 수 있어요.',
             ),
   };
 
@@ -852,7 +852,7 @@ class MusicAppSource implements NowPlayingSource {
       if (how == 'opened') opened?.call();
       return null;
     } on PlatformException catch (e) {
-      if (e.code == 'not_installed') return tr('고른 음악 앱이 이 폰에 없어요. 마이페이지에서 음악 앱을 바꿔 주세요.');
+      if (e.code == 'not_installed') return tr('고른 음악 앱이 이 폰에 없어요. 마이페이지의 설정에서 음악 앱을 바꿔 주세요.');
       return tr('이 곡을 틀어 줄 음악 앱을 찾지 못했어요. 음악 앱에서 직접 재생해 주세요.');
     }
   }

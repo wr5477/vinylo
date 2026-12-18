@@ -200,18 +200,6 @@ class AppSettings {
   AccentColor accent = AccentColor.mint;
   LibraryLayout libraryLayout = LibraryLayout.stack;
 
-  /// Stack design trial (My page → 스택 디자인): where the front song's names go, and where its
-  /// featured lyric line goes (or none).
-  StackInfo stackInfo = StackInfo.bottomRight;
-  StackLyric stackLyric = StackLyric.none;
-
-  /// Stack trial: the settled front album slides out to the right.
-  bool stackLift = true;
-
-  /// Tab bar trial (QA #78): the quiz tab as a plain LP mark (ink on the bar, like Apple Music's
-  /// icons) instead of the app icon.
-  bool quizLpIcon = false;
-
   /// The music app the user mostly listens with ([MusicService.id]); null until chosen.
   String? musicService;
 
@@ -241,10 +229,6 @@ class AppSettings {
         'themeBase': themeBase.name,
         'accent': accent.name,
         'libraryLayout': libraryLayout.name,
-        'stackInfo': stackInfo.name,
-        'stackLyric': stackLyric.name,
-        'stackLift': stackLift,
-        'quizLpIcon': quizLpIcon,
         'musicService': musicService,
       };
 
@@ -278,10 +262,6 @@ class AppSettings {
     s.themeBase = ThemeBase.values.firstWhere((e) => e.name == j['themeBase'], orElse: () => ThemeBase.light);
     s.accent = AccentColor.values.firstWhere((e) => e.name == j['accent'], orElse: () => AccentColor.mint);
     s.libraryLayout = LibraryLayout.values.firstWhere((e) => e.name == j['libraryLayout'], orElse: () => LibraryLayout.stack);
-    s.stackInfo = StackInfo.values.firstWhere((e) => e.name == j['stackInfo'], orElse: () => StackInfo.bottomRight);
-    s.stackLyric = StackLyric.values.firstWhere((e) => e.name == j['stackLyric'], orElse: () => StackLyric.none);
-    s.stackLift = j['stackLift'] as bool? ?? true;
-    s.quizLpIcon = j['quizLpIcon'] as bool? ?? false;
     s.musicService = MusicService.byId(j['musicService'] as String?)?.id;
     return s;
   }
@@ -301,13 +281,6 @@ enum SongRepeat {
 
   SongRepeat get next => SongRepeat.values[(index + 1) % SongRepeat.values.length];
 }
-
-/// Stack trial: the front song's names at the bottom right or the top left.
-enum StackInfo { bottomRight, topLeft }
-
-/// Stack trial: the front song's featured lyric line, one long line, at the bottom right, across
-/// the middle at the bottom, or none.
-enum StackLyric { none, bottomRight, center }
 
 /// Bottom tabs (QA #78): home, saved phrases, quiz (the middle one), gallery, my page.
 enum AppTab { library, phrases, quiz, gallery, my }
@@ -648,8 +621,13 @@ class AppModel extends ChangeNotifier {
     return true;
   }
 
-  /// Settings live in the "My page" tab.
+  /// Set by [openSettings] until My page has opened the settings.
+  bool settingsAsked = false;
+
+  /// The settings open over the "My page" tab, at the translation engine: that is what every caller
+  /// needs set up.
   void openSettings() {
+    settingsAsked = true;
     _bannerTimer?.cancel();
     banner = null;
     selectedTab = AppTab.my;

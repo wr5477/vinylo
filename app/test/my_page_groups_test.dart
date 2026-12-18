@@ -5,11 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lyrics_translator/app/app_model.dart';
 import 'package:lyrics_translator/core/collection.dart';
 import 'package:lyrics_translator/main.dart';
+import 'package:lyrics_translator/ui/settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// My page: every group starts closed with its current setting beside it; one opens at a time.
+// My page keeps what the user collected; the settings are behind its gear. Every group starts closed with its current setting beside it; one opens at a time.
 void main() {
-  testWidgets('groups start closed and open one at a time', (tester) async {
+  Future<AppModel> open(WidgetTester tester) async {
     tester.view.physicalSize = const Size(390, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -24,6 +25,38 @@ void main() {
     await tester.pumpAndSettle();
     m.selectTab(AppTab.my);
     await tester.pumpAndSettle();
+    return m;
+  }
+
+  testWidgets('My page has the calendar and the coupon, and no settings', (tester) async {
+    await open(tester);
+    expect(find.text('내 컬렉션 달력'), findsOneWidget);
+    expect(find.text('쿠폰 입력'), findsOneWidget);
+    for (final g in ['LP 받는 방법', '디자인 실험', '테마', '계정 및 데이터', '버전']) {
+      expect(find.text(g), findsNothing, reason: g);
+    }
+    // No gap under the last week: the tab bar's height isn't the grid's.
+    final grid = tester.getRect(find.byType(GridView).last), last = tester.getRect(find.text('28').last);
+    expect(grid.bottom - last.bottom, lessThan(110));
+  });
+
+  testWidgets('asking for the settings opens them at the translation engine', (tester) async {
+    final m = await open(tester);
+    m.selectTab(AppTab.library);
+    m.openSettings();
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsView), findsOneWidget);
+    expect(find.text('온디바이스 (기본)'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsView), findsNothing);
+    expect(m.selectedTab, AppTab.my);
+  });
+
+  testWidgets('groups start closed and open one at a time', (tester) async {
+    await open(tester);
+    await tester.tap(find.byTooltip('설정'));
+    await tester.pumpAndSettle();
     for (final g in ['디자인 실험', '테마', '번역 엔진', '언어', '가사 기본 설정', '음악 앱', '계정 및 데이터']) {
       expect(find.text(g), findsOneWidget, reason: g);
     }
@@ -36,10 +69,10 @@ void main() {
     expect(find.text('발음 표시'), findsOneWidget);
     await tester.tap(find.text('디자인 실험'));
     await tester.pumpAndSettle();
-    expect(find.text('앞으로 나오기'), findsOneWidget);
+    expect(find.text('지금은 진행 중인 실험이 없어요'), findsOneWidget);
     expect(find.text('발음 표시'), findsNothing, reason: 'one group at a time');
     await tester.tap(find.text('디자인 실험'));
     await tester.pumpAndSettle();
-    expect(find.text('앞으로 나오기'), findsNothing);
+    expect(find.text('지금은 진행 중인 실험이 없어요'), findsNothing);
   });
 }

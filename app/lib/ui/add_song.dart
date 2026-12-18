@@ -171,7 +171,7 @@ Future<void> addToCollection(BuildContext context, AddSongDraft draft, {String? 
     final choice = await showActionSheet<String>(
       context,
       title: tr('번역 엔진을 먼저 준비해 주세요'),
-      message: tr('온디바이스 모델을 내려받거나, 마이페이지에서 다른 번역 엔진을 설정하면 번역이 시작돼요.'),
+      message: tr('온디바이스 모델을 내려받거나, 마이페이지의 설정에서 다른 번역 엔진을 설정하면 번역이 시작돼요.'),
       actions: [
         SheetAction(tr('번역 엔진 설정'), 'settings', icon: Icons.tune),
         SheetAction(tr('지금은 저장만 하기'), 'save', icon: Icons.save_outlined),

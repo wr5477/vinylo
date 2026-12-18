@@ -5,7 +5,8 @@ import '../app/natural_voice.dart';
 import '../app/speech.dart';
 
 /// The sound button of a word or a line. It makes the sound as soon as it is on screen, and turns
-/// while the sound isn't there yet. Without a [voice] the two voices take turns, tap by tap.
+/// while the sound isn't there yet. Without a [voice] the two voices take turns, tap by tap and
+/// from one button to the next.
 class SayButton extends StatefulWidget {
   final String text;
   final Voice? voice;
@@ -19,7 +20,9 @@ class SayButton extends StatefulWidget {
 }
 
 class _SayButtonState extends State<SayButton> {
-  Voice _turn = Voice.f1;
+  /// The voice that wasn't heard last.
+  static Voice _next = Voice.f1;
+  Voice _turn = _next;
   int _waiting = 0, _taps = 0;
 
   Voice get _voice => widget.voice ?? _turn;
@@ -34,7 +37,7 @@ class _SayButtonState extends State<SayButton> {
   void didUpdateWidget(SayButton old) {
     super.didUpdateWidget(old);
     if (old.text == widget.text && old.voice == widget.voice) return;
-    if (old.text != widget.text) _turn = Voice.f1;
+    if (old.text != widget.text) _turn = _next;
     _prepare();
   }
 
@@ -55,7 +58,7 @@ class _SayButtonState extends State<SayButton> {
 
     final said = Speech.instance.say(widget.text, voice: voice, onSound: here);
     if (widget.voice == null) {
-      _turn = voice.other;
+      _turn = _next = voice.other;
       _prepare();
     }
     await said;

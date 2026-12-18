@@ -247,7 +247,7 @@ class NaturalVoice {
         config: sherpa.OfflineTtsGenerationConfig(sid: speaker, numSteps: _steps, extra: {'lang': languageOf(text)}),
       );
       // Only the time: the text may be a lyric.
-      debugPrint('natural voice: ${clock.elapsedMilliseconds} ms');
+      debugPrint('natural voice: speaker $speaker, ${clock.elapsedMilliseconds} ms');
       out.send(a.samples.isEmpty ? 'empty' : TransferableTypedData.fromList([toWav(a.samples, a.sampleRate)]));
     });
     out.send(jobs.sendPort);

@@ -513,12 +513,16 @@ class _SettingsViewState extends State<SettingsView> {
             _nav(tr('피드백 보내기'), () => showFeedback(context)),
           ]),
           _section(null, [
-            _row(
-              tr('버전'),
-              trailing: '$appVersion (${Platform.isIOS ? 'iOS' : 'Android'})',
+            // The licenses open from here. The dictionaries ask to be credited; the voice model's terms
+            // have to come with the app, and that the voice is AI.
+            ListTile(
+              title: Text(tr('버전'), style: TextStyle(color: t.textPrimary)),
+              trailing: Text(
+                '$appVersion (${Platform.isIOS ? 'iOS' : 'Android'})',
+                style: TextStyle(color: t.textSecondary, fontSize: 14),
+              ),
+              onTap: () => showLicensePage(context: context, applicationName: 'Vinylo', applicationVersion: appVersion),
             ),
-            // The voice model's license asks for its terms to be shown, and that the voice is AI.
-            _nav(tr('AI 목소리 이용 조건'), _showVoiceTerms),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
               child: Text(
@@ -739,28 +743,6 @@ class _SettingsViewState extends State<SettingsView> {
         }
         if (mounted) setState(() => downloadProgress = null);
       },
-    );
-  }
-
-  Future<void> _showVoiceTerms() async {
-    final text = await rootBundle.loadString('assets/licenses/supertonic_openrail_m.txt');
-    if (!mounted) return;
-    await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => Scaffold(
-          appBar: AppBar(title: Text(tr('AI 목소리 이용 조건'))),
-          body: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: SafeArea(
-              child: Text(
-                '${tr('단어와 퀴즈 문장은 AI가 만든 목소리로 읽어 드려요. 소리는 폰 안에서만 만들어져요.')}\n\nSupertonic 3 · Copyright (c) 2026 Supertone Inc.\n\n$text',
-                style: const TextStyle(fontSize: 13, height: 1.5),
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 

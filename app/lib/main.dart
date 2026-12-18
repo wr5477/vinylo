@@ -255,7 +255,8 @@ class _MainTabViewState extends State<MainTabView> with SingleTickerProviderStat
   }
 }
 
-/// The word-card dictionaries (QA #124) are built from data that asks to be credited.
+/// The word-card dictionaries (QA #124) are built from data that asks to be credited, and the voice
+/// model's license has to come with it. Shown from the version row in the settings.
 void _addDictionaryLicenses() {
   LicenseRegistry.addLicense(() => Stream.fromIterable([
         const LicenseEntryWithLineBreaks(['한국어기초사전 (Korean -> English word cards)'],
@@ -266,6 +267,10 @@ void _addDictionaryLicenses() {
       ]));
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(
-        const ['Supertonic 3 (natural voice model)'], await rootBundle.loadString('assets/licenses/supertonic_openrail_m.txt'));
+        const ['AI voice (Supertonic 3)'],
+        'Words and quiz lines are read aloud by an AI-generated voice, made on the phone with Supertonic 3, '
+        'Copyright (c) 2026 Supertone Inc. Its weights were changed (stored in 8 bits). The model may be used only '
+        'under the license below, including the use restrictions in its Attachment A.\n\n'
+        '${await rootBundle.loadString('assets/licenses/supertonic_openrail_m.txt')}');
   });
 }

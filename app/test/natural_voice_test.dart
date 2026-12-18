@@ -77,6 +77,13 @@ void main() {
     }
     expect(played, [0, 6, 0]);
     played.clear();
+    // The next card starts with the voice that wasn't heard last.
+    await tester.pumpWidget(const SizedBox());
+    await show(null);
+    await tester.tap(find.byType(SayButton));
+    await tester.pumpAndSettle();
+    expect(played, [6]);
+    played.clear();
     await show(Voice.m2);
     for (var i = 0; i < 2; i++) {
       await tester.tap(find.byType(SayButton));

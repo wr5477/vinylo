@@ -11,6 +11,10 @@ class Speech {
   FlutterTts? _tts;
   bool _ready = false;
 
+  /// True while a word sounds, so that the quiz's microphone doesn't take it for the user's.
+  final speaking = ValueNotifier(false);
+  int _turn = 0;
+
   FlutterTts get _engine => _tts ??= FlutterTts();
 
   Future<void> _setUp() async {
@@ -23,23 +27,19 @@ class Speech {
         IosTextToSpeechAudioCategoryOptions.duckOthers,
       ]);
     }
+    await _engine.awaitSpeakCompletion(true);
     await _engine.setSpeechRate(defaultTargetPlatform == TargetPlatform.iOS ? 0.45 : 0.5);
   }
 
   /// The voice for [text]: Korean for Hangul, else English.
   static String languageOf(String text) => RegExp(r'[가-힣]').hasMatch(text) ? 'ko-KR' : 'en-US';
 
-  /// Silence, if a word is being spoken.
-  Future<void> stop() async {
-    try {
-      await _tts?.stop();
-    } catch (_) {}
-  }
-
   /// Speaks [text]; a word spoken while another is still sounding cuts it off.
   Future<void> say(String text) async {
     final w = text.trim();
     if (w.isEmpty) return;
+    final turn = ++_turn;
+    speaking.value = true;
     try {
       await _setUp();
       await _engine.stop();
@@ -47,6 +47,8 @@ class Speech {
       await _engine.speak(w, focus: true);
     } catch (e) {
       debugPrint('speech: $e');
+    } finally {
+      if (turn == _turn) speaking.value = false;
     }
   }
 }

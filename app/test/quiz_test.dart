@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lyrics_translator/app/app_model.dart';
+import 'package:lyrics_translator/app/listening.dart';
 import 'package:lyrics_translator/core/collection.dart';
 import 'package:lyrics_translator/core/models.dart';
 import 'package:lyrics_translator/core/quiz.dart';
@@ -50,6 +51,36 @@ Map<int, String> _tr([List<String> text = _text]) => {for (final (i, _) in text.
 
 List<QuizQuestion> _build(int level, int seed, {Set<int> saved = const {}, bool canSpeak = true, QuizLookup? lookup = _lookup}) => QuizBuilder.build(
     lines: _lines(), translations: _tr(), saved: saved, lookup: lookup, canSpeak: canSpeak, level: level, rng: Random(seed));
+
+/// A microphone the test speaks into.
+class _FakeEar implements Listening {
+  OnHeard? _heard;
+  int starts = 0;
+  bool on = false;
+
+  @override
+  final level = ValueNotifier<double>(0);
+
+  @override
+  Future<bool> start(String line, {List<String> hints = const [], required OnHeard onHeard, required VoidCallback onLost}) async {
+    starts++;
+    on = true;
+    _heard = onHeard;
+    return true;
+  }
+
+  bool get listening => _heard != null;
+  void say(String all, {bool settled = false}) => _heard?.call([all], settled);
+
+  @override
+  void rest() => _heard = null;
+
+  @override
+  void stop() {
+    _heard = null;
+    on = false;
+  }
+}
 
 void main() {
   group('the questions', () {
@@ -109,16 +140,6 @@ void main() {
             for (var seed = 0; seed < 40; seed++) ..._build(3, seed, saved: saved).where((q) => q.lineIndex == 3),
           ].length;
       expect(times({3}), greaterThan(times(const {})));
-    });
-
-    test('the next line never has two right answers', () {
-      // "Morning light …" is followed by three different lines over the song.
-      final follows = {1, 6, 12}.map((i) => _text[i]).toSet();
-      for (var seed = 0; seed < 60; seed++) {
-        for (final q in _build(3, seed).where((q) => q.kind == QuizKind.next && q.prompt == _text[0])) {
-          expect(q.options.where(follows.contains).length, 1);
-        }
-      }
     });
 
     test('speaking only when the phone can; no meanings without a dictionary', () {
@@ -239,14 +260,50 @@ void main() {
       for (final said in ['새벽 바람만 불어와', '새벽바람만 불어 와']) {
         expect([for (final i in q.chipsFrom(said)) q.chips[i]], ['새벽', '바람만', '불어와']);
       }
-      expect(QuizBuilder.heard('새벽 바람만 불어와', '새벽바람만 불어 와'), 1);
+      expect(q.hear('새벽바람만 불어 와').right, isTrue);
     });
 
-    test('chooses the next line', () {
-      const q = QuizQuestion(
-          kind: QuizKind.next, lineIndex: 0, options: ['Paper boats are sailing', 'Hold the silver moon'], answer: 'Hold the silver moon');
-      expect(q.optionFrom('hold the silver moon'), 'Hold the silver moon');
-      expect(q.optionFrom('good morning'), isNull);
+    test('is right wherever it was said, after a slip or inside the whole line', () {
+      final blank = fill(QuizKind.blank, 'Hold the silver moon', [2], ['golden', 'silver', 'quiet']);
+      expect(blank.hear('quiet').right, isFalse);
+      expect(blank.hear('quiet').chips, [2]);
+      expect(blank.hear('quiet golden').chips, [0]);
+      expect(blank.hear('quiet silver').right, isTrue);
+      expect(blank.hear('hold the silver moon').right, isTrue);
+      final two = fill(QuizKind.blanks, 'Hold the silver moon above', [2, 4], ['golden', 'silver', 'quiet', 'above']);
+      expect(two.hear('hold the silver moon above').right, isTrue);
+      expect(two.hear('above silver').right, isFalse);
+      final line = fill(QuizKind.build, 'Sing my name again', [0, 1, 2, 3], ['name', 'again', 'sing', 'my', 'moon']);
+      expect(line.hear('my name sing again sing my name again').right, isTrue);
+      expect([for (final i in line.answerChips) line.chips[i]], ['sing', 'my', 'name', 'again']);
+    });
+
+    test('forgives what the recognizer mishears', () {
+      // The case that failed: the first word was never caught, however often it was said.
+      final q = fill(QuizKind.half, 'Turn it down left right', [2, 3, 4], ['right', 'down', 'left']);
+      expect(q.hear('left right').near, isTrue);
+      expect(q.hear('town left write').right, isTrue);
+      expect(q.hear('left').near, isFalse);
+      // But a choice said plainly is that choice.
+      final blank = fill(QuizKind.blank, 'All through the night', [3], ['night', 'light', 'fight']);
+      expect(blank.hear('light').right, isFalse);
+      expect(blank.hear('knight').right, isTrue);
+      final ko = fill(QuizKind.build, '새벽 바람만 불어와', [0, 1, 2], ['불어와', '새벽', '구름', '바람만']);
+      expect(ko.hear('새벽바람은 불어 와').right, isTrue);
+      expect(ko.hear('구름 구름 구름').near, isFalse);
+    });
+
+    test('goes on from the words placed by hand', () {
+      final q = fill(QuizKind.build, 'Sing my name again', [0, 1, 2, 3], ['name', 'again', 'sing', 'my', 'moon']);
+      expect(q.hear('name', kept: [2, 3]).chips, [2, 3, 0]);
+      expect(q.hear('name again', kept: [2, 3]).right, isTrue);
+      expect(q.hear('name again', kept: [3, 2]).right, isFalse);
+      expect(q.hear('sing my name again', kept: [4]).right, isTrue); // said whole after all
+      expect(q.hear('name', kept: [3, 2, 0, 1]).chips, [3, 2, 0, 1]); // a stray word doesn't clear a full line
+      expect(q.hear('name', kept: [3, 2, 0, 1, 4]).chips, [3, 2, 0, 1, 4]);
+      expect(QuizQuestion.saidAfter('sing my', 'sing my name'), 'name');
+      expect(QuizQuestion.saidAfter('sing my', 'singing my'), '');
+      expect(QuizQuestion.saidAfter('새벽 바람만', '새벽바람만 불어와'), '불어와');
     });
   });
 
@@ -263,7 +320,7 @@ void main() {
     for (var seed = 0; seed < 20; seed++) {
       for (var level = 1; level <= 3; level++) {
         for (final q in QuizBuilder.build(lines: _lines(text), translations: _tr(text), canSpeak: true, level: level, rng: Random(seed))) {
-          if (const {QuizKind.build, QuizKind.half, QuizKind.speak, QuizKind.next}.contains(q.kind)) expect(q.lineIndex, greaterThan(1));
+          if (const {QuizKind.build, QuizKind.half, QuizKind.speak}.contains(q.kind)) expect(q.lineIndex, greaterThan(1));
         }
       }
     }
@@ -283,7 +340,47 @@ void main() {
         }
       }
     }
-    expect(QuizBuilder.heard(text[0], 'paper boats are sailing'), 1);
+    final line = QuizQuestion(kind: QuizKind.speak, lineIndex: 0, tokens: [for (final w in text[0].split(' ')) QuizToken.of(w)]);
+    expect(line.sungIn('paper boats are sailing'), line.sungTokens.toSet());
+  });
+
+  test('a whole line has its "oh", swearing is no answer, and hard ones wait', () {
+    const text = [
+      'Move the paper boats around, oh',
+      'Nobody gives a fuck about the rain',
+      'Hold the silver moon above, oh',
+      'Every little dream becomes a story',
+      'Sing my name and wait',
+      'The garden sleeps beneath a cloud',
+    ];
+    var oh = 0;
+    for (var seed = 0; seed < 40; seed++) {
+      for (var level = 1; level <= 3; level++) {
+        final qs = QuizBuilder.build(lines: _lines([...text, ...text]), translations: _tr([...text, ...text]), level: level, rng: Random(seed));
+        for (final (i, q) in qs.indexed) {
+          expect([...q.slotWords, ...q.chips, q.prompt, ...q.options], isNot(contains('fuck')));
+          if (q.kind != QuizKind.build) continue;
+          expect(i * 5, greaterThanOrEqualTo(qs.length * 2 - 5));
+          expect(q.slots.length, lessThanOrEqualTo(7));
+          if (!q.line.endsWith('oh')) continue;
+          oh++;
+          expect(q.slotWords.last, 'oh');
+          // Saying it without the "oh" is fine.
+          expect(q.hear(q.slotWords.take(q.slots.length - 1).join(' ')).right, isTrue);
+          final again = q.again(Random(seed));
+          expect(again.kind, QuizKind.half);
+          expect(again.slots.length, lessThan(q.slots.length));
+          expect(again.chips, unorderedEquals([for (final w in again.slotWords) w.toLowerCase()]));
+        }
+      }
+    }
+    expect(oh, greaterThan(0));
+    for (final w in ['fucks', 'Bullshit', 'f**k', 'asshole', '씨발']) {
+      expect(QuizBuilder.rude(w), isTrue, reason: w);
+    }
+    for (final w in ['pass', 'class', 'hello', 'assume', '시간', 'cocktail']) {
+      expect(QuizBuilder.rude(w), isFalse, reason: w);
+    }
   });
 
   test('the mix follows the song', () {
@@ -300,15 +397,17 @@ void main() {
       expect(QuizBuilder.mix(level, rap)[QuizKind.build], 0);
       expect(QuizBuilder.mix(1, story)[QuizKind.build], 0);
     }
-    expect(QuizBuilder.mix(2, chorus)[QuizKind.next], greaterThan(QuizBuilder.mix(2, story)[QuizKind.next]!));
+    expect(QuizBuilder.mix(3, chorus)[QuizKind.half], greaterThan(QuizBuilder.mix(3, story)[QuizKind.half]!));
   });
 
   test('a spoken line is judged loosely', () {
-    const line = "I keep walking slowly down the river";
-    expect(QuizBuilder.heard(line, 'i keep walking slowly down the river'), 1);
-    expect(QuizBuilder.heard(line, 'I keep working slowly down a river'), greaterThanOrEqualTo(QuizBuilder.heardEnough));
-    expect(QuizBuilder.heard(line, 'what is the weather'), lessThan(QuizBuilder.heardEnough));
-    expect(QuizBuilder.heard(line, ''), 0);
+    final q = QuizQuestion(
+        kind: QuizKind.speak, lineIndex: 0, tokens: [for (final w in '(Oh) I keep walking slowly down the river, yeah'.split(' ')) QuizToken.of(w)]);
+    expect(q.sungTokens, [1, 2, 3, 4, 5, 6, 7]); // neither the ad-libs
+    expect(q.sungIn('I keep walking slowly down the river'), q.sungTokens.toSet());
+    expect(q.sungIn('I keep working slowly'), {1, 2, 3, 4});
+    expect(QuizBuilder.mostOf(q.sungIn('what is the weather').length, 7), isFalse);
+    expect(q.sungIn(''), isEmpty);
   });
 
   test('the translation shows where the word is, particle and all', () {
@@ -401,6 +500,8 @@ void main() {
       kinds.add(q.kind);
       if (q.kind == QuizKind.speak) {
         await tester.tap(find.text('지금은 말할 수 없어요'));
+        await tester.pump();
+        await tester.tap(find.text('계속하기'));
         await tester.pump(const Duration(milliseconds: 400));
         continue;
       }
@@ -430,8 +531,11 @@ void main() {
           await tester.tap(find.text(pick).last);
           await tester.pump();
         }
-        await tester.tap(find.text('확인'));
-        await tester.pump();
+        // A right answer needs no 확인.
+        if (state.right == null) {
+          await tester.tap(find.text('확인'));
+          await tester.pump();
+        }
       }
       expect(tester.takeException(), isNull);
       expect(state.right, isNotNull, reason: '${q.kind} ${q.line} ${q.chips}');
@@ -498,5 +602,145 @@ void main() {
     await tester.pump();
     expect(state.placed, isNot(contains(1)));
     expect(tester.takeException(), isNull);
+  });
+
+  group('by voice', () {
+    late _FakeEar ear;
+    late AppModel model;
+
+    Future<dynamic> open(WidgetTester tester, {int level = 2}) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      final real = Listening.instance;
+      Listening.instance = ear = _FakeEar();
+      addTearDown(() => Listening.instance = real);
+      SharedPreferences.setMockInitialValues({});
+      final song = Song(title: 'Paper Boats', artist: 'Test', lyricsType: LyricsType.plain, sourceProvider: 'manual');
+      model = AppModel.test(
+        collection: CollectionSnapshot()
+          ..songs.add(song)
+          ..lines.addAll([for (final (i, s) in _text.indexed) LyricLine(songID: song.id, index: i, text: s)]),
+        settings: AppSettings()..hasOnboarded = true,
+        prefs: await SharedPreferences.getInstance(),
+        baseDir: Directory.systemTemp.createTempSync(),
+      );
+      await tester.pumpWidget(AppScope(
+        model: model,
+        child: MaterialApp(home: QuizSessionView(songID: song.id, level: level, words: (_, _) async => _lookup, rng: Random(3))),
+      ));
+      await tester.pump();
+      await tester.pump();
+      return tester.state(find.byType(QuizSessionView));
+    }
+
+    Future<QuizQuestion> goTo(WidgetTester tester, dynamic state, QuizKind kind) async {
+      final i = [for (final e in state.run.left as List<QuizQuestion>) e.kind].indexOf(kind);
+      expect(i, isNonNegative);
+      for (var n = 0; n < i; n++) {
+        state.right = true;
+        (state.run as QuizRun).answer(true);
+        state.goOn();
+        await tester.pump();
+      }
+      return state.q as QuizQuestion;
+    }
+
+    testWidgets('a right answer counts at once, a wrong one waits, and the microphone stays on', (tester) async {
+      final state = await open(tester);
+      final q = await goTo(tester, state, QuizKind.build);
+      final backwards = q.slotWords.reversed.join(' ');
+      await tester.tap(find.byTooltip('말해서 채우기'));
+      await tester.pump();
+      ear.say(backwards, settled: true);
+      await tester.pump(const Duration(seconds: 2));
+      expect(state.placed, hasLength(q.slots.length));
+      expect(state.right, isNull);
+
+      // A chip taken out by hand: the same words heard late change nothing.
+      await tester.tap(find.byKey(ValueKey('placed ${state.placed.last}')));
+      await tester.pump();
+      final mended = [...state.placed as List<int>];
+      ear.say(backwards);
+      await tester.pump();
+      expect(state.placed, mended);
+
+      final right = state.run.right as int;
+      ear.say('$backwards ${q.slotWords.join(' ')}');
+      await tester.pump();
+      expect(state.right, isTrue);
+      expect(state.run.right, right + 1);
+      expect(ear.listening, isFalse);
+      expect(ear.on, isTrue);
+
+      // The next question that can be said is heard without another tap.
+      final starts = ear.starts;
+      await goTo(tester, state, QuizKind.blank);
+      await tester.pump();
+      expect(ear.listening, isTrue);
+      expect(ear.starts, greaterThan(starts));
+      await tester.pumpWidget(const SizedBox());
+      expect(ear.on, isFalse);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a speaking question listens from the start, and most of the line is enough', (tester) async {
+      final state = await open(tester, level: 1);
+      final q = await goTo(tester, state, QuizKind.speak);
+      await tester.pump();
+      expect(ear.listening, isTrue);
+      expect(find.byTooltip('말하기'), findsNothing);
+      final words = [for (final i in q.sungTokens) q.tokens[i].word];
+      ear.say(words.first);
+      await tester.pump(const Duration(seconds: 2));
+      expect(state.sung, {q.sungTokens.first});
+      expect(state.right, isNull);
+      ear.say(words.take(words.length - 1).join(' '));
+      await tester.pump();
+      expect(state.right, isNull); // the rest may still come
+      await tester.pump(const Duration(seconds: 1));
+      expect(state.right, isTrue);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('"지금은 말할 수 없어요" ends them for this quiz only', (tester) async {
+      final state = await open(tester, level: 1);
+      await goTo(tester, state, QuizKind.speak);
+      await tester.pump();
+      await tester.tap(find.text('지금은 말할 수 없어요'));
+      await tester.pump();
+      // It ends like an answer: a word about it, and a button to go on.
+      expect(find.text('알겠어요! 이번 퀴즈에서는 이 유형이 안 나와요'), findsOneWidget);
+      expect((state.run as QuizRun).counted, (state.run as QuizRun).step);
+      await tester.tap(find.text('계속하기'));
+      await tester.pump();
+      expect([for (final q in state.run.left as List<QuizQuestion>) q.kind], isNot(contains(QuizKind.speak)));
+      expect(ear.on, isFalse);
+      await tester.pump(const Duration(seconds: 5));
+      // The next quiz asks them again.
+      await tester.pumpWidget(const SizedBox());
+      final next = await open(tester, level: 1);
+      expect([for (final q in next.run.left as List<QuizQuestion>) q.kind], contains(QuizKind.speak));
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 5));
+    });
+
+    testWidgets('a short answer can be checked, and a right tap needs no 확인', (tester) async {
+      final state = await open(tester);
+      final q = await goTo(tester, state, QuizKind.build);
+      await tester.tap(find.text(q.chips.first).last);
+      await tester.pump();
+      await tester.tap(find.text('확인'));
+      await tester.pump();
+      expect(state.right, isFalse);
+      state.goOn();
+      await tester.pump();
+      final blank = await goTo(tester, state, QuizKind.blank);
+      await tester.tap(find.text(blank.chips[blank.answerChips.first]).last);
+      await tester.pump();
+      expect(state.right, isTrue);
+      expect(find.text('단어장에 저장'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+    });
   });
 }

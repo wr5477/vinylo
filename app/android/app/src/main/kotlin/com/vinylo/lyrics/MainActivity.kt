@@ -16,6 +16,7 @@ class MainActivity : FlutterActivity() {
     private var pendingLink: String? = null
     private var spotifyRemote: SpotifyRemoteBridge? = null
     private var mediaSessions: MediaSessionBridge? = null
+    private var ear: SpeechEar? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -26,6 +27,9 @@ class MainActivity : FlutterActivity() {
 
         // Spotify (or any music app) through the system media sessions; needs notification access.
         mediaSessions = MediaSessionBridge(applicationContext, messenger)
+
+        // The quiz's microphone.
+        ear = SpeechEar(applicationContext, messenger)
 
         // On-device llama.cpp (vinylo-e2b-lyrics). All calls run on one background thread.
         val llama = MethodChannel(messenger, "vinylo/llama")
@@ -96,6 +100,7 @@ class MainActivity : FlutterActivity() {
     override fun onDestroy() {
         spotifyRemote?.dispose()
         mediaSessions?.stop()
+        ear?.stop()
         super.onDestroy()
     }
 

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/gestures.dart';
@@ -35,7 +36,7 @@ class QuizSessionView extends StatefulWidget {
   State<QuizSessionView> createState() => _QuizSessionViewState();
 }
 
-class _QuizSessionViewState extends State<QuizSessionView> {
+class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingObserver {
   late int level = widget.level;
   late final String target = context.readModel.targetFor(widget.songID).code;
   QuizRun? run;
@@ -48,20 +49,35 @@ class _QuizSessionViewState extends State<QuizSessionView> {
   List<int> placed = [];
   String? option; // the option tapped (meaning, next line)
   bool? right; // null until answered
+  bool leftSpeaking = false; // "지금은 말할 수 없어요" was the answer
 
-  /// The small microphone by 확인: what is said fills the answer in, and 확인 still checks it.
-  bool dictating = false, micBlocked = false;
-  String? heardText; // null until it was used for this question
+  /// The small microphone by 확인: once on, it stays on from question to question. A speaking
+  /// question has it on by itself, unless it was put off there. See [_tune].
+  bool micOn = false, micBlocked = false, speakOff = false;
+
+  /// The line's words said so far (speaking questions), as places in its tokens.
+  Set<int> sung = {};
+  bool _hearing = false;
+  List<int> _kept = const []; // chips placed by hand, that speech goes on from
+  String _heardNow = '', _stale = ''; // what was heard, and how much of it was before an edit
+  (List<String>, bool)? _meanwhile; // heard while a word was being dragged
+  bool _dragging = false;
+  Timer? _pause;
+
+  /// A pause this long ends an answer that is mostly there.
+  static const _breath = Duration(milliseconds: 900);
 
   /// 발음 under the words: on at first, then as the user last left it (this device).
   static const readingKey = 'quizShowReading';
   late bool showReading = context.readModel.prefs.getBool(readingKey) ?? true;
   Map<int, String> readings = {};
-  Map<String, String> wordReadings = {}, lineReadings = {};
+  Map<String, String> wordReadings = {};
+  List<String> _hints = const []; // the song's lines, which the microphone then expects
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) => _start());
   }
 
@@ -75,11 +91,11 @@ class _QuizSessionViewState extends State<QuizSessionView> {
     for (final l in lines) {
       final reading = readings[l.index];
       if (reading == null) continue;
-      lineReadings[l.text.trim()] = reading;
       for (final w in splitReading(l.text, reading) ?? const <WordReading>[]) {
         wordReadings.putIfAbsent(QuizBuilder.fold(QuizToken.of(w.word).word), () => QuizToken.of(w.reading).word);
       }
     }
+    _hints = {for (final l in lines) if (l.text.trim().isNotEmpty) l.text.trim()}.toList();
     setState(() => run = null);
     lookup ??= await widget.words(lines, target);
     if (!mounted) return;
@@ -91,8 +107,8 @@ class _QuizSessionViewState extends State<QuizSessionView> {
       explained: {for (final l in lines) if (model.cachedExplanation(widget.songID, l.index) != null) l.index},
       lookup: lookup,
       target: target,
-      canSpeak: true,
       level: level,
+      canSpeak: true,
       rng: widget.rng,
     );
     setState(() {
@@ -102,73 +118,161 @@ class _QuizSessionViewState extends State<QuizSessionView> {
       _startedAt = DateTime.now();
       _clear();
     });
+    _tune();
   }
 
   void _clear() {
     placed = [];
     option = null;
     right = null;
-    _stopDictating();
-    heardText = null;
-    micBlocked = false;
-  }
-
-  void _stopDictating() {
-    if (!dictating) return;
-    dictating = false;
-    Listening.instance.cancel();
+    leftSpeaking = false;
+    sung = {};
+    _kept = const [];
+    _heardNow = _stale = '';
+    _meanwhile = null;
+    _dragging = false;
+    speakOff = false;
+    _pause?.cancel();
   }
 
   @override
   void dispose() {
-    if (dictating) Listening.instance.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    _pause?.cancel();
+    Listening.instance.stop();
     super.dispose();
   }
 
-  bool _canDictate(QuizQuestion q) => (q.isFill || q.kind == QuizKind.next) && Dictionaries.covers(q.line, 'ko');
-
-  Future<void> _dictate() async {
-    if (dictating) return Listening.instance.stop();
-    final step = run!.step;
-    bool here() => mounted && dictating && run!.step == step && !answered;
-    setState(() {
-      dictating = true;
-      micBlocked = false;
-      heardText = '';
-    });
-    final ok = await Listening.instance.listen(
-      q.isFill ? q.slotWords.join(' ') : q.line,
-      onWords: (words) {
-        if (!here()) return;
-        setState(() {
-          heardText = words;
-          if (q.isFill) {
-            final said = q.chipsFrom(words);
-            if (said.isNotEmpty) placed = said;
-          } else {
-            option = q.optionFrom(words) ?? option;
-          }
-        });
-      },
-      onEnd: () {
-        if (here()) setState(() => dictating = false);
-      },
-    );
-    if (!here()) {
-      // The question was left while the phone was getting ready to listen.
-      if (!dictating) Listening.instance.cancel();
-      return;
-    }
-    if (!ok) {
-      setState(() {
-        dictating = false;
-        micBlocked = true;
-      });
+  /// The microphone is the phone's again while the app is away.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) {
+      _hearing = false;
+      Listening.instance.stop();
+    } else if (state == AppLifecycleState.resumed && !_hearing) {
+      _tune();
     }
   }
 
+  bool _canDictate(QuizQuestion q) => q.isFill && Dictionaries.covers(q.line, 'ko');
+
+  /// Points the microphone at the question on screen, or rests it when there is nothing to hear.
+  Future<void> _tune() async {
+    if (!mounted) return;
+    final run = this.run;
+    final open = run != null && !finished && !run.done && !answered;
+    if (!open || !(q.kind == QuizKind.speak ? !speakOff : micOn && _canDictate(q))) {
+      _hearing = false;
+      return micOn ? Listening.instance.rest() : Listening.instance.stop();
+    }
+    final step = run.step;
+    bool here() => mounted && _hearing && !finished && !run.done && run.step == step && !answered;
+    _hearing = true;
+    _heardNow = _stale = '';
+    final ok = await Listening.instance.start(
+      q.line,
+      hints: _hints,
+      onHeard: (texts, settled) {
+        if (here()) _hear(texts, settled);
+      },
+      onLost: () {
+        if (here()) _micOff(blocked: false);
+      },
+    );
+    if (!ok && here()) _micOff(blocked: true);
+  }
+
+  void _micOff({required bool blocked}) => setState(() {
+        _hearing = micOn = false;
+        speakOff = true;
+        micBlocked = blocked;
+      });
+
+  void _toggleMic() {
+    setState(() {
+      micBlocked = false;
+      if (q.kind == QuizKind.speak) {
+        speakOff = !speakOff;
+      } else {
+        micOn = !micOn;
+      }
+    });
+    _tune();
+  }
+
+  /// What is said fills the answer in. A right answer is taken at once, one that is mostly there
+  /// after a short pause. Anything else waits, since it may have been misheard, until it is said
+  /// again or mended by hand.
+  void _hear(List<String> texts, bool settled) {
+    _heardNow = texts.first;
+    if (_dragging) {
+      _meanwhile = (texts, settled); // not under the finger
+      return;
+    }
+    _pause?.cancel();
+    var right = false, near = false;
+    if (q.kind == QuizKind.speak) {
+      final heard = {...sung};
+      for (final said in texts) {
+        heard.addAll(q.sungIn(said));
+      }
+      setState(() => sung = heard);
+      right = heard.length == q.sungTokens.length;
+      near = QuizBuilder.mostOf(heard.length, q.sungTokens.length);
+    } else {
+      final fresh = [for (final said in texts) QuizQuestion.saidAfter(_stale, said)];
+      if (fresh.first.isEmpty) return;
+      final tries = [for (final said in fresh) q.hear(said, kept: _kept)];
+      right = tries.any((h) => h.right);
+      near = tries.any((h) => h.near);
+      if (tries.first.chips.isNotEmpty) setState(() => placed = tries.first.chips);
+    }
+    if (right || near && settled) {
+      _said();
+    } else if (near) {
+      _pause = Timer(_breath, _said);
+    }
+  }
+
+  /// The answer was said.
+  void _said() {
+    if (answered) return;
+    if (q.kind == QuizKind.speak) {
+      setState(() => sung = {...q.sungTokens});
+      _answer(true);
+    } else {
+      setState(() => placed = q.answerChips);
+      _check();
+    }
+  }
+
+  /// The answer changed by hand: a right one is taken at once. The microphone stays on, but what it
+  /// heard until now is spent, so a late result can't undo the change.
+  void _edit(VoidCallback change) {
+    if (answered) return;
+    _pause?.cancel();
+    setState(change);
+    _kept = placed;
+    _stale = _heardNow;
+    _meanwhile = null;
+    if (!_dragging) _checkIfRight();
+  }
+
+  void _checkIfRight() {
+    if (answered) return;
+    if (q.isFill ? q.checkWords([for (final i in placed) q.chips[i]]) : option != null && q.checkOption(option!)) _check();
+  }
+
+  void _dropped() {
+    _dragging = false;
+    if (!mounted) return;
+    _checkIfRight();
+    if (_meanwhile case final m? when !answered) _hear(m.$1, m.$2);
+    _meanwhile = null;
+  }
+
   QuizQuestion get q => run!.question;
-  bool get answered => right != null;
+  bool get answered => right != null || leftSpeaking;
 
   void _answer(bool ok, {bool retry = true}) {
     ok ? Haptics.success() : Haptics.light();
@@ -176,10 +280,11 @@ class _QuizSessionViewState extends State<QuizSessionView> {
       run!.answer(ok, retry: retry);
       right = ok;
     });
+    _pause?.cancel();
+    _tune();
   }
 
   void _check() {
-    _stopDictating();
     if (q.isFill) {
       _answer(q.checkWords([for (final i in placed) q.chips[i]]));
     } else {
@@ -187,21 +292,22 @@ class _QuizSessionViewState extends State<QuizSessionView> {
     }
   }
 
-  void _next() {
+  /// To the next question, or the end.
+  void goOn() {
     setState(() {
-      run!.next();
+      leftSpeaking ? run!.skipSpeaking() : run!.next();
       _clear();
     });
     _finishIfDone();
+    _tune();
   }
 
-  /// Speaking questions can be left without an answer, at no cost.
+  /// "지금은 말할 수 없어요": no more speaking questions in this quiz, at no cost. The next one asks
+  /// them again.
   void _leaveSpeaking() {
-    setState(() {
-      run!.skipSpeaking();
-      _clear();
-    });
-    _finishIfDone();
+    Haptics.light();
+    setState(() => leftSpeaking = true);
+    _tune();
   }
 
   void _finishIfDone() {
@@ -286,13 +392,13 @@ class _QuizSessionViewState extends State<QuizSessionView> {
         QuizKind.half => tr('가사의 뒷부분을 완성하세요'),
         QuizKind.pairs => tr('단어와 뜻을 짝지어 보세요'),
         QuizKind.meaning => tr('무슨 뜻일까요?'),
-        QuizKind.next => tr('다음에 이어지는 가사는?'),
         QuizKind.speak => tr('가사를 소리 내어 말해 보세요'),
       };
 
   Widget _question(AppTheme t, QuizRun run) {
     final q = this.q;
-    final ready = q.isFill ? placed.length == q.slots.length : option != null;
+    // Any answer can be checked, also a short one: the number of words isn't told.
+    final ready = q.isFill ? placed.isNotEmpty : option != null;
     final self = q.kind == QuizKind.pairs || q.kind == QuizKind.speak; // answers itself, no check button
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _Progress(value: run.bar, combo: run.combo),
@@ -301,6 +407,15 @@ class _QuizSessionViewState extends State<QuizSessionView> {
           key: ValueKey(run.step),
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
           children: [
+            if (q.kind == QuizKind.build)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(children: [
+                  Icon(Icons.local_fire_department_rounded, size: 16, color: t.gold),
+                  const SizedBox(width: 4),
+                  Text(tr('어려운 문제'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: t.gold)),
+                ]),
+              ),
             if (run.isRetry)
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
@@ -320,56 +435,76 @@ class _QuizSessionViewState extends State<QuizSessionView> {
           ],
         ),
       ),
-      if (answered)
+      if (leftSpeaking)
+        _leftPanel(t)
+      else if (answered)
         _feedback(t, q)
       else if (!self)
         _checkBar(t, q, ready),
     ]);
   }
 
-  Widget _checkBar(AppTheme t, QuizQuestion q, bool ready) {
-    final heard = heardText;
-    final String? note;
-    if (micBlocked) {
-      note = tr('마이크를 쓸 수 없어요. 휴대폰 설정에서 마이크와 음성 인식을 허용해 주세요.');
-    } else if (dictating) {
-      note = heard!.isEmpty ? tr('듣고 있어요') : heard;
-    } else if (heard != null && placed.isEmpty && option == null) {
-      note = heard.isEmpty ? tr('잘 안 들렸어요. 한 번 더 말해 볼까요?') : tr('"{0}"로 들렸어요. 한 번 더 말해 볼까요?', [heard]);
-    } else {
-      note = null;
-    }
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        if (note != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Semantics(
-              liveRegion: true,
-              child: Text(note, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, height: 20 / 14, color: t.textSecondary)),
+  Widget _checkBar(AppTheme t, QuizQuestion q, bool ready) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          if (micBlocked) Padding(padding: const EdgeInsets.only(bottom: 10), child: _blockedNote(t)),
+          Row(children: [
+            if (_canDictate(q)) ...[
+              IconButton.outlined(
+                tooltip: micOn ? tr('그만 듣기') : tr('말해서 채우기'),
+                style: IconButton.styleFrom(
+                  fixedSize: const Size(52, 52),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  side: BorderSide(color: micOn ? t.brandInk : t.stroke, width: 1.5),
+                  backgroundColor: micOn ? t.brand.withValues(alpha: 0.16) : null,
+                ),
+                icon: micOn ? _Wave(color: t.brandInk, height: 22) : Icon(Icons.mic_rounded, size: 24, color: t.textPrimary),
+                onPressed: _toggleMic,
+              ),
+              const SizedBox(width: 10),
+            ],
+            Expanded(child: PrimaryButton(tr('확인'), onPressed: ready ? _check : null)),
+          ]),
+        ]),
+      );
+
+  Widget _blockedNote(AppTheme t) => Semantics(
+        liveRegion: true,
+        child: Text(tr('마이크를 쓸 수 없어요. 휴대폰 설정에서 마이크와 음성 인식을 허용해 주세요.'),
+            textAlign: TextAlign.center, style: TextStyle(fontSize: 14, height: 20 / 14, color: t.textSecondary)),
+      );
+
+  /// A speaking question listens from the start; the wave says so. A tap puts it off and on.
+  Widget _speakPanel(AppTheme t) => Column(children: [
+        if (micBlocked) Padding(padding: const EdgeInsets.only(bottom: 16), child: _blockedNote(t)),
+        Semantics(
+          button: true,
+          label: speakOff ? tr('눌러서 말하기') : tr('듣고 있어요'),
+          excludeSemantics: true,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(99),
+            onTap: _toggleMic,
+            child: Container(
+              height: 72,
+              constraints: const BoxConstraints(minWidth: 168),
+              padding: const EdgeInsets.symmetric(horizontal: 28),
+              decoration: BoxDecoration(
+                color: speakOff ? t.surface : t.brand.withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(99),
+                border: Border.all(color: speakOff ? t.stroke : t.brandInk, width: 1.5),
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+                speakOff ? Icon(Icons.mic_rounded, size: 28, color: t.textPrimary) : _Wave(color: t.brandInk, height: 36, bars: 7),
+                const SizedBox(width: 14),
+                Text(speakOff ? tr('눌러서 말하기') : tr('듣고 있어요'),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: speakOff ? t.textPrimary : t.brandInk)),
+              ]),
             ),
           ),
-        Row(children: [
-          if (_canDictate(q)) ...[
-            IconButton.outlined(
-              tooltip: dictating ? tr('그만 듣기') : tr('말해서 채우기'),
-              style: IconButton.styleFrom(
-                fixedSize: const Size(52, 52),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                side: BorderSide(color: dictating ? _wrong : t.stroke, width: 1.5),
-                backgroundColor: dictating ? _wrong : null,
-              ),
-              icon: Icon(dictating ? Icons.stop_rounded : Icons.mic_rounded, size: 24, color: dictating ? Colors.white : t.textPrimary),
-              onPressed: _dictate,
-            ),
-            const SizedBox(width: 10),
-          ],
-          Expanded(child: PrimaryButton(tr('확인'), onPressed: ready ? _check : null)),
-        ]),
-      ]),
-    );
-  }
+        ),
+        const SizedBox(height: 24),
+        TextButton(onPressed: _leaveSpeaking, child: Text(tr('지금은 말할 수 없어요'), style: TextStyle(color: t.textTertiary))),
+      ]);
 
   /// The small dictionary card for a word of the question. [of] is the other language's side of
   /// the line, which picks the meaning.
@@ -419,46 +554,23 @@ class _QuizSessionViewState extends State<QuizSessionView> {
             const SizedBox(height: 28),
             ..._options(q),
           ],
-        QuizKind.next => [
-            ..._prompt(t, q),
-            const SizedBox(height: 24),
-            ..._options(q, readings: true),
-          ],
         QuizKind.speak => [
-            _sentence(t, q),
-            const SizedBox(height: 32),
-            if (!answered)
-              _SpeakPanel(
-                line: q.line,
-                onHeard: () => _answer(true),
-                onSkip: _leaveSpeaking,
-              ),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(child: _sentence(t, q)),
+              if (!answered)
+                IconButton(
+                  tooltip: tr('발음 듣기'),
+                  icon: Icon(Icons.volume_up_rounded, size: 24, color: t.textPrimary),
+                  onPressed: () => Speech.instance.say(q.line),
+                ),
+            ]),
+            const SizedBox(height: 40),
+            if (!answered) _speakPanel(t),
           ],
       };
 
-  /// The line before, whose words open their cards.
-  List<Widget> _prompt(AppTheme t, QuizQuestion q) {
-    final model = context.model;
-    final i = model.collection.linesFor(widget.songID).where((l) => l.text.trim() == q.prompt).firstOrNull?.index;
-    return [
-      _Words(
-        q.prompt,
-        style: TextStyle(fontSize: 22, height: 30 / 22, fontWeight: FontWeight.w700, color: t.textPrimary),
-        target: target,
-        onTap: (w, before, at) => _card(w, before, at, of: model.translationsFor(widget.songID)[i], index: i ?? q.lineIndex),
-      ),
-      if (showReading && lineReadings[q.prompt] != null)
-        Padding(padding: const EdgeInsets.only(top: 2), child: Text(lineReadings[q.prompt]!, style: TextStyle(fontSize: 12, color: t.textTertiary))),
-    ];
-  }
-
-  /// The line with the asked word in bold, where its meaning comes from.
-  Widget _boldLine(AppTheme t, QuizQuestion q) => _lyric(
-        q,
-        style: TextStyle(fontSize: 16, height: 24 / 16, color: t.textSecondary),
-        mark: (i) => QuizBuilder.same(q.tokens[i].word, q.prompt),
-        markStyle: TextStyle(fontWeight: FontWeight.w700, color: t.textPrimary),
-      );
+  /// The line with the asked word in bold, where its meaning comes from, with its 발음.
+  Widget _boldLine(AppTheme t, QuizQuestion q) => _sentence(t, q, size: 16, bold: (i) => _asked.contains(i));
 
   /// The question's line, some words marked, every word opening its card.
   Widget _lyric(QuizQuestion q, {required TextStyle style, required bool Function(int token) mark, TextStyle? markStyle}) => _Words(
@@ -483,11 +595,12 @@ class _QuizSessionViewState extends State<QuizSessionView> {
 
   /// The line with its blanks; the other words open the word card. A blank's 발음 comes with the
   /// answer.
-  Widget _sentence(AppTheme t, QuizQuestion q) {
+  Widget _sentence(AppTheme t, QuizQuestion q, {double size = 22, bool Function(int token)? bold}) {
     final sounds = _lineReading(q);
-    final style = TextStyle(fontSize: 22, height: 1.4, color: t.textPrimary);
+    final style = TextStyle(fontSize: size, height: 1.4, color: bold == null ? t.textPrimary : t.textSecondary);
     final small = TextStyle(fontSize: 12, height: 16 / 12, color: t.textTertiary);
-    return Wrap(spacing: 6, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.end, children: [
+    final strong = TextStyle(fontWeight: FontWeight.w700, color: t.textPrimary), said = TextStyle(fontWeight: FontWeight.w700, color: t.brandInk);
+    final words = Wrap(spacing: 6, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.end, children: [
       for (final (i, w) in q.tokens.indexed)
         Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           if (q.slots.contains(i))
@@ -497,10 +610,14 @@ class _QuizSessionViewState extends State<QuizSessionView> {
               if (w.suffix.isNotEmpty) Text(w.suffix, style: style),
             ])
           else
-            _lineWord(t, q, i, style),
+            _lineWord(t, q, i, sung.contains(i) ? style.merge(said) : (bold?.call(i) ?? false ? style.merge(strong) : style)),
           if (sounds != null) Text(q.slots.contains(i) && !answered ? '' : sounds[i].reading, style: small),
         ]),
     ]);
+    // A 발음 that doesn't pair word by word goes under the whole line, unless it would tell a blank.
+    final whole = showReading && sounds == null && q.slots.isEmpty ? readings[q.lineIndex] : null;
+    if (whole == null) return words;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [words, const SizedBox(height: 2), Text(whole, style: small)]);
   }
 
   Widget _lineWord(AppTheme t, QuizQuestion q, int i, TextStyle style) {
@@ -520,7 +637,7 @@ class _QuizSessionViewState extends State<QuizSessionView> {
     final word = n < placed.length ? q.chips[placed[n]] : null;
     final line = !answered ? (word == null && n == placed.length ? t.brandInk : t.textTertiary) : t.brand;
     final box = GestureDetector(
-      onTap: answered || word == null ? null : () => setState(() => placed = placed.sublist(0, n)),
+      onTap: answered || word == null ? null : () => _edit(() => placed = placed.sublist(0, n)),
       child: Container(
         constraints: const BoxConstraints(minWidth: 72),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -540,7 +657,7 @@ class _QuizSessionViewState extends State<QuizSessionView> {
     return _draggable(
       chip: placed[n],
       feedback: _Chip(word, look: _ChipLook.picked),
-      onDrop: (from) => setState(() {
+      onDrop: (from) => _edit(() {
         final at = placed.indexOf(from);
         placed = [...placed]
           ..[at] = placed[n]
@@ -564,7 +681,11 @@ class _QuizSessionViewState extends State<QuizSessionView> {
         builder: (_, over, _) => Draggable<int>(
           data: chip,
           maxSimultaneousDrags: 1,
-          onDragStarted: Haptics.light,
+          onDragStarted: () {
+            _dragging = true;
+            Haptics.light();
+          },
+          onDragEnd: (_) => _dropped(),
           feedback: feedback,
           childWhenDragging: Opacity(opacity: 0.35, child: child),
           child: over.isNotEmpty && onDrop != null ? Opacity(opacity: 0.6, child: child) : child,
@@ -593,7 +714,7 @@ class _QuizSessionViewState extends State<QuizSessionView> {
                 chip: i,
                 feedback: _Chip(q.chips[i], reading: showReading ? wordReadings[QuizBuilder.fold(q.chips[i])] : null, look: _ChipLook.picked),
                 // The others make room while it is still in the air.
-                onOver: (from) => setState(() {
+                onOver: (from) => _edit(() {
                   final to = placed.indexOf(i);
                   placed = [...placed]
                     ..remove(from)
@@ -603,7 +724,7 @@ class _QuizSessionViewState extends State<QuizSessionView> {
                   q.chips[i],
                   reading: showReading ? wordReadings[QuizBuilder.fold(q.chips[i])] : null,
                   look: _ChipLook.idle,
-                  onTap: () => setState(() => placed = [...placed]..remove(i)),
+                  onTap: () => _edit(() => placed = [...placed]..remove(i)),
                 ),
               ),
         ]),
@@ -632,10 +753,10 @@ class _QuizSessionViewState extends State<QuizSessionView> {
               : (placed.contains(i) ? (single ? _ChipLook.picked : _ChipLook.gone) : _ChipLook.idle),
           onTap: answered || (placed.contains(i) && !single)
               ? null
-              : () => setState(() {
+              : () => _edit(() {
                     if (single) {
                       placed = [i];
-                    } else if (placed.length < q.slots.length) {
+                    } else if (q.kind == QuizKind.build || placed.length < q.slots.length) {
                       placed = [...placed, i];
                     }
                   }),
@@ -643,18 +764,17 @@ class _QuizSessionViewState extends State<QuizSessionView> {
     ]);
   }
 
-  List<Widget> _options(QuizQuestion q, {bool readings = false}) => [
+  List<Widget> _options(QuizQuestion q) => [
         for (final o in q.options)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: _Chip(
               o,
               wide: true,
-              reading: readings && showReading ? lineReadings[o] : null,
               look: !answered
                   ? (option == o ? _ChipLook.picked : _ChipLook.idle)
                   : (o == q.answer ? _ChipLook.right : (option == o ? _ChipLook.wrong : _ChipLook.dim)),
-              onTap: answered ? null : () => setState(() => option = o),
+              onTap: answered ? null : () => _edit(() => option = o),
             ),
           ),
       ];
@@ -692,10 +812,21 @@ class _QuizSessionViewState extends State<QuizSessionView> {
   /// Where the translation says the asked words, when the dictionary can tell.
   List<(int, int)> get _answerSpans => [
         if (q.translation != null)
-          for (final i in _asked)
+          for (final i in q.kind == QuizKind.half ? q.slots : _asked)
             if (_info(i) case final info?)
               ?QuizBuilder.meaningSpan(q.translation!, info.meanings),
       ];
+
+  /// Leaving the speaking questions ends like any answer, with a button to go on.
+  Widget _leftPanel(AppTheme t) => Container(
+        color: Color.alphaBlend(t.brand.withValues(alpha: 0.16), t.background),
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          Text(tr('알겠어요! 이번 퀴즈에서는 이 유형이 안 나와요'), style: TextStyle(fontSize: 17, height: 24 / 17, fontWeight: FontWeight.w700, color: t.brandInk)),
+          const SizedBox(height: 12),
+          PrimaryButton(tr('계속하기'), onPressed: goOn),
+        ]),
+      );
 
   Widget _feedback(AppTheme t, QuizQuestion q) {
     // A pairs board always ends with every pair made; a slip on the way isn't a wrong answer to show.
@@ -720,8 +851,8 @@ class _QuizSessionViewState extends State<QuizSessionView> {
     Widget card(String shown, QuizWord info) => _FocusWord(
           word: shown,
           info: info,
-          // A missed word can go to the word book; nothing is saved by itself.
-          onSave: ok ? null : () => model.toggleWord(info.headword, info.meanings.take(2).join(', '), songID: widget.songID, index: q.lineIndex),
+          // Nothing is saved to the word book by itself.
+          onSave: () => model.toggleWord(info.headword, info.meanings.take(2).join(', '), songID: widget.songID, index: q.lineIndex),
           saved: model.collection.isWordSaved(info.headword),
         );
     return Container(
@@ -748,7 +879,7 @@ class _QuizSessionViewState extends State<QuizSessionView> {
           child: SingleChildScrollView(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               // Words out of order: the line itself is the answer, with the missed places marked.
-              if (misplaced.isNotEmpty)
+              if (ordered && !ok)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: _lyric(
@@ -780,7 +911,7 @@ class _QuizSessionViewState extends State<QuizSessionView> {
           ),
         ),
         const SizedBox(height: 12),
-        PrimaryButton(tr('계속하기'), onPressed: _next),
+        PrimaryButton(tr('계속하기'), onPressed: goOn),
       ]),
     );
   }
@@ -1116,102 +1247,54 @@ class _PairsBoardState extends State<_PairsBoard> {
   }
 }
 
-/// H: hear the line, say it. Never marked wrong: it can be tried again or put off.
-class _SpeakPanel extends StatefulWidget {
-  final String line;
-  final VoidCallback onHeard, onSkip;
-  const _SpeakPanel({required this.line, required this.onHeard, required this.onSkip});
+/// Bars that move with the voice: the microphone is listening.
+class _Wave extends StatefulWidget {
+  final Color color;
+  final double height;
+  final int bars;
+  const _Wave({required this.color, required this.height, this.bars = 5});
 
   @override
-  State<_SpeakPanel> createState() => _SpeakPanelState();
+  State<_Wave> createState() => _WaveState();
 }
 
-class _SpeakPanelState extends State<_SpeakPanel> {
-  bool listening = false, blocked = false;
-  String said = '';
-  int tries = 0;
+class _WaveState extends State<_Wave> with SingleTickerProviderStateMixin {
+  late final _clock = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400));
+  double _level = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    MediaQuery.of(context).disableAnimations ? _clock.stop() : _clock.repeat();
+  }
 
   @override
   void dispose() {
-    Listening.instance.cancel();
+    _clock.dispose();
     super.dispose();
-  }
-
-  Future<void> _toggle() async {
-    if (listening) return Listening.instance.stop();
-    setState(() {
-      listening = true;
-      blocked = false; // allowed in the settings since, perhaps
-      said = '';
-    });
-    final ok = await Listening.instance.listen(widget.line, onWords: _hear, onEnd: _ended);
-    if (!mounted) return Listening.instance.cancel();
-    if (!ok) {
-      setState(() {
-        listening = false;
-        blocked = true;
-      });
-    }
-  }
-
-  void _hear(String words) {
-    if (!mounted || !listening) return;
-    setState(() => said = words);
-    if (QuizBuilder.heard(widget.line, words) < QuizBuilder.heardEnough) return;
-    listening = false;
-    Listening.instance.cancel();
-    widget.onHeard();
-  }
-
-  void _ended() {
-    if (!mounted || !listening) return;
-    setState(() {
-      listening = false;
-      tries++;
-    });
   }
 
   @override
   Widget build(BuildContext context) {
-    final t = context.theme;
-    final String note;
-    if (blocked) {
-      note = tr('마이크를 쓸 수 없어요. 휴대폰 설정에서 마이크와 음성 인식을 허용해 주세요.');
-    } else if (listening) {
-      note = said.isEmpty ? tr('듣고 있어요') : said;
-    } else if (tries > 0) {
-      note = said.isEmpty ? tr('잘 안 들렸어요. 한 번 더 말해 볼까요?') : tr('"{0}"로 들렸어요. 한 번 더 말해 볼까요?', [said]);
-    } else {
-      note = tr('마이크를 누르고 말해 보세요');
-    }
-    return Column(children: [
-      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        IconButton.outlined(
-          tooltip: tr('발음 듣기'),
-          iconSize: 24,
-          padding: const EdgeInsets.all(14),
-          icon: Icon(Icons.volume_up_rounded, color: t.textPrimary),
-          onPressed: listening ? null : () => Speech.instance.say(widget.line),
-        ),
-        const SizedBox(width: 20),
-        IconButton.filled(
-          tooltip: listening ? tr('그만 듣기') : tr('말하기'),
-          iconSize: 36,
-          padding: const EdgeInsets.all(20),
-          style: IconButton.styleFrom(backgroundColor: listening ? _wrong : t.accent, foregroundColor: listening ? Colors.white : t.onAccent),
-          icon: Icon(listening ? Icons.stop_rounded : Icons.mic_rounded),
-          onPressed: _toggle,
-        ),
-        const SizedBox(width: 72), // keeps the microphone in the middle
-      ]),
-      const SizedBox(height: 16),
-      Semantics(
-        liveRegion: true,
-        child: Text(note, textAlign: TextAlign.center, style: TextStyle(fontSize: 15, height: 22 / 15, color: t.textSecondary)),
-      ),
-      const SizedBox(height: 20),
-      TextButton(onPressed: widget.onSkip, child: Text(tr('지금은 말할 수 없어요'), style: TextStyle(color: t.textTertiary))),
-    ]);
+    final width = widget.height / 7;
+    return AnimatedBuilder(
+      animation: _clock,
+      builder: (_, _) {
+        _level += (Listening.instance.level.value - _level) * 0.25; // follows the voice smoothly
+        return SizedBox(
+          height: widget.height,
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            for (var i = 0; i < widget.bars; i++)
+              Container(
+                width: width,
+                height: widget.height * (0.22 + (0.1 + 0.68 * _level) * (0.5 + 0.5 * sin(_clock.value * 2 * pi - i * 0.9))),
+                margin: EdgeInsets.only(left: i == 0 ? 0 : width * 0.7),
+                decoration: BoxDecoration(color: widget.color, borderRadius: BorderRadius.circular(99)),
+              ),
+          ]),
+        );
+      },
+    );
   }
 }
 

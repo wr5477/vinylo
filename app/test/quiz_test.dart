@@ -361,7 +361,8 @@ void main() {
           expect([...q.slotWords, ...q.chips, q.prompt, ...q.options], isNot(contains('fuck')));
           if (q.kind != QuizKind.build) continue;
           expect(i * 5, greaterThanOrEqualTo(qs.length * 2 - 5));
-          expect(q.slots.length, lessThanOrEqualTo(7));
+          expect(q.slots.length, lessThanOrEqualTo(5));
+          expect(q.chips, hasLength(q.slots.length)); // no word that doesn't belong
           if (!q.line.endsWith('oh')) continue;
           oh++;
           expect(q.slotWords.last, 'oh');
@@ -597,10 +598,14 @@ void main() {
     await g.up();
     await tester.pumpAndSettle();
     expect(state.placed, unorderedEquals([0, 1, 2]));
-    expect(state.placed.last, 0);
+    expect(state.placed, [2, 1, 0]);
+    // A word taken out leaves its place, and the next one goes there.
     await tester.tap(find.byKey(const ValueKey('placed 1')));
     await tester.pump();
-    expect(state.placed, isNot(contains(1)));
+    expect(state.placed, [2, -1, 0]);
+    await tester.tap(find.text(q.chips[1]).last);
+    await tester.pump();
+    expect(state.placed, [2, 1, 0]);
     expect(tester.takeException(), isNull);
   });
 
@@ -733,6 +738,8 @@ void main() {
       await tester.tap(find.text('확인'));
       await tester.pump();
       expect(state.right, isFalse);
+      // The word stays where it was put; the right line is below.
+      expect(find.text(q.chips.first), findsWidgets);
       state.goOn();
       await tester.pump();
       final blank = await goTo(tester, state, QuizKind.blank);
@@ -740,6 +747,31 @@ void main() {
       await tester.pump();
       expect(state.right, isTrue);
       expect(find.text('단어장에 저장'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+    });
+
+    testWidgets('a wrong tap counts at once, and a wrong order shows what was put where', (tester) async {
+      final state = await open(tester);
+      final two = await goTo(tester, state, QuizKind.blanks);
+      for (final i in two.answerChips.reversed) {
+        await tester.tap(find.text(two.chips[i]).last);
+        await tester.pump();
+      }
+      expect(state.right, isNull); // the order can still be mended
+      await tester.tap(find.text('확인'));
+      await tester.pump();
+      expect(state.right, isFalse);
+      expect(find.text('단어장에 저장'), findsNWidgets(2)); // both words asked have their card
+      final at = [for (final w in two.slotWords) tester.getTopLeft(find.text(w).first)];
+      expect(at[0].dy > at[1].dy || at[0].dy == at[1].dy && at[0].dx > at[1].dx, isTrue);
+      state.goOn();
+      await tester.pump();
+
+      final blank = await goTo(tester, state, QuizKind.blank);
+      expect(find.text('확인'), findsNothing);
+      await tester.tap(find.text(blank.chips.firstWhere((c) => !QuizBuilder.same(c, blank.slotWords.first))).last);
+      await tester.pump();
+      expect(state.right, isFalse);
       await tester.pump(const Duration(seconds: 5));
     });
   });

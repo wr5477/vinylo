@@ -907,7 +907,7 @@ class _Maker {
     return out;
   }
 
-  /// A whole line from its words: no more than seven, and at most one other among them. Stage 2 stays with the chorus, stage 3 takes as many other
+  /// A whole line from its words: no more than seven, and none that doesn't belong. Stage 2 stays with the chorus, stage 3 takes as many other
   /// lines; a song that repeats little gives its short lines instead.
   QuizQuestion? _build() {
     if (level == 1) return null;
@@ -919,7 +919,10 @@ class _Maker {
         'build ${l.src.index}',
         () {
           _builds++;
-          return _fillIn(QuizKind.build, l, l.allWords, _others(l, [for (final i in l.words) l.tokens[i].word], level - 2));
+          // A lyric's translation is free, so it can't tell every word: a longer line gives one or two.
+          final n = l.allWords.length;
+          final given = {if (n >= 5) 0, if (n >= 7) n ~/ 2};
+          return _fillIn(QuizKind.build, l, [for (final (k, i) in l.allWords.indexed) if (!given.contains(k)) i], const []);
         }
       ),
     );

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart' hide Route;
 
@@ -60,6 +61,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   /// The line's words said so far (speaking questions), as places in its tokens.
   Set<int> sung = {};
   bool _hearing = false;
+  static const _empty = -1; // a place in [placed] whose word was taken out again
   List<int> _kept = const []; // chips placed by hand, that speech goes on from
   String _heardNow = '', _stale = ''; // what was heard, and how much of it was before an edit
   (List<String>, bool)? _meanwhile; // heard while a word was being dragged
@@ -228,7 +230,8 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
       final tries = [for (final said in fresh) q.hear(said, kept: _kept)];
       right = tries.any((h) => h.right);
       near = tries.any((h) => h.near);
-      if (tries.first.chips.isNotEmpty) setState(() => placed = tries.first.chips);
+      // Words after a gap stay until something new is heard.
+      if (!listEquals(tries.first.chips, _kept)) setState(() => placed = tries.first.chips);
     }
     if (right || near && settled) {
       _said();
@@ -255,7 +258,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     if (answered) return;
     _pause?.cancel();
     setState(change);
-    _kept = placed;
+    _kept = placed.takeWhile((i) => i != _empty).toList();
     _stale = _heardNow;
     _meanwhile = null;
     if (!_dragging) _checkIfRight();
@@ -263,8 +266,17 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
 
   void _checkIfRight() {
     if (answered) return;
-    if (q.isFill ? q.checkWords([for (final i in placed) q.chips[i]]) : option != null && q.checkOption(option!)) _check();
+    if (_single ? _answerGiven : _isRight) _check();
   }
+
+  /// One tap is the whole answer, so right or wrong it is taken at once. Where words are put in
+  /// order, a wrong one can still be mended.
+  bool get _single => q.kind == QuizKind.blank || q.kind == QuizKind.meaning;
+  bool get _answerGiven => q.isFill ? placed.any((i) => i != _empty) : option != null;
+  bool get _isRight => q.isFill ? q.checkWords([for (var n = 0; n < placed.length; n++) _wordAt(n) ?? '']) : option != null && q.checkOption(option!);
+
+  /// The word put in blank [n], if any.
+  String? _wordAt(int n) => n < placed.length && placed[n] != _empty ? q.chips[placed[n]] : null;
 
   void _dropped() {
     _dragging = false;
@@ -287,13 +299,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     _tune();
   }
 
-  void _check() {
-    if (q.isFill) {
-      _answer(q.checkWords([for (final i in placed) q.chips[i]]));
-    } else {
-      _answer(q.checkOption(option!));
-    }
-  }
+  void _check() => _answer(_isRight);
 
   /// To the next question, or the end.
   void goOn() {
@@ -401,8 +407,8 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
 
   Widget _question(AppTheme t, QuizRun run) {
     final q = this.q;
-    // Any answer can be checked, also a short one: the number of words isn't told.
-    final ready = q.isFill ? placed.isNotEmpty : option != null;
+    // Any answer can be checked, also a short one.
+    final ready = _answerGiven;
     final self = q.kind == QuizKind.pairs || q.kind == QuizKind.speak; // answers itself, no check button
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _Progress(value: run.bar, combo: run.combo),
@@ -467,7 +473,8 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
               ),
               const SizedBox(width: 10),
             ],
-            Expanded(child: PrimaryButton(tr('확인'), onPressed: ready ? _check : null)),
+            // Where a tap answers, only a word that was said still needs it.
+            if (!_single || ready) Expanded(child: PrimaryButton(tr('확인'), onPressed: ready ? _check : null)),
           ]),
         ]),
       );
@@ -525,8 +532,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
       );
 
   List<Widget> _body(AppTheme t, QuizQuestion q) => switch (q.kind) {
-        QuizKind.blank || QuizKind.blanks || QuizKind.half => [_sentence(t, q), const SizedBox(height: 32), _chips(q)],
-        QuizKind.build => [_tray(t, q), const SizedBox(height: 32), _chips(q)],
+        QuizKind.blank || QuizKind.blanks || QuizKind.half || QuizKind.build => [_sentence(t, q), const SizedBox(height: 32), _chips(q)],
         QuizKind.pairs => [
             _PairsBoard(
               pairs: q.pairs,
@@ -611,7 +617,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
             ])
           else
             _lineWord(t, q, i, sung.contains(i) ? style.merge(said) : (bold?.call(i) ?? false ? style.merge(strong) : style)),
-          if (sounds != null) Text(q.slots.contains(i) && !answered ? '' : sounds[i].reading, style: small),
+          if (sounds != null) Text(q.slots.contains(i) ? _blankReading(q, q.slots.indexOf(i), sounds[i].reading) : sounds[i].reading, style: small),
         ]),
     ]);
     // A 발음 that doesn't pair word by word goes under the whole line, unless it would tell a blank.
@@ -630,24 +636,41 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     );
   }
 
+  /// What blank [n] shows: the word put there, also after a wrong answer, so it can be held against
+  /// the line in the feedback. A lone blank ends with the right word; its chip shows the wrong pick.
+  String? _shownAt(QuizQuestion q, int n) => answered && (right! || q.slots.length == 1) ? q.slotWords[n] : _wordAt(n);
+
+  String _blankReading(QuizQuestion q, int n, String ofAnswer) {
+    final shown = _shownAt(q, n);
+    if (!answered || shown == null) return '';
+    return QuizBuilder.same(shown, q.slotWords[n]) ? ofAnswer : wordReadings[QuizBuilder.fold(shown)] ?? '';
+  }
+
   /// Every blank starts the same width, so it doesn't tell the word's length. Tapping a filled one
-  /// empties it and those after it. Once answered it holds the right word, so it is never red: the
-  /// chip below shows the wrong pick. Filled blanks can be dragged onto each other to change places.
+  /// empties it. Filled blanks can be dragged onto each other to change places.
   Widget _blank(AppTheme t, QuizQuestion q, int n) {
-    final word = n < placed.length ? q.chips[placed[n]] : null;
-    final line = !answered ? (word == null && n == placed.length ? t.brandInk : t.textTertiary) : t.brand;
+    final word = _shownAt(q, n);
+    final next = placed.contains(_empty) ? placed.indexOf(_empty) : placed.length;
+    final ink = answered && (word == null || !QuizBuilder.same(word, q.slotWords[n])) ? _wrong : t.brand;
+    final line = answered ? ink : (n == next ? t.brandInk : t.textTertiary);
     final box = GestureDetector(
-      onTap: answered || word == null ? null : () => _edit(() => placed = placed.sublist(0, n)),
+      onTap: answered || word == null ? null : () => _edit(() {
+                final left = [...placed]..[n] = _empty;
+                while (left.isNotEmpty && left.last == _empty) {
+                  left.removeLast();
+                }
+                placed = left;
+              }),
       child: Container(
         constraints: const BoxConstraints(minWidth: 72),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         decoration: BoxDecoration(
-          color: !answered ? t.surfaceRaised : t.brand.withValues(alpha: 0.2),
+          color: !answered ? t.surfaceRaised : ink.withValues(alpha: 0.2),
           borderRadius: BorderRadius.circular(8),
           border: Border(bottom: BorderSide(color: line, width: 2)),
         ),
         child: Text(
-          answered ? q.slotWords[n] : (word ?? ' '),
+          word ?? ' ',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 20, height: 1.4, fontWeight: FontWeight.w700, color: t.textPrimary),
         ),
@@ -667,17 +690,12 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     );
   }
 
-  /// A placed word that can be picked up and is a place to bring another to: [onOver] as soon as
-  /// another is above it, [onDrop] when it is let go there.
-  Widget _draggable({required int chip, required Widget feedback, required Widget child, ValueChanged<int>? onOver, ValueChanged<int>? onDrop}) =>
+  /// A placed word that can be picked up and is a place to bring another to.
+  Widget _draggable({required int chip, required Widget feedback, required Widget child, required ValueChanged<int> onDrop}) =>
       DragTarget<int>(
         key: ValueKey('placed $chip'),
-        onWillAcceptWithDetails: (d) {
-          if (d.data == chip || !placed.contains(d.data) || answered) return false;
-          onOver?.call(d.data);
-          return true;
-        },
-        onAcceptWithDetails: (d) => onDrop?.call(d.data),
+        onWillAcceptWithDetails: (d) => d.data != chip && placed.contains(d.data) && !answered,
+        onAcceptWithDetails: (d) => onDrop(d.data),
         builder: (_, over, _) => Draggable<int>(
           data: chip,
           maxSimultaneousDrags: 1,
@@ -688,50 +706,14 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
           onDragEnd: (_) => _dropped(),
           feedback: feedback,
           childWhenDragging: Opacity(opacity: 0.35, child: child),
-          child: over.isNotEmpty && onDrop != null ? Opacity(opacity: 0.6, child: child) : child,
+          child: over.isNotEmpty ? Opacity(opacity: 0.6, child: child) : child,
         ),
-      );
-
-  /// Where a whole line is put together: the tapped words in order, on two ruled lines. A tap
-  /// takes a word out, a drag moves it.
-  Widget _tray(AppTheme t, QuizQuestion q) => Container(
-        constraints: const BoxConstraints(minHeight: 112),
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(
-          border: Border.symmetric(horizontal: BorderSide(color: answered ? (right! ? t.brand : _wrong) : t.stroke, width: answered ? 2 : 1)),
-        ),
-        child: Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final (n, i) in placed.indexed)
-            if (answered)
-              _Chip(
-                q.chips[i],
-                reading: showReading ? wordReadings[QuizBuilder.fold(q.chips[i])] : null,
-                look: n < q.slots.length && QuizBuilder.same(q.chips[i], q.slotWords[n]) ? _ChipLook.right : _ChipLook.wrong,
-              )
-            else
-              _draggable(
-                chip: i,
-                feedback: _Chip(q.chips[i], reading: showReading ? wordReadings[QuizBuilder.fold(q.chips[i])] : null, look: _ChipLook.picked),
-                // The others make room while it is still in the air.
-                onOver: (from) => _edit(() {
-                  final to = placed.indexOf(i);
-                  placed = [...placed]
-                    ..remove(from)
-                    ..insert(to, from);
-                }),
-                child: _Chip(
-                  q.chips[i],
-                  reading: showReading ? wordReadings[QuizBuilder.fold(q.chips[i])] : null,
-                  look: _ChipLook.idle,
-                  onTap: () => _edit(() => placed = [...placed]..remove(i)),
-                ),
-              ),
-        ]),
       );
 
   Widget _chips(QuizQuestion q) {
-    // After the answer the right words show green once each, a wrong pick red.
+    // After the answer the right words show green once each, a wrong pick red. Where the order counts,
+    // a wrong answer is told in the blanks.
+    final inBlanks = answered && !right! && q.slots.length > 1;
     final rightChips = <int>{};
     if (answered) {
       for (final w in q.slotWords) {
@@ -747,7 +729,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
           c,
           reading: showReading ? wordReadings[QuizBuilder.fold(c)] : null,
           look: answered
-              ? (q.kind == QuizKind.build
+              ? (inBlanks
                   ? (placed.contains(i) ? _ChipLook.gone : _ChipLook.dim)
                   : (rightChips.contains(i) ? _ChipLook.right : (placed.contains(i) ? _ChipLook.wrong : _ChipLook.dim)))
               : (placed.contains(i) ? (single ? _ChipLook.picked : _ChipLook.gone) : _ChipLook.idle),
@@ -756,7 +738,9 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
               : () => _edit(() {
                     if (single) {
                       placed = [i];
-                    } else if (q.kind == QuizKind.build || placed.length < q.slots.length) {
+                    } else if (placed.contains(_empty)) {
+                      placed = [...placed]..[placed.indexOf(_empty)] = i;
+                    } else if (placed.length < q.slots.length) {
                       placed = [...placed, i];
                     }
                   }),
@@ -787,7 +771,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   /// The slots filled with another word.
   List<int> get _missed => [
         for (final (n, w) in q.slotWords.indexed)
-          if (n >= placed.length || !QuizBuilder.same(w, q.chips[placed[n]])) n,
+          if (!QuizBuilder.same(w, _wordAt(n) ?? '')) n,
       ];
 
   bool get _asksWords => q.kind == QuizKind.blank || q.kind == QuizKind.blanks;
@@ -797,22 +781,19 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
       ? q.slots
       : (q.kind == QuizKind.meaning ? q.tokens.indexed.where((t) => QuizBuilder.same(t.$2.word, q.prompt)).map((t) => t.$1).take(1).toList() : const []);
 
-  /// The word the feedback explains: the one asked, the first missed, or the hardest.
-  int? get _focus {
-    final words = [for (final i in _asked) if (_info(i)?.content ?? false) i];
-    if (words.length < 2) return words.firstOrNull;
-    if (right == false) {
-      for (final n in _missed) {
-        if (words.contains(q.slots[n])) return q.slots[n];
-      }
-    }
-    return words.reduce((a, b) => (_info(a)!.level ?? 0) >= (_info(b)!.level ?? 0) ? a : b);
+  /// The words the feedback explains: all that were asked, each once.
+  List<int> get _explained {
+    final seen = <String>{};
+    return [
+      for (final i in _asked)
+        if (_info(i) case final info? when info.meanings.isNotEmpty && seen.add(info.headword)) i,
+    ];
   }
 
-  /// What the sound button reads: the word explained, or the whole line.
+  /// What the sound button reads: the one word explained, or the whole line.
   String? get _speakable {
-    final focus = _focus;
-    return focus != null ? q.tokens[focus].word : (q.lineIndex >= 0 ? q.line : null);
+    final cards = _explained;
+    return cards.length == 1 ? q.tokens[cards.first].word : (q.lineIndex >= 0 ? q.line : null);
   }
 
   /// The two voices take turns, question by question; one question keeps its voice.
@@ -828,7 +809,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   /// Where the translation says the asked words, when the dictionary can tell.
   List<(int, int)> get _answerSpans => [
         if (q.translation != null)
-          for (final i in q.kind == QuizKind.half ? q.slots : _asked)
+          for (final i in _asked)
             if (_info(i) case final info?)
               ?QuizBuilder.meaningSpan(q.translation!, info.meanings),
       ];
@@ -849,11 +830,10 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     final pairs = q.kind == QuizKind.pairs;
     final ok = right! || pairs;
     final ink = ok ? t.brandInk : _wrong;
-    final focus = _focus, word = focus == null ? null : _info(focus);
     final model = context.model;
     final explained = !ok && q.lineIndex >= 0 && model.cachedExplanation(widget.songID, q.lineIndex) != null;
     final speakable = _speakable;
-    final ordered = q.kind == QuizKind.build || q.kind == QuizKind.half;
+    final ordered = q.slots.length > 1;
     final misplaced = ordered && !ok ? {for (final n in _missed) q.slots[n]} : const <int>{};
     // What was picked instead, so the two can be told apart.
     final picks = ok
@@ -862,7 +842,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
             if (q.kind == QuizKind.meaning) ?q.known[option],
             if (_asksWords)
               for (final n in _missed)
-                if (n < placed.length) ?q.known[q.chips[placed[n]]],
+                ?q.known[_wordAt(n)],
           ];
     Widget card(String shown, QuizWord info) => _FocusWord(
           word: shown,
@@ -905,7 +885,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
                   padding: const EdgeInsets.only(top: 2),
                   child: _translation(t, q, TextStyle(fontSize: 15, height: 22 / 15, color: t.textSecondary)),
                 ),
-              if (word != null) ...[const SizedBox(height: 10), card(q.tokens[focus!].word, word)],
+              for (final i in _explained) ...[const SizedBox(height: 10), card(q.tokens[i].word, _info(i)!)],
               if (picks.isNotEmpty) ...[
                 const SizedBox(height: 10),
                 Text(tr('내가 고른 답'), style: TextStyle(fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w600, color: t.textTertiary)),

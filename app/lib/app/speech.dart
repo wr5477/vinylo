@@ -1,12 +1,22 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
-/// Says a word aloud with the phone's own voice (the word card's sound button). The song that is
-/// playing keeps playing: it only gets quieter for the moment the word is spoken (ducking), on
+import 'natural_voice.dart';
+
+/// Says a word or a line aloud: with the natural voice when it is downloaded, else with the phone's
+/// own. The song that is playing keeps playing: it only gets quieter for the moment (ducking), on
 /// Android through transient audio focus, on iOS through a mixing session that lets go after.
 class Speech {
   Speech._();
   static final instance = Speech._();
+
+  static const _player = MethodChannel('vinylo/voice');
+
+  /// Longer than this and the phone's own voice reads instead.
+  static const _patience = Duration(seconds: 8);
 
   FlutterTts? _tts;
   bool _ready = false;
@@ -34,15 +44,42 @@ class Speech {
   /// The voice for [text]: Korean for Hangul, else English.
   static String languageOf(String text) => RegExp(r'[가-힣]').hasMatch(text) ? 'ko-KR' : 'en-US';
 
-  /// Speaks [text]; a word spoken while another is still sounding cuts it off.
-  Future<void> say(String text) async {
+  /// Makes the sound of [text] ahead, so that it plays at once. Nothing with the phone's own voice.
+  void prepare(String text, Voice voice) {
+    final w = text.trim();
+    if (w.isNotEmpty) unawaited(NaturalVoice.instance.make(w, voice));
+  }
+
+  /// Speaks [text]; a word spoken while another is still sounding cuts it off. [onSound] comes when
+  /// the wait is over.
+  Future<void> say(String text, {Voice voice = Voice.f1, VoidCallback? onSound}) async {
     final w = text.trim();
     if (w.isEmpty) return;
     final turn = ++_turn;
-    speaking.value = true;
     try {
+      if (NaturalVoice.instance.ready) {
+        if (speaking.value) {
+          speaking.value = false;
+          await _hush();
+        }
+        final wav = await NaturalVoice.instance.make(w, voice, wanted: true).timeout(_patience, onTimeout: () => null);
+        if (turn != _turn) return;
+        if (wav != null) {
+          speaking.value = true;
+          onSound?.call();
+          try {
+            await _player.invokeMethod('play', wav);
+            return;
+          } catch (e) {
+            debugPrint('speech: $e');
+            if (turn != _turn) return;
+          }
+        }
+      }
+      speaking.value = true;
+      onSound?.call();
       await _setUp();
-      await _engine.stop();
+      await _hush();
       await _engine.setLanguage(languageOf(w));
       await _engine.speak(w, focus: true);
     } catch (e) {
@@ -50,5 +87,19 @@ class Speech {
     } finally {
       if (turn == _turn) speaking.value = false;
     }
+  }
+
+  Future<void> _hush() async {
+    if (NaturalVoice.instance.ready) {
+      try {
+        await _player.invokeMethod('stop');
+      } catch (_) {}
+    }
+    await _tts?.stop();
+  }
+
+  /// Forgets a word that was asked for but doesn't sound yet, such as when its screen is gone.
+  void forget() {
+    if (!speaking.value) _turn++;
   }
 }

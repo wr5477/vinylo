@@ -5,10 +5,10 @@ import 'package:flutter/material.dart';
 import '../app/app_model.dart';
 import '../app/dictionaries.dart';
 import '../app/i18n.dart';
-import '../app/speech.dart';
 import '../app/theme.dart';
 import '../core/dictionary.dart';
 import '../core/models.dart';
+import 'say_button.dart';
 
 /// The line in the line sheet with its words tappable for a dictionary card (QA #124, mockup A).
 /// Only words the dictionaries cover are tappable: Korean words in a song translated into
@@ -347,12 +347,8 @@ class _WordCard extends StatelessWidget {
             ]),
           ),
         ),
-        // The word read aloud by the phone's voice, for people who can't read it yet.
-        IconButton(
-          tooltip: tr('발음 듣기'),
-          icon: Icon(Icons.volume_up_rounded, size: 22, color: t.textTertiary),
-          onPressed: () => Speech.instance.say(headword),
-        ),
+        // The word read aloud, for people who can't read it yet; each tap in the other voice.
+        SayButton(headword, color: t.textTertiary),
         if (meaning != null)
           IconButton(
             tooltip: saved ? tr('단어장에서 빼기') : tr('단어장에 저장'),

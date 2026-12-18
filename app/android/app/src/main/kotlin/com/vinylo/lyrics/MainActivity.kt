@@ -17,6 +17,7 @@ class MainActivity : FlutterActivity() {
     private var spotifyRemote: SpotifyRemoteBridge? = null
     private var mediaSessions: MediaSessionBridge? = null
     private var ear: SpeechEar? = null
+    private var voice: VoicePlayer? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -30,6 +31,9 @@ class MainActivity : FlutterActivity() {
 
         // The quiz's microphone.
         ear = SpeechEar(applicationContext, messenger)
+
+        // Words read by the natural voice.
+        voice = VoicePlayer(applicationContext, messenger)
 
         // On-device llama.cpp (vinylo-e2b-lyrics). All calls run on one background thread.
         val llama = MethodChannel(messenger, "vinylo/llama")
@@ -101,6 +105,7 @@ class MainActivity : FlutterActivity() {
         spotifyRemote?.dispose()
         mediaSessions?.stop()
         ear?.stop()
+        voice?.stop()
         super.onDestroy()
     }
 

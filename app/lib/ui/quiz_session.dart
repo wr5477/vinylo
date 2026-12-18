@@ -8,6 +8,7 @@ import '../app/app_model.dart';
 import '../app/dictionaries.dart';
 import '../app/i18n.dart';
 import '../app/listening.dart';
+import '../app/natural_voice.dart';
 import '../app/platform_services.dart';
 import '../app/quiz_words.dart';
 import '../app/speech.dart';
@@ -17,6 +18,7 @@ import '../core/quiz.dart';
 import '../core/reading.dart';
 import 'components.dart';
 import 'line_detail.dart';
+import 'say_button.dart';
 import 'word_card.dart';
 
 const _wrong = Color(0xFFE5484D);
@@ -118,6 +120,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
       _startedAt = DateTime.now();
       _clear();
     });
+    _prepareVoice();
     _tune();
   }
 
@@ -299,6 +302,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
       _clear();
     });
     _finishIfDone();
+    _prepareVoice();
     _tune();
   }
 
@@ -558,11 +562,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(child: _sentence(t, q)),
               if (!answered)
-                IconButton(
-                  tooltip: tr('발음 듣기'),
-                  icon: Icon(Icons.volume_up_rounded, size: 24, color: t.textPrimary),
-                  onPressed: () => Speech.instance.say(q.line),
-                ),
+                SayButton(q.line, voice: _voice, size: 24, color: t.textPrimary),
             ]),
             const SizedBox(height: 40),
             if (!answered) _speakPanel(t),
@@ -809,6 +809,22 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     return words.reduce((a, b) => (_info(a)!.level ?? 0) >= (_info(b)!.level ?? 0) ? a : b);
   }
 
+  /// What the sound button reads: the word explained, or the whole line.
+  String? get _speakable {
+    final focus = _focus;
+    return focus != null ? q.tokens[focus].word : (q.lineIndex >= 0 ? q.line : null);
+  }
+
+  /// The two voices take turns, question by question; one question keeps its voice.
+  Voice get _voice => run!.step.isEven ? Voice.f1 : Voice.m2;
+
+  /// The sound is made while the question is being answered.
+  void _prepareVoice() {
+    if (finished || run!.done) return;
+    final text = q.kind == QuizKind.speak ? q.line : _speakable;
+    if (text != null && (q.kind == QuizKind.speak || Dictionaries.covers(text, 'ko'))) Speech.instance.prepare(text, _voice);
+  }
+
   /// Where the translation says the asked words, when the dictionary can tell.
   List<(int, int)> get _answerSpans => [
         if (q.translation != null)
@@ -836,7 +852,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     final focus = _focus, word = focus == null ? null : _info(focus);
     final model = context.model;
     final explained = !ok && q.lineIndex >= 0 && model.cachedExplanation(widget.songID, q.lineIndex) != null;
-    final speakable = focus != null ? q.tokens[focus].word : (q.lineIndex >= 0 ? q.line : null);
+    final speakable = _speakable;
     final ordered = q.kind == QuizKind.build || q.kind == QuizKind.half;
     final misplaced = ordered && !ok ? {for (final n in _missed) q.slots[n]} : const <int>{};
     // What was picked instead, so the two can be told apart.
@@ -868,12 +884,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
             ),
           ),
           if (speakable != null && Dictionaries.covers(speakable, 'ko'))
-            IconButton(
-              tooltip: tr('발음 듣기'),
-              visualDensity: VisualDensity.compact,
-              icon: Icon(Icons.volume_up_rounded, size: 22, color: ink),
-              onPressed: () => Speech.instance.say(speakable),
-            ),
+            SayButton(speakable, voice: _voice, color: ink, visualDensity: VisualDensity.compact),
         ]),
         Flexible(
           child: SingleChildScrollView(

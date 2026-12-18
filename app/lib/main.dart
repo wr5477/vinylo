@@ -264,4 +264,8 @@ void _addDictionaryLicenses() {
             'Wiktionary contributors, extracted by kaikki.org. CC BY-SA 4.0.'),
         const LicenseEntryWithLineBreaks(['wordfreq (English word list)'], 'Robyn Speer, wordfreq. Data CC BY-SA 4.0.'),
       ]));
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(
+        const ['Supertonic 3 (natural voice model)'], await rootBundle.loadString('assets/licenses/supertonic_openrail_m.txt'));
+  });
 }

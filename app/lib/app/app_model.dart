@@ -27,6 +27,7 @@ import 'account.dart';
 import 'apple_music_token.dart';
 import 'google_auth.dart';
 import 'i18n.dart';
+import 'natural_voice.dart';
 import 'platform_services.dart';
 import 'push.dart';
 import 'spotify_library.dart';
@@ -405,7 +406,7 @@ class AppModel extends ChangeNotifier {
   /// In-memory model for widget tests and screenshots.
   @visibleForTesting
   factory AppModel.test({required CollectionSnapshot collection, required AppSettings settings, required SharedPreferences prefs, required Directory baseDir, List<CuratedShelf> shelves = const []}) {
-    ModelManager.baseDir = baseDir;
+    ModelManager.baseDir = VoiceModel.baseDir = baseDir;
     CoverStore.dir = Directory('${baseDir.path}/Covers');
     return AppModel._(
       repository: InMemoryRepository(collection),
@@ -423,7 +424,7 @@ class AppModel extends ChangeNotifier {
     await _loadAppVersion();
     final support = await getApplicationSupportDirectory();
     final base = Directory('${support.path}/LyricsTranslator');
-    ModelManager.baseDir = base;
+    ModelManager.baseDir = VoiceModel.baseDir = base;
     ModelManager.removeLegacy();
     CoverStore.dir = Directory('${base.path}/Covers');
     final repo = JSONFileRepository(File('${base.path}/collection.json'));
@@ -2911,6 +2912,7 @@ class AppModel extends ChangeNotifier {
       if (CoverStore.dir.existsSync()) CoverStore.dir.deleteSync(recursive: true);
     } catch (_) {}
     ModelManager.deleteModel();
+    VoiceModel.delete();
     await secureStore.deleteAll();
     await prefs.remove(AppSettings.key);
     quiz.clear();

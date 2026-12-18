@@ -26,7 +26,7 @@ void main() {
   test('Korean analyzer matches the Python build tools', () {
     final rows = jsonDecode(File('test/fixtures_ko_dict_expected.json').readAsStringSync()) as List;
     for (final r in rows) {
-      final got = KoDict.pick(ko.analyze(r['word'] as String), r['translation'] as String).take(3).toList();
+      final got = ko.read(r['word'] as String, translation: r['translation'] as String, before: r['before'] as String).take(3).toList();
       final want = r['readings'] as List;
       expect(got.length, want.length, reason: r['word'] as String);
       for (final (i, w) in want.indexed) {
@@ -49,6 +49,33 @@ void main() {
     expect(ko.card('내가')!.headword, '나');
     expect(ko.card('꿈이었어')!.headword, '꿈');
     expect(ko.card('hello'), isNull);
+  });
+
+  test('Korean cards: the word before tells verbs that share a form apart', () {
+    String head(String word, String before, {String? translation}) => ko.card(word, before: before, translation: translation)!.headword;
+    final hope = ko.card('걸어봐도', before: '기대 ')!;
+    expect(hope.headword, '걸다');
+    expect(hope.meanings.first, 'put hope in');
+    expect(head('걸어봐도', '길을 '), '걷다');
+    expect(head('걸어봐도', ''), '걷다');
+    expect(head('걸어', '전화를 다시 '), '걸다'); // an adverb between
+    expect(head('걸어', '내 모든 걸 '), '걸다');
+    expect(head('걸어', '전화를 끊고 '), '걷다'); // another verb between
+    expect(head('걸', '하지 말 '), '것');
+    expect(head('들어', '고개를 '), '들다');
+    expect(head('들어', '노래를 '), '듣다');
+    expect(head('사는', '네가 '), '살다');
+    expect(head('사는', '꽃을 '), '사다');
+    expect(head('품에', '내 '), '품');
+    expect(head('맘', '내 '), '맘');
+    // "hopes up" is not "roll up"
+    expect(ko.card('걸어봐도', translation: 'get my hopes up')!.headword, '걸다');
+  });
+
+  test('text before a word, only when it is there once', () {
+    expect(textBefore('기대 걸어봐도', '걸어봐도'), '기대 ');
+    expect(textBefore('걸어 또 걸어', '걸어'), isNull);
+    expect(textBefore(null, '걸어'), isNull);
   });
 
   test('English cards: base form, contractions, sung -in\'', () {

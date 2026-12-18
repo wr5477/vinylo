@@ -26,12 +26,13 @@ class Dictionaries {
 
   /// Makes the card for a word once its dictionary is read. The card is made again with more
   /// context (the line's translation, then its explanation) as that arrives; null when no
-  /// dictionary covers the word or none has a reading of it.
-  Future<DictCard? Function(String? context)> cardMaker(String word, String target) async {
+  /// dictionary covers the word or none has a reading of it. [before] is the line's text up to the
+  /// word: it tells 걸다 (기대 걸어) from 걷다 (길을 걸어).
+  Future<DictCard? Function(String? context)> cardMaker(String word, String target, {String? before}) async {
     if (!covers(word, target)) return (_) => null;
     if (_hangul.hasMatch(word)) {
       final d = await ko();
-      return (c) => d.card(word, translation: c);
+      return (c) => d.card(word, translation: c, before: before);
     }
     final d = await en();
     return (c) => d.card(word, translation: c);

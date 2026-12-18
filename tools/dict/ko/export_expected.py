@@ -6,7 +6,7 @@ import json
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ko_analyze import KoDict, pick
+from ko_analyze import KoDict
 
 kd = KoDict(sys.argv[1])
 here = os.path.dirname(os.path.abspath(__file__))
@@ -15,9 +15,9 @@ for line in open(os.path.join(here, 'test_lines.txt'), encoding='utf-8'):
     if line.startswith('#') or not line.strip():
         continue
     ko, en = line.rstrip('\n').split('\t')
-    for w in ko.split():
-        c = pick(kd.analyze(w), en)
-        rows.append({'word': w, 'translation': en,
+    for i, w in enumerate(ko.split()):
+        c = kd.read(w, en, ' '.join(ko.split()[:i]))
+        rows.append({'word': w, 'before': ' '.join(ko.split()[:i]), 'translation': en,
                      'readings': [{'lemma': x['lemma'], 'parts': x['parts'], 'meaning': x['entries'][0][2][0],
                                    'matched': bool(x.get('matched'))} for x in c[:3]]})
 json.dump(rows, open(sys.argv[2], 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

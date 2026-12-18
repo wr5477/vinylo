@@ -2,7 +2,7 @@
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ko_analyze import KoDict, pick, show
+from ko_analyze import KoDict, show
 
 sys.stdout.reconfigure(encoding='utf-8')
 kd = KoDict(sys.argv[1])
@@ -13,9 +13,9 @@ for line in open(os.path.join(here, 'test_lines.txt'), encoding='utf-8'):
         continue
     ko, en = line.rstrip('\n').split('\t')
     print('■', ko, '|', en)
-    for w in ko.split():
+    for i, w in enumerate(ko.split()):
         tot += 1
-        c = pick(kd.analyze(w), en)
+        c = kd.read(w, en, ' '.join(ko.split()[:i]))
         if not c:
             none += 1
             print('   ', w, '→ (없음)')

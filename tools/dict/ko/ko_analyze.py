@@ -1,6 +1,6 @@
 """Find dictionary words in a Korean lyric word, using ko_en.json.gz.
 
-Mirrors app/lib/core/ko_dict.dart; keep the two in step.
+Mirrors app/lib/core/dictionary.dart; keep the two in step.
 
   python -I ko_analyze.py <ko_en.json.gz> <word> [<word> ...]
   python -I ko_analyze.py <ko_en.json.gz> @cases.txt      (word<TAB>translation per line)
@@ -25,6 +25,8 @@ class KoDict:
         d = json.load(gzip.open(path, 'rt', encoding='utf-8'))
         self.e, self.b, self.r, self.aux = d['e'], d['b'], d['r'], set(d['aux'])
         self.sp = d.get('sp', {})
+        self.co, self.skip, self.prefer = d.get('co', {}), set(d.get('cs', ())), set(d.get('pf', ()))
+        self.roles = {r: set(ps) for r, ps in d.get('cr', {}).items()}
 
     def _pred(self, j, aux_only=False):
         """Every way j is a predicate base + ending: (lemma, base_len, label)."""
@@ -43,6 +45,34 @@ class KoDict:
         if k == 0 or not ('\u1161' <= j[k - 1] <= '\u11c2'):
             return False
         return k == len(j) or not ('\u1161' <= j[k] <= '\u1175')
+
+    def context(self, before):
+        """What the words before say the next verb is: 기대 -> {걸다: [put hope in, expect]}."""
+        ws = re.findall('[\uac00-\ud7a3]+', before or '')
+        for i in range(len(ws) - 1, max(len(ws) - 4, -1), -1):
+            out = self._noun(ws[i]) or (self._noun(ws[i - 1] + ws[i]) if i else {})  # 모든 걸 = 모든걸
+            if out:
+                return out
+            if ws[i] not in self.skip:
+                break
+        return {}
+
+    def _noun(self, w):
+        if w:
+            j = jamo(w)
+            for k in range(len(j), 0, -1):
+                rows = self.co.get(compose(j[:k]), ()) if self._syllable_end(j, k) else ()
+                out = {}
+                for role, lemma, ms in rows:
+                    if j[k:] in self.roles[role]:
+                        out.setdefault(lemma, (ms, role))
+                if out:
+                    return out
+        return {}
+
+    def read(self, word, translation='', before=''):
+        """Readings of a word in its line, best first."""
+        return in_context(pick(self.analyze(word), translation), self.context(before), translation)
 
     def analyze(self, word):
         """Candidates, best first: dicts with lemma, parts (for display) and score."""
@@ -80,8 +110,8 @@ class KoDict:
             add(noun, 100, [noun] + ([part] if part else []), NOUNISH)
         # verbs / adjectives, with an auxiliary chain such as 써 + 봤지만
         for lemma, k, lab, cls in self._pred(j):
-            # 음 makes a noun of the verb (참 = 차 + ㅁ): rare in lyrics, so no bonus
-            add(lemma, k * 2 + (2 if lab and lab != '음' else 0), [lemma] + ([lab] if lab else []), PRED)
+            # 음 makes a noun of the verb (참 = 차 + ㅁ, 품에 = 풀 + ㅁ에): a real noun goes first
+            add(lemma, k * 2 + (-5 if lab.startswith('음') else 2 if lab else 0), [lemma] + ([lab] if lab else []), PRED)
         for k in range(1, len(j)):
             for lemma, cls in self.b.get(j[:k], ()):
                 tail = None
@@ -121,7 +151,7 @@ class KoDict:
 
         def rank(c):
             best = min(c['entries'], key=lambda h: (h[1] or 9, POS_RANK.get(h[0], 6)))
-            return (-c['score'], len(c['parts']), best[1] or 9, POS_RANK.get(best[0], 6))
+            return (-c['score'], len(c['parts']), best[1] or 9, POS_RANK.get(best[0], 6), c['lemma'] not in self.prefer)
         return sorted(found.values(), key=rank)
 
     def _compound(self, j, add):
@@ -162,16 +192,50 @@ def stem(t):
 EN_TOKEN = re.compile(r"[a-z']+")
 
 
-def pick(cands, translation):
-    """Move the candidate and meaning that appear in the line's English translation to the top."""
-    if not translation:
-        return cands
-    words = {stem(t) for t in EN_TOKEN.findall(translation.lower()) if t not in EN_STOP}
+# the small word of a phrasal verb: "hopes up" is not "roll up"
+EN_PARTICLES = {'up', 'down', 'out', 'off', 'away', 'back', 'over'}
+
+
+def hitter(translation):
+    words = {stem(t) for t in EN_TOKEN.findall((translation or '').lower()) if t not in EN_STOP}
 
     def hits(m):
         if len(EN_TOKEN.findall(m.lower())) > 4:
             return False  # a long definition, not a gloss: its words match by chance
-        return any(stem(t) in words for t in EN_TOKEN.findall(m.lower()) if t not in EN_STOP)
+        ts = [t for t in EN_TOKEN.findall(m.lower()) if t not in EN_STOP]
+        ts = [t for t in ts if t not in EN_PARTICLES] or ts
+        return any(stem(t) in words for t in ts)
+    return hits
+
+
+def in_context(cands, ctx, translation):
+    """Put the reading the word before calls for first, unless a longer verb fits better (들어올리다)."""
+    for i, c in enumerate(cands):
+        if c['lemma'] not in ctx:
+            continue
+        ms, role = ctx[c['lemma']]
+        if role == 'b' and cands[0]['lemma'] in ('것', '거'):
+            continue
+        if any(len(x['lemma']) > len(c['lemma']) and x['score'] > c['score'] for x in cands):
+            continue
+        hits = hitter(translation)
+        first = next((m for m in ms if hits(m)), None)
+        ms = ([first] if first else []) + [m for m in ms if m != first]
+        hs = list(c['entries'])
+        hi = next((k for k, h in enumerate(hs) if ms[0] in h[2]), None)
+        if hi is None:
+            hi = next((k for k, h in enumerate(hs) if h[0] == 'v'), 0)
+        h = hs.pop(hi)
+        c = dict(c, entries=[[h[0], h[1], ms]] + hs, matched=first is not None)
+        return [c] + cands[:i] + cands[i + 1:]
+    return cands
+
+
+def pick(cands, translation):
+    """Move the candidate and meaning that appear in the line's English translation to the top."""
+    if not translation:
+        return cands
+    hits = hitter(translation)
     out = []
     for i, c in enumerate(cands):
         best = None
@@ -182,7 +246,8 @@ def pick(cands, translation):
                     break
             if best:
                 break
-        out.append((0 if best else 1, i, c, best))
+        # 걸 = 것 + 을, 내 = 나 + 의: fixed readings a chance match does not move
+        out.append((0 if best or c['score'] > 50 else 1, i, c, best))
     out.sort(key=lambda x: (x[0], x[1]))
     res = []
     for _, _, c, best in out:

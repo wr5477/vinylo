@@ -80,11 +80,13 @@ class _TappableLineState extends State<TappableLine> {
       if (n == 1 && widget.gap != null) spans.add(widget.gap!);
       var at = 0;
       for (final m in words[n]) {
+        // With a gap between, the word before the second part is the one left out.
+        final before = text.substring(0, m.start);
         if (m.start > at) spans.add(TextSpan(text: text.substring(at, m.start)));
         final w = m[0]!;
         final k = i++;
         if (Dictionaries.covers(w, widget.target)) {
-          final r = TapGestureRecognizer()..onTapUp = (d) => _tap(k, w, d.globalPosition);
+          final r = TapGestureRecognizer()..onTapUp = (d) => _tap(k, w, before, d.globalPosition);
           _recognizers.add(r);
           spans.add(TextSpan(
             text: w,
@@ -106,11 +108,12 @@ class _TappableLineState extends State<TappableLine> {
     return Text.rich(TextSpan(style: widget.style, children: spans));
   }
 
-  Future<void> _tap(int i, String word, Offset at) async {
+  Future<void> _tap(int i, String word, String before, Offset at) async {
     setState(() => _open = i);
     await showWordCard(context,
         at: at,
         word: word,
+        before: before,
         target: widget.target,
         translation: widget.translation,
         songID: widget.songID,
@@ -134,7 +137,8 @@ class _NoExplanation implements ValueListenable<Explanation?> {
   void removeListener(VoidCallback listener) {}
 }
 
-/// Mockup A: a small card by the tapped word. Taps outside close it.
+/// Mockup A: a small card by the tapped word. Taps outside close it. [before] is the line's text up
+/// to the word; left out, it is looked up in the song's line.
 Future<void> showWordCard(
   BuildContext context, {
   required Offset at,
@@ -143,10 +147,12 @@ Future<void> showWordCard(
   required String? translation,
   required String songID,
   required int index,
+  String? before,
   ValueListenable<Explanation?> explanation = noExplanation,
   bool compact = false,
 }) {
-  final future = Dictionaries.instance.cardMaker(word, target);
+  before ??= textBefore(context.model.collection.linesFor(songID).where((l) => l.index == index).firstOrNull?.text, word);
+  final future = Dictionaries.instance.cardMaker(word, target, before: before);
   return showGeneralDialog<void>(
     context: context,
     useRootNavigator: true,
@@ -207,11 +213,11 @@ String? savedMeaning(DictCard? card) => card == null || card.meanings.isEmpty ? 
 /// The dictionary meaning for a one-word expression of the explanation (its star in the line
 /// sheet), so "hour" saved there reads the same as from the word card. Null for a longer phrase
 /// or a word no dictionary covers.
-Future<({String headword, String meaning})?> dictionaryEntry(String phrase, String target, String? context) async {
+Future<({String headword, String meaning})?> dictionaryEntry(String phrase, String target, String? context, {String? line}) async {
   final w = phrase.trim();
   if (w.isEmpty || w.contains(RegExp(r'\s')) || !Dictionaries.covers(w, target)) return null;
   try {
-    final card = (await Dictionaries.instance.cardMaker(w, target))(context);
+    final card = (await Dictionaries.instance.cardMaker(w, target, before: textBefore(line, w)))(context);
     final m = savedMeaning(card);
     return card == null || m == null ? null : (headword: card.headword, meaning: m);
   } catch (_) {

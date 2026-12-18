@@ -353,7 +353,8 @@ class _LineDetailViewState extends State<LineDetailView> {
           }
           // A single word the dictionary knows is saved with the dictionary's meaning.
           final translation = model.translationSkipped(widget.songID) ? null : model.collection.translationText(widget.songID, widget.index, model.targetFor(widget.songID).code);
-          final d = await dictionaryEntry(x.phrase, model.targetFor(widget.songID).code, [translation, x.meaning].whereType<String>().join(' '));
+          final d = await dictionaryEntry(x.phrase, model.targetFor(widget.songID).code, [translation, x.meaning].whereType<String>().join(' '),
+              line: model.collection.linesFor(widget.songID).where((l) => l.index == widget.index).firstOrNull?.text);
           if (!mounted || model.collection.isWordSaved(x.phrase)) return;
           model.toggleWord(x.phrase, d?.meaning ?? x.meaning, kind: d == null ? WordKind.expression : WordKind.word, songID: widget.songID, index: widget.index);
         },

@@ -40,7 +40,7 @@
 ■ 무거운 가방을 들어 올렸어 | I lifted the heavy bag
     무거운 → 무겁다 + 은  [adj heavy/weighty/important]  ✓번역 
     가방을 → 가방 + 을  [n bag]  ✓번역 
-    들어 → 듣다 + 어  [v hear/listen to/attend]    / 2위 들다 + 어
+    들어 → 들다 + 어  [v hold/pick up/carry]    / 2위 듣다 + 어
     올렸어 → 올리다 + 었 + 어  [v increase/raise/achieve] 
 ■ 너를 처음 본 순간 사랑에 빠졌어 | The moment I first saw you I fell in love
     너를 → 너 + 를  [pn you]    / 2위 너르다 + 을
@@ -74,7 +74,7 @@
     싶어 → 싶다 + 어  [aa want to] 
 ■ 네가 없는 밤은 너무 추워 | The nights without you are so cold
     네가 → 너 + 가  [pn you]    / 2위 네 + 가
-    없는 → 없다 + 는  [adj non-existent/lacking/not materializing] 
+    없는 → 없다 + 는  [adj non-existent/lacking/not materializing]    / 2위 없 + 는
     밤은 → 밤 + 은  [n night/evening]  ✓번역 
     너무 → 너무  [adv too] 
     추워 → 춥다 + 어  [adj cold/chilly]  ✓번역 
@@ -90,7 +90,7 @@
     아무것도 → 아무것 + 도  [n anything]  ✓번역 
     몰랐어 → 모르다 + 었 + 어  [v not know/be unable to/cannot]  ✓번역 
 ■ 모든 게 다 괜찮아질 거야 | Everything will be okay
-    모든 → 모든  [det every]    / 2위 모드 + ㄴ
+    모든 → 모든  [det every]    / 2위 모다 + 든
     게 → 것 + 이  [bn something]    / 2위 게
     다 → 다  [adv everything/all/almost]  ✓번역 
     괜찮아질 → 괜찮다 + 지다 + 을  [adj nice/fine/all right] 
@@ -104,7 +104,7 @@
     이 → 이  [pn this]  ✓번역 
     밤이 → 밤 + 이  [n night/evening]  ✓번역 
     지나가면 → 지나가다 + 으면  [v pass/go by/say in passing]  ✓번역    / 2위 지나다 + 가다 + 으면
-    잊혀질까 → 잊히다 + 지다 + 을까  [v be forgotten]  ✓번역 
+    잊혀질까 → 잊히다 + 지다 + 을까  [v be forgotten]  ✓번역    / 2위 잊혀지다 + 을까
 ■ 너의 목소리가 들려 | I hear your voice
     너의 → 너 + 의  [pn you] 
     목소리가 → 목소리 + 가  [n voice]  ✓번역 
@@ -116,14 +116,14 @@
     달려 → 달리다 + 어  [v run/race/incline toward]  ✓번역    / 2위 달다 + 으려
 ■ 차가운 바람이 불어와 | A cold wind blows in
     차가운 → 차갑다 + 은  [adj cold/icy]  ✓번역 
-    바람이 → 바람 + 이  [n wind/air/affair]  ✓번역 
+    바람이 → 바람 + 이  [n wind/air/affair]  ✓번역    / 2위 바라다 + 음이
     불어와 → 불어오다 + 어  [v blow from/begin]  ✓번역    / 2위 불다 + 오다 + 어
 ■ 별처럼 빛나는 너 | You who shine like a star
     별처럼 → 별 + 처럼  [n star/spots]  ✓번역 
     빛나는 → 빛나다 + 는  [v shine/twinkle/glow]  ✓번역 
     너 → 너  [pn you] 
 ■ 아름다운 너의 미소 | Your beautiful smile
-    아름다운 → 아름답다 + 은  [adj beautiful/pretty]  ✓번역 
+    아름다운 → 아름답다 + 은  [adj beautiful/pretty]  ✓번역    / 2위 아름 + 다운
     너의 → 너 + 의  [pn you] 
     미소 → 미소  [n smile]  ✓번역 
 ■ 다시 돌아올 수 없나요 | Can't you come back again
@@ -145,7 +145,7 @@
 ■ 마음이 아파서 잠을 못 자 | My heart hurts so I can't sleep
     마음이 → 마음 + 이  [n personality/mind/mood] 
     아파서 → 아프다 + 어서  [adj hurting/aching/distressed]  ✓번역 
-    잠을 → 잠 + 을  [n sleep]  ✓번역 
+    잠을 → 잠 + 을  [n sleep]  ✓번역    / 2위 자다 + 음을
     못 → 못  [adv not] 
     자 → 자다 + 어  [v sleep/stop/be flattened]  ✓번역    / 2위 자
 ■ 지금 이 순간을 즐겨 | Enjoy this moment now
@@ -177,7 +177,7 @@
     더럽게도 → 더럽다 + 게도  [adj dirty/nasty/foul] 
     슬퍼 → 슬프다 + 어  [adj sad]  ✓번역 
 ■ 보고픈데 볼 수 없어 | I want to see you but I can't
-    보고픈데 → 보다 + 고픈데  [v see/look at/notice]  ✓번역 
+    보고픈데 → 보다 + 고픈데  [v see/look at/notice]  ✓번역    / 2위 보고프다 + 은데
     볼 → 보다 + 을  [v see/look at/notice]  ✓번역    / 2위 볼
     수 → 수  [bn way/possibility] 
     없어 → 없다 + 어  [adj non-existent/lacking/not materializing] 
@@ -199,7 +199,7 @@
     입꼬린 → 입 + 꼬리 + ㄴ  [n mouth + tail]  ✓번역 
     올라가고 → 올라가다 + 고  [v go up/rise/ascend]  ✓번역    / 2위 오르다 + 가다 + 고
     거리서 → 거리 + 서  [n street/road/avenue]  ✓번역 
-    춤을 → 춤 + 을  [n dance]  ✓번역 
+    춤을 → 춤 + 을  [n dance]  ✓번역    / 2위 추다 + 음을
     춰 → 추다 + 어  [v dance]  ✓번역 
 ■ 그건 다 허구라 해도 놔 줘 | Even if it's all fiction, let it go
     그건 → 그것 + 은  [pn that/it]    / 2위 그거 + ㄴ
@@ -218,4 +218,43 @@
     쉬는 → 쉬다 + 는  [v breathe]  ✓번역    / 2위 쉬 + 는
     것조차도 → 것 + 조차 + 도  [bn something] 
     힘들어 → 힘들다 + 어  [adj hard/strenuous/laborious]  ✓번역 
-words 178 none 0
+■ 기대 걸어봐도 소용없어 | Even if I get my hopes up, it's no use
+    기대 → 기대  [n hope/expectation]  ✓번역    / 2위 기대다 + 어
+    걸어봐도 → 걸다 + 보다 + 어도  [v put hope in/expect]  ✓번역    / 2위 걷다 + 보다 + 어도
+    소용없어 → 소용없다 + 어  [adj useless/fruitless/futile] 
+■ 너에게 기대를 다시 걸어 | I put my hopes in you again
+    너에게 → 너 + 에게  [pn you] 
+    기대를 → 기대 + 를  [n hope/expectation]  ✓번역 
+    다시 → 다시  [adv again/all over again/ever]  ✓번역 
+    걸어 → 걸다 + 어  [v put hope in/expect]  ✓번역    / 2위 걷다 + 어
+■ 전화를 걸어 볼까 | Should I call you
+    전화를 → 전화 + 를  [n call/phone call/telephone]  ✓번역 
+    걸어 → 걸다 + 어  [v call/phone]  ✓번역    / 2위 걷다 + 어
+    볼까 → 보다 + 을까  [v see/look at/notice]    / 2위 보 + 이다 + 을까
+■ 내게 주문을 걸어줘 | Put a spell on me
+    내게 → 나 + 에게  [pn I]    / 2위 내다 + 게
+    주문을 → 주문 + 을  [n spells]  ✓번역 
+    걸어줘 → 걸다 + 어줘  [v put under a spell/cast]  ✓번역    / 2위 걷다 + 어줘
+■ 모든 걸 걸고 싶어 | I want to bet everything
+    모든 → 모든  [det every]    / 2위 모다 + 든
+    걸 → 것 + 을  [bn something]    / 2위 걸다 + 을
+    걸고 → 걸다 + 고  [v bet/risk/stake]  ✓번역 
+    싶어 → 싶다 + 어  [aa want to]  ✓번역 
+■ 길을 걸어봐도 허전해 | Even when I walk the street I feel empty
+    길을 → 길 + 을  [n street/road/way]  ✓번역    / 2위 긷다 + 을
+    걸어봐도 → 걷다 + 보다 + 어도  [v walk/move toward/go toward]  ✓번역    / 2위 걸다 + 보다 + 어도
+    허전해 → 허전하다 + 어  [adj empty/forlorn/lonely]  ✓번역 
+■ 고개를 들어 하늘을 봐 | Lift your head and look at the sky
+    고개를 → 고개 + 를  [n head]  ✓번역 
+    들어 → 들다 + 어  [v lift/raise/hold up]  ✓번역    / 2위 듣다 + 어
+    하늘을 → 하늘 + 을  [n sky/god/heaven]  ✓번역 
+    봐 → 보다 + 어  [v look at/see/notice]  ✓번역 
+■ 내 품에 안겨 | Come into my arms
+    내 → 나 + 의  [pn I]    / 2위 내
+    품에 → 품 + 에  [n arms/embrace/bosom]  ✓번역    / 2위 풀다 + 음에
+    안겨 → 안기다 + 어  [v be in another person's arms] 
+■ 네가 사는 세상 | The world you live in
+    네가 → 너 + 가  [pn you]    / 2위 네 + 가
+    사는 → 살다 + 는  [v live/be alive/burn]  ✓번역    / 2위 사다 + 는
+    세상 → 세상  [n world/world outside/secular world]  ✓번역 
+words 208 none 0

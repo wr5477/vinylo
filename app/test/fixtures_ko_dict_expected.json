@@ -1,6 +1,7 @@
 [
  {
   "word": "수천",
+  "before": "",
   "translation": "We spent thousands of dollars trying all the technology available at the time",
   "readings": [
    {
@@ -15,6 +16,7 @@
  },
  {
   "word": "달러를",
+  "before": "수천",
   "translation": "We spent thousands of dollars trying all the technology available at the time",
   "readings": [
    {
@@ -30,6 +32,7 @@
  },
  {
   "word": "들여",
+  "before": "수천 달러를",
   "translation": "We spent thousands of dollars trying all the technology available at the time",
   "readings": [
    {
@@ -54,6 +57,7 @@
  },
  {
   "word": "당시",
+  "before": "수천 달러를 들여",
   "translation": "We spent thousands of dollars trying all the technology available at the time",
   "readings": [
    {
@@ -68,6 +72,7 @@
  },
  {
   "word": "나와",
+  "before": "수천 달러를 들여 당시",
   "translation": "We spent thousands of dollars trying all the technology available at the time",
   "readings": [
    {
@@ -102,6 +107,7 @@
  },
  {
   "word": "있던",
+  "before": "수천 달러를 들여 당시 나와",
   "translation": "We spent thousands of dollars trying all the technology available at the time",
   "readings": [
    {
@@ -117,6 +123,7 @@
  },
  {
   "word": "기술을",
+  "before": "수천 달러를 들여 당시 나와 있던",
   "translation": "We spent thousands of dollars trying all the technology available at the time",
   "readings": [
    {
@@ -132,6 +139,7 @@
  },
  {
   "word": "다",
+  "before": "수천 달러를 들여 당시 나와 있던 기술을",
   "translation": "We spent thousands of dollars trying all the technology available at the time",
   "readings": [
    {
@@ -146,6 +154,7 @@
  },
  {
   "word": "써봤지만",
+  "before": "수천 달러를 들여 당시 나와 있던 기술을 다",
   "translation": "We spent thousands of dollars trying all the technology available at the time",
   "readings": [
    {
@@ -162,6 +171,7 @@
  },
  {
   "word": "어떤",
+  "before": "",
   "translation": "but none of it was fast enough",
   "readings": [
    {
@@ -185,6 +195,7 @@
  },
  {
   "word": "것도",
+  "before": "어떤",
   "translation": "but none of it was fast enough",
   "readings": [
    {
@@ -200,6 +211,7 @@
  },
  {
   "word": "충분히",
+  "before": "어떤 것도",
   "translation": "but none of it was fast enough",
   "readings": [
    {
@@ -214,6 +226,7 @@
  },
  {
   "word": "빠르지",
+  "before": "어떤 것도 충분히",
   "translation": "but none of it was fast enough",
   "readings": [
    {
@@ -229,6 +242,7 @@
  },
  {
   "word": "않았어요",
+  "before": "어떤 것도 충분히 빠르지",
   "translation": "but none of it was fast enough",
   "readings": [
    {
@@ -244,6 +258,7 @@
  },
  {
   "word": "새로운",
+  "before": "",
   "translation": "New features appeared, and free users can use them too",
   "readings": [
    {
@@ -259,6 +274,7 @@
  },
  {
   "word": "기능이",
+  "before": "새로운",
   "translation": "New features appeared, and free users can use them too",
   "readings": [
    {
@@ -274,6 +290,7 @@
  },
  {
   "word": "생겼고요",
+  "before": "새로운 기능이",
   "translation": "New features appeared, and free users can use them too",
   "readings": [
    {
@@ -289,6 +306,7 @@
  },
  {
   "word": "무료",
+  "before": "새로운 기능이 생겼고요",
   "translation": "New features appeared, and free users can use them too",
   "readings": [
    {
@@ -303,6 +321,7 @@
  },
  {
   "word": "사용자도",
+  "before": "새로운 기능이 생겼고요 무료",
   "translation": "New features appeared, and free users can use them too",
   "readings": [
    {
@@ -318,6 +337,7 @@
  },
  {
   "word": "쓸",
+  "before": "새로운 기능이 생겼고요 무료 사용자도",
   "translation": "New features appeared, and free users can use them too",
   "readings": [
    {
@@ -342,6 +362,7 @@
  },
  {
   "word": "수",
+  "before": "새로운 기능이 생겼고요 무료 사용자도 쓸",
   "translation": "New features appeared, and free users can use them too",
   "readings": [
    {
@@ -356,6 +377,7 @@
  },
  {
   "word": "있어요",
+  "before": "새로운 기능이 생겼고요 무료 사용자도 쓸 수",
   "translation": "New features appeared, and free users can use them too",
   "readings": [
    {
@@ -371,6 +393,7 @@
  },
  {
   "word": "이걸",
+  "before": "",
   "translation": "Try placing this again, make it yourself and sell it",
   "readings": [
    {
@@ -404,6 +427,7 @@
  },
  {
   "word": "다시",
+  "before": "이걸",
   "translation": "Try placing this again, make it yourself and sell it",
   "readings": [
    {
@@ -418,6 +442,7 @@
  },
  {
   "word": "배치해",
+  "before": "이걸 다시",
   "translation": "Try placing this again, make it yourself and sell it",
   "readings": [
    {
@@ -433,6 +458,7 @@
  },
  {
   "word": "보고",
+  "before": "이걸 다시 배치해",
   "translation": "Try placing this again, make it yourself and sell it",
   "readings": [
    {
@@ -465,6 +491,7 @@
  },
  {
   "word": "직접",
+  "before": "이걸 다시 배치해 보고",
   "translation": "Try placing this again, make it yourself and sell it",
   "readings": [
    {
@@ -479,6 +506,7 @@
  },
  {
   "word": "만들어",
+  "before": "이걸 다시 배치해 보고 직접",
   "translation": "Try placing this again, make it yourself and sell it",
   "readings": [
    {
@@ -494,6 +522,7 @@
  },
  {
   "word": "가지고",
+  "before": "이걸 다시 배치해 보고 직접 만들어",
   "translation": "Try placing this again, make it yourself and sell it",
   "readings": [
    {
@@ -528,6 +557,7 @@
  },
  {
   "word": "팔면",
+  "before": "이걸 다시 배치해 보고 직접 만들어 가지고",
   "translation": "Try placing this again, make it yourself and sell it",
   "readings": [
    {
@@ -543,6 +573,7 @@
  },
  {
   "word": "내",
+  "before": "",
   "translation": "Listen to my song",
   "readings": [
    {
@@ -575,6 +606,7 @@
  },
  {
   "word": "노래를",
+  "before": "내",
   "translation": "Listen to my song",
   "readings": [
    {
@@ -590,6 +622,7 @@
  },
  {
   "word": "들어",
+  "before": "내 노래를",
   "translation": "Listen to my song",
   "readings": [
    {
@@ -614,6 +647,7 @@
  },
  {
   "word": "줘",
+  "before": "내 노래를 들어",
   "translation": "Listen to my song",
   "readings": [
    {
@@ -629,6 +663,7 @@
  },
  {
   "word": "무거운",
+  "before": "",
   "translation": "I lifted the heavy bag",
   "readings": [
    {
@@ -644,6 +679,7 @@
  },
  {
   "word": "가방을",
+  "before": "무거운",
   "translation": "I lifted the heavy bag",
   "readings": [
    {
@@ -659,8 +695,18 @@
  },
  {
   "word": "들어",
+  "before": "무거운 가방을",
   "translation": "I lifted the heavy bag",
   "readings": [
+   {
+    "lemma": "들다",
+    "parts": [
+     "들다",
+     "어"
+    ],
+    "meaning": "hold",
+    "matched": false
+   },
    {
     "lemma": "듣다",
     "parts": [
@@ -669,20 +715,12 @@
     ],
     "meaning": "hear",
     "matched": false
-   },
-   {
-    "lemma": "들다",
-    "parts": [
-     "들다",
-     "어"
-    ],
-    "meaning": "come in",
-    "matched": false
    }
   ]
  },
  {
   "word": "올렸어",
+  "before": "무거운 가방을 들어",
   "translation": "I lifted the heavy bag",
   "readings": [
    {
@@ -698,6 +736,7 @@
  },
  {
   "word": "너를",
+  "before": "",
   "translation": "The moment I first saw you I fell in love",
   "readings": [
    {
@@ -722,6 +761,7 @@
  },
  {
   "word": "처음",
+  "before": "너를",
   "translation": "The moment I first saw you I fell in love",
   "readings": [
    {
@@ -736,6 +776,7 @@
  },
  {
   "word": "본",
+  "before": "너를 처음",
   "translation": "The moment I first saw you I fell in love",
   "readings": [
    {
@@ -768,6 +809,7 @@
  },
  {
   "word": "순간",
+  "before": "너를 처음 본",
   "translation": "The moment I first saw you I fell in love",
   "readings": [
    {
@@ -782,6 +824,7 @@
  },
  {
   "word": "사랑에",
+  "before": "너를 처음 본 순간",
   "translation": "The moment I first saw you I fell in love",
   "readings": [
    {
@@ -806,6 +849,7 @@
  },
  {
   "word": "빠졌어",
+  "before": "너를 처음 본 순간 사랑에",
   "translation": "The moment I first saw you I fell in love",
   "readings": [
    {
@@ -821,6 +865,7 @@
  },
  {
   "word": "난",
+  "before": "",
   "translation": "I'm still waiting for you",
   "readings": [
    {
@@ -854,6 +899,7 @@
  },
  {
   "word": "아직도",
+  "before": "난",
   "translation": "I'm still waiting for you",
   "readings": [
    {
@@ -869,6 +915,7 @@
  },
  {
   "word": "너를",
+  "before": "난 아직도",
   "translation": "I'm still waiting for you",
   "readings": [
    {
@@ -893,6 +940,7 @@
  },
  {
   "word": "기다리고",
+  "before": "난 아직도 너를",
   "translation": "I'm still waiting for you",
   "readings": [
    {
@@ -908,6 +956,7 @@
  },
  {
   "word": "있어",
+  "before": "난 아직도 너를 기다리고",
   "translation": "I'm still waiting for you",
   "readings": [
    {
@@ -923,6 +972,7 @@
  },
  {
   "word": "우리가",
+  "before": "",
   "translation": "I remember the road we used to walk together",
   "readings": [
    {
@@ -938,6 +988,7 @@
  },
  {
   "word": "함께",
+  "before": "우리가",
   "translation": "I remember the road we used to walk together",
   "readings": [
    {
@@ -961,6 +1012,7 @@
  },
  {
   "word": "걷던",
+  "before": "우리가 함께",
   "translation": "I remember the road we used to walk together",
   "readings": [
    {
@@ -976,6 +1028,7 @@
  },
  {
   "word": "그",
+  "before": "우리가 함께 걷던",
   "translation": "I remember the road we used to walk together",
   "readings": [
    {
@@ -990,6 +1043,7 @@
  },
  {
   "word": "길을",
+  "before": "우리가 함께 걷던 그",
   "translation": "I remember the road we used to walk together",
   "readings": [
    {
@@ -1014,6 +1068,7 @@
  },
  {
   "word": "기억해",
+  "before": "우리가 함께 걷던 그 길을",
   "translation": "I remember the road we used to walk together",
   "readings": [
    {
@@ -1029,6 +1084,7 @@
  },
  {
   "word": "눈물이",
+  "before": "",
   "translation": "Even if tears come, I'll smile",
   "readings": [
    {
@@ -1044,6 +1100,7 @@
  },
  {
   "word": "나도",
+  "before": "눈물이",
   "translation": "Even if tears come, I'll smile",
   "readings": [
    {
@@ -1068,6 +1125,7 @@
  },
  {
   "word": "웃을게",
+  "before": "눈물이 나도",
   "translation": "Even if tears come, I'll smile",
   "readings": [
    {
@@ -1083,6 +1141,7 @@
  },
  {
   "word": "보고",
+  "before": "",
   "translation": "I miss you, I miss you so much",
   "readings": [
    {
@@ -1115,6 +1174,7 @@
  },
  {
   "word": "싶다",
+  "before": "보고",
   "translation": "I miss you, I miss you so much",
   "readings": [
    {
@@ -1129,6 +1189,7 @@
  },
  {
   "word": "너무",
+  "before": "보고 싶다",
   "translation": "I miss you, I miss you so much",
   "readings": [
    {
@@ -1143,6 +1204,7 @@
  },
  {
   "word": "보고",
+  "before": "보고 싶다 너무",
   "translation": "I miss you, I miss you so much",
   "readings": [
    {
@@ -1175,6 +1237,7 @@
  },
  {
   "word": "싶어",
+  "before": "보고 싶다 너무 보고",
   "translation": "I miss you, I miss you so much",
   "readings": [
    {
@@ -1190,6 +1253,7 @@
  },
  {
   "word": "네가",
+  "before": "",
   "translation": "The nights without you are so cold",
   "readings": [
    {
@@ -1214,6 +1278,7 @@
  },
  {
   "word": "없는",
+  "before": "네가",
   "translation": "The nights without you are so cold",
   "readings": [
    {
@@ -1238,6 +1303,7 @@
  },
  {
   "word": "밤은",
+  "before": "네가 없는",
   "translation": "The nights without you are so cold",
   "readings": [
    {
@@ -1253,6 +1319,7 @@
  },
  {
   "word": "너무",
+  "before": "네가 없는 밤은",
   "translation": "The nights without you are so cold",
   "readings": [
    {
@@ -1267,6 +1334,7 @@
  },
  {
   "word": "추워",
+  "before": "네가 없는 밤은 너무",
   "translation": "The nights without you are so cold",
   "readings": [
    {
@@ -1282,6 +1350,7 @@
  },
  {
   "word": "꿈이었으면",
+  "before": "",
   "translation": "I wish it was a dream",
   "readings": [
    {
@@ -1297,6 +1366,7 @@
  },
  {
   "word": "좋겠어",
+  "before": "꿈이었으면",
   "translation": "I wish it was a dream",
   "readings": [
    {
@@ -1312,6 +1382,7 @@
  },
  {
   "word": "하늘을",
+  "before": "",
   "translation": "I want to fly in the sky",
   "readings": [
    {
@@ -1327,6 +1398,7 @@
  },
  {
   "word": "날고",
+  "before": "하늘을",
   "translation": "I want to fly in the sky",
   "readings": [
    {
@@ -1342,6 +1414,7 @@
  },
  {
   "word": "싶어",
+  "before": "하늘을 날고",
   "translation": "I want to fly in the sky",
   "readings": [
    {
@@ -1357,6 +1430,7 @@
  },
  {
   "word": "나는",
+  "before": "",
   "translation": "I didn't know anything",
   "readings": [
    {
@@ -1390,6 +1464,7 @@
  },
  {
   "word": "아무것도",
+  "before": "나는",
   "translation": "I didn't know anything",
   "readings": [
    {
@@ -1405,6 +1480,7 @@
  },
  {
   "word": "몰랐어",
+  "before": "나는 아무것도",
   "translation": "I didn't know anything",
   "readings": [
    {
@@ -1420,6 +1496,7 @@
  },
  {
   "word": "모든",
+  "before": "",
   "translation": "Everything will be okay",
   "readings": [
    {
@@ -1452,6 +1529,7 @@
  },
  {
   "word": "게",
+  "before": "모든",
   "translation": "Everything will be okay",
   "readings": [
    {
@@ -1475,6 +1553,7 @@
  },
  {
   "word": "다",
+  "before": "모든 게",
   "translation": "Everything will be okay",
   "readings": [
    {
@@ -1489,6 +1568,7 @@
  },
  {
   "word": "괜찮아질",
+  "before": "모든 게 다",
   "translation": "Everything will be okay",
   "readings": [
    {
@@ -1505,6 +1585,7 @@
  },
  {
   "word": "거야",
+  "before": "모든 게 다 괜찮아질",
   "translation": "Everything will be okay",
   "readings": [
    {
@@ -1520,6 +1601,7 @@
  },
  {
   "word": "그대가",
+  "before": "",
   "translation": "The love you gave me",
   "readings": [
    {
@@ -1535,6 +1617,7 @@
  },
  {
   "word": "내게",
+  "before": "그대가",
   "translation": "The love you gave me",
   "readings": [
    {
@@ -1559,6 +1642,7 @@
  },
  {
   "word": "준",
+  "before": "그대가 내게",
   "translation": "The love you gave me",
   "readings": [
    {
@@ -1592,6 +1676,7 @@
  },
  {
   "word": "사랑",
+  "before": "그대가 내게 준",
   "translation": "The love you gave me",
   "readings": [
    {
@@ -1615,6 +1700,7 @@
  },
  {
   "word": "이",
+  "before": "",
   "translation": "Will it be forgotten when this night passes",
   "readings": [
    {
@@ -1629,6 +1715,7 @@
  },
  {
   "word": "밤이",
+  "before": "이",
   "translation": "Will it be forgotten when this night passes",
   "readings": [
    {
@@ -1644,6 +1731,7 @@
  },
  {
   "word": "지나가면",
+  "before": "이 밤이",
   "translation": "Will it be forgotten when this night passes",
   "readings": [
    {
@@ -1669,6 +1757,7 @@
  },
  {
   "word": "잊혀질까",
+  "before": "이 밤이 지나가면",
   "translation": "Will it be forgotten when this night passes",
   "readings": [
    {
@@ -1694,6 +1783,7 @@
  },
  {
   "word": "너의",
+  "before": "",
   "translation": "I hear your voice",
   "readings": [
    {
@@ -1709,6 +1799,7 @@
  },
  {
   "word": "목소리가",
+  "before": "너의",
   "translation": "I hear your voice",
   "readings": [
    {
@@ -1724,6 +1815,7 @@
  },
  {
   "word": "들려",
+  "before": "너의 목소리가",
   "translation": "I hear your voice",
   "readings": [
    {
@@ -1748,6 +1840,7 @@
  },
  {
   "word": "멈추지",
+  "before": "",
   "translation": "Don't stop, keep running",
   "readings": [
    {
@@ -1763,6 +1856,7 @@
  },
  {
   "word": "마",
+  "before": "멈추지",
   "translation": "Don't stop, keep running",
   "readings": [
    {
@@ -1786,6 +1880,7 @@
  },
  {
   "word": "계속",
+  "before": "멈추지 마",
   "translation": "Don't stop, keep running",
   "readings": [
    {
@@ -1800,6 +1895,7 @@
  },
  {
   "word": "달려",
+  "before": "멈추지 마 계속",
   "translation": "Don't stop, keep running",
   "readings": [
    {
@@ -1824,6 +1920,7 @@
  },
  {
   "word": "차가운",
+  "before": "",
   "translation": "A cold wind blows in",
   "readings": [
    {
@@ -1839,6 +1936,7 @@
  },
  {
   "word": "바람이",
+  "before": "차가운",
   "translation": "A cold wind blows in",
   "readings": [
    {
@@ -1863,6 +1961,7 @@
  },
  {
   "word": "불어와",
+  "before": "차가운 바람이",
   "translation": "A cold wind blows in",
   "readings": [
    {
@@ -1898,6 +1997,7 @@
  },
  {
   "word": "별처럼",
+  "before": "",
   "translation": "You who shine like a star",
   "readings": [
    {
@@ -1913,6 +2013,7 @@
  },
  {
   "word": "빛나는",
+  "before": "별처럼",
   "translation": "You who shine like a star",
   "readings": [
    {
@@ -1928,6 +2029,7 @@
  },
  {
   "word": "너",
+  "before": "별처럼 빛나는",
   "translation": "You who shine like a star",
   "readings": [
    {
@@ -1942,6 +2044,7 @@
  },
  {
   "word": "아름다운",
+  "before": "",
   "translation": "Your beautiful smile",
   "readings": [
    {
@@ -1966,6 +2069,7 @@
  },
  {
   "word": "너의",
+  "before": "아름다운",
   "translation": "Your beautiful smile",
   "readings": [
    {
@@ -1981,6 +2085,7 @@
  },
  {
   "word": "미소",
+  "before": "아름다운 너의",
   "translation": "Your beautiful smile",
   "readings": [
    {
@@ -1995,6 +2100,7 @@
  },
  {
   "word": "다시",
+  "before": "",
   "translation": "Can't you come back again",
   "readings": [
    {
@@ -2009,6 +2115,7 @@
  },
  {
   "word": "돌아올",
+  "before": "다시",
   "translation": "Can't you come back again",
   "readings": [
    {
@@ -2034,6 +2141,7 @@
  },
  {
   "word": "수",
+  "before": "다시 돌아올",
   "translation": "Can't you come back again",
   "readings": [
    {
@@ -2048,6 +2156,7 @@
  },
  {
   "word": "없나요",
+  "before": "다시 돌아올 수",
   "translation": "Can't you come back again",
   "readings": [
    {
@@ -2063,6 +2172,7 @@
  },
  {
   "word": "그때",
+  "before": "",
   "translation": "Back then we were young",
   "readings": [
    {
@@ -2077,6 +2187,7 @@
  },
  {
   "word": "우리는",
+  "before": "그때",
   "translation": "Back then we were young",
   "readings": [
    {
@@ -2101,6 +2212,7 @@
  },
  {
   "word": "어렸지",
+  "before": "그때 우리는",
   "translation": "Back then we were young",
   "readings": [
    {
@@ -2116,6 +2228,7 @@
  },
  {
   "word": "문을",
+  "before": "",
   "translation": "Open the door and come in",
   "readings": [
    {
@@ -2131,6 +2244,7 @@
  },
  {
   "word": "열고",
+  "before": "문을",
   "translation": "Open the door and come in",
   "readings": [
    {
@@ -2146,6 +2260,7 @@
  },
  {
   "word": "들어와",
+  "before": "문을 열고",
   "translation": "Open the door and come in",
   "readings": [
    {
@@ -2181,6 +2296,7 @@
  },
  {
   "word": "천천히",
+  "before": "",
   "translation": "Let's walk slowly",
   "readings": [
    {
@@ -2195,6 +2311,7 @@
  },
  {
   "word": "걸어가자",
+  "before": "천천히",
   "translation": "Let's walk slowly",
   "readings": [
    {
@@ -2223,13 +2340,14 @@
      "가다",
      "자"
     ],
-    "meaning": "rich",
+    "meaning": "hang",
     "matched": false
    }
   ]
  },
  {
   "word": "마음이",
+  "before": "",
   "translation": "My heart hurts so I can't sleep",
   "readings": [
    {
@@ -2245,6 +2363,7 @@
  },
  {
   "word": "아파서",
+  "before": "마음이",
   "translation": "My heart hurts so I can't sleep",
   "readings": [
    {
@@ -2260,6 +2379,7 @@
  },
  {
   "word": "잠을",
+  "before": "마음이 아파서",
   "translation": "My heart hurts so I can't sleep",
   "readings": [
    {
@@ -2293,6 +2413,7 @@
  },
  {
   "word": "못",
+  "before": "마음이 아파서 잠을",
   "translation": "My heart hurts so I can't sleep",
   "readings": [
    {
@@ -2307,6 +2428,7 @@
  },
  {
   "word": "자",
+  "before": "마음이 아파서 잠을 못",
   "translation": "My heart hurts so I can't sleep",
   "readings": [
    {
@@ -2330,6 +2452,7 @@
  },
  {
   "word": "지금",
+  "before": "",
   "translation": "Enjoy this moment now",
   "readings": [
    {
@@ -2344,6 +2467,7 @@
  },
  {
   "word": "이",
+  "before": "지금",
   "translation": "Enjoy this moment now",
   "readings": [
    {
@@ -2358,6 +2482,7 @@
  },
  {
   "word": "순간을",
+  "before": "지금 이",
   "translation": "Enjoy this moment now",
   "readings": [
    {
@@ -2373,6 +2498,7 @@
  },
  {
   "word": "즐겨",
+  "before": "지금 이 순간을",
   "translation": "Enjoy this moment now",
   "readings": [
    {
@@ -2388,6 +2514,7 @@
  },
  {
   "word": "네",
+  "before": "",
   "translation": "I'll be by your side",
   "readings": [
    {
@@ -2411,6 +2538,7 @@
  },
  {
   "word": "곁에",
+  "before": "네",
   "translation": "I'll be by your side",
   "readings": [
    {
@@ -2426,6 +2554,7 @@
  },
  {
   "word": "있을게",
+  "before": "네 곁에",
   "translation": "I'll be by your side",
   "readings": [
    {
@@ -2441,6 +2570,7 @@
  },
  {
   "word": "행복했었던",
+  "before": "",
   "translation": "I miss the day when I was happy",
   "readings": [
    {
@@ -2456,6 +2586,7 @@
  },
  {
   "word": "그날이",
+  "before": "행복했었던",
   "translation": "I miss the day when I was happy",
   "readings": [
    {
@@ -2471,6 +2602,7 @@
  },
  {
   "word": "그리워",
+  "before": "행복했었던 그날이",
   "translation": "I miss the day when I was happy",
   "readings": [
    {
@@ -2486,6 +2618,7 @@
  },
  {
   "word": "결국엔",
+  "before": "",
   "translation": "In the end everyone left",
   "readings": [
    {
@@ -2501,6 +2634,7 @@
  },
  {
   "word": "다",
+  "before": "결국엔",
   "translation": "In the end everyone left",
   "readings": [
    {
@@ -2515,6 +2649,7 @@
  },
  {
   "word": "떠나갔어",
+  "before": "결국엔 다",
   "translation": "In the end everyone left",
   "readings": [
    {
@@ -2540,6 +2675,7 @@
  },
  {
   "word": "가죽바지",
+  "before": "",
   "translation": "I went outside wearing leather pants",
   "readings": [
    {
@@ -2555,6 +2691,7 @@
  },
  {
   "word": "입고",
+  "before": "가죽바지",
   "translation": "I went outside wearing leather pants",
   "readings": [
    {
@@ -2578,6 +2715,7 @@
  },
  {
   "word": "밖에",
+  "before": "가죽바지 입고",
   "translation": "I went outside wearing leather pants",
   "readings": [
    {
@@ -2601,6 +2739,7 @@
  },
  {
   "word": "나갔어",
+  "before": "가죽바지 입고 밖에",
   "translation": "I went outside wearing leather pants",
   "readings": [
    {
@@ -2626,6 +2765,7 @@
  },
  {
   "word": "날씨가",
+  "before": "",
   "translation": "The weather is really nice so I'm awfully sad",
   "readings": [
    {
@@ -2641,6 +2781,7 @@
  },
  {
   "word": "참",
+  "before": "날씨가",
   "translation": "The weather is really nice so I'm awfully sad",
   "readings": [
    {
@@ -2664,6 +2805,7 @@
  },
  {
   "word": "좋아서",
+  "before": "날씨가 참",
   "translation": "The weather is really nice so I'm awfully sad",
   "readings": [
    {
@@ -2679,6 +2821,7 @@
  },
  {
   "word": "더럽게도",
+  "before": "날씨가 참 좋아서",
   "translation": "The weather is really nice so I'm awfully sad",
   "readings": [
    {
@@ -2694,6 +2837,7 @@
  },
  {
   "word": "슬퍼",
+  "before": "날씨가 참 좋아서 더럽게도",
   "translation": "The weather is really nice so I'm awfully sad",
   "readings": [
    {
@@ -2709,6 +2853,7 @@
  },
  {
   "word": "보고픈데",
+  "before": "",
   "translation": "I want to see you but I can't",
   "readings": [
    {
@@ -2733,6 +2878,7 @@
  },
  {
   "word": "볼",
+  "before": "보고픈데",
   "translation": "I want to see you but I can't",
   "readings": [
    {
@@ -2765,6 +2911,7 @@
  },
  {
   "word": "수",
+  "before": "보고픈데 볼",
   "translation": "I want to see you but I can't",
   "readings": [
    {
@@ -2779,6 +2926,7 @@
  },
  {
   "word": "없어",
+  "before": "보고픈데 볼 수",
   "translation": "I want to see you but I can't",
   "readings": [
    {
@@ -2794,6 +2942,7 @@
  },
  {
   "word": "말도",
+  "before": "",
   "translation": "That makes no sense, cut it out",
   "readings": [
    {
@@ -2809,6 +2958,7 @@
  },
  {
   "word": "안",
+  "before": "말도",
   "translation": "That makes no sense, cut it out",
   "readings": [
    {
@@ -2841,6 +2991,7 @@
  },
  {
   "word": "돼",
+  "before": "말도 안",
   "translation": "That makes no sense, cut it out",
   "readings": [
    {
@@ -2856,6 +3007,7 @@
  },
  {
   "word": "집어쳐",
+  "before": "말도 안 돼",
   "translation": "That makes no sense, cut it out",
   "readings": [
    {
@@ -2871,6 +3023,7 @@
  },
  {
   "word": "잠시나마",
+  "before": "",
   "translation": "For a moment I forgot you",
   "readings": [
    {
@@ -2886,6 +3039,7 @@
  },
  {
   "word": "너를",
+  "before": "잠시나마",
   "translation": "For a moment I forgot you",
   "readings": [
    {
@@ -2910,6 +3064,7 @@
  },
  {
   "word": "잊었어",
+  "before": "잠시나마 너를",
   "translation": "For a moment I forgot you",
   "readings": [
    {
@@ -2925,6 +3080,7 @@
  },
  {
   "word": "이",
+  "before": "",
   "translation": "I'm not used to this road",
   "readings": [
    {
@@ -2939,6 +3095,7 @@
  },
  {
   "word": "길이",
+  "before": "이",
   "translation": "I'm not used to this road",
   "readings": [
    {
@@ -2962,6 +3119,7 @@
  },
  {
   "word": "익숙치",
+  "before": "이 길이",
   "translation": "I'm not used to this road",
   "readings": [
    {
@@ -2977,6 +3135,7 @@
  },
  {
   "word": "않아",
+  "before": "이 길이 익숙치",
   "translation": "I'm not used to this road",
   "readings": [
    {
@@ -2992,6 +3151,7 @@
  },
  {
   "word": "입꼬린",
+  "before": "",
   "translation": "The corners of my mouth go up and I dance in the street",
   "readings": [
    {
@@ -3008,6 +3168,7 @@
  },
  {
   "word": "올라가고",
+  "before": "입꼬린",
   "translation": "The corners of my mouth go up and I dance in the street",
   "readings": [
    {
@@ -3033,6 +3194,7 @@
  },
  {
   "word": "거리서",
+  "before": "입꼬린 올라가고",
   "translation": "The corners of my mouth go up and I dance in the street",
   "readings": [
    {
@@ -3048,6 +3210,7 @@
  },
  {
   "word": "춤을",
+  "before": "입꼬린 올라가고 거리서",
   "translation": "The corners of my mouth go up and I dance in the street",
   "readings": [
    {
@@ -3072,6 +3235,7 @@
  },
  {
   "word": "춰",
+  "before": "입꼬린 올라가고 거리서 춤을",
   "translation": "The corners of my mouth go up and I dance in the street",
   "readings": [
    {
@@ -3087,6 +3251,7 @@
  },
  {
   "word": "그건",
+  "before": "",
   "translation": "Even if it's all fiction, let it go",
   "readings": [
    {
@@ -3120,6 +3285,7 @@
  },
  {
   "word": "다",
+  "before": "그건",
   "translation": "Even if it's all fiction, let it go",
   "readings": [
    {
@@ -3134,6 +3300,7 @@
  },
  {
   "word": "허구라",
+  "before": "그건 다",
   "translation": "Even if it's all fiction, let it go",
   "readings": [
    {
@@ -3149,6 +3316,7 @@
  },
  {
   "word": "해도",
+  "before": "그건 다 허구라",
   "translation": "Even if it's all fiction, let it go",
   "readings": [
    {
@@ -3173,6 +3341,7 @@
  },
  {
   "word": "놔",
+  "before": "그건 다 허구라 해도",
   "translation": "Even if it's all fiction, let it go",
   "readings": [
    {
@@ -3188,6 +3357,7 @@
  },
  {
   "word": "줘",
+  "before": "그건 다 허구라 해도 놔",
   "translation": "Even if it's all fiction, let it go",
   "readings": [
    {
@@ -3203,6 +3373,7 @@
  },
  {
   "word": "널",
+  "before": "",
   "translation": "Rather than resent you, I blame myself",
   "readings": [
    {
@@ -3235,6 +3406,7 @@
  },
  {
   "word": "원망하기보단",
+  "before": "널",
   "translation": "Rather than resent you, I blame myself",
   "readings": [
    {
@@ -3250,6 +3422,7 @@
  },
  {
   "word": "나를",
+  "before": "널 원망하기보단",
   "translation": "Rather than resent you, I blame myself",
   "readings": [
    {
@@ -3274,6 +3447,7 @@
  },
  {
   "word": "탓해",
+  "before": "널 원망하기보단 나를",
   "translation": "Rather than resent you, I blame myself",
   "readings": [
    {
@@ -3289,6 +3463,7 @@
  },
  {
   "word": "숨",
+  "before": "",
   "translation": "Even breathing is hard",
   "readings": [
    {
@@ -3303,6 +3478,7 @@
  },
  {
   "word": "쉬는",
+  "before": "숨",
   "translation": "Even breathing is hard",
   "readings": [
    {
@@ -3327,6 +3503,7 @@
  },
  {
   "word": "것조차도",
+  "before": "숨 쉬는",
   "translation": "Even breathing is hard",
   "readings": [
    {
@@ -3342,6 +3519,7 @@
  },
  {
   "word": "힘들어",
+  "before": "숨 쉬는 것조차도",
   "translation": "Even breathing is hard",
   "readings": [
    {
@@ -3351,6 +3529,683 @@
      "어"
     ],
     "meaning": "hard",
+    "matched": true
+   }
+  ]
+ },
+ {
+  "word": "기대",
+  "before": "",
+  "translation": "Even if I get my hopes up, it's no use",
+  "readings": [
+   {
+    "lemma": "기대",
+    "parts": [
+     "기대"
+    ],
+    "meaning": "hope",
+    "matched": true
+   },
+   {
+    "lemma": "기대다",
+    "parts": [
+     "기대다",
+     "어"
+    ],
+    "meaning": "lean",
+    "matched": false
+   },
+   {
+    "lemma": "기다",
+    "parts": [
+     "기다",
+     "대"
+    ],
+    "meaning": "crawl",
+    "matched": false
+   }
+  ]
+ },
+ {
+  "word": "걸어봐도",
+  "before": "기대",
+  "translation": "Even if I get my hopes up, it's no use",
+  "readings": [
+   {
+    "lemma": "걸다",
+    "parts": [
+     "걸다",
+     "보다",
+     "어도"
+    ],
+    "meaning": "put hope in",
+    "matched": true
+   },
+   {
+    "lemma": "걷다",
+    "parts": [
+     "걷다",
+     "보다",
+     "어도"
+    ],
+    "meaning": "walk",
+    "matched": false
+   }
+  ]
+ },
+ {
+  "word": "소용없어",
+  "before": "기대 걸어봐도",
+  "translation": "Even if I get my hopes up, it's no use",
+  "readings": [
+   {
+    "lemma": "소용없다",
+    "parts": [
+     "소용없다",
+     "어"
+    ],
+    "meaning": "useless",
+    "matched": false
+   }
+  ]
+ },
+ {
+  "word": "너에게",
+  "before": "",
+  "translation": "I put my hopes in you again",
+  "readings": [
+   {
+    "lemma": "너",
+    "parts": [
+     "너",
+     "에게"
+    ],
+    "meaning": "you",
+    "matched": false
+   }
+  ]
+ },
+ {
+  "word": "기대를",
+  "before": "너에게",
+  "translation": "I put my hopes in you again",
+  "readings": [
+   {
+    "lemma": "기대",
+    "parts": [
+     "기대",
+     "를"
+    ],
+    "meaning": "hope",
+    "matched": true
+   }
+  ]
+ },
+ {
+  "word": "다시",
+  "before": "너에게 기대를",
+  "translation": "I put my hopes in you again",
+  "readings": [
+   {
+    "lemma": "다시",
+    "parts": [
+     "다시"
+    ],
+    "meaning": "again",
+    "matched": true
+   }
+  ]
+ },
+ {
+  "word": "걸어",
+  "before": "너에게 기대를 다시",
+  "translation": "I put my hopes in you again",
+  "readings": [
+   {
+    "lemma": "걸다",
+    "parts": [
+     "걸다",
+     "어"
+    ],
+    "meaning": "put hope in",
+    "matched": true
+   },
+   {
+    "lemma": "걷다",
+    "parts": [
+     "걷다",
+     "어"
+    ],
+    "meaning": "put away",
+    "matched": true
+   }
+  ]
+ },
+ {
+  "word": "전화를",
+  "before": "",
+  "translation": "Should I call you",
+  "readings": [
+   {
+    "lemma": "전화",
+    "parts": [
+     "전화",
+     "를"
+    ],
+    "meaning": "call",
+    "matched": true
+   }
+  ]
+ },
+ {
+  "word": "걸어",
+  "before": "전화를",
+  "translation": "Should I call you",
+  "readings": [
+   {
+    "lemma": "걸다",
+    "parts": [
+     "걸다",
+     "어"
+    ],
+    "meaning": "call",
+    "matched": true
+   },
+   {
+    "lemma": "걷다",
+    "parts": [
+     "걷다",
+     "어"
+    ],
+    "meaning": "walk",
+    "matched": false
+   }
+  ]
+ },
+ {
+  "word": "볼까",
+  "before": "전화를 걸어",
+  "translation": "Should I call you",
+  "readings": [
+   {
+    "lemma": "보다",
+    "parts": [
+     "보다",
+     "을까"
+    ],
+    "meaning": "see",
+    "matched": false
+   },
+   {
+    "lemma": "보",
+    "parts": [
+     "보",
+     "이다 + 을까"
+    ],
+    "meaning": "reservoir for irrigation",
+    "matched": false
+   }
+  ]
+ },
+ {
+  "word": "내게",
+  "before": "",
+  "translation": "Put a spell on me",
+  "readings": [
+   {
+    "lemma": "나",
+    "parts": [
+     "나",
+     "에게"
+    ],
+    "meaning": "I",
+    "matched": false
+   },
+   {
+    "lemma": "내다",
+    "parts": [
+     "내다",
+     "게"
+    ],
+    "meaning": "make",
+    "matched": false
+   }
+  ]
+ },
+ {
+  "word": "주문을",
+  "before": "내게",
+  "translation": "Put a spell on me",
+  "readings": [
+   {
+    "lemma": "주문",
+    "parts": [
+     "주문",
+     "을"
+    ],
+    "meaning": "spells",
+    "matched": true
+   }
+  ]
+ },
+ {
+  "word": "걸어줘",
+  "before": "내게 주문을",
+  "translation": "Put a spell on me",
+  "readings": [
+   {
+    "lemma": "걸다",
+    "parts": [
+     "걸다",
+     "어줘"
+    ],
+    "meaning": "put under a spell",
+    "matched": true
+   },
+   {
+    "lemma": "걷다",
+    "parts": [
+     "걷다",
+     "어줘"
+    ],
+    "meaning": "put away",
+    "matched": true
+   }
+  ]
+ },
+ {
+  "word": "모든",
+  "before": "",
+  "translation": "I want to bet everything",
+  "readings": [
+   {
+    "lemma": "모든",
+    "parts": [
+     "모든"
+    ],
+    "meaning": "every",
+    "matched": false
+   },
+   {
+    "lemma": "모다",
+    "parts": [
+     "모다",
+     "든"
+    ],
+    "meaning": "gather",
+    "matched": false
+   },
+   {
+    "lemma": "모드",
+    "parts": [
+     "모드",
+     "ㄴ"
+    ],
+    "meaning": "mode",
+    "matched": false
+   }
+  ]
+ },
+ {
+  "word": "걸",
+  "before": "모든",
+  "translation": "I want to bet everything",
+  "readings": [
+   {
+    "lemma": "것",
+    "parts": [
+     "것",
+     "을"
+    ],
+    "meaning": "something",
+    "matched": false
+   },
+   {
+    "lemma": "걸다",
+    "parts": [
+     "걸다",
+     "을"
+    ],
+    "meaning": "bet",
+    "matched": true
+   },
+   {
+    "lemma": "거",
+    "parts": [
+     "거",
+     "ㄹ"
+    ],
+    "meaning": "thing",
+    "matched": false
+   }
+  ]
+ },
+ {
+  "word": "걸고",
+  "before": "모든 걸",
+  "translation": "I want to bet everything",
+  "readings": [
+   {
+    "lemma": "걸다",
+    "parts": [
+     "걸다",
+     "고"
+    ],
+    "meaning": "bet",
+    "matched": true
+   }
+  ]
+ },
+ {
+  "word": "싶어",
+  "before": "모든 걸 걸고",
+  "translation": "I want to bet everything",
+  "readings": [
+   {
+    "lemma": "싶다",
+    "parts": [
+     "싶다",
+     "어"
+    ],
+    "meaning": "want to",
+    "matched": true
+   }
+  ]
+ },
+ {
+  "word": "길을",
+  "before": "",
+  "translation": "Even when I walk the street I feel empty",
+  "readings": [
+   {
+    "lemma": "길",
+    "parts": [
+     "길",
+     "을"
+    ],
+    "meaning": "street",
+    "matched": true
+   },
+   {
+    "lemma": "긷다",
+    "parts": [
+     "긷다",
+     "을"
+    ],
+    "meaning": "draw",
+    "matched": false
+   }
+  ]
+ },
+ {
+  "word": "걸어봐도",
+  "before": "길을",
+  "translation": "Even when I walk the street I feel empty",
+  "readings": [
+   {
+    "lemma": "걷다",
+    "parts": [
+     "걷다",
+     "보다",
+     "어도"
+    ],
+    "meaning": "walk",
+    "matched": true
+   },
+   {
+    "lemma": "걸다",
+    "parts": [
+     "걸다",
+     "보다",
+     "어도"
+    ],
+    "meaning": "hang",
+    "matched": false
+   }
+  ]
+ },
+ {
+  "word": "허전해",
+  "before": "길을 걸어봐도",
+  "translation": "Even when I walk the street I feel empty",
+  "readings": [
+   {
+    "lemma": "허전하다",
+    "parts": [
+     "허전하다",
+     "어"
+    ],
+    "meaning": "empty",
+    "matched": true
+   }
+  ]
+ },
+ {
+  "word": "고개를",
+  "before": "",
+  "translation": "Lift your head and look at the sky",
+  "readings": [
+   {
+    "lemma": "고개",
+    "parts": [
+     "고개",
+     "를"
+    ],
+    "meaning": "head",
+    "matched": true
+   }
+  ]
+ },
+ {
+  "word": "들어",
+  "before": "고개를",
+  "translation": "Lift your head and look at the sky",
+  "readings": [
+   {
+    "lemma": "들다",
+    "parts": [
+     "들다",
+     "어"
+    ],
+    "meaning": "lift",
+    "matched": true
+   },
+   {
+    "lemma": "듣다",
+    "parts": [
+     "듣다",
+     "어"
+    ],
+    "meaning": "hear",
+    "matched": false
+   }
+  ]
+ },
+ {
+  "word": "하늘을",
+  "before": "고개를 들어",
+  "translation": "Lift your head and look at the sky",
+  "readings": [
+   {
+    "lemma": "하늘",
+    "parts": [
+     "하늘",
+     "을"
+    ],
+    "meaning": "sky",
+    "matched": true
+   }
+  ]
+ },
+ {
+  "word": "봐",
+  "before": "고개를 들어 하늘을",
+  "translation": "Lift your head and look at the sky",
+  "readings": [
+   {
+    "lemma": "보다",
+    "parts": [
+     "보다",
+     "어"
+    ],
+    "meaning": "look at",
+    "matched": true
+   }
+  ]
+ },
+ {
+  "word": "내",
+  "before": "",
+  "translation": "Come into my arms",
+  "readings": [
+   {
+    "lemma": "나",
+    "parts": [
+     "나",
+     "의"
+    ],
+    "meaning": "I",
+    "matched": false
+   },
+   {
+    "lemma": "내",
+    "parts": [
+     "내"
+    ],
+    "meaning": "I",
+    "matched": false
+   },
+   {
+    "lemma": "내다",
+    "parts": [
+     "내다",
+     "어"
+    ],
+    "meaning": "make",
+    "matched": false
+   }
+  ]
+ },
+ {
+  "word": "품에",
+  "before": "내",
+  "translation": "Come into my arms",
+  "readings": [
+   {
+    "lemma": "품",
+    "parts": [
+     "품",
+     "에"
+    ],
+    "meaning": "arms",
+    "matched": true
+   },
+   {
+    "lemma": "풀다",
+    "parts": [
+     "풀다",
+     "음에"
+    ],
+    "meaning": "untie",
+    "matched": false
+   },
+   {
+    "lemma": "푸다",
+    "parts": [
+     "푸다",
+     "음에"
+    ],
+    "meaning": "draw from",
+    "matched": false
+   }
+  ]
+ },
+ {
+  "word": "안겨",
+  "before": "내 품에",
+  "translation": "Come into my arms",
+  "readings": [
+   {
+    "lemma": "안기다",
+    "parts": [
+     "안기다",
+     "어"
+    ],
+    "meaning": "be in another person's arms",
+    "matched": false
+   }
+  ]
+ },
+ {
+  "word": "네가",
+  "before": "",
+  "translation": "The world you live in",
+  "readings": [
+   {
+    "lemma": "너",
+    "parts": [
+     "너",
+     "가"
+    ],
+    "meaning": "you",
+    "matched": false
+   },
+   {
+    "lemma": "네",
+    "parts": [
+     "네",
+     "가"
+    ],
+    "meaning": "you",
+    "matched": false
+   }
+  ]
+ },
+ {
+  "word": "사는",
+  "before": "네가",
+  "translation": "The world you live in",
+  "readings": [
+   {
+    "lemma": "살다",
+    "parts": [
+     "살다",
+     "는"
+    ],
+    "meaning": "live",
+    "matched": true
+   },
+   {
+    "lemma": "사다",
+    "parts": [
+     "사다",
+     "는"
+    ],
+    "meaning": "buy",
+    "matched": false
+   },
+   {
+    "lemma": "사",
+    "parts": [
+     "사",
+     "는"
+    ],
+    "meaning": "four",
+    "matched": false
+   }
+  ]
+ },
+ {
+  "word": "세상",
+  "before": "네가 사는",
+  "translation": "The world you live in",
+  "readings": [
+   {
+    "lemma": "세상",
+    "parts": [
+     "세상"
+    ],
+    "meaning": "world",
     "matched": true
    }
   ]

@@ -10,6 +10,7 @@ The file holds what the app needs to find a lyric word's base form and show it:
   e: lemma -> [[pos, level, [meaning, ...]], ...]   homonyms, easiest first
   b: base (jamo) -> [[lemma, class], ...]          how predicates look before an ending
   r: class -> {rest (jamo): label}                 endings / particles that may follow
+  co, cr, cs: the word before decides (collocations.py); pf: lemmas that win a tie
 The analyzer (ko_analyze.py here, lib/core/ko_dict.dart in the app) splits a word
 into base + rest and keeps the splits found in both tables.
 """
@@ -25,6 +26,7 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hangul import (jamo, compose, parts, make, is_syllable, A, AE, YAE, EO, E,
                     YEO, O, WA, WAE, OE, U, WO, EU, I, T_L, L_IEUNG)
+import collocations
 
 POS = {'명사': 'n', '대명사': 'pn', '수사': 'nu', '의존 명사': 'bn', '동사': 'v',
        '형용사': 'adj', '보조 동사': 'av', '보조 형용사': 'aa', '부사': 'adv',
@@ -99,6 +101,18 @@ OVERRIDE_POS = {
     ('않다', 'av'): ['not'], ('않다', 'aa'): ['not'], ('먹다', 'av'): ['end up (badly)'],
     ('오다', 'av'): ['keep doing (until now)'], ('가다', 'av'): ['keep doing (on and on)'],
 }
+
+# the senses lyrics use, where the first three of 한국어기초사전 leave them out. These replace every
+# sense of that part of speech: (lemma, pos) -> (level, meanings)
+LYRIC_SENSE = {
+    ('걸다', 'v'): (2, ['hang', 'call', 'bet', 'put hope in', 'lock', 'cast']),
+    ('걸다', 'adj'): (3, ['rich', 'fertile', 'thick']),  # 걸쭉하다: rare, though marked 초급
+    ('기대', 'n'): (2, ['expectation', 'hope']),
+    ('품', 'n'): (2, ['arms', 'embrace', 'bosom']),
+}
+
+# of two verbs that share a form and tie, the one lyrics mean: 사는 is 살다, seldom 사다
+PREFER = ['살다']
 
 
 def looks_romanized(en, ko):
@@ -419,6 +433,11 @@ def main(src, dst, en_card=None):
     for lemma, hs in entries.items():
         hs.sort(key=lambda h: (h[0], h[1]))
         out_e[lemma] = [[h[2], h[0] if h[0] != 9 else 0, h[3]] for h in hs]
+    for (lemma, pos), (lv, ms) in LYRIC_SENSE.items():
+        i = next(i for i, h in enumerate(out_e[lemma]) if h[0] == pos)
+        hs = [h for h in out_e[lemma] if h[0] != pos]
+        hs.insert(i, [pos, lv, ms])
+        out_e[lemma] = sorted(hs, key=lambda h: h[1] or 9)
     # words lyrics use as adverbs far more than as nouns (참 좋아, 안 돼, 정말 싫어)
     for w in ADV_FIRST:
         hs = out_e.get(w, [])
@@ -488,7 +507,9 @@ def main(src, dst, en_card=None):
     out_b = {b: sorted([list(x) for x in v]) for b, v in bases.items()}
 
     rest = build_rest()
-    data = {'v': 1, 'e': out_e, 'b': out_b, 'r': rest, 'aux': sorted(AUX), 'sp': SPECIAL}
+    co, roles = collocations.table(jamo)
+    data = {'v': 1, 'e': out_e, 'b': out_b, 'r': rest, 'aux': sorted(AUX), 'sp': SPECIAL,
+            'co': co, 'cr': roles, 'cs': collocations.SKIP, 'pf': PREFER}
     raw = json.dumps(data, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
     with gzip.open(dst, 'wb', compresslevel=9) as fh:
         fh.write(raw)

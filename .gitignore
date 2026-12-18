@@ -103,6 +103,8 @@ private/
 # On-device LLM weights are downloaded at runtime, never bundled or committed (PR-9)
 *.gguf
 *.bin
+# The natural voice is part of the app (tools/voice)
+!app/assets/voice/*.bin
 *.safetensors
 *.mlmodelc/
 # Spotify iOS SDK binary is downloaded per README

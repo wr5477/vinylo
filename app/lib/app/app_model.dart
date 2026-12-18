@@ -159,6 +159,8 @@ class AddSongDraft {
 class AppSettings {
   bool hasOnboarded = false;
   EngineKind engine = EngineKind.onDevice;
+  /// What lyrics are translated into unless a song has its own: the app's language. Changed together
+  /// with it, by [AppModel.setLanguage].
   String targetLanguage = Language.korean.code;
 
   /// App interface language: ko, en, zh or ja.
@@ -182,7 +184,8 @@ class AppSettings {
   /// 1 (0.18.5): 발음 off and the stack home are the new defaults, also for people updating.
   /// 2, 3 (0.18.19): 한 곡 반복 for everyone, also people updating (QA #70: the repeat button is
   /// left out of the player for now, so there is no other choice).
-  static const defaultsNow = 3;
+  /// 4: the quiz tab's records, two by two, with the stages around them.
+  static const defaultsNow = 4;
   Set<SourceID> connectedSources = {};
 
   /// The signed-in account, Google or Apple (profile only; null when signed out).
@@ -202,6 +205,12 @@ class AppSettings {
 
   /// The music app the user mostly listens with ([MusicService.id]); null until chosen.
   String? musicService;
+
+  // On trial (마이페이지 → 실험중), all of the quiz tab.
+  bool quizTwoAcross = true; // "지금 풀 곡": three in a row, or two by two
+  bool quizRecord = true; // a song as its album cover, or as a record with the cover in the middle
+  bool quizRing = true; // the stages as bars, or around the record
+  bool quizByKind = false; // the tab asks for a kind of question first (for trying them out)
 
   EngineConfig get engineConfig => EngineConfig(
       vinyloURL: vinyloURL, vinyloModel: vinyloModel, gatewayURL: gatewayURL, gatewayModel: gatewayModel, claudeModel: claudeModel);
@@ -230,6 +239,10 @@ class AppSettings {
         'accent': accent.name,
         'libraryLayout': libraryLayout.name,
         'musicService': musicService,
+        'quizTwoAcross': quizTwoAcross,
+        'quizRecord': quizRecord,
+        'quizRing': quizRing,
+        'quizByKind': quizByKind,
       };
 
   static AppSettings fromJson(Map j) {
@@ -263,6 +276,10 @@ class AppSettings {
     s.accent = AccentColor.values.firstWhere((e) => e.name == j['accent'], orElse: () => AccentColor.mint);
     s.libraryLayout = LibraryLayout.values.firstWhere((e) => e.name == j['libraryLayout'], orElse: () => LibraryLayout.stack);
     s.musicService = MusicService.byId(j['musicService'] as String?)?.id;
+    s.quizTwoAcross = j['quizTwoAcross'] != false;
+    s.quizRecord = j['quizRecord'] != false;
+    s.quizRing = j['quizRing'] != false;
+    s.quizByKind = j['quizByKind'] == true;
     return s;
   }
 }
@@ -421,7 +438,7 @@ class AppModel extends ChangeNotifier {
     final shelves = CuratedShelf.parseFile(await rootBundle.loadString('assets/curated_shelves.json'));
     // People updating from a version without onboarding already use the app: skip it for them.
     if (!settings.hasOnboarded && snap.songs.isNotEmpty) settings.hasOnboarded = true;
-    return AppModel._(
+    final model = AppModel._(
       repository: repo,
       secureStore: secure,
       // No lyrics server: users find lyrics with a web search (".lrc") and paste them.
@@ -440,6 +457,9 @@ class AppModel extends ChangeNotifier {
       ..fillCovers()
       ..resumeServerSync()
       ..refreshWallet();
+    // Until 0.18 the two languages were set apart; the app's is the one left.
+    if (settings.targetLanguage != settings.uiLanguage) model.setLanguage(settings.uiLanguage);
+    return model;
   }
 
   /// Songs whose kept length ends before their lyrics do (another recording's length kept by an
@@ -479,6 +499,13 @@ class AppModel extends ChangeNotifier {
           ..libraryLayout = LibraryLayout.stack;
       }
       if (from < 3) s.repeat = SongRepeat.one;
+      if (from < 4) {
+        s
+          ..quizTwoAcross = true
+          ..quizRecord = true
+          ..quizRing = true
+          ..quizByKind = false;
+      }
       s.defaults = AppSettings.defaultsNow;
     });
   }
@@ -522,6 +549,27 @@ class AppModel extends ChangeNotifier {
     change(settings);
     prefs.setString(AppSettings.key, jsonEncode(settings.toJson()));
     notifyListeners();
+  }
+
+  /// The app's language, which new songs are also translated into. A song already translated keeps
+  /// the language it has.
+  void setLanguage(String code) {
+    final old = settings.targetLanguage;
+    if (code != old) {
+      final translated = {for (final t in collection.translations) t.songID};
+      _mutate((s) {
+        for (final song in [...s.songs]) {
+          if (song.targetLanguage == null && translated.contains(song.id)) {
+            s.updateSong(song.id, (x) => x.targetLanguage = old);
+          } else if (song.targetLanguage == code) {
+            s.updateSong(song.id, (x) => x.targetLanguage = null); // the app's own again
+          }
+        }
+      });
+    }
+    updateSettings((s) => s
+      ..uiLanguage = code
+      ..targetLanguage = code);
   }
 
   // ── Navigation ──
@@ -2804,6 +2852,15 @@ class AppModel extends ChangeNotifier {
 
   final Map<String, bool> _quizable = {};
   int _quizVersion = -1;
+
+  /// The 발음 of a song's lines that have one, by line.
+  Map<int, String> readingsFor(String songID) {
+    final target = targetFor(songID).code;
+    return {
+      for (final l in collection.linesFor(songID))
+        if (collection.readingText(songID, l.index, target) case final r? when r.trim().isNotEmpty) l.index: r,
+    };
+  }
 
   /// Whether a song has enough lyric lines for a quiz, cached per collection version.
   bool canQuiz(String songID) {

@@ -64,7 +64,122 @@ class MyPageView extends StatelessWidget {
           const CollectionCalendar(),
           const SizedBox(height: 16),
           SecondaryButton(tr('쿠폰 입력'), icon: Icons.confirmation_number_outlined, onPressed: () => showCouponDialog(context)),
+          const SizedBox(height: 16),
+          const _TrialGroup(),
         ],
+      ),
+    );
+  }
+}
+
+/// 실험중: looks on trial, to be chosen between on the phone.
+class _TrialGroup extends StatefulWidget {
+  const _TrialGroup();
+
+  @override
+  State<_TrialGroup> createState() => _TrialGroupState();
+}
+
+class _TrialGroupState extends State<_TrialGroup> {
+  bool _open = false;
+
+  void _toggle() {
+    setState(() => _open = !_open);
+    if (!_open) return;
+    // It is the last thing on the page: bring what opens into view.
+    Future.delayed(const Duration(milliseconds: 240), () {
+      if (mounted) Scrollable.ensureVisible(context, alignment: 1, duration: const Duration(milliseconds: 220), alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
+    });
+  }
+
+  /// A setting with a few choices, side by side.
+  Widget _choice<T>(String title, T value, Map<T, String> options, ValueChanged<T> onChanged) {
+    final t = context.theme;
+    return ListTile(
+      title: Text(title, style: TextStyle(fontSize: 15, color: t.textPrimary)),
+      trailing: SegmentedButton<T>(
+        showSelectedIcon: false,
+        style: SegmentedButton.styleFrom(
+          selectedBackgroundColor: t.accent,
+          selectedForegroundColor: t.onAccent,
+          foregroundColor: t.textSecondary,
+          side: BorderSide(color: t.stroke),
+          visualDensity: VisualDensity.compact,
+        ),
+        segments: [for (final o in options.entries) ButtonSegment(value: o.key, label: Text(o.value, style: const TextStyle(fontSize: 13)))],
+        selected: {value},
+        onSelectionChanged: (v) => onChanged(v.first),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final model = context.model;
+    final s = model.settings;
+    return _GroupBox(
+      title: tr('실험중'),
+      summary: tr('퀴즈'),
+      open: _open,
+      onTap: _toggle,
+      children: [
+        _choice(tr('지금 풀 곡 한 줄에'), s.quizTwoAcross, {false: tr('{0}개', [3]), true: tr('{0}개', [2])},
+            (v) => model.updateSettings((x) => x.quizTwoAcross = v)),
+        // The ring goes around a record, so the one brings the other.
+        _choice(tr('퀴즈 그림'), s.quizRecord, {false: tr('앨범'), true: 'LP'},
+            (v) => model.updateSettings((x) => x
+              ..quizRecord = v
+              ..quizRing = v && x.quizRing)),
+        _choice(tr('단계 표시'), s.quizRing, {false: tr('막대'), true: tr('LP 둘레')},
+            (v) => model.updateSettings((x) => x
+              ..quizRing = v
+              ..quizRecord = v || x.quizRecord)),
+        _choice(tr('유형별 보기'), s.quizByKind, const {false: 'Off', true: 'On'}, (v) => model.updateSettings((x) => x.quizByKind = v)),
+      ],
+    );
+  }
+}
+
+/// A closed row with a group's title and its current setting; tapped, its settings open under it.
+class _GroupBox extends StatelessWidget {
+  final String title, summary;
+  final bool open;
+  final VoidCallback onTap;
+  final List<Widget> children;
+  const _GroupBox({required this.title, required this.summary, required this.open, required this.onTap, required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.theme;
+    return Container(
+      decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(12)),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        color: Colors.transparent,
+        child: AnimatedSize(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: Column(children: [
+            ListTile(
+              title: Text(title, style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w600)),
+              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 170),
+                  child: Text(summary, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: t.textTertiary, fontSize: 13)),
+                ),
+                const SizedBox(width: 4),
+                AnimatedRotation(
+                  turns: open ? 0.5 : 0,
+                  duration: const Duration(milliseconds: 220),
+                  child: Icon(Icons.expand_more_rounded, color: t.textTertiary),
+                ),
+              ]),
+              onTap: onTap,
+            ),
+            if (open) ...[Divider(height: 1, thickness: 1, color: t.stroke.withValues(alpha: 0.6)), ...children],
+          ]),
+        ),
       ),
     );
   }
@@ -105,10 +220,6 @@ class _SettingsViewState extends State<SettingsView> {
               _nav(tr('내 컬렉션 자랑하기'), () => showShareCard(context)),
             ]),
           const SizedBox(height: 8),
-          // Looks on trial go here, to be chosen between on the phone.
-          _group('design', tr('디자인 실험'), tr('없음'), [
-            ListTile(title: Text(tr('지금은 진행 중인 실험이 없어요'), style: TextStyle(fontSize: 14, color: t.textTertiary))),
-          ]),
           _group('theme', tr('테마'), '${tr(s.themeBase.label)} · ${tr(s.accent.label)}', [
             ListTile(
               title: Text(tr('배경'), style: TextStyle(color: t.textPrimary)),
@@ -243,7 +354,7 @@ class _SettingsViewState extends State<SettingsView> {
                 ),
               ),
           ]),
-          _group('language', tr('언어'), '${Language.named(s.uiLanguage).nativeName} → ${Language.named(s.targetLanguage).nativeName}', [
+          _group('language', tr('언어'), Language.named(s.uiLanguage).nativeName, [
             ListTile(
               leading: Icon(Icons.language, color: t.textSecondary),
               // The English word stays visible so a user can always find the way back.
@@ -253,24 +364,11 @@ class _SettingsViewState extends State<SettingsView> {
                     : '${tr('앱 언어')} · App language',
                 style: TextStyle(color: t.textPrimary),
               ),
-              trailing: _languageMenu(
-                s.uiLanguage,
-                Language.uiLanguages,
-                (v) => model.updateSettings((x) => x.uiLanguage = v),
-              ),
-            ),
-            ListTile(
-              leading: Icon(Icons.translate, color: t.textSecondary),
-              title: Text(tr('번역할 언어'), style: TextStyle(color: t.textPrimary)),
               subtitle: Text(
-                tr('가사를 이 언어로 번역해요'),
+                tr('새로 추가하는 노래도 이 언어로 번역해요. 다른 언어는 노래마다 고를 수 있어요'),
                 style: TextStyle(fontSize: 12, color: t.textTertiary),
               ),
-              trailing: _languageMenu(
-                s.targetLanguage,
-                Language.supported,
-                (v) => model.updateSettings((x) => x.targetLanguage = v),
-              ),
+              trailing: _languageMenu(s.uiLanguage, Language.uiLanguages, model.setLanguage),
             ),
           ]),
           _group('lyrics', tr('가사 기본 설정'), s.showReading ? tr('발음 켬') : tr('발음 끔'), [
@@ -564,44 +662,16 @@ class _SettingsViewState extends State<SettingsView> {
 
   /// A closed row with the group's title and its current setting; tapped, its settings open under
   /// it and any other group closes.
-  Widget _group(String id, String title, String summary, List<Widget> children) {
-    final t = context.theme;
-    final open = _open == id;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      child: Container(
-        decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(12)),
-        clipBehavior: Clip.antiAlias,
-        child: Material(
-          color: Colors.transparent,
-          child: AnimatedSize(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOutCubic,
-            alignment: Alignment.topCenter,
-            child: Column(children: [
-              ListTile(
-                title: Text(title, style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w600)),
-                trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 170),
-                    child: Text(summary, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: t.textTertiary, fontSize: 13)),
-                  ),
-                  const SizedBox(width: 4),
-                  AnimatedRotation(
-                    turns: open ? 0.5 : 0,
-                    duration: const Duration(milliseconds: 220),
-                    child: Icon(Icons.expand_more_rounded, color: t.textTertiary),
-                  ),
-                ]),
-                onTap: () => setState(() => _open = open ? null : id),
-              ),
-              if (open) ...[Divider(height: 1, thickness: 1, color: t.stroke.withValues(alpha: 0.6)), ...children],
-            ]),
-          ),
+  Widget _group(String id, String title, String summary, List<Widget> children) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+        child: _GroupBox(
+          title: title,
+          summary: summary,
+          open: _open == id,
+          onTap: () => setState(() => _open = _open == id ? null : id),
+          children: children,
         ),
-      ),
-    );
-  }
+      );
 
   String _musicSummary(AppModel model) {
     final s = model.musicService;

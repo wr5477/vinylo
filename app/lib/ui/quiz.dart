@@ -1,13 +1,17 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart' hide Route;
 
 import '../app/app_model.dart';
 import '../app/i18n.dart';
+import '../app/platform_services.dart';
 import '../app/screen_tracker.dart';
 import '../app/theme.dart';
 import '../core/models.dart';
 import '../core/quiz.dart';
 import 'components.dart';
 import 'covers.dart';
+import 'quiz_kinds.dart';
 import 'quiz_session.dart';
 
 /// Quiz tab (Notion b/d): questions from the user's own songs, in three stages. Finishing every
@@ -18,11 +22,13 @@ class QuizHomeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final model = context.model;
+    if (model.settings.quizByKind) return const QuizKindsView();
     final t = context.theme;
+    final across = model.settings.quizTwoAcross ? 2 : 3;
     final songs = model.collection.songsNewestFirst.where((s) => model.canQuiz(s.id)).toList();
     // Songs already begun first, then the newest; a conquered song waits below.
     final open = songs.where((s) => model.quiz.level(s.id) < QuizBuilder.levels).toList();
-    final now = [...open.where((s) => model.quiz.level(s.id) > 0), ...open.where((s) => model.quiz.level(s.id) == 0)].take(3).toList();
+    final now = [...open.where((s) => model.quiz.level(s.id) > 0), ...open.where((s) => model.quiz.level(s.id) == 0)].take(across == 2 ? 4 : 3).toList();
     final rest = songs.where((s) => !now.contains(s)).toList();
     final conquered = model.collection.songs.where((s) => s.isConquered).length;
     return Scaffold(
@@ -69,15 +75,18 @@ class QuizHomeView extends StatelessWidget {
           else ...[
             if (now.isNotEmpty) ...[
               _heading(t, tr('지금 풀 곡')),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (var i = 0; i < 3; i++) ...[
-                    if (i > 0) const SizedBox(width: 10),
-                    Expanded(child: i < now.length ? FadeIn(index: i, child: _SongQuizCard(song: now[i])) : const SizedBox()),
+              for (var row = 0; row < now.length; row += across) ...[
+                if (row > 0) const SizedBox(height: 10),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (var i = row; i < row + across; i++) ...[
+                      if (i > row) const SizedBox(width: 10),
+                      Expanded(child: i < now.length ? FadeIn(index: i, child: _SongQuizCard(song: now[i])) : const SizedBox()),
+                    ],
                   ],
-                ],
-              ),
+                ),
+              ],
               const SizedBox(height: 24),
             ],
             if (rest.isNotEmpty) _heading(t, tr('다른 노래')),
@@ -140,7 +149,140 @@ class _Stages extends StatelessWidget {
   }
 }
 
-Widget _cover(Song song) => song.coverPath != null ? CoverArt(path: song.coverPath, radius: 2) : GeneratedCover(seed: song.id, label: song.title);
+/// A song on the quiz tab: its album cover, or a record with the cover in the middle (실험중), the
+/// [stages] done around it when they are shown there.
+class QuizCover extends StatelessWidget {
+  final Song song;
+  final int? stages;
+  const QuizCover(this.song, {super.key, this.stages});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.theme;
+    final s = context.model.settings;
+    // The photo's file may be gone; as on the home, a drawn cover stands in then.
+    final photo = song.coverPath != null && CoverStore.file(song.coverPath!).existsSync();
+    final cover = photo ? CoverArt(path: song.coverPath, radius: 2) : GeneratedCover(seed: song.id, label: song.title);
+    if (!s.quizRecord) return cover;
+    final done = s.quizRing ? stages : null;
+    return AspectRatio(
+      aspectRatio: 1,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final size = box.maxWidth;
+          final line = max(1.5, size * 0.0225);
+          final disc = size - (done == null ? 0 : line * 5);
+          final record = Stack(
+            alignment: Alignment.center,
+            children: [
+              if (done != null) CustomPaint(size: Size.square(size), painter: _StageRing(done: done, width: line, rest: t.textTertiary.withValues(alpha: 0.45))),
+              CustomPaint(size: Size.square(disc), painter: const _RecordPainter()),
+              Container(
+                width: disc * _RecordPainter.label,
+                height: disc * _RecordPainter.label,
+                padding: EdgeInsets.all(max(0.8, disc * 0.007)),
+                decoration: const BoxDecoration(color: Color(0xFFF2F0EA), shape: BoxShape.circle),
+                child: ClipOval(child: photo ? cover : _DrawnLabel(song.id)),
+              ),
+            ],
+          );
+          if (done == null) return record;
+          return Semantics(label: tr('{0}단계 중 {1}단계 완료', [QuizBuilder.levels, done]), child: record);
+        },
+      ),
+    );
+  }
+}
+
+/// A drawn cover as a record's label: the middle two thirds of its disc fill the circle, without the
+/// dark square around it and the title, which the circle would cut.
+class _DrawnLabel extends StatelessWidget {
+  final String seed;
+  const _DrawnLabel(this.seed);
+
+  static const _shown = 2 / 3;
+
+  @override
+  Widget build(BuildContext context) => FractionalTranslation(
+    // The scale keeps the disc's middle where it is, a little above the cover's.
+    translation: const Offset(0, 0.5 - CoverPainter.discAt),
+    child: Transform.scale(
+      scale: 0.5 / (CoverPainter.discRadius * _shown),
+      alignment: const Alignment(0, CoverPainter.discAt * 2 - 1),
+      child: GeneratedCover(seed: seed, radius: 0),
+    ),
+  );
+}
+
+/// A plain black record, as in the reference: no light streaks, only rings a shade apart, and a deeper
+/// black around the photo in its middle.
+class _RecordPainter extends CustomPainter {
+  const _RecordPainter();
+
+  /// The photo's part of the record's width.
+  static const label = 0.52;
+
+  static const _black = Color(0xFF0B0B0B);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.width / 2;
+    canvas.drawCircle(
+      c + Offset(0, r * 0.03),
+      r,
+      Paint()
+        ..color = const Color(0x40000000)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.05),
+    );
+    canvas.drawCircle(c, r, Paint()..color = _black);
+    final ring = Paint()..style = PaintingStyle.stroke;
+    // The rim, a little lighter so the record stands off a dark card.
+    canvas.drawCircle(c, r - 0.5, ring..strokeWidth = 1..color = const Color(0xFF242424));
+    // Between tracks the surface is smooth.
+    for (final at in const [0.70, 0.80, 0.90]) {
+      canvas.drawCircle(c, r * at, ring..strokeWidth = max(0.5, r * 0.008)..color = const Color(0xFF151515));
+    }
+    canvas.drawCircle(c, r * (label + 0.07), Paint()..color = const Color(0xFF030303));
+  }
+
+  @override
+  bool shouldRepaint(_RecordPainter old) => false;
+}
+
+/// The stages around a record: clockwise from the top, a yellow stretch for each one done. All of
+/// them done, it is one gold circle.
+class _StageRing extends CustomPainter {
+  final int done;
+  final double width;
+  final Color rest;
+  const _StageRing({required this.done, required this.width, required this.rest});
+
+  static const yellow = Color(0xFFFFD43B);
+  static const _gold = [Color(0xFFF3D27A), Color(0xFFC9932E), Color(0xFFF7DE95), Color(0xFFB98222), Color(0xFFF3D27A)];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = (Offset.zero & size).deflate(width / 2);
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = width;
+    if (done >= QuizBuilder.levels) {
+      canvas.drawOval(rect, line..shader = const SweepGradient(colors: _gold).createShader(rect));
+      return;
+    }
+    const part = 2 * pi / QuizBuilder.levels;
+    // The round ends reach over the stretch by half the line each.
+    final gap = width * 3.4 / (rect.width / 2);
+    for (var i = 0; i < QuizBuilder.levels; i++) {
+      canvas.drawArc(rect, -pi / 2 + part * i + gap / 2, part - gap, false, line..color = i < done ? yellow : rest);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_StageRing old) => old.done != done || old.width != width || old.rest != rest;
+}
 
 /// One of the three songs on top: its cover, and the stage a tap starts.
 class _SongQuizCard extends StatelessWidget {
@@ -162,7 +304,7 @@ class _SongQuizCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AspectRatio(aspectRatio: 1, child: _cover(song)),
+              AspectRatio(aspectRatio: 1, child: QuizCover(song, stages: level)),
               const SizedBox(height: 8),
               Text(
                 song.title,
@@ -171,8 +313,7 @@ class _SongQuizCard extends StatelessWidget {
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.textPrimary),
               ),
               Text(tr('{0}단계', [level + 1]), style: TextStyle(fontSize: 12, color: t.textTertiary)),
-              const SizedBox(height: 8),
-              _Stages(level),
+              if (!context.model.settings.quizRing) ...[const SizedBox(height: 8), _Stages(level)],
             ],
           ),
         ),
@@ -205,7 +346,7 @@ class _SongQuizRow extends StatelessWidget {
               SizedBox(
                 width: 52,
                 height: 52,
-                child: _cover(song),
+                child: QuizCover(song, stages: level),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -224,8 +365,7 @@ class _SongQuizRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 12, color: t.textTertiary),
                     ),
-                    const SizedBox(height: 6),
-                    SizedBox(width: 92, child: _Stages(level)),
+                    if (!model.settings.quizRing) ...[const SizedBox(height: 6), SizedBox(width: 92, child: _Stages(level))],
                   ],
                 ),
               ),

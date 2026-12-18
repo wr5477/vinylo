@@ -688,7 +688,7 @@ class LanguageSelectField extends StatelessWidget {
   const LanguageSelectField({super.key, required this.value, required this.appTarget, required this.onChanged});
 
   String _label(String? code) =>
-      code == null ? tr('{0}(기본)', [appTarget.nativeName]) : Language.supported.firstWhere((l) => l.code == code, orElse: () => appTarget).nativeName;
+      code == null ? tr('{0}(기본)', [appTarget.nativeName]) : Language.named(code).nativeName;
 
   @override
   Widget build(BuildContext context) {

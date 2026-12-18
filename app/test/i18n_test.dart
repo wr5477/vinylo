@@ -38,9 +38,9 @@ void main() {
     expect(tr('{0}곡', [3]), '3곡');
   });
 
-  test('languages: UI ko/en/zh/ja, targets ko/en/zh/ja/de/fr, saved in settings', () {
+  test('languages: UI ko/en/zh/ja, targets also tr, saved in settings', () {
     expect(Language.uiLanguages.map((l) => l.code), ['ko', 'en', 'zh', 'ja']);
-    expect(Language.supported.map((l) => l.code), ['ko', 'en', 'zh', 'ja', 'de', 'fr']);
+    expect(Language.supported.map((l) => l.code), ['ko', 'en', 'zh', 'ja', 'tr']);
     expect(Language.named('es').englishName, 'Spanish'); // older saved target still resolves
     final s = AppSettings()
       ..uiLanguage = 'zh'

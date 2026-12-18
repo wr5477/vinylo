@@ -1,0 +1,236 @@
+import 'package:flutter/material.dart';
+
+import '../app/app_model.dart';
+import '../app/i18n.dart';
+import '../app/quiz_words.dart';
+import '../app/screen_tracker.dart';
+import '../app/theme.dart';
+import '../core/models.dart';
+import '../core/quiz.dart';
+import 'quiz.dart';
+import 'quiz_rules.dart';
+import 'quiz_session.dart';
+
+// 유형별 보기 (마이페이지 → 실험중): one kind of question at a time, for trying the kinds out. Nothing here
+// counts towards a song's stages, the streak or any record.
+
+/// The kinds, the gentlest first.
+const quizKindsInOrder = [
+  QuizKind.meaning,
+  QuizKind.pairs,
+  QuizKind.blank,
+  QuizKind.blanks,
+  QuizKind.half,
+  QuizKind.build,
+  QuizKind.speak,
+];
+
+String quizKindLabel(QuizKind k) => switch (k) {
+      QuizKind.meaning => tr('뜻 고르기'),
+      QuizKind.pairs => tr('짝 맞추기'),
+      QuizKind.blank => tr('빈칸 하나'),
+      QuizKind.blanks => tr('빈칸 두 개'),
+      QuizKind.half => tr('뒷부분 완성'),
+      QuizKind.build => tr('문장 전체 완성'),
+      QuizKind.speak => tr('소리 내어 말하기'),
+    };
+
+/// "3. 빈칸 하나": the same number in the list and in the rules, to talk about the kinds by.
+String quizKindNumbered(QuizKind k) => '${quizKindsInOrder.indexOf(k) + 1}. ${quizKindLabel(k)}';
+
+IconData _icon(QuizKind k) => switch (k) {
+      QuizKind.meaning => Icons.lightbulb_outline_rounded,
+      QuizKind.pairs => Icons.compare_arrows_rounded,
+      QuizKind.blank => Icons.check_box_outline_blank_rounded,
+      QuizKind.blanks => Icons.auto_awesome_mosaic_outlined,
+      QuizKind.half => Icons.last_page_rounded,
+      QuizKind.build => Icons.sort_rounded,
+      QuizKind.speak => Icons.mic_none_rounded,
+    };
+
+/// 하, 중, 상.
+String quizBandLabel(int band) => switch (band) { 0 => tr('하'), 1 => tr('중'), _ => tr('상') };
+
+/// The quiz tab while 유형별 보기 is on: first the kind, then the song.
+class QuizKindsView extends StatelessWidget {
+  const QuizKindsView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.theme;
+    return Scaffold(
+      appBar: AppBar(title: Text(tr('유형별 보기'))),
+      body: ListView(
+        padding: EdgeInsets.fromLTRB(20, 12, 20, 24 + MediaQuery.paddingOf(context).bottom),
+        children: [
+          Text(tr('여기서 푼 문제는 정복이나 기록에 들어가지 않아요'), style: TextStyle(fontSize: 13, height: 18 / 13, color: t.textTertiary)),
+          const SizedBox(height: 12),
+          for (final k in quizKindsInOrder) _tile(context, _icon(k), quizKindNumbered(k), () => QuizKindSongsView(kind: k)),
+          const SizedBox(height: 14),
+          _tile(context, Icons.menu_book_rounded, tr('문제 규칙 보기'), () => const QuizRulesView()),
+          _tile(context, Icons.checklist_rounded, QuizFeedbackView.title, () => const QuizFeedbackView()),
+        ],
+      ),
+    );
+  }
+
+  Widget _tile(BuildContext context, IconData icon, String label, Widget Function() page) {
+    final t = context.theme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: t.surface,
+        borderRadius: BorderRadius.circular(12),
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          leading: Icon(icon, color: t.textPrimary),
+          title: Text(label, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: t.textPrimary)),
+          trailing: Icon(Icons.chevron_right_rounded, color: t.textTertiary),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page())),
+        ),
+      ),
+    );
+  }
+}
+
+/// The songs for one [kind]: each with its 하, 중 and 상 and the Lv. they hold.
+class QuizKindSongsView extends StatelessWidget {
+  final QuizKind kind;
+
+  /// For tests: the word lookup.
+  final Future<QuizLookup?> Function(List<LyricLine> lines, String target) words;
+  const QuizKindSongsView({super.key, required this.kind, this.words = quizLookup});
+
+  @override
+  Widget build(BuildContext context) {
+    final model = context.model;
+    final t = context.theme;
+    final songs = model.collection.songsNewestFirst.where((s) => model.canQuiz(s.id)).toList();
+    return Scaffold(
+      appBar: AppBar(title: Text(quizKindLabel(kind))),
+      body: songs.isEmpty
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Text(tr('노래를 추가하면 그 가사로 퀴즈를 풀 수 있어요'),
+                    textAlign: TextAlign.center, style: TextStyle(fontSize: 15, color: t.textSecondary)),
+              ),
+            )
+          : ListView.builder(
+              padding: EdgeInsets.fromLTRB(20, 12, 20, 24 + MediaQuery.paddingOf(context).bottom),
+              itemCount: songs.length,
+              itemBuilder: (_, i) => Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: _KindSongRow(key: ValueKey(songs[i].id), song: songs[i], kind: kind, words: words),
+              ),
+            ),
+    );
+  }
+}
+
+typedef _Bands = Map<QuizKind, List<QuizBand>>;
+
+class _KindSongRow extends StatelessWidget {
+  final Song song;
+  final QuizKind kind;
+  final Future<QuizLookup?> Function(List<LyricLine> lines, String target) words;
+  const _KindSongRow({super.key, required this.song, required this.kind, required this.words});
+
+  /// Measured once for every kind; again when the collection has changed.
+  static final _measured = <String, Future<_Bands>>{};
+  static (AppModel, int)? _of;
+
+  Future<_Bands> _bands(AppModel model) {
+    final now = (model, model.collection.version);
+    if (_of != now) {
+      _measured.clear();
+      _of = now;
+    }
+    final target = model.targetFor(song.id).code;
+    return _measured['${song.id} $target'] ??= () async {
+      final lines = model.collection.linesFor(song.id);
+      return QuizBuilder.bands(
+        lines: lines,
+        translations: model.translationsFor(song.id),
+        readings: model.readingsFor(song.id),
+        lookup: await words(lines, target),
+        target: target,
+      );
+    }();
+  }
+
+  void _open(BuildContext context, int band) => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          fullscreenDialog: true,
+          settings: ScreenTracker.named('quiz_kind_${kind.name}'),
+          builder: (_) => QuizSessionView(songID: song.id, level: band + 1, kind: kind, words: words),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.theme;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(12)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          SizedBox(width: 52, height: 52, child: QuizCover(song)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(song.title,
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.textPrimary)),
+              Text(song.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: t.textTertiary)),
+            ]),
+          ),
+        ]),
+        const SizedBox(height: 10),
+        FutureBuilder<_Bands>(
+          future: _bands(context.model),
+          builder: (context, found) {
+            if (!found.hasData) return const SizedBox(height: 52);
+            final bands = found.data![kind];
+            if (bands == null) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(tr('이 곡에는 이 유형으로 낼 문제가 없어요'), style: TextStyle(fontSize: 13, color: t.textTertiary)),
+              );
+            }
+            return Row(children: [
+              for (final (i, b) in bands.indexed) ...[
+                if (i > 0) const SizedBox(width: 8),
+                Expanded(child: _bandButton(context, i, b)),
+              ],
+            ]);
+          },
+        ),
+      ]),
+    );
+  }
+
+  Widget _bandButton(BuildContext context, int band, QuizBand b) {
+    final t = context.theme;
+    final on = b.count > 0;
+    return Material(
+      color: t.surfaceRaised,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: on ? () => _open(context, band) : null,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 52),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+          alignment: Alignment.center,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(quizBandLabel(band), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: on ? t.textPrimary : t.textTertiary)),
+            Text(quizLv(b.from, b.to, known: b.known), style: TextStyle(fontSize: 12, color: t.textSecondary)),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Lv 1~8"; a song without a dictionary is split by the length of its words.
+String quizLv(int from, int to, {bool known = true}) => !known ? tr('단어 길이로') : (from == to ? 'Lv $from' : 'Lv $from~$to');

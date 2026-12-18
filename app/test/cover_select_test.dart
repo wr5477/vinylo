@@ -55,6 +55,22 @@ void main() {
       expect(model.targetFor(b).code, 'en');
     });
 
+    test('changing the app language leaves songs already translated as they are', () {
+      String add(String title) => model.addSong(AddSongDraft()
+        ..title = title
+        ..artist = 'Test Band'
+        ..lyrics = 'A lamp is on in the window\nNobody is home tonight');
+      final done = add('Quiet Lamp'), fresh = add('Second Lamp');
+      model.collection.translations
+        ..removeWhere((t) => t.songID == fresh || t.songID == done)
+        ..add(Translation(songID: done, index: 0, targetLanguage: 'ko', text: '등불', engineID: 'x', promptVersion: 'v1', outcome: Outcome.translated));
+      model.setLanguage('en');
+      expect((model.settings.uiLanguage, model.target.code), ('en', 'en'));
+      expect((model.targetFor(done).code, model.targetFor(fresh).code), ('ko', 'en'));
+      model.setLanguage('ko');
+      expect(model.collection.song(done)!.targetLanguage, isNull, reason: 'the default again');
+    });
+
     test('the language survives the local and portable JSON', () {
       final s = Song(title: 'T', artist: 'A', lyricsType: LyricsType.plain, sourceProvider: 'manual', targetLanguage: 'de');
       for (final c in [DateCodec.local, DateCodec.portable]) {

@@ -47,6 +47,9 @@ class CoverPainter extends CustomPainter {
   final Color? color;
   CoverPainter({required this.seed, this.label, this.color});
 
+  /// The disc's middle from the top, and its radius, as parts of the cover's width.
+  static const discAt = 0.46, discRadius = 0.40;
+
   /// Two disc colours: the chosen colour and a hue-shifted partner, or a pair picked by the seed.
   (Color, Color) get colors {
     final base = color ?? cdColors[_hash(seed) % cdColors.length];
@@ -64,8 +67,8 @@ class CoverPainter extends CustomPainter {
     final rect = Offset.zero & size;
     canvas.drawRect(rect, Paint()..color = Color.alphaBlend(a.withValues(alpha: 0.10), const Color(0xFF2A2C31)));
 
-    final c = Offset(w * 0.5, w * 0.46);
-    final r = w * 0.40;
+    final c = Offset(w * 0.5, w * discAt);
+    final r = w * discRadius;
     final disc = Rect.fromCircle(center: c, radius: r);
     canvas.drawCircle(
       c,

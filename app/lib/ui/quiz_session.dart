@@ -18,6 +18,7 @@ import '../core/models.dart';
 import '../core/quiz.dart';
 import '../core/reading.dart';
 import 'components.dart';
+import 'quiz_kinds.dart';
 import 'line_detail.dart';
 import 'say_button.dart';
 import 'word_card.dart';
@@ -25,15 +26,19 @@ import 'word_card.dart';
 const _wrong = Color(0xFFE5484D);
 
 /// One stage of a song's quiz: 10 to 12 questions of mixed kinds, then the missed ones again.
-/// Reaching the end passes the stage, whatever the score.
+/// Reaching the end passes the stage, whatever the score. With a [kind], up to 10 questions of that
+/// kind alone, which count for nothing.
 class QuizSessionView extends StatefulWidget {
   final String songID;
   final int level;
 
+  /// The one kind asked (유형별 보기); [level] 1 to 3 is then 하, 중 and 상.
+  final QuizKind? kind;
+
   /// For tests: the word lookup and the order of things.
   final Future<QuizLookup?> Function(List<LyricLine> lines, String target) words;
   final Random? rng;
-  const QuizSessionView({super.key, required this.songID, required this.level, this.words = quizLookup, this.rng});
+  const QuizSessionView({super.key, required this.songID, required this.level, this.kind, this.words = quizLookup, this.rng});
 
   @override
   State<QuizSessionView> createState() => _QuizSessionViewState();
@@ -53,6 +58,11 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   String? option; // the option tapped (meaning, next line)
   bool? right; // null until answered
   bool leftSpeaking = false; // "지금은 말할 수 없어요" was the answer
+
+  /// The questions answered so far (유형별 보기), and which of them is being looked at again.
+  final _past = <_Shown>[];
+  int? _back;
+  _Shown? _live; // the question on turn, as it was left
 
   /// The small microphone by 확인: once on, it stays on from question to question. A speaking
   /// question has it on by itself, unless it was put off there. See [_tune].
@@ -88,10 +98,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   Future<void> _start() async {
     final model = context.readModel;
     final lines = model.collection.linesFor(widget.songID);
-    readings = {
-      for (final l in lines)
-        if (model.collection.readingText(widget.songID, l.index, target) case final r? when r.trim().isNotEmpty) l.index: r,
-    };
+    readings = model.readingsFor(widget.songID);
     for (final l in lines) {
       final reading = readings[l.index];
       if (reading == null) continue;
@@ -103,23 +110,37 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     setState(() => run = null);
     lookup ??= await widget.words(lines, target);
     if (!mounted) return;
-    final questions = QuizBuilder.build(
-      lines: lines,
-      translations: model.translationsFor(widget.songID),
-      readings: readings,
-      saved: {for (final l in lines) if (model.collection.isSaved(widget.songID, l.index)) l.index},
-      explained: {for (final l in lines) if (model.cachedExplanation(widget.songID, l.index) != null) l.index},
-      lookup: lookup,
-      target: target,
-      level: level,
-      canSpeak: true,
-      rng: widget.rng,
-    );
+    final kind = widget.kind;
+    final questions = kind != null
+        ? QuizBuilder.practice(
+            lines: lines,
+            translations: model.translationsFor(widget.songID),
+            readings: readings,
+            lookup: lookup,
+            target: target,
+            kind: kind,
+            band: level - 1,
+            rng: widget.rng,
+          )
+        : QuizBuilder.build(
+            lines: lines,
+            translations: model.translationsFor(widget.songID),
+            readings: readings,
+            saved: {for (final l in lines) if (model.collection.isSaved(widget.songID, l.index)) l.index},
+            explained: {for (final l in lines) if (model.cachedExplanation(widget.songID, l.index) != null) l.index},
+            lookup: lookup,
+            target: target,
+            level: level,
+            canSpeak: true,
+            rng: widget.rng,
+          );
     setState(() {
       run = QuizRun(questions, rng: widget.rng);
       finished = false;
       conqueredNow = false;
       _startedAt = DateTime.now();
+      _past.clear();
+      _back = null;
       _clear();
     });
     _prepareVoice();
@@ -165,7 +186,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   Future<void> _tune() async {
     if (!mounted) return;
     final run = this.run;
-    final open = run != null && !finished && !run.done && !answered;
+    final open = run != null && !finished && _back == null && !run.done && !answered;
     if (!open || !(q.kind == QuizKind.speak ? !speakOff : micOn && _canDictate(q))) {
       _hearing = false;
       return micOn ? Listening.instance.rest() : Listening.instance.stop();
@@ -286,7 +307,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     _meanwhile = null;
   }
 
-  QuizQuestion get q => run!.question;
+  QuizQuestion get q => _back == null ? run!.question : _past[_back!].q!;
   bool get answered => right != null || leftSpeaking;
 
   void _answer(bool ok, {bool retry = true}) {
@@ -303,8 +324,40 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
 
   /// To the next question, or the end.
   void goOn() {
+    if (_back != null) return _look(_back! + 1);
     setState(() {
+      if (widget.kind != null) _past.add(_shown(q));
       leftSpeaking ? run!.skipSpeaking() : run!.next();
+      _clear();
+    });
+    _finishIfDone();
+    _prepareVoice();
+    _tune();
+  }
+
+  _Shown _shown(QuizQuestion? q) =>
+      (q: q, placed: placed, option: option, right: right, sung: sung, number: run!.number, step: run!.step, retry: q != null && run!.isRetry);
+
+  /// To question [i] of those answered, as it was left, or back to the one on turn.
+  void _look(int i) {
+    if (_back == null) _live = _shown(null);
+    _pause?.cancel();
+    setState(() {
+      final at = i < _past.length ? _past[i] : _live!;
+      _back = i < _past.length ? i : null;
+      placed = at.placed;
+      option = at.option;
+      right = at.right;
+      sung = at.sung;
+      _kept = placed.takeWhile((i) => i != _empty).toList();
+    });
+    _tune();
+  }
+
+  /// Without its other kinds a quiz of speaking lets one question go, not all of them.
+  void _skipOne() {
+    setState(() {
+      run!.skip();
       _clear();
     });
     _finishIfDone();
@@ -325,6 +378,10 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     if (!run.done) return;
     final model = context.readModel;
     took = DateTime.now().difference(_startedAt);
+    if (widget.kind != null) {
+      setState(() => finished = true); // only tried out: nothing is kept
+      return;
+    }
     model.recordQuizActivity();
     model.quiz.recordRun(widget.songID, level, combo: run.bestCombo, seconds: took.inSeconds);
     final conquered = model.passQuizLevel(widget.songID, level, score: run.score);
@@ -369,7 +426,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
       body = Center(child: Text(tr('이 노래로는 퀴즈를 만들 수 없어요'), style: TextStyle(color: t.textSecondary)));
     } else if (run == null) {
       body = const Center(child: CircularProgressIndicator());
-    } else if (finished) {
+    } else if (finished && _back == null) {
       body = _result(t);
     } else {
       body = _question(t, run);
@@ -382,9 +439,9 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
       child: Scaffold(
         appBar: AppBar(
           leading: IconButton(tooltip: tr('닫기'), icon: const Icon(Icons.close), onPressed: _close),
-          title: Text(tr(QuizBuilder.levelTitles[level - 1]), style: const TextStyle(fontSize: 15)),
+          title: Text(widget.kind == null ? tr(QuizBuilder.levelTitles[level - 1]) : '${quizKindLabel(widget.kind!)} · ${quizBandLabel(level - 1)}', style: const TextStyle(fontSize: 15)),
           actions: [
-            if (!finished && readings.isNotEmpty)
+            if ((!finished || _back != null) && readings.isNotEmpty)
               Padding(padding: const EdgeInsets.only(right: 8), child: _ReadingSwitch(on: showReading, onChanged: _setReading)),
           ],
         ),
@@ -412,12 +469,13 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     final self = q.kind == QuizKind.pairs || q.kind == QuizKind.speak; // answers itself, no check button
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _Progress(value: run.bar, combo: run.combo),
+      if (widget.kind != null) _placeRow(t, run),
       Expanded(
         child: ListView(
-          key: ValueKey(run.step),
+          key: ValueKey((_back, _step)),
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
           children: [
-            if (q.kind == QuizKind.build)
+            if (q.kind == QuizKind.build && widget.kind == null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Row(children: [
@@ -426,7 +484,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
                   Text(tr('어려운 문제'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: t.gold)),
                 ]),
               ),
-            if (run.isRetry)
+            if (_back == null ? run.isRetry : _past[_back!].retry)
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Row(children: [
@@ -452,6 +510,33 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
       else if (!self)
         _checkBar(t, q, ready),
     ]);
+  }
+
+  int get _step => _back == null ? run!.step : _past[_back!].step;
+
+  /// 유형별 보기: which question this is, its Lv., and the way back to the ones before.
+  Widget _placeRow(AppTheme t, QuizRun run) {
+    final before = (_back ?? _past.length) - 1;
+    final number = _back == null ? run.number : _past[_back!].number;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 4, 20, 0),
+      child: Row(children: [
+        TextButton.icon(
+          onPressed: before < 0 ? null : () => _look(before),
+          style: TextButton.styleFrom(foregroundColor: t.textPrimary, disabledForegroundColor: t.textTertiary.withValues(alpha: 0.5)),
+          icon: const Icon(Icons.chevron_left_rounded, size: 20),
+          label: Text(tr('이전 문제')),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            ['$number / ${run.count}', if (q.lv case (final from, final to)?) quizLv(from, to)].join('  ·  '),
+            textAlign: TextAlign.end,
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: t.textSecondary),
+          ),
+        ),
+      ]),
+    );
   }
 
   Widget _checkBar(AppTheme t, QuizQuestion q, bool ready) => Padding(
@@ -514,7 +599,9 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
           ),
         ),
         const SizedBox(height: 24),
-        TextButton(onPressed: _leaveSpeaking, child: Text(tr('지금은 말할 수 없어요'), style: TextStyle(color: t.textTertiary))),
+        widget.kind == null
+            ? TextButton(onPressed: _leaveSpeaking, child: Text(tr('지금은 말할 수 없어요'), style: TextStyle(color: t.textTertiary)))
+            : TextButton(onPressed: _skipOne, child: Text(tr('이 문제 넘어가기'), style: TextStyle(color: t.textTertiary))),
       ]);
 
   /// The small dictionary card for a word of the question. [of] is the other language's side of
@@ -538,6 +625,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
               pairs: q.pairs,
               readings: showReading ? wordReadings : const {},
               rng: widget.rng,
+              over: answered,
               // The board is finished either way, so a slip doesn't bring all of it back.
               onDone: (slips) => _answer(slips == 0, retry: false),
             ),
@@ -797,7 +885,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   }
 
   /// The two voices take turns, question by question; one question keeps its voice.
-  Voice get _voice => run!.step.isEven ? Voice.f1 : Voice.m2;
+  Voice get _voice => _step.isEven ? Voice.f1 : Voice.m2;
 
   /// The sound is made while the question is being answered.
   void _prepareVoice() {
@@ -902,7 +990,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
           ),
         ),
         const SizedBox(height: 12),
-        PrimaryButton(tr('계속하기'), onPressed: goOn),
+        PrimaryButton(_back == null ? tr('계속하기') : tr('다음 문제'), onPressed: goOn),
       ]),
     );
   }
@@ -911,7 +999,8 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
 
   Widget _result(AppTheme t) {
     final run = this.run!;
-    final hasNext = level < QuizBuilder.levels;
+    final kind = widget.kind;
+    final hasNext = kind == null && level < QuizBuilder.levels;
     final time = '${took.inMinutes}:${(took.inSeconds % 60).toString().padLeft(2, '0')}';
     Widget stat(String value, String label) => Expanded(
           child: Column(children: [
@@ -927,7 +1016,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
         Icon(conqueredNow ? Icons.emoji_events : Icons.check_circle, size: 72, color: conqueredNow ? t.gold : t.brand),
         const SizedBox(height: 16),
         Text(
-          conqueredNow ? tr('이 노래를 정복했어요!') : tr('{0}단계 완료!', [level]),
+          kind != null ? tr('다 풀었어요!') : (conqueredNow ? tr('이 노래를 정복했어요!') : tr('{0}단계 완료!', [level])),
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: t.textPrimary),
         ),
@@ -936,13 +1025,21 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(12)),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            stat('${run.score}%', tr('첫 시도 정답')),
+            stat(kind == null ? '${run.score}%' : '${run.right} / ${run.counted}', tr('첫 시도 정답')),
             stat('${run.bestCombo}', tr('최고 연속 정답')),
             stat(time, tr('걸린 시간')),
           ]),
         ),
         const Spacer(flex: 2),
-        if (hasNext) ...[
+        if (kind != null) ...[
+          if (_past.isNotEmpty) ...[
+            TextButton(onPressed: () => _look(_past.length - 1), child: Text(tr('이전 문제'), style: TextStyle(color: t.textSecondary))),
+            const SizedBox(height: 4),
+          ],
+          PrimaryButton(tr('새 문제로 다시 풀기'), onPressed: _start),
+          const SizedBox(height: 12),
+          SecondaryButton(tr('닫기'), onPressed: () => Navigator.pop(context)),
+        ] else if (hasNext) ...[
           PrimaryButton(tr('{0}단계 시작하기', [level + 1]), onPressed: () {
             level++;
             _start();
@@ -955,6 +1052,9 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     );
   }
 }
+
+/// A question of 유형별 보기 as it was answered, to look at again; without [q] the one on turn.
+typedef _Shown = ({QuizQuestion? q, List<int> placed, String? option, bool? right, Set<int> sung, int number, int step, bool retry});
 
 /// The bar, and above it the run of right answers once there is one. Gold from three in a row.
 class _Progress extends StatelessWidget {
@@ -1172,7 +1272,10 @@ class _PairsBoard extends StatefulWidget {
   final Map<String, String> readings;
   final Random? rng;
   final ValueChanged<int> onDone;
-  const _PairsBoard({required this.pairs, required this.readings, this.rng, required this.onDone});
+
+  /// Looked at again: every pair is already made.
+  final bool over;
+  const _PairsBoard({required this.pairs, required this.readings, this.rng, this.over = false, required this.onDone});
 
   @override
   State<_PairsBoard> createState() => _PairsBoardState();
@@ -1183,7 +1286,7 @@ class _PairsBoardState extends State<_PairsBoard> {
   // No meaning starts beside its own word: every row is off by the same random step.
   late final int _step = 1 + (widget.rng ?? Random()).nextInt(max(1, widget.pairs.length - 1));
   late final right = [for (var i = 0; i < left.length; i++) left[(i + _step) % left.length]];
-  final done = <int>{};
+  late final done = {if (widget.over) for (var i = 0; i < widget.pairs.length; i++) i};
   int? word, meaning;
   (int, int)? miss; // shown red until the next tap
   int slips = 0;

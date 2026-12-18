@@ -379,11 +379,12 @@ class LanguageGuess {
     'en': {'the', 'and', 'you', 'i', 'is', 'are', 'to', 'of', 'in', 'my', 'me', 'it', 'that', 'your', 'on', 'for', 'with', 'be', 'all', 'love'},
     'de': {'der', 'die', 'das', 'und', 'ist', 'nicht', 'ich', 'du', 'wir', 'ein', 'eine', 'mit', 'mich', 'dich', 'auf', 'zu', 'es', 'sie', 'mein', 'dein'},
     'fr': {'le', 'la', 'les', 'et', 'est', 'je', 'tu', 'nous', 'vous', 'pas', 'une', 'des', 'que', 'qui', 'mon', 'ma', 'dans', 'pour', 'avec', 'moi'},
+    'tr': {'bir', 've', 'bu', 'ben', 'sen', 'beni', 'seni', 'bana', 'sana', 'benim', 'senin', 'için', 'gibi', 'çok', 'değil', 'kadar', 'var', 'yok', 'ama', 'aşk'},
     'es': {'el', 'los', 'las', 'y', 'es', 'yo', 'tú', 'que', 'no', 'una', 'con', 'mi', 'por', 'para', 'pero', 'como', 'te', 'se', 'lo', 'amor'},
   };
 
   /// Main language of a whole song, or null when mixed or unsure. Scripts decide for Korean,
-  /// Japanese and Chinese; common words decide between English, German, French and Spanish.
+  /// Japanese and Chinese; common words decide between English, German, French, Turkish and Spanish.
   /// Used to skip translating a song that is already in the target language.
   static String? songLanguage(Iterable<String> lines, {double share = 0.7}) {
     final text = lines.join('\n');

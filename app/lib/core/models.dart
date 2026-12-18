@@ -502,14 +502,15 @@ class Language {
   static const japanese = Language('ja', 'Japanese', '日本語');
   static const german = Language('de', 'German', 'Deutsch');
   static const french = Language('fr', 'French', 'Français');
+  static const turkish = Language('tr', 'Turkish', 'Türkçe');
   static const spanish = Language('es', 'Spanish', 'Español');
 
-  /// Translation targets offered in settings.
-  static const supported = [korean, english, chinese, japanese, german, french];
+  /// Translation targets offered for a song.
+  static const supported = [korean, english, chinese, japanese, turkish];
 
   /// Languages the app interface is available in.
   static const uiLanguages = [korean, english, chinese, japanese];
 
   static Language named(String code) =>
-      [...supported, spanish].firstWhere((l) => l.code == code, orElse: () => Language(code, code, code));
+      [...supported, german, french, spanish].firstWhere((l) => l.code == code, orElse: () => Language(code, code, code));
 }

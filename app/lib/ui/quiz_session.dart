@@ -244,7 +244,8 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
       }
       setState(() => sung = heard);
       right = heard.length == q.sungTokens.length;
-      near = QuizBuilder.mostOf(heard.length, q.sungTokens.length);
+      final sungAll = q.sungTokens;
+      near = QuizBuilder.someOf([for (final i in sungAll) q.tokens[i].word], [for (final (n, i) in sungAll.indexed) if (heard.contains(i)) n]);
     } else {
       final fresh = [for (final said in texts) QuizQuestion.saidAfter(_stale, said)];
       if (fresh.first.isEmpty) return;
@@ -894,13 +895,19 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     if (text != null && (q.kind == QuizKind.speak || Dictionaries.covers(text, 'ko'))) Speech.instance.prepare(text, _voice);
   }
 
-  /// Where the translation says the asked words, when the dictionary can tell.
-  List<(int, int)> get _answerSpans => [
-        if (q.translation != null)
-          for (final i in _asked)
-            if (_info(i) case final info?)
-              ?QuizBuilder.meaningSpan(q.translation!, info.meanings),
-      ];
+  /// Where the translation says the asked words, when the dictionary can tell for every one of
+  /// them. Marking only some would leave the others to guess, so then none is marked (QA #33).
+  List<(int, int)> get _answerSpans {
+    final tr = q.translation;
+    if (tr == null) return const [];
+    final spans = <(int, int)>[];
+    for (final i in _asked) {
+      final span = switch (_info(i)) { final info? => QuizBuilder.meaningSpan(tr, info.meanings), _ => null };
+      if (span == null) return const [];
+      spans.add(span);
+    }
+    return spans;
+  }
 
   /// Leaving the speaking questions ends like any answer, with a button to go on.
   Widget _leftPanel(AppTheme t) => Container(
@@ -953,6 +960,21 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
           ),
           if (speakable != null && Dictionaries.covers(speakable, 'ko'))
             SayButton(speakable, voice: _voice, color: ink, visualDensity: VisualDensity.compact),
+          // The line to the saved lines, right or wrong (QA #33).
+          if (q.lineIndex >= 0)
+            Builder(builder: (_) {
+              final lineSaved = model.collection.isSaved(widget.songID, q.lineIndex);
+              return TextButton.icon(
+                style: TextButton.styleFrom(
+                  foregroundColor: lineSaved ? t.brandInk : t.textPrimary,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  visualDensity: VisualDensity.compact,
+                ),
+                icon: Icon(lineSaved ? Icons.star_rounded : Icons.star_outline_rounded, size: 20),
+                label: Text(lineSaved ? tr('저장됨') : tr('문장 저장'), style: const TextStyle(fontSize: 13)),
+                onPressed: () => model.toggleSaved(widget.songID, q.lineIndex),
+              );
+            }),
         ]),
         Flexible(
           child: SingleChildScrollView(

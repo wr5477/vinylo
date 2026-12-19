@@ -283,7 +283,8 @@ void main() {
       final q = fill(QuizKind.half, 'Turn it down left right', [2, 3, 4], ['right', 'down', 'left']);
       expect(q.hear('left right').near, isTrue);
       expect(q.hear('town left write').right, isTrue);
-      expect(q.hear('left').near, isFalse);
+      expect(q.hear('left').near, isTrue); // one word is enough (QA #33)
+      expect(q.hear('the').near, isFalse);
       // But a choice said plainly is that choice.
       final blank = fill(QuizKind.blank, 'All through the night', [3], ['night', 'light', 'fight']);
       expect(blank.hear('light').right, isFalse);
@@ -407,7 +408,12 @@ void main() {
     expect(q.sungTokens, [1, 2, 3, 4, 5, 6, 7]); // neither the ad-libs
     expect(q.sungIn('I keep walking slowly down the river'), q.sungTokens.toSet());
     expect(q.sungIn('I keep working slowly'), {1, 2, 3, 4});
-    expect(QuizBuilder.mostOf(q.sungIn('what is the weather').length, 7), isFalse);
+    bool near(String said) {
+      final sung = q.sungTokens, heard = q.sungIn(said);
+      return QuizBuilder.someOf([for (final i in sung) q.tokens[i].word], [for (final (n, i) in sung.indexed) if (heard.contains(i)) n]);
+    }
+    expect(near('what is the weather'), isFalse); // "the" alone isn't singing along
+    expect(near('walking'), isTrue); // one real word is (QA #33)
     expect(q.sungIn(''), isEmpty);
   });
 
@@ -654,24 +660,15 @@ void main() {
     testWidgets('a right answer counts at once, a wrong one waits, and the microphone stays on', (tester) async {
       final state = await open(tester);
       final q = await goTo(tester, state, QuizKind.build);
-      final backwards = q.slotWords.reversed.join(' ');
       await tester.tap(find.byTooltip('말해서 채우기'));
       await tester.pump();
-      ear.say(backwards, settled: true);
+      // Nothing of the answer: it waits.
+      ear.say('the', settled: true);
       await tester.pump(const Duration(seconds: 2));
-      expect(state.placed, hasLength(q.slots.length));
       expect(state.right, isNull);
 
-      // A chip taken out by hand: the same words heard late change nothing.
-      await tester.tap(find.byKey(ValueKey('placed ${state.placed.last}')));
-      await tester.pump();
-      final mended = [...state.placed as List<int>];
-      ear.say(backwards);
-      await tester.pump();
-      expect(state.placed, mended);
-
       final right = state.run.right as int;
-      ear.say('$backwards ${q.slotWords.join(' ')}');
+      ear.say('the ${q.slotWords.join(' ')}');
       await tester.pump();
       expect(state.right, isTrue);
       expect(state.run.right, right + 1);
@@ -689,17 +686,16 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('a speaking question listens from the start, and most of the line is enough', (tester) async {
+    testWidgets('a speaking question listens from the start, and a word of the line is enough', (tester) async {
       final state = await open(tester, level: 1);
       final q = await goTo(tester, state, QuizKind.speak);
       await tester.pump();
       expect(ear.listening, isTrue);
       expect(find.byTooltip('말하기'), findsNothing);
       final words = [for (final i in q.sungTokens) q.tokens[i].word];
-      ear.say(words.first);
+      ear.say('the');
       await tester.pump(const Duration(seconds: 2));
-      expect(state.sung, {q.sungTokens.first});
-      expect(state.right, isNull);
+      expect(state.right, isNull); // a small word alone isn't singing along
       ear.say(words.take(words.length - 1).join(' '));
       await tester.pump();
       expect(state.right, isNull); // the rest may still come

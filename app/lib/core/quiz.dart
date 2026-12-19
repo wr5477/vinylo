@@ -229,7 +229,7 @@ class QuizQuestion {
   }
 
   /// What [said] makes of a fill question. [right]: the answer is in there somewhere, alone or inside
-  /// the whole line, after a slip or not. [near]: most of it is, which is enough once the voice
+  /// the whole line, after a slip or not. [near]: a word of it is, which is enough once the voice
   /// pauses; singing along is the point, not the recognizer's ear. [chips] are what to show until
   /// then: the last try. [kept] chips were placed by hand: speech goes on from them, and a full set of
   /// them only gives way to another full set.
@@ -244,9 +244,9 @@ class QuizQuestion {
     for (final all in [slotWords, if (startsRight) slotWords.sublist(kept.length)]) {
       // An "oh" may be sung or not, and recognizers leave it out.
       final want = all.where((w) => !QuizBuilder.adLib(w)).toList();
-      final n = QuizBuilder.heardIn(want, said, others: chips).length;
-      right |= n == want.length;
-      near |= QuizBuilder.mostOf(n, want.length);
+      final heard = QuizBuilder.heardIn(want, said, others: chips);
+      right |= heard.length == want.length;
+      near |= QuizBuilder.someOf(want, heard);
     }
 
     List<int> pick(int from, int to) => chipsFrom(words.sublist(from, to).join(' '), used: base);
@@ -497,8 +497,14 @@ class QuizBuilder {
     return null;
   }
 
-  /// Enough of [total] words to take the rest as said: all of one or two, about two thirds of more.
-  static bool mostOf(int heard, int total) => total < 3 ? heard == total : heard >= (total * 0.6).ceil();
+  /// Enough of the [want]ed words to take the rest as said: any one word worth hearing (not "the",
+  /// "I" or an "oh"). Singing along is the point, not the recognizer's ear. Where every word is a
+  /// small one, any of them will do. [heard] are places in [want].
+  static bool someOf(List<String> want, Iterable<int> heard) {
+    if (heard.isEmpty) return false;
+    bool real(String w) => _long(w) && !_stop.contains(fold(w)) && !adLib(w);
+    return !want.any(real) || heard.any((n) => real(want[n]));
+  }
 
   /// Which of the [want]ed words can be heard in [said], in their order, as places in [want]. Loose
   /// on purpose: a word that sounds about right counts, unless it is another of the choices

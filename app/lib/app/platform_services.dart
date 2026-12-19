@@ -1172,6 +1172,41 @@ class QuizProgress {
 class Haptics {
   static void light() => HapticFeedback.lightImpact();
   static void success() => HapticFeedback.mediumImpact();
+
+  /// A word chip picked: the smallest click.
+  static void tap() => HapticFeedback.selectionClick();
+
+  /// A wrong answer: two firm knocks.
+  static void wrong() => _pattern(const [HapticFeedback.heavyImpact, HapticFeedback.heavyImpact], gapMs: 110);
+
+  /// A run of right answers, or half the stage done: rising taps.
+  static void streak() => _pattern(const [HapticFeedback.lightImpact, HapticFeedback.mediumImpact, HapticFeedback.heavyImpact]);
+
+  /// A stage passed or a song conquered: a longer roll that ends hard.
+  static void win() => _pattern(const [
+        HapticFeedback.lightImpact,
+        HapticFeedback.lightImpact,
+        HapticFeedback.mediumImpact,
+        HapticFeedback.mediumImpact,
+        HapticFeedback.heavyImpact,
+      ]);
+
+  static final _beats = <Timer>[];
+
+  static void _pattern(List<Future<void> Function()> beats, {int gapMs = 80}) {
+    _beats.removeWhere((t) => !t.isActive);
+    for (final (n, beat) in beats.indexed) {
+      n == 0 ? beat() : _beats.add(Timer(Duration(milliseconds: gapMs * n), beat));
+    }
+  }
+
+  /// The rest of a pattern under way is dropped, as when its screen closes.
+  static void cancel() {
+    for (final t in _beats) {
+      t.cancel();
+    }
+    _beats.clear();
+  }
 }
 
 /// A stable id for the playing track from a media session: Spotify's bare track id (the same one

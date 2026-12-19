@@ -11,6 +11,7 @@ import '../app/i18n.dart';
 import '../app/listening.dart';
 import '../app/natural_voice.dart';
 import '../app/platform_services.dart';
+import '../app/quiz_sounds.dart';
 import '../app/quiz_words.dart';
 import '../app/speech.dart';
 import '../app/theme.dart';
@@ -85,6 +86,13 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   static const readingKey = 'quizShowReading';
   late bool showReading = context.readModel.prefs.getBool(readingKey) ?? true;
   Map<int, String> readings = {};
+
+  /// 손맛 (QA #127): the quiz's sounds, on at first, then as the user last left them (this device).
+  late bool sound = context.readModel.prefs.getBool(QuizSounds.prefKey) ?? true;
+  int _shakes = 0; // a wrong answer shakes the question
+  String? _cheer; // a word between questions: a run of right answers, half the stage
+  bool _halfCheered = false;
+  Timer? _cheerTimer;
   Map<String, String> wordReadings = {};
   List<String> _hints = const []; // the song's lines, which the microphone then expects
 
@@ -141,6 +149,8 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
       _startedAt = DateTime.now();
       _past.clear();
       _back = null;
+      _halfCheered = false;
+      _cheer = null;
       _clear();
     });
     _prepareVoice();
@@ -165,6 +175,8 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _pause?.cancel();
+    _cheerTimer?.cancel();
+    Haptics.cancel();
     Listening.instance.stop();
     super.dispose();
   }
@@ -312,16 +324,54 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   bool get answered => right != null || leftSpeaking;
 
   void _answer(bool ok, {bool retry = true}) {
-    ok ? Haptics.success() : Haptics.light();
     setState(() {
       run!.answer(ok, retry: retry);
       right = ok;
+      if (!ok) _shakes++;
     });
+    _feel(ok);
     _pause?.cancel();
     _tune();
   }
 
   void _check() => _answer(_isRight);
+
+  void _play(QuizSound s) {
+    if (sound) QuizSounds.instance.play(s);
+  }
+
+  /// 손맛: every answer is felt and heard; a run of five, and half the stage, get a word too.
+  void _feel(bool ok) {
+    final run = this.run!;
+    final streak = ok && run.combo > 0 && run.combo % 5 == 0;
+    final half = !_halfCheered && widget.kind == null && run.progress >= 0.5 && run.progress < 1;
+    if (streak) {
+      Haptics.streak();
+      _play(QuizSound.streak);
+      _say(tr('{0}번 연속 정답!', [run.combo]));
+    } else {
+      ok ? Haptics.success() : Haptics.wrong();
+      _play(ok ? QuizSound.right : QuizSound.wrong);
+    }
+    if (half) {
+      _halfCheered = true;
+      if (!streak) _say(tr('절반 왔어요! 계속 가볼까요?'));
+    }
+  }
+
+  void _say(String cheer) {
+    _cheerTimer?.cancel();
+    setState(() => _cheer = cheer);
+    _cheerTimer = Timer(const Duration(milliseconds: 1600), () {
+      if (mounted) setState(() => _cheer = null);
+    });
+  }
+
+  void _setSound(bool on) {
+    setState(() => sound = on);
+    context.readModel.prefs.setBool(QuizSounds.prefKey, on);
+    if (on) QuizSounds.instance.play(QuizSound.right);
+  }
 
   /// To the next question, or the end.
   void goOn() {
@@ -380,12 +430,15 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     final model = context.readModel;
     took = DateTime.now().difference(_startedAt);
     if (widget.kind != null) {
+      _play(QuizSound.win);
       setState(() => finished = true); // only tried out: nothing is kept
       return;
     }
     model.recordQuizActivity();
     model.quiz.recordRun(widget.songID, level, combo: run.bestCombo, seconds: took.inSeconds);
     final conquered = model.passQuizLevel(widget.songID, level, score: run.score);
+    Haptics.win();
+    _play(QuizSound.win);
     setState(() {
       conqueredNow = conquered;
       finished = true;
@@ -442,6 +495,11 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
           leading: IconButton(tooltip: tr('닫기'), icon: const Icon(Icons.close), onPressed: _close),
           title: Text(widget.kind == null ? tr(QuizBuilder.levelTitles[level - 1]) : '${quizKindLabel(widget.kind!)} · ${quizBandLabel(level - 1)}', style: const TextStyle(fontSize: 15)),
           actions: [
+            IconButton(
+              tooltip: sound ? tr('효과음 끄기') : tr('효과음 켜기'),
+              icon: Icon(sound ? Icons.volume_up_rounded : Icons.volume_off_rounded, size: 22, color: sound ? t.textPrimary : t.textTertiary),
+              onPressed: () => _setSound(!sound),
+            ),
             if ((!finished || _back != null) && readings.isNotEmpty)
               Padding(padding: const EdgeInsets.only(right: 8), child: _ReadingSwitch(on: showReading, onChanged: _setReading)),
           ],
@@ -472,7 +530,36 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
       _Progress(value: run.bar, combo: run.combo),
       if (widget.kind != null) _placeRow(t, run),
       Expanded(
-        child: ListView(
+        child: Stack(children: [
+          Positioned.fill(child: _Shake(trigger: _shakes, child: _questionList(t, run, q))),
+          // A word between questions, over the top of the question.
+          Positioned(
+            top: 8,
+            left: 0,
+            right: 0,
+            child: IgnorePointer(
+              child: Center(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  transitionBuilder: (child, a) =>
+                      ScaleTransition(scale: CurvedAnimation(parent: a, curve: Curves.easeOutBack), child: FadeTransition(opacity: a, child: child)),
+                  child: _cheer == null ? const SizedBox.shrink() : _CheerBadge(_cheer!, key: ValueKey(_cheer)),
+                ),
+              ),
+            ),
+          ),
+        ]),
+      ),
+      if (leftSpeaking)
+        _leftPanel(t)
+      else if (answered)
+        _feedback(t, q)
+      else if (!self)
+        _checkBar(t, q, ready),
+    ]);
+  }
+
+  Widget _questionList(AppTheme t, QuizRun run, QuizQuestion q) => ListView(
           key: ValueKey((_back, _step)),
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
           children: [
@@ -502,16 +589,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
             ],
             ..._body(t, q),
           ],
-        ),
-      ),
-      if (leftSpeaking)
-        _leftPanel(t)
-      else if (answered)
-        _feedback(t, q)
-      else if (!self)
-        _checkBar(t, q, ready),
-    ]);
-  }
+        );
 
   int get _step => _back == null ? run!.step : _past[_back!].step;
 
@@ -953,9 +1031,17 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
           Expanded(
-            child: Text(
-              pairs ? tr('다 맞췄어요!') : (ok ? tr('정답이에요!') : tr('아쉬워요')),
-              style: TextStyle(fontSize: 17, height: 24 / 17, fontWeight: FontWeight.w700, color: ink),
+            // 손맛: the word pops in, a right one with a bounce.
+            child: TweenAnimationBuilder<double>(
+              key: ValueKey((_step, ok)),
+              tween: Tween(begin: 0.6, end: 1),
+              duration: Duration(milliseconds: ok ? 420 : 240),
+              curve: ok ? Curves.elasticOut : Curves.easeOutCubic,
+              builder: (_, v, child) => Transform.scale(scale: v, alignment: Alignment.centerLeft, child: child),
+              child: Text(
+                pairs ? tr('다 맞췄어요!') : (ok ? tr('정답이에요!') : tr('아쉬워요')),
+                style: TextStyle(fontSize: 17, height: 24 / 17, fontWeight: FontWeight.w700, color: ink),
+              ),
             ),
           ),
           if (speakable != null && Dictionaries.covers(speakable, 'ko'))
@@ -1031,11 +1117,19 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
             Text(label, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: t.textTertiary)),
           ]),
         );
-    return Padding(
+    return Stack(children: [
+      Positioned.fill(child: IgnorePointer(child: _Confetti(gold: conqueredNow))),
+      Padding(
       padding: const EdgeInsets.all(20),
       child: Column(children: [
         const Spacer(),
-        Icon(conqueredNow ? Icons.emoji_events : Icons.check_circle, size: 72, color: conqueredNow ? t.gold : t.brand),
+        TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: const Duration(milliseconds: 700),
+          curve: Curves.elasticOut,
+          builder: (_, v, child) => Transform.scale(scale: v, child: child),
+          child: Icon(conqueredNow ? Icons.emoji_events : Icons.check_circle, size: 72, color: conqueredNow ? t.gold : t.brand),
+        ),
         const SizedBox(height: 16),
         Text(
           kind != null ? tr('다 풀었어요!') : (conqueredNow ? tr('이 노래를 정복했어요!') : tr('{0}단계 완료!', [level])),
@@ -1071,7 +1165,8 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
         ] else
           PrimaryButton(tr('완료'), onPressed: () => Navigator.pop(context)),
       ]),
-    );
+    ),
+    ]);
   }
 }
 
@@ -1093,7 +1188,17 @@ class _Progress extends StatelessWidget {
       child: Column(children: [
         SizedBox(
           height: 20,
-          child: hot ? Text(tr('{0}번 연속 정답', [combo]), style: TextStyle(fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w700, color: t.gold)) : null,
+          child: hot
+              // Each new one pops.
+              ? TweenAnimationBuilder<double>(
+                  key: ValueKey(combo),
+                  tween: Tween(begin: 1.5, end: 1),
+                  duration: const Duration(milliseconds: 360),
+                  curve: Curves.easeOutBack,
+                  builder: (_, v, child) => Transform.scale(scale: v, child: child),
+                  child: Text(tr('{0}번 연속 정답', [combo]), style: TextStyle(fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w700, color: t.gold)),
+                )
+              : null,
         ),
         ClipRRect(
           borderRadius: BorderRadius.circular(99),
@@ -1224,7 +1329,7 @@ class _Chip extends StatelessWidget {
             onTap: onTap == null
                 ? null
                 : () {
-                    Haptics.light();
+                    Haptics.tap();
                     onTap!();
                   },
             child: Container(
@@ -1321,10 +1426,11 @@ class _PairsBoardState extends State<_PairsBoard> {
       if (word == null || meaning == null) return;
       if (word == meaning) {
         done.add(word!);
+        Haptics.success();
       } else {
         miss = (word!, meaning!);
         slips++;
-        Haptics.light();
+        Haptics.wrong();
       }
       word = meaning = null;
     });
@@ -1443,4 +1549,140 @@ class _ReadingSwitch extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 손맛: shakes its child side to side each time [trigger] changes (a wrong answer).
+class _Shake extends StatefulWidget {
+  final int trigger;
+  final Widget child;
+  const _Shake({required this.trigger, required this.child});
+
+  @override
+  State<_Shake> createState() => _ShakeState();
+}
+
+class _ShakeState extends State<_Shake> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 380));
+
+  @override
+  void didUpdateWidget(_Shake old) {
+    super.didUpdateWidget(old);
+    if (widget.trigger != old.trigger) _c.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _c,
+    builder: (_, child) => Transform.translate(offset: Offset(sin(_c.value * pi * 6) * 10 * (1 - _c.value), 0), child: child),
+    child: widget.child,
+  );
+}
+
+/// A word between questions: a run of right answers, half the stage.
+class _CheerBadge extends StatelessWidget {
+  final String text;
+  const _CheerBadge(this.text, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.theme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(colors: [Color(0xFFF7DE95), Color(0xFFC9932E)]),
+        borderRadius: BorderRadius.circular(99),
+        boxShadow: [BoxShadow(color: t.gold.withValues(alpha: 0.35), blurRadius: 16, offset: const Offset(0, 4))],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.local_fire_department_rounded, size: 20, color: Color(0xFF4A2F00)),
+          const SizedBox(width: 6),
+          Text(
+            text,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF4A2F00)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Paper bits falling once over the end of a stage; gold ones for a conquered song.
+class _Confetti extends StatefulWidget {
+  final bool gold;
+  const _Confetti({required this.gold});
+
+  @override
+  State<_Confetti> createState() => _ConfettiState();
+}
+
+class _ConfettiState extends State<_Confetti> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600))..forward();
+  late final _bits = () {
+    final r = Random();
+    return [
+      for (var i = 0; i < 70; i++)
+        (
+          x: r.nextDouble(),
+          delay: r.nextDouble() * 0.35,
+          speed: 0.8 + r.nextDouble() * 0.6,
+          sway: r.nextDouble() * 2 * pi,
+          spin: r.nextDouble() * 8,
+          color: r.nextInt(5),
+        ),
+    ];
+  }();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.theme;
+    final colors = widget.gold
+        ? const [Color(0xFFF3D27A), Color(0xFFC9932E), Color(0xFFF7DE95), Color(0xFFB98222), Color(0xFFFFF1C4)]
+        : [t.brand, t.gold, const Color(0xFFFF8FA3), const Color(0xFF7FC8F8), const Color(0xFFB8E986)];
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (_, _) => CustomPaint(painter: _ConfettiPainter(_c.value, _bits, colors)),
+    );
+  }
+}
+
+class _ConfettiPainter extends CustomPainter {
+  final double time;
+  final List<({double x, double delay, double speed, double sway, double spin, int color})> bits;
+  final List<Color> colors;
+  _ConfettiPainter(this.time, this.bits, this.colors);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (time >= 1) return;
+    final paint = Paint();
+    for (final b in bits) {
+      final p = ((time - b.delay) / (1 - b.delay)).clamp(0.0, 1.0);
+      if (p <= 0) continue;
+      final y = -20 + p * b.speed * (size.height + 40);
+      final x = b.x * size.width + sin(b.sway + p * 6) * 18;
+      paint.color = colors[b.color].withValues(alpha: (1 - p * p).clamp(0.0, 1.0));
+      canvas.save();
+      canvas.translate(x, y);
+      canvas.rotate(b.spin * p * pi);
+      canvas.drawRect(const Rect.fromLTWH(-4, -2.5, 8, 5), paint);
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ConfettiPainter old) => old.time != time;
 }

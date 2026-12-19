@@ -332,10 +332,9 @@ class LPCard extends StatelessWidget {
                     top: (sleeve - disc) / 2,
                     width: disc,
                     height: disc,
-                    child: Container(
-                      decoration: song.isConquered
-                          ? BoxDecoration(shape: BoxShape.circle, border: Border.all(color: t.gold, width: 2))
-                          : null,
+                    child: GoldRim(
+                      on: song.isConquered,
+                      circle: true,
                       child: VinylRecord(labelColor: song.isConquered ? t.gold : t.surfaceRaised, grooves: 2, filled: true),
                     ),
                   ),
@@ -380,6 +379,24 @@ class StatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.theme;
     final conquered = status == BadgeStatus.conquered;
+    // A conquered song wears a small crown instead of the words (QA #82).
+    if (conquered) {
+      return Semantics(
+        label: tr(status.label),
+        excludeSemantics: true,
+        child: Container(
+          width: 24,
+          height: 24,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: GoldRim.colors),
+            boxShadow: [BoxShadow(color: t.gold.withValues(alpha: 0.5), blurRadius: 6)],
+          ),
+          child: const Text('👑', style: TextStyle(fontSize: 13, height: 1)),
+        ),
+      );
+    }
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(color: conquered ? t.accent : t.surfaceRaised, borderRadius: BorderRadius.circular(99)),
@@ -831,4 +848,99 @@ class CloudNotice extends StatelessWidget {
       ),
     ]);
   }
+}
+
+
+// ─────────────── Gold rim of a conquered song (QA #82) ───────────────
+
+/// A gold rim drawn over [child], with a light that slowly goes round it. Off ([on] false), only
+/// the child. Still where the phone asks for less motion.
+class GoldRim extends StatefulWidget {
+  final bool on;
+  final bool circle;
+  final double radius, width;
+  final Widget? child;
+  const GoldRim({super.key, this.on = true, this.circle = false, this.radius = 0, this.width = 2, this.child});
+
+  /// The gold of the rim, also the quiz tab's conquered ring.
+  static const colors = [Color(0xFFF3D27A), Color(0xFFC9932E), Color(0xFFF7DE95), Color(0xFFB98222), Color(0xFFF3D27A)];
+
+  @override
+  State<GoldRim> createState() => _GoldRimState();
+}
+
+class _GoldRimState extends State<GoldRim> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(seconds: 4));
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final child = widget.child ?? const SizedBox.expand();
+    if (!widget.on) {
+      if (_c.isAnimating) _c.stop();
+      return child;
+    }
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (still) {
+      _c.stop();
+    } else if (!_c.isAnimating) {
+      _c.repeat();
+    }
+    return RepaintBoundary(
+      child: CustomPaint(
+        foregroundPainter: _GoldRimPainter(_c, circle: widget.circle, radius: widget.radius, width: widget.width),
+        child: child,
+      ),
+    );
+  }
+}
+
+class _GoldRimPainter extends CustomPainter {
+  final Animation<double> turn;
+  final bool circle;
+  final double radius, width;
+  _GoldRimPainter(this.turn, {required this.circle, required this.radius, required this.width}) : super(repaint: turn);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final edge = rect.deflate(width / 2);
+    final rotation = GradientRotation(turn.value * 2 * pi);
+    Path path() => circle ? (Path()..addOval(edge)) : (Path()..addRRect(RRect.fromRectAndRadius(edge, Radius.circular(radius))));
+    // A soft glow under the rim, then the gold, then the light going round.
+    canvas.drawPath(
+      path(),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = width * 2.5
+        ..color = const Color(0xFFF3D27A).withValues(alpha: 0.35)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+    );
+    canvas.drawPath(
+      path(),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = width
+        ..shader = SweepGradient(colors: GoldRim.colors, transform: rotation).createShader(rect),
+    );
+    canvas.drawPath(
+      path(),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = width
+        ..shader = SweepGradient(
+          colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: 0.9), Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: 0)],
+          stops: const [0, 0.42, 0.5, 0.58, 1],
+          transform: rotation,
+        ).createShader(rect),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_GoldRimPainter old) => old.circle != circle || old.radius != radius || old.width != width;
 }

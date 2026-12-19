@@ -223,7 +223,6 @@ class AlbumPlate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.theme;
     final k = size / 224;
     final file = song.coverPath == null ? null : CoverStore.file(song.coverPath!);
     final hasCover = file != null && file.existsSync();
@@ -233,7 +232,7 @@ class AlbumPlate extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(2),
         border: song.isConquered
-            ? Border.all(color: t.gold, width: 2)
+            ? null // the gold rim is drawn over it
             : sleeve
                 ? Border.all(color: const Color(0x14000000), width: 1)
                 : null,
@@ -264,6 +263,7 @@ class AlbumPlate extends StatelessWidget {
             Positioned(left: 0, right: 0, top: 0, height: 3 * k, child: ColoredBox(color: Colors.white.withValues(alpha: .2))),
             Positioned(left: 0, right: 0, bottom: 0, height: 3 * k, child: const ColoredBox(color: Color(0x1A000000))),
           ],
+          if (song.isConquered) Positioned.fill(child: GoldRim(radius: 2)),
           if (showBadge && (translating || song.status == SongStatus.failed || song.isConquered))
             Positioned(left: 8 * k + 6, top: 8 * k + 4, child: StatusBadge(_badge(song, translating))),
         ]),
@@ -299,10 +299,7 @@ class SleeveWithDisc extends StatelessWidget {
           top: (plate - disc) / 2,
           width: disc,
           height: disc,
-          child: Container(
-            decoration: BoxDecoration(shape: BoxShape.circle, border: song.isConquered ? Border.all(color: t.gold, width: 2) : null),
-            child: RealisticVinyl(label: song.isConquered ? t.gold : t.brand),
-          ),
+          child: GoldRim(on: song.isConquered, circle: true, child: RealisticVinyl(label: song.isConquered ? t.gold : t.brand)),
         ),
         AlbumPlate(
           song: song,
@@ -894,13 +891,14 @@ class _GlassPlate extends StatelessWidget {
       foregroundDecoration: BoxDecoration(
         // Lit from the top left: the top and left rims catch the light, the others fall in shade.
         border: song.isConquered
-            ? Border.all(color: context.theme.gold, width: 2)
+            ? null // the gold rim is drawn over it
             : Border(top: BorderSide(color: rim!), left: BorderSide(color: rim), right: BorderSide(color: shade!), bottom: BorderSide(color: shade)),
       ),
       child: Stack(children: [
         Positioned.fill(child: AlbumPlate(song: song, size: size, shadow: const [], showBadge: false, sleeve: false)),
         haze(Alignment.centerLeft, Alignment.centerRight),
         haze(Alignment.topCenter, Alignment.bottomCenter),
+        if (song.isConquered) const Positioned.fill(child: GoldRim()),
         if (showBadge) Positioned(left: 8 * k + 6, top: 8 * k + 4, child: StatusBadge(AlbumPlate._badge(song, translating))),
       ]),
     );

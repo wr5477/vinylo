@@ -12,12 +12,25 @@ import '../core/quiz.dart';
 import 'components.dart';
 import 'covers.dart';
 import 'quiz_kinds.dart';
+import 'coin_sheet.dart';
 import 'quiz_session.dart';
+import 'streak.dart';
 
 /// Quiz tab (Notion b/d): questions from the user's own songs, in three stages. Finishing every
-/// stage conquers the song. The three songs to go on with stand on top, the rest below.
-class QuizHomeView extends StatelessWidget {
+/// stage conquers the song. Two tabs: the songs to play (the ones to go on with on top, the rest
+/// below) and the conquered ones, two in a row, each opening a review.
+class QuizHomeView extends StatefulWidget {
   const QuizHomeView({super.key});
+
+  @override
+  State<QuizHomeView> createState() => _QuizHomeViewState();
+}
+
+/// The two tabs of the quiz home: songs still to conquer, and the conquered ones to review.
+enum _QuizTab { open, conquered }
+
+class _QuizHomeViewState extends State<QuizHomeView> {
+  _QuizTab tab = _QuizTab.open;
 
   @override
   Widget build(BuildContext context) {
@@ -25,81 +38,171 @@ class QuizHomeView extends StatelessWidget {
     if (model.settings.quizByKind) return const QuizKindsView();
     final t = context.theme;
     final across = model.settings.quizTwoAcross ? 2 : 3;
-    final songs = model.collection.songsNewestFirst.where((s) => model.canQuiz(s.id)).toList();
-    // Songs already begun first, then the newest; a conquered song waits below.
+    // A conquered song is only under its own tab, for review (2026-12-19).
+    final songs = model.collection.songsNewestFirst.where((s) => model.canQuiz(s.id) && !s.isConquered).toList();
+    // Songs already begun first, then the newest.
     final open = songs.where((s) => model.quiz.level(s.id) < QuizBuilder.levels).toList();
     final now = [...open.where((s) => model.quiz.level(s.id) > 0), ...open.where((s) => model.quiz.level(s.id) == 0)].take(across == 2 ? 4 : 3).toList();
     final rest = songs.where((s) => !now.contains(s)).toList();
-    final conquered = model.collection.songs.where((s) => s.isConquered).length;
+    // The latest conquered first.
+    final conquered = model.collection.songs.where((s) => s.isConquered).toList()..sort((a, b) => b.conqueredAt!.compareTo(a.conqueredAt!));
+    final empty = songs.isEmpty && conquered.isEmpty;
     return Scaffold(
-      appBar: AppBar(title: Text(tr('퀴즈'))),
-      body: ListView(
-        padding: EdgeInsets.fromLTRB(20, 12, 20, 24 + MediaQuery.paddingOf(context).bottom),
-        children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(12)),
-            child: Row(
-              children: [
-                _stat(t, tr('{0}일', [model.streak]), tr('연속 학습')),
-                _stat(t, tr('{0}곡', [conquered]), tr('정복한 노래')),
-                _stat(t, tr('{0}곡', [songs.length]), tr('풀 수 있는 노래')),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          if (songs.isEmpty)
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // The home's top bar: the study streak and LP coins, with "Quiz" in place of the name.
             Padding(
-              padding: const EdgeInsets.only(top: 32),
+              padding: const EdgeInsets.fromLTRB(20, 8, 8, 0),
+              child: Row(
+                children: [
+                  Text('Quiz', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -0.2, color: t.textPrimary)),
+                  const Spacer(),
+                  const StreakChip(),
+                  const SizedBox(width: 6),
+                  const CoinChip(),
+                  const SizedBox(width: 12),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(20, 12, 20, 24 + MediaQuery.paddingOf(context).bottom),
+                children: [
+                  if (!empty) ...[
+                    Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(12)),
+                      child: Row(
+                        children: [
+                          _tabCell(t, _QuizTab.open, tr('{0}곡', [songs.length]), tr('풀 노래')),
+                          const SizedBox(width: 4),
+                          _tabCell(t, _QuizTab.conquered, tr('{0}곡', [conquered.length]), tr('정복한 노래')),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  if (empty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 32),
+                      child: Column(
+                        children: [
+                          Icon(Icons.quiz_outlined, size: 40, color: t.textTertiary),
+                          const SizedBox(height: 12),
+                          Text(
+                            tr('노래를 추가하면 그 가사로 퀴즈를 풀 수 있어요'),
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 15, color: t.textSecondary),
+                          ),
+                          const SizedBox(height: 20),
+                          SecondaryButton(
+                            tr('노래 추가하기'),
+                            icon: Icons.add,
+                            onPressed: () {
+                              model.selectTab(AppTab.library);
+                              model.openAdd();
+                            },
+                          ),
+                        ],
+                      ),
+                    )
+                  else if (tab == _QuizTab.conquered)
+                    ..._conqueredGrid(t, conquered)
+                  else ...[
+                    if (songs.isEmpty) _note(t, tr('풀 노래를 다 정복했어요! 새 노래를 추가해 보세요')),
+                    if (now.isNotEmpty) ...[
+                      _heading(t, tr('지금 풀 곡')),
+                      ..._rows(now, across, (i) => FadeIn(index: i, child: _SongQuizCard(song: now[i]))),
+                      const SizedBox(height: 24),
+                    ],
+                    if (rest.isNotEmpty) _heading(t, tr('다른 노래')),
+                    for (final (i, s) in rest.indexed)
+                      FadeIn(
+                        index: i + now.length,
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: _SongQuizRow(song: s),
+                        ),
+                      ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// [count] items [across] in a row, row under row.
+  List<Widget> _rows(List<Object> items, int across, Widget Function(int i) item) => [
+    for (var row = 0; row < items.length; row += across) ...[
+      if (row > 0) const SizedBox(height: 10),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var i = row; i < row + across; i++) ...[
+            if (i > row) const SizedBox(width: 10),
+            Expanded(child: i < items.length ? item(i) : const SizedBox()),
+          ],
+        ],
+      ),
+    ],
+  ];
+
+  /// The conquered songs, two in a row: a tap starts a review.
+  List<Widget> _conqueredGrid(AppTheme t, List<Song> conquered) {
+    if (conquered.isEmpty) return [_note(t, tr('아직 정복한 노래가 없어요. 3단계까지 풀면 여기 모여요'))];
+    return _rows(conquered, 2, (i) => FadeIn(index: i, child: _ConqueredCard(song: conquered[i])));
+  }
+
+  Widget _note(AppTheme t, String text) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 32),
+    child: Text(text, textAlign: TextAlign.center, style: TextStyle(fontSize: 15, height: 22 / 15, color: t.textSecondary)),
+  );
+
+  /// One of the two tabs: its count over its name, the chosen one raised.
+  Widget _tabCell(AppTheme t, _QuizTab which, String value, String label) {
+    final on = tab == which;
+    return Expanded(
+      child: Semantics(
+        selected: on,
+        button: true,
+        child: Material(
+          color: on ? t.surfaceRaised : Colors.transparent,
+          borderRadius: BorderRadius.circular(9),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(9),
+            onTap: on
+                ? null
+                : () {
+                    Haptics.tap();
+                    setState(() => tab = which);
+                  },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
               child: Column(
                 children: [
-                  Icon(Icons.quiz_outlined, size: 40, color: t.textTertiary),
-                  const SizedBox(height: 12),
                   Text(
-                    tr('노래를 추가하면 그 가사로 퀴즈를 풀 수 있어요'),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 15, color: t.textSecondary),
+                    value,
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: on ? t.textPrimary : t.textTertiary),
                   ),
-                  const SizedBox(height: 20),
-                  SecondaryButton(
-                    tr('노래 추가하기'),
-                    icon: Icons.add,
-                    onPressed: () {
-                      model.selectTab(AppTab.library);
-                      model.openAdd();
-                    },
+                  const SizedBox(height: 2),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (which == _QuizTab.conquered) ...[Text('👑', style: TextStyle(fontSize: 11, color: on ? null : t.textTertiary)), const SizedBox(width: 3)],
+                      Text(label, style: TextStyle(fontSize: 12, fontWeight: on ? FontWeight.w700 : FontWeight.w400, color: on ? t.brandInk : t.textTertiary)),
+                    ],
                   ),
                 ],
               ),
-            )
-          else ...[
-            if (now.isNotEmpty) ...[
-              _heading(t, tr('지금 풀 곡')),
-              for (var row = 0; row < now.length; row += across) ...[
-                if (row > 0) const SizedBox(height: 10),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (var i = row; i < row + across; i++) ...[
-                      if (i > row) const SizedBox(width: 10),
-                      Expanded(child: i < now.length ? FadeIn(index: i, child: _SongQuizCard(song: now[i])) : const SizedBox()),
-                    ],
-                  ],
-                ),
-              ],
-              const SizedBox(height: 24),
-            ],
-            if (rest.isNotEmpty) _heading(t, tr('다른 노래')),
-            for (final (i, s) in rest.indexed)
-              FadeIn(
-                index: i + now.length,
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: _SongQuizRow(song: s),
-                ),
-              ),
-          ],
-        ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -109,19 +212,6 @@ class QuizHomeView extends StatelessWidget {
     child: Text(
       text,
       style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: t.textPrimary),
-    ),
-  );
-
-  Widget _stat(AppTheme t, String value, String label) => Expanded(
-    child: Column(
-      children: [
-        Text(
-          value,
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: t.textPrimary),
-        ),
-        const SizedBox(height: 2),
-        Text(label, style: TextStyle(fontSize: 12, color: t.textTertiary)),
-      ],
     ),
   );
 }
@@ -385,6 +475,51 @@ class _SongQuizRow extends StatelessWidget {
     );
   }
 }
+
+/// A conquered song under its tab: the full gold ring, its name, and a review on a tap.
+class _ConqueredCard extends StatelessWidget {
+  final Song song;
+  const _ConqueredCard({required this.song});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.theme;
+    return Material(
+      color: t.surface,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => openReview(context, song.id),
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AspectRatio(aspectRatio: 1, child: QuizCover(song, stages: QuizBuilder.levels)),
+              const SizedBox(height: 8),
+              Text(
+                '👑${song.title}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.textPrimary),
+              ),
+              Text(tr('복습하기'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: t.gold)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A review of a conquered song: stage 1, 2 and 3 questions in order, changing no record.
+void openReview(BuildContext context, String songID) => Navigator.of(context).push(
+  MaterialPageRoute(
+    fullscreenDialog: true,
+    settings: ScreenTracker.named('quiz_review'),
+    builder: (_) => QuizSessionView(songID: songID, level: QuizBuilder.levels, review: true),
+  ),
+);
 
 void openQuiz(BuildContext context, String songID, int level) => Navigator.of(context).push(
   MaterialPageRoute(

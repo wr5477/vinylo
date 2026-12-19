@@ -20,7 +20,7 @@ import 'covers.dart';
 import 'spotify_library.dart';
 
 /// FG-01 Library ("내 컬렉션"), following the Figma home frame and the Notion home ideas:
-/// album slide (default), stack, block grid and list, chosen in My page → 보기 방식 (feedback 11/23).
+/// album slide, stack (default) and list (the block grid is commented out, 2026-12-19), chosen in My page → 보기 방식 (feedback 11/23).
 /// Recommendations sit under every layout, and an empty library shows default covers and a feed.
 class LibraryView extends StatefulWidget {
   const LibraryView({super.key});
@@ -87,7 +87,7 @@ class _LibraryViewState extends State<LibraryView> {
                     duration: MediaQuery.of(context).disableAnimations ? Duration.zero : const Duration(milliseconds: 220),
                     child: switch (model.settings.libraryLayout) {
                       LibraryLayout.carousel => _CarouselPage(key: const ValueKey('carousel'), songs: songs, initial: focus, onFocus: (i) => focus = i),
-                      LibraryLayout.grid => _Grid(key: const ValueKey('grid'), songs: songs),
+                      // LibraryLayout.grid => _Grid(key: const ValueKey('grid'), songs: songs), // 그리드 보기 보류 (2026-12-19)
                       LibraryLayout.list => _List(key: const ValueKey('list'), songs: songs),
                       // Doesn't scroll, so it stops above the floating tab bar (QA #78) and its
                       // names stay where they were.
@@ -122,7 +122,7 @@ class _LayoutPickerState extends State<_LayoutPicker> {
   static const _items = [
     (LibraryLayout.stack, Icons.layers_outlined, '겹쳐서 보기'),
     (LibraryLayout.carousel, Icons.view_carousel_outlined, '앨범 슬라이드로 보기'),
-    (LibraryLayout.grid, Icons.grid_view_outlined, '격자로 보기'),
+    // (LibraryLayout.grid, Icons.grid_view_outlined, '격자로 보기'), // 그리드 보기 보류 (2026-12-19)
     (LibraryLayout.list, Icons.view_list_outlined, '리스트로 보기'),
   ];
 
@@ -264,7 +264,8 @@ class AlbumPlate extends StatelessWidget {
             Positioned(left: 0, right: 0, bottom: 0, height: 3 * k, child: const ColoredBox(color: Color(0x1A000000))),
           ],
           if (song.isConquered) Positioned.fill(child: GoldRim(radius: 2)),
-          if (showBadge && (translating || song.status == SongStatus.failed || song.isConquered))
+          // A conquered song shows only its gold rim on the cover; its crown is by its name.
+          if (showBadge && (translating || song.status == SongStatus.failed))
             Positioned(left: 8 * k + 6, top: 8 * k + 4, child: StatusBadge(_badge(song, translating))),
         ]),
       ),
@@ -312,6 +313,9 @@ class SleeveWithDisc extends StatelessWidget {
     );
   }
 }
+
+/// A song's name on the home: a conquered one wears a crown in front, "👑Always" (QA #82).
+String homeTitle(Song song) => song.isConquered ? '👑${song.title}' : song.title;
 
 BadgeStatus songBadge(AppModel model, Song song) {
   if (song.isConquered) return BadgeStatus.conquered;
@@ -444,11 +448,12 @@ class _CarouselState extends State<_Carousel> with SingleTickerProviderStateMixi
             child: Opacity(
               opacity: (1 - (pos - pos.roundToDouble()).abs() * 1.6).clamp(0.0, 1.0),
               child: Column(children: [
-                Text(song.title, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: _titleStyle(t)),
+                Text(homeTitle(song), maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: _titleStyle(t)),
                 const SizedBox(height: 2),
                 Text(song.artist, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: _artistStyle(t)),
                 const SizedBox(height: 6),
-                StatusBadge(songBadge(model, song)),
+                // Same height either way, so the line under it doesn't move between albums.
+                song.isConquered ? const SizedBox(height: 22) : StatusBadge(songBadge(model, song)),
                 if (line != null) ...[
                   const SizedBox(height: 12),
                   // One line, so the pager can sit close under it (QA #81).
@@ -741,7 +746,7 @@ class _StackViewState extends State<_StackView> with TickerProviderStateMixin {
           child: Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
             Text('${_front + 1} / $n', style: TextStyle(fontSize: 12, color: t.textTertiary, fontFeatures: const [FontFeature.tabularFigures()])),
             const SizedBox(height: 4),
-            Text(front.title, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: _titleStyle(t)),
+            Text(homeTitle(front), maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: _titleStyle(t)),
             Text(front.artist, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: _artistStyle(t)),
           ]),
         ),
@@ -881,7 +886,7 @@ class _GlassPlate extends StatelessWidget {
             ),
           ),
         );
-    final showBadge = translating || song.status == SongStatus.failed || song.isConquered;
+    final showBadge = translating || song.status == SongStatus.failed; // conquered: the gold rim only
     // Clear glass rims: the light and shade only tint them faintly.
     final rim = song.isConquered ? null : light.withValues(alpha: 0.35);
     final shade = song.isConquered ? null : dark.withValues(alpha: 0.35);
@@ -997,7 +1002,10 @@ extension on LinearGradient {
   LinearGradient withRotation() => LinearGradient(colors: colors, stops: stops, begin: Alignment.topCenter, end: Alignment.bottomCenter);
 }
 
-// ─────────────── Grid (Figma 01 홈 · 라이브러리) ───────────────
+// ─────────────── Grid (Figma 01 홈 · 라이브러리) — 보류 (2026-12-19) ───────────────
+// 퀴즈 탭과 겹치고 수요가 적어서 홈 보기 방식에서 뺐어요. 다시 쓰려면 주석을 풀고
+// LibraryLayout에 grid를 되살리면 돼요.
+/*
 
 class _Grid extends StatelessWidget {
   final List<Song> songs;
@@ -1053,6 +1061,7 @@ class _Grid extends StatelessWidget {
     });
   }
 }
+*/
 
 // ─────────────── List (Notion "리스트 형식", swipe left to delete) ───────────────
 
@@ -1097,11 +1106,10 @@ class _List extends StatelessWidget {
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(song.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: _titleStyle(t)),
+                    Text(homeTitle(song), maxLines: 1, overflow: TextOverflow.ellipsis, style: _titleStyle(t)),
                     const SizedBox(height: 2),
                     Text(song.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: _artistStyle(t)),
-                    const SizedBox(height: 6),
-                    StatusBadge(songBadge(model, song)),
+                    if (!song.isConquered) ...[const SizedBox(height: 6), StatusBadge(songBadge(model, song))],
                   ]),
                 ),
                 IconButton(

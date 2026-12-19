@@ -36,10 +36,14 @@ class QuizSessionView extends StatefulWidget {
   /// The one kind asked (유형별 보기); [level] 1 to 3 is then 하, 중 and 상.
   final QuizKind? kind;
 
+  /// A review of a conquered song: questions of stage 1, 2 and 3 in that order. It changes no stage,
+  /// score or conquest; it counts as a day of study.
+  final bool review;
+
   /// For tests: the word lookup and the order of things.
   final Future<QuizLookup?> Function(List<LyricLine> lines, String target) words;
   final Random? rng;
-  const QuizSessionView({super.key, required this.songID, required this.level, this.kind, this.words = quizLookup, this.rng});
+  const QuizSessionView({super.key, required this.songID, required this.level, this.kind, this.review = false, this.words = quizLookup, this.rng});
 
   @override
   State<QuizSessionView> createState() => _QuizSessionViewState();
@@ -119,7 +123,19 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     lookup ??= await widget.words(lines, target);
     if (!mounted) return;
     final kind = widget.kind;
-    final questions = kind != null
+    final questions = widget.review
+        ? QuizBuilder.review(
+            lines: lines,
+            translations: model.translationsFor(widget.songID),
+            readings: readings,
+            saved: {for (final l in lines) if (model.collection.isSaved(widget.songID, l.index)) l.index},
+            explained: {for (final l in lines) if (model.cachedExplanation(widget.songID, l.index) != null) l.index},
+            lookup: lookup,
+            target: target,
+            canSpeak: true,
+            rng: widget.rng,
+          )
+        : kind != null
         ? QuizBuilder.practice(
             lines: lines,
             translations: model.translationsFor(widget.songID),
@@ -434,6 +450,13 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
       setState(() => finished = true); // only tried out: nothing is kept
       return;
     }
+    if (widget.review) {
+      model.recordQuizActivity(); // a day of study, nothing else
+      Haptics.win();
+      _play(QuizSound.win);
+      setState(() => finished = true);
+      return;
+    }
     model.recordQuizActivity();
     model.quiz.recordRun(widget.songID, level, combo: run.bestCombo, seconds: took.inSeconds);
     final conquered = model.passQuizLevel(widget.songID, level, score: run.score);
@@ -493,7 +516,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
       child: Scaffold(
         appBar: AppBar(
           leading: IconButton(tooltip: tr('닫기'), icon: const Icon(Icons.close), onPressed: _close),
-          title: Text(widget.kind == null ? tr(QuizBuilder.levelTitles[level - 1]) : '${quizKindLabel(widget.kind!)} · ${quizBandLabel(level - 1)}', style: const TextStyle(fontSize: 15)),
+          title: Text(widget.review ? tr('복습') : widget.kind == null ? tr(QuizBuilder.levelTitles[level - 1]) : '${quizKindLabel(widget.kind!)} · ${quizBandLabel(level - 1)}', style: const TextStyle(fontSize: 15)),
           actions: [
             IconButton(
               tooltip: sound ? tr('효과음 끄기') : tr('효과음 켜기'),
@@ -1108,7 +1131,8 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   Widget _result(AppTheme t) {
     final run = this.run!;
     final kind = widget.kind;
-    final hasNext = kind == null && level < QuizBuilder.levels;
+    final review = widget.review;
+    final hasNext = kind == null && !review && level < QuizBuilder.levels;
     final time = '${took.inMinutes}:${(took.inSeconds % 60).toString().padLeft(2, '0')}';
     Widget stat(String value, String label) => Expanded(
           child: Column(children: [
@@ -1132,7 +1156,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
         ),
         const SizedBox(height: 16),
         Text(
-          kind != null ? tr('다 풀었어요!') : (conqueredNow ? tr('이 노래를 정복했어요!') : tr('{0}단계 완료!', [level])),
+          review ? tr('복습 완료!') : kind != null ? tr('다 풀었어요!') : (conqueredNow ? tr('이 노래를 정복했어요!') : tr('{0}단계 완료!', [level])),
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: t.textPrimary),
         ),
@@ -1147,7 +1171,11 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
           ]),
         ),
         const Spacer(flex: 2),
-        if (kind != null) ...[
+        if (review) ...[
+          PrimaryButton(tr('한 번 더 복습'), onPressed: _start),
+          const SizedBox(height: 12),
+          SecondaryButton(tr('닫기'), onPressed: () => Navigator.pop(context)),
+        ] else if (kind != null) ...[
           if (_past.isNotEmpty) ...[
             TextButton(onPressed: () => _look(_past.length - 1), child: Text(tr('이전 문제'), style: TextStyle(color: t.textSecondary))),
             const SizedBox(height: 4),

@@ -285,8 +285,9 @@ class AppSettings {
 }
 
 /// How the home shows the collection, in the order of the folding button next to "노래 추가".
-/// The stack is the default.
-enum LibraryLayout { stack, carousel, grid, list }
+/// The stack is the default. The grid is out (QA, 2026-12-19: it overlapped the quiz tab and was
+/// little used); kept in comments in case it comes back. A saved "grid" opens as the stack.
+enum LibraryLayout { stack, carousel, /* grid, */ list }
 
 /// The end of a song (QA #70): [one] starts it over, [all] plays the next song of the collection
 /// (home order, looping), [off] goes back to the start and stops. The button cycles

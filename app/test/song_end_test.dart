@@ -100,7 +100,8 @@ void main() {
     await setUpModel();
     expect(AppSettings().showReading, isFalse);
     expect(AppSettings.fromJson({}).libraryLayout, LibraryLayout.stack);
-    expect(LibraryLayout.values, [LibraryLayout.stack, LibraryLayout.carousel, LibraryLayout.grid, LibraryLayout.list]);
+    expect(AppSettings.fromJson({'libraryLayout': 'grid'}).libraryLayout, LibraryLayout.stack); // the grid is out
+    expect(LibraryLayout.values, [LibraryLayout.stack, LibraryLayout.carousel, LibraryLayout.list]); // grid is out (2026-12-19)
     m.settings = AppSettings.fromJson({'showReading': true, 'libraryLayout': 'grid'});
     m.debugApplyNewDefaults();
     expect(m.settings.showReading, isFalse);
@@ -108,11 +109,11 @@ void main() {
     expect(m.readingOn(song.id), isFalse);
     // Chosen after the update: kept.
     m.setReading(song.id, true);
-    m.updateSettings((s) => s.libraryLayout = LibraryLayout.grid);
+    m.updateSettings((s) => s.libraryLayout = LibraryLayout.list);
     m.settings = AppSettings.fromJson(m.settings.toJson());
     m.debugApplyNewDefaults();
     expect(m.readingOn(song.id), isTrue);
-    expect(m.settings.libraryLayout, LibraryLayout.grid);
+    expect(m.settings.libraryLayout, LibraryLayout.list);
   });
 
   // QA #70: 한 곡 반복 is on by default, and turned on once for people updating; turned off after

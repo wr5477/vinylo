@@ -405,6 +405,43 @@ class QuizBuilder {
   }) =>
       _Maker(lines, translations, readings, saved, explained, lookup, target, level, rng ?? Random()).make(canSpeak);
 
+  /// Questions from each stage in a review of a conquered song (QA, 2026-12-19).
+  static const perReviewLevel = 4;
+
+  /// A review of a conquered song: [perReviewLevel] questions of stage 1, then of stage 2, then of
+  /// stage 3, picked across each stage's mix so the kinds vary. Fewer for a short song.
+  static List<QuizQuestion> review({
+    required List<LyricLine> lines,
+    required Map<int, String> translations,
+    Map<int, String> readings = const {},
+    Set<int> saved = const {},
+    Set<int> explained = const {},
+    QuizLookup? lookup,
+    String target = 'ko',
+    bool canSpeak = false,
+    Random? rng,
+  }) {
+    final r = rng ?? Random();
+    return [
+      for (var level = 1; level <= levels; level++)
+        ...() {
+          final all = build(
+              lines: lines,
+              translations: translations,
+              readings: readings,
+              saved: saved,
+              explained: explained,
+              lookup: lookup,
+              target: target,
+              canSpeak: canSpeak,
+              level: level,
+              rng: r);
+          if (all.length <= perReviewLevel) return all;
+          return [for (var i = 0; i < perReviewLevel; i++) all[i * all.length ~/ perReviewLevel]];
+        }(),
+    ];
+  }
+
   /// The most questions a quiz of one kind asks at first.
   static const perKind = 10;
 

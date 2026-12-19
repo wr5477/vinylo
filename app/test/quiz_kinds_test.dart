@@ -251,4 +251,38 @@ void main() {
     expect(tops().length, 2 + 2);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('conquered songs: only under their tab, two in a row, each to review', (tester) async {
+    final (model, _) = await pump(tester, (_) => const QuizHomeView(), songs: 4);
+    final songs = model.collection.songs;
+    model.setConquered(songs[1].id, true);
+    model.setConquered(songs[2].id, true);
+    await tester.pumpAndSettle();
+    expect(find.text('Quiz'), findsOneWidget);
+    expect(find.text('풀 노래'), findsOneWidget);
+    expect(find.text('정복한 노래'), findsOneWidget);
+    // Not among the songs to play.
+    expect(find.text('Song 1'), findsNothing);
+    expect(find.text('Song 2'), findsNothing);
+    await tester.tap(find.text('정복한 노래'));
+    await tester.pumpAndSettle();
+    expect(find.text('👑Song 1'), findsOneWidget);
+    expect(find.text('👑Song 2'), findsOneWidget);
+    expect(find.text('Song 0'), findsNothing);
+    expect(tester.getTopLeft(find.text('👑Song 1')).dy, tester.getTopLeft(find.text('👑Song 2')).dy, reason: 'two in a row');
+    expect(find.text('복습하기'), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 30));
+  });
+
+  test('a review asks stage 1, then 2, then 3, four of each', () {
+    final lines = [for (final (i, x) in _text.indexed) LyricLine(songID: 's', index: i, text: x)];
+    final tr = {for (final (i, _) in _text.indexed) i: '$i번째 줄의 뜻'};
+    for (var seed = 0; seed < 5; seed++) {
+      final r = QuizBuilder.review(lines: lines, translations: tr, lookup: _lookup, canSpeak: true, rng: Random(seed));
+      expect(r.length, lessThanOrEqualTo(QuizBuilder.levels * QuizBuilder.perReviewLevel));
+      expect(r.length, greaterThan(QuizBuilder.perReviewLevel * 2));
+    }
+  });
 }

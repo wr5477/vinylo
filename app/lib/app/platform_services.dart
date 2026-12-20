@@ -310,6 +310,10 @@ class Links {
 
   static Future<void> open(Uri url) =>
       _channel.invokeMethod('open', {'url': url.toString()});
+
+  /// A web page over the app (Custom Tab, SFSafariViewController), closed back to where it was.
+  static Future<void> openInApp(Uri url) =>
+      _channel.invokeMethod('openInApp', {'url': url.toString()});
 }
 
 // ─────────────────────────────── Spotify (SIR-5) ───────────────────────────────

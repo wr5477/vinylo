@@ -12,6 +12,7 @@ import 'covers.dart';
 import 'gallery/gallery_styles.dart';
 import 'phrase/phrase_share_card.dart' show coverTone, seedTone;
 import 'quiz.dart';
+import 'settings.dart' show showCertificate;
 import 'share_image.dart';
 import 'song_actions.dart';
 
@@ -130,13 +131,26 @@ class _GalleryViewState extends State<GalleryView> {
           ),
           const SizedBox(height: 18),
           if (rested > 0) ...[
-            Row(children: [
-              Icon(Icons.auto_awesome_rounded, size: 16, color: p.inkSoft),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(keepWords(tr('색이 바랜 LP {0}장, 복습하면 다시 반짝여요', [rested])), style: TextStyle(fontSize: 13, height: 1.4, color: p.inkSoft)),
+            // To the one left alone the longest.
+            Material(
+              color: p.line,
+              borderRadius: BorderRadius.circular(12),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => _review(model, entries),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                  child: Row(children: [
+                    Icon(Icons.history_rounded, size: 18, color: p.ink),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(keepWords(tr('색이 바랜 LP {0}장, 복습하면 다시 반짝여요', [rested])), style: TextStyle(fontSize: 13, height: 1.4, color: p.ink)),
+                    ),
+                    Icon(Icons.chevron_right_rounded, size: 20, color: p.inkSoft),
+                  ]),
+                ),
               ),
-            ]),
+            ),
             const SizedBox(height: 16),
           ],
           if (map)
@@ -153,7 +167,8 @@ class _GalleryViewState extends State<GalleryView> {
               opacity: entries.isEmpty ? 0.55 : 1,
               child: ShelfGallery(entries: entries, palette: p, onTap: (e) => _open(model, e), arrival: arrival, onArrived: arrived),
             ),
-          if (entries.isEmpty) ..._empty(model, p),
+          // A shelf with little on it goes on with the next song.
+          if (entries.isEmpty || (!map && entries.length <= 3)) ..._nextSong(model, p, first: entries.isEmpty),
         ],
       ),
     );
@@ -207,14 +222,20 @@ class _GalleryViewState extends State<GalleryView> {
     song == null ? model.selectTab(AppTab.quiz) : openSongQuiz(context, song);
   }
 
-  List<Widget> _empty(AppModel model, ShelfPalette p) {
+  void _review(AppModel model, List<GalleryEntry> entries) {
+    final faded = entries.where((e) => e.faded && model.canQuiz(e.songID)).toList()..sort((a, b) => b.restedDays.compareTo(a.restedDays));
+    if (faded.isNotEmpty) openReview(context, faded.first.songID);
+  }
+
+  List<Widget> _nextSong(AppModel model, ShelfPalette p, {required bool first}) {
     final song = _nearest(model);
+    if (!first && song == null) return const [];
     final level = song == null ? 0 : model.quiz.level(song.id);
     return [
       const SizedBox(height: 8),
-      Text(keepWords(tr('첫 LP를 정복하면 여기에 꽂혀요')),
-          textAlign: TextAlign.center, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: p.ink)),
-      const SizedBox(height: 20),
+      Text(keepWords(first ? tr('첫 LP를 정복하면 여기에 꽂혀요') : tr('다음 LP는 이 노래 어때요?')),
+          textAlign: first ? TextAlign.center : TextAlign.start, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: p.ink)),
+      SizedBox(height: first ? 20 : 12),
       if (song != null)
         Container(
           padding: const EdgeInsets.all(14),
@@ -280,6 +301,7 @@ class _GalleryViewState extends State<GalleryView> {
                   model.push(PlayerRoute(entry.songID));
                 }),
                 onShare: then(() => showStoryShare(context, ConqueredPoster(entry))),
+                onCertificate: then(() => showCertificate(context, entry)),
               ),
             ),
           );

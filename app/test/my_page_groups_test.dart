@@ -46,7 +46,7 @@ void main() {
     m.openSettings();
     await tester.pumpAndSettle();
     expect(find.byType(SettingsView), findsOneWidget);
-    expect(find.text('온디바이스 (기본)'), findsOneWidget);
+    expect(find.text('키 없음 · 눌러서 연결'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.byType(SettingsView), findsNothing);

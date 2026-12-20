@@ -71,6 +71,10 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
     final t = context.theme;
     final phrases = {for (final p in model.collection.phrases) p.id: p};
     final lines = [for (final p in phrases.values) _caption(model, p)];
+    if (model.phrasesAsked case final words?) {
+      model.phrasesAsked = null;
+      tab = words ? _Tab.words : _Tab.sentences;
+    }
     final words = model.collection.words;
     final sentences = tab == _Tab.sentences;
     final searching = _query != null;

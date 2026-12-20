@@ -51,9 +51,9 @@ class GalleryEntry {
 
 /// Most of the colour gone and a little lighter, like a sleeve left in the sun.
 const _dusty = ColorFilter.matrix([
-  0.45, 0.42, 0.06, 0, 26, //
-  0.14, 0.72, 0.06, 0, 24, //
-  0.14, 0.42, 0.36, 0, 18, //
+  0.20, 0.47, 0.05, 0, 58, //
+  0.16, 0.50, 0.05, 0, 54, //
+  0.15, 0.46, 0.06, 0, 46, //
   0, 0, 0, 1, 0,
 ]);
 
@@ -293,7 +293,7 @@ class _Spine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final faded = entry.faded;
-    final tone = faded ? Color.lerp(HSLColor.fromColor(entry.tone).withSaturation(0.08).toColor(), const Color(0xFFB9B0A2), 0.45)! : entry.tone;
+    final tone = faded ? Color.lerp(HSLColor.fromColor(entry.tone).withSaturation(0.08).toColor(), const Color(0xFFC9C1B4), 0.75)! : entry.tone;
     final style = TextStyle(
         fontSize: 9, height: 1.12, fontWeight: FontWeight.w700, letterSpacing: 0.2, color: tone.computeLuminance() > 0.4 ? _ink : Colors.white);
     final h = 120.0 + (entry.number * 7 % 5) * 5;
@@ -319,8 +319,8 @@ class _Spine extends StatelessWidget {
           ),
           child: Column(children: [
             const SizedBox(height: 6),
-            // Gold band: conquered. It loses its shine with the rest.
-            Container(height: 2, color: faded ? const Color(0xFF9C8F78) : _gold),
+            // Gold band: conquered. A faded one has a clock in its place.
+            if (faded) Icon(Icons.history_rounded, size: min(13, width), color: _ink) else Container(height: 2, color: _gold),
             const SizedBox(height: 5),
             Expanded(
               child: _hangul.hasMatch(entry.title)
@@ -555,6 +555,16 @@ class _Node extends StatelessWidget {
                       textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.white)),
                 ),
               ),
+              if (entry.faded)
+                Positioned(
+                  left: -4,
+                  top: -4,
+                  child: Container(
+                    padding: const EdgeInsets.all(3),
+                    decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white),
+                    child: const Icon(Icons.history_rounded, size: 15, color: _ink),
+                  ),
+                ),
               if (flag) const Positioned(right: -8, top: -12, child: Icon(Icons.flag_rounded, size: 24, color: Color(0xFFE5484D))),
             ]),
           ),
@@ -585,7 +595,32 @@ class _EmptyNode extends StatelessWidget {
           : Text('$n', textScaler: TextScaler.noScaling, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: c.withValues(alpha: 0.4))),
     );
     return next
-        ? Semantics(button: true, label: tr('다음 LP'), excludeSemantics: true, child: GestureDetector(onTap: onTap, child: node))
+        ? Semantics(
+            button: true,
+            label: tr('다음 LP'),
+            excludeSemantics: true,
+            child: GestureDetector(
+              onTap: onTap,
+              child: SizedBox(
+                width: 60,
+                height: 72,
+                child: Stack(children: [
+                  node,
+                  Positioned(
+                    left: 16,
+                    bottom: 0,
+                    child: Container(
+                      width: 28,
+                      height: 18,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(9)),
+                      child: Text('$n',
+                          textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.white)),
+                    ),
+                  ),
+                ]),
+              ),
+            ))
         : ExcludeSemantics(child: node);
   }
 }
@@ -627,8 +662,8 @@ class _PathPainter extends CustomPainter {
 /// The sheet of a record in the gallery: what it is, and reviewing it as the main thing to do.
 class GalleryLpSheet extends StatelessWidget {
   final GalleryEntry entry;
-  final VoidCallback? onReview, onShare, onLyrics;
-  const GalleryLpSheet({super.key, required this.entry, this.onReview, this.onShare, this.onLyrics});
+  final VoidCallback? onReview, onShare, onLyrics, onCertificate;
+  const GalleryLpSheet({super.key, required this.entry, this.onReview, this.onShare, this.onLyrics, this.onCertificate});
 
   @override
   Widget build(BuildContext context) {
@@ -700,6 +735,13 @@ class GalleryLpSheet extends StatelessWidget {
         const SizedBox(width: 8),
         btn(Icons.ios_share_rounded, tr('자랑하기'), onShare),
       ]),
+      const SizedBox(height: 4),
+      TextButton.icon(
+        onPressed: onCertificate,
+        icon: const Icon(Icons.workspace_premium_outlined, size: 18),
+        label: Text(tr('정복 증서 보기')),
+        style: TextButton.styleFrom(foregroundColor: t.textSecondary),
+      ),
     ]);
   }
 }

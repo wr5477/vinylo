@@ -16,6 +16,7 @@ import '../app/app_model.dart';
 import '../app/i18n.dart';
 import '../app/platform_services.dart';
 import '../app/theme.dart';
+import '../app/vinylo_links.dart';
 import '../core/collection.dart';
 import '../core/llm.dart';
 import '../core/models.dart';
@@ -25,8 +26,12 @@ import 'calendar.dart';
 import 'coin_sheet.dart';
 import 'components.dart';
 import 'engine_settings.dart';
+import 'gallery.dart';
+import 'gallery/gallery_styles.dart';
+import 'my/my_page_widgets.dart';
 import 'onboarding.dart';
 import 'share_card.dart';
+import 'share_image.dart';
 
 /// The "My page" tab: who the user is and what they collected. Everything to set is behind the gear.
 class MyPageView extends StatelessWidget {
@@ -44,6 +49,7 @@ class MyPageView extends StatelessWidget {
         if (context.mounted) _openSettings(context, group: 'engine');
       });
     }
+    final conquered = galleryEntries(model);
     return Scaffold(
       appBar: AppBar(
         title: Text(tr('마이페이지')),
@@ -56,18 +62,141 @@ class MyPageView extends StatelessWidget {
       body: ListView(
         padding: EdgeInsets.fromLTRB(16, 0, 16, 32 + MediaQuery.paddingOf(context).bottom),
         children: [
-          if (model.account case final a?) _ProfileHeader(account: a),
+          if (model.account case final a?)
+            ProfileHeader(account: a, onTap: () => _openSettings(context, group: 'account'))
+          else if (model.googleAvailable || model.appleAvailable)
+            SignInCard(
+              songs: model.collection.songs.length,
+              server: model.accountApi.isConfigured,
+              onApple: model.appleAvailable ? () => signInWith(context, apple: true) : null,
+              onGoogle: model.googleAvailable ? () => signInWith(context, apple: false) : null,
+            ),
           const SizedBox(height: 12),
-          const MyStats(),
-          const SizedBox(height: 16),
-          Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: SectionLabel(tr('내 컬렉션 달력'))),
+          MyStatTiles(
+            songs: model.collection.songs.length,
+            conquered: conquered.length,
+            phrases: model.collection.phrases.length,
+            words: model.collection.words.length,
+            onSongs: () => model.selectTab(AppTab.library),
+            onConquered: () => model.selectTab(AppTab.gallery),
+            onPhrases: () => model.openPhrases(words: false),
+            onWords: () => model.openPhrases(words: true),
+          ),
+          const SizedBox(height: 20),
+          Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 8), child: SectionLabel(tr('내 컬렉션 달력'))),
           const CollectionCalendar(),
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
+          if (conquered.isNotEmpty) ...[
+            Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 8), child: SectionLabel(tr('정복 진열장'))),
+            ConquerShowcase(entries: conquered, onTap: (e) => showCertificate(context, e)),
+            const SizedBox(height: 16),
+          ],
           SecondaryButton(tr('쿠폰 입력'), icon: Icons.confirmation_number_outlined, onPressed: () => showCouponDialog(context)),
           const SizedBox(height: 16),
           const _TrialGroup(),
+          const SizedBox(height: 20),
+          Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 8), child: SectionLabel(tr('정보'))),
+          InfoSection([
+            for (final (icon, label, url) in [
+              (Icons.support_agent_rounded, tr('고객지원'), VinyloLinks.support),
+              (Icons.description_outlined, tr('이용약관'), VinyloLinks.terms),
+              (Icons.privacy_tip_outlined, tr('개인정보처리방침'), VinyloLinks.privacy),
+              (Icons.copyright_rounded, tr('저작권 문의'), VinyloLinks.copyright),
+              (Icons.person_remove_outlined, tr('계정 삭제 안내'), VinyloLinks.accountDeletion),
+            ])
+              InfoRow(icon, label, () => openPage(context, url), web: true),
+            InfoRow(Icons.code_rounded, tr('오픈소스 라이선스'),
+                () => showLicensePage(context: context, applicationName: 'Vinylo', applicationVersion: appVersion),
+                trailing: appVersion),
+          ]),
         ],
       ),
+    );
+  }
+}
+
+/// One of Vinylo's web pages, over the app.
+Future<void> openPage(BuildContext context, Uri url) async {
+  try {
+    await Links.openInApp(url);
+  } catch (_) {
+    if (context.mounted) showMessage(context, tr('브라우저를 열지 못했어요.'));
+  }
+}
+
+Future<void> signInWith(BuildContext context, {required bool apple}) async {
+  final model = context.readModel;
+  String? failure;
+  try {
+    await (apple ? model.signInApple() : model.signInGoogle());
+  } on GoogleSignInException catch (e) {
+    failure = tr('Google 로그인에 실패했어요: {0}', [e.description ?? e.code.name]);
+  } on SignInWithAppleException catch (e) {
+    failure = tr('Apple 로그인에 실패했어요: {0}', ['$e']);
+  } on AccountApiException catch (e) {
+    failure = tr('로그인하지 못했어요: {0}', ['$e']);
+  }
+  if (failure != null && context.mounted) showMessage(context, failure);
+}
+
+/// 정복 증서 of a conquered song, to keep or share, with the name on it.
+Future<void> showCertificate(BuildContext context, GalleryEntry entry) {
+  String? holder(AppModel m) => m.settings.certificateName ?? (m.account == null ? null : accountName(m.account!));
+  return showStoryShare(
+    context,
+    Builder(builder: (context) => CertificatePoster(entry, holder: holder(context.model))),
+    extra: Builder(builder: (context) {
+      final model = context.model;
+      final name = holder(model);
+      return TextButton.icon(
+        icon: const Icon(Icons.edit_outlined, size: 18),
+        label: Text((name ?? '').isEmpty ? tr('내 이름 넣기') : tr('이름 바꾸기')),
+        style: TextButton.styleFrom(foregroundColor: context.theme.textPrimary),
+        onPressed: () async {
+          final v = await showDialog<String>(context: context, builder: (_) => _NameDialog(name ?? ''));
+          if (v != null) model.updateSettings((s) => s.certificateName = v);
+        },
+      );
+    }),
+  );
+}
+
+class _NameDialog extends StatefulWidget {
+  final String name;
+  const _NameDialog(this.name);
+  @override
+  State<_NameDialog> createState() => _NameDialogState();
+}
+
+class _NameDialogState extends State<_NameDialog> {
+  late final _field = TextEditingController(text: widget.name);
+
+  @override
+  void dispose() {
+    _field.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.theme;
+    return AlertDialog(
+      title: Text(tr('증서에 넣을 이름'), style: TextStyle(color: t.textPrimary, fontSize: 18)),
+      content: TextField(
+        controller: _field,
+        autofocus: true,
+        maxLength: 20,
+        style: TextStyle(color: t.textPrimary),
+        decoration: InputDecoration(helperText: tr('비워 두면 이름 없이 만들어요'), helperStyle: TextStyle(color: t.textTertiary)),
+        onSubmitted: (v) => Navigator.pop(context, v.trim()),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('취소'), style: TextStyle(color: t.textSecondary))),
+        TextButton(
+          onPressed: () => Navigator.pop(context, _field.text.trim()),
+          child: Text(tr('저장'), style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w600)),
+        ),
+      ],
     );
   }
 }
@@ -195,7 +324,7 @@ class SettingsView extends StatefulWidget {
 }
 
 class _SettingsViewState extends State<SettingsView> {
-  double? downloadProgress;
+  bool _advanced = false;
 
   /// The one group that is open (one at a time).
   late String? _open = widget.openGroup;
@@ -318,41 +447,8 @@ class _SettingsViewState extends State<SettingsView> {
             EngineKind.gateway => tr('LLM 게이트웨이'),
             _ => 'Gemini API',
           }, [
-            for (final (kind, label) in [
-              (EngineKind.onDevice, tr('온디바이스 (기본)')),
-              (EngineKind.gemini, 'Gemini API'),
-              (EngineKind.gateway, tr('LLM 게이트웨이')),
-            ])
-              _radio(
-                label,
-                s.engine == kind,
-                () => model.updateSettings((x) => x.engine = kind),
-              ),
-            if (s.engine == EngineKind.onDevice) ...[
-              _row(
-                tr('사용 중'),
-                trailing: EngineFactory.label(EngineKind.onDevice),
-              ),
-              _modelDownloadRow(model),
-            ] else if (s.engine == EngineKind.gateway) ...[
-              _row(tr('사용 중'), trailing: _endpointSummary(model)),
-              _nav(
-                tr('게이트웨이 설정'),
-                () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => EndpointSettingsView(kind: s.engine),
-                  ),
-                ),
-              ),
-            ] else
-              _nav(
-                tr('API 키 입력'),
-                () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const APIKeyEntryView()),
-                ),
-              ),
+            ..._engines(model),
+            const SizedBox(height: 10),
           ]),
           _group('language', tr('언어'), Language.named(s.uiLanguage).nativeName, [
             ListTile(
@@ -470,6 +566,11 @@ class _SettingsViewState extends State<SettingsView> {
                   ),
                   onTap: () => _deleteAccount(model),
                 ),
+                ListTile(
+                  title: Text(tr('웹에서 계정 삭제 요청'), style: TextStyle(color: t.textPrimary)),
+                  trailing: Icon(Icons.open_in_new_rounded, size: 18, color: t.textTertiary),
+                  onTap: () => openPage(context, VinyloLinks.accountDeletion),
+                ),
               ] else ...[
                 if (model.appleAvailable)
                   Padding(
@@ -480,7 +581,7 @@ class _SettingsViewState extends State<SettingsView> {
                       style: t.isDark
                           ? SignInWithAppleButtonStyle.white
                           : SignInWithAppleButtonStyle.black,
-                      onPressed: () => _signInApple(model),
+                      onPressed: () => signInWith(context, apple: true),
                     ),
                   ),
                 if (model.googleAvailable)
@@ -495,7 +596,7 @@ class _SettingsViewState extends State<SettingsView> {
                       style: TextStyle(color: t.textPrimary),
                     ),
                     trailing: TextButton(
-                      onPressed: () => _signInGoogle(model),
+                      onPressed: () => signInWith(context, apple: false),
                       child: Text(
                         tr('로그인'),
                         style: TextStyle(
@@ -708,15 +809,6 @@ class _SettingsViewState extends State<SettingsView> {
     );
   }
 
-  Widget _radio(String label, bool selected, VoidCallback onTap) {
-    final t = context.theme;
-    return ListTile(
-      title: Text(label, style: TextStyle(color: t.textPrimary)),
-      trailing: selected ? Icon(Icons.check, color: t.textPrimary) : null,
-      onTap: onTap,
-    );
-  }
-
   Widget _row(String label, {required String trailing}) {
     final t = context.theme;
     return ListTile(
@@ -742,110 +834,94 @@ class _SettingsViewState extends State<SettingsView> {
     onTap: onTap,
   );
 
-  /// PR-9 / ONRQ-14: progress is shown inline.
-  Widget _modelDownloadRow(AppModel model) {
-    final t = context.theme;
-    if (downloadProgress case final p?) {
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    tr('번역 모델 다운로드 중… {0} / {1}', [
-                      StorageMeter.format(
-                        (p * ModelManager.approximateBytes).round(),
-                      ),
-                      StorageMeter.format(ModelManager.approximateBytes),
-                    ]),
-                    style: TextStyle(color: t.textPrimary),
-                  ),
-                ),
-                TextButton(
-                  onPressed: ModelManager.cancelDownload,
-                  child: Text(
-                    tr('취소'),
-                    style: TextStyle(color: t.textSecondary),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            LinearProgressIndicator(value: p),
-            const SizedBox(height: 6),
-            Text(
-              tr('Wi-Fi에서 받는 걸 권장해요. 중간에 멈춰도 이어서 받아요.'),
-              style: TextStyle(fontSize: 12, color: t.textTertiary),
-            ),
-          ],
-        ),
-      );
-    }
-    if (!ModelManager.isSupported) {
-      return _row(tr('온디바이스 모델'), trailing: tr('이 기기에서는 지원하지 않아요'));
-    }
-    if (ModelManager.isInstalled) {
-      return _row(tr('온디바이스 모델'), trailing: tr('번역 모델 설치됨'));
-    }
-    return ListTile(
-      title: Text(
-        tr('번역 모델 내려받기 ({0})', [
-          StorageMeter.format(ModelManager.approximateBytes),
-        ]),
-        style: TextStyle(color: t.accent),
-      ),
-      onTap: () async {
-        setState(() => downloadProgress = 0);
-        try {
-          await ModelManager.download((p) {
-            if (mounted) setState(() => downloadProgress = p);
-          });
-          if (mounted) showMessage(context, tr('번역 모델을 설치했어요.'));
-        } on CancelledException {
-          if (mounted) showMessage(context, tr('다운로드를 멈췄어요. 다시 누르면 이어서 받아요.'));
-        } catch (_) {
-          if (mounted) {
-            showMessage(context, tr('모델을 내려받지 못했어요. 다시 시도하면 이어서 받아요.'));
-          }
-        }
-        if (mounted) setState(() => downloadProgress = null);
-      },
-    );
-  }
-
-  String _endpointSummary(AppModel model) {
+  /// QA #40: each engine with how it stands. One that isn't ready is got ready first; the engine in
+  /// use stays until then.
+  List<Widget> _engines(AppModel model) {
     final s = model.settings;
-    final hasKey = (model.apiKey(s.engine) ?? '').isNotEmpty;
-    if (!hasKey) return tr('설정 필요');
-    return s.gatewayModel.isEmpty ? tr('모델 선택 필요') : s.gatewayModel;
+    void open(Widget page) => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page));
+    void use(EngineKind kind) {
+      if (s.engine == kind) return;
+      Haptics.light();
+      model.updateSettings((x) => x.engine = kind);
+    }
+
+    final installed = ModelManager.isInstalled;
+    final size = StorageMeter.format(ModelManager.approximateBytes);
+    final key = model.apiKey(EngineKind.gemini) ?? '';
+    final gateway = (model.apiKey(EngineKind.gateway) ?? '').isNotEmpty && s.gatewayURL.isNotEmpty && s.gatewayModel.isNotEmpty;
+    final t = context.theme;
+    return [
+      EngineTile(
+        icon: Icons.phone_android_rounded,
+        title: tr('온디바이스'),
+        subtitle: tr('무료예요. 가사를 밖으로 보내지 않고 폰 안에서 번역해요. 클라우드보다 느리고 덜 정확할 수 있어요.'),
+        chosen: s.engine == EngineKind.onDevice,
+        ready: ModelManager.isSupported && installed,
+        status: !ModelManager.isSupported
+            ? tr('이 기기에서는 지원하지 않아요')
+            : installed
+                ? tr('번역 모델 설치됨')
+                : tr('모델을 받으면 바로 바뀌어요 · {0} · Wi-Fi 권장', [size]),
+        action: ModelManager.isSupported && !installed ? tr('모델 받기') : null,
+        progress: model.modelProgress,
+        onTap: () {
+          if (!ModelManager.isSupported || model.modelProgress != null) return;
+          installed ? use(EngineKind.onDevice) : _getModel(model);
+        },
+        onAction: () => _getModel(model),
+        onCancel: ModelManager.cancelDownload,
+      ),
+      EngineTile(
+        icon: Icons.auto_awesome_rounded,
+        title: 'Gemini API',
+        subtitle: tr('내 Google AI 키로 번역해요. 가사는 Google로 전송돼요.'),
+        chosen: s.engine == EngineKind.gemini,
+        ready: key.isNotEmpty,
+        status: key.isEmpty ? tr('키 없음 · 눌러서 연결') : tr('키 연결됨 · {0}', ['••••${key.length > 8 ? key.substring(key.length - 4) : ''}']),
+        onTap: () => key.isEmpty ? open(const APIKeyEntryView()) : use(EngineKind.gemini),
+        onDetail: key.isEmpty ? null : () => open(const APIKeyEntryView()),
+      ),
+      // Words only a few know: folded away, unless it is the one chosen.
+      if (_advanced || s.engine == EngineKind.gateway)
+        EngineTile(
+          icon: Icons.hub_outlined,
+          title: tr('LLM 게이트웨이'),
+          subtitle: tr('OpenAI 호환 서버를 직접 연결해요.'),
+          chosen: s.engine == EngineKind.gateway,
+          ready: gateway,
+          status: gateway ? s.gatewayModel : tr('설정 필요'),
+          onTap: () => gateway ? use(EngineKind.gateway) : open(const EndpointSettingsView(kind: EngineKind.gateway)),
+          onDetail: () => open(const EndpointSettingsView(kind: EngineKind.gateway)),
+        )
+      else
+        ListTile(
+          title: Text(tr('고급'), style: TextStyle(fontSize: 14, color: t.textSecondary)),
+          trailing: Icon(Icons.expand_more_rounded, color: t.textTertiary),
+          onTap: () => setState(() => _advanced = true),
+        ),
+    ];
   }
 
-  Future<void> _signInGoogle(AppModel model) async {
+  Future<void> _getModel(AppModel model) async {
+    if (model.modelProgress != null) return;
+    final ok = await confirmDialog(
+      context,
+      title: tr('번역 모델을 받을까요?'),
+      message: tr('{0}를 내려받아요. 모바일 데이터를 쓸 수 있으니 Wi-Fi에서 받는 걸 권장해요. 중간에 멈춰도 이어서 받아요.',
+          [StorageMeter.format(ModelManager.approximateBytes)]),
+      confirm: tr('받기'),
+    );
+    if (!ok) return;
+    String message;
     try {
-      await model.signInGoogle();
-    } on GoogleSignInException catch (e) {
-      if (mounted) {
-        showMessage(
-          context,
-          tr('Google 로그인에 실패했어요: {0}', [e.description ?? e.code.name]),
-        );
-      }
-    } on AccountApiException catch (e) {
-      if (mounted) showMessage(context, tr('로그인하지 못했어요: {0}', ['$e']));
+      await model.downloadModel();
+      message = tr('번역 모델을 설치했어요.');
+    } on CancelledException {
+      message = tr('다운로드를 멈췄어요. 다시 누르면 이어서 받아요.');
+    } catch (_) {
+      message = tr('모델을 내려받지 못했어요. 다시 시도하면 이어서 받아요.');
     }
-  }
-
-  Future<void> _signInApple(AppModel model) async {
-    try {
-      await model.signInApple();
-    } on SignInWithAppleException catch (e) {
-      if (mounted) showMessage(context, tr('Apple 로그인에 실패했어요: {0}', ['$e']));
-    } on AccountApiException catch (e) {
-      if (mounted) showMessage(context, tr('로그인하지 못했어요: {0}', ['$e']));
-    }
+    if (mounted) showMessage(context, message);
   }
 
   Future<void> _signOut(AppModel model) async {
@@ -1157,86 +1233,5 @@ class _APIKeyEntryViewState extends State<APIKeyEntryView> {
         });
       }
     }
-  }
-}
-
-/// Who is signed in, at the top of the My page: initial in a circle, the name, and the e-mail or
-/// the sign-in provider underneath. Apple may share no name (only the first time) and may hide the
-/// e-mail, so the name falls back to the e-mail's local part, then to the provider.
-class _ProfileHeader extends StatelessWidget {
-  final AccountInfo account;
-  const _ProfileHeader({required this.account});
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.theme;
-    final provider = account.isApple ? tr('Apple 계정') : tr('Google 계정');
-    final email = (account.email ?? '').trim();
-    final name = (account.name ?? '').trim();
-    final title = name.isNotEmpty
-        ? name
-        : (email.isNotEmpty ? email.split('@').first : provider);
-    final sub = title == provider
-        ? null
-        : (email.isNotEmpty && email != title ? email : provider);
-    final initial = title == provider
-        ? null
-        : String.fromCharCode(title.runes.first).toUpperCase();
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
-      child: Row(
-        children: [
-          Container(
-            width: 52,
-            height: 52,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: t.surfaceRaised,
-              shape: BoxShape.circle,
-              border: Border.all(color: t.stroke.withValues(alpha: 0.6)),
-            ),
-            child: initial == null
-                ? Icon(Icons.person_rounded, color: t.textSecondary)
-                : Text(
-                    initial,
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      color: t.textPrimary,
-                    ),
-                  ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.3,
-                    color: t.textPrimary,
-                  ),
-                ),
-                if (sub != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text(
-                      sub,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 13, color: t.textSecondary),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }

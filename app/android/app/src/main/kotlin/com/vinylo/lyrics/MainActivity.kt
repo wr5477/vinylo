@@ -97,6 +97,16 @@ class MainActivity : FlutterActivity() {
                             result.error("no_app", e.message, null)
                         }
                     }
+                    // A browser with Custom Tabs opens it over the app; any other as a plain link.
+                    "openInApp" -> {
+                        try {
+                            val extras = android.os.Bundle().apply { putBinder("android.support.customtabs.extra.SESSION", null) }
+                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(call.argument<String>("url"))).putExtras(extras))
+                            result.success(null)
+                        } catch (e: android.content.ActivityNotFoundException) {
+                            result.error("no_app", e.message, null)
+                        }
+                    }
                     "initialLink" -> { result.success(pendingLink); pendingLink = null }
                     else -> result.notImplemented()
                 }

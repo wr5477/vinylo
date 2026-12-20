@@ -212,6 +212,9 @@ class AppSettings {
   bool quizRing = true; // the stages as bars, or around the record
   bool quizByKind = false; // the tab asks for a kind of question first (for trying them out)
 
+  /// The name on the certificates, when it isn't the account's.
+  String? certificateName;
+
   /// The gallery as a stage map; else as LP shelves.
   bool galleryMap = false;
 
@@ -247,6 +250,7 @@ class AppSettings {
         'quizRing': quizRing,
         'quizByKind': quizByKind,
         'galleryMap': galleryMap,
+        'certificateName': certificateName,
       };
 
   static AppSettings fromJson(Map j) {
@@ -281,6 +285,7 @@ class AppSettings {
     s.libraryLayout = LibraryLayout.values.firstWhere((e) => e.name == j['libraryLayout'], orElse: () => LibraryLayout.stack);
     s.musicService = MusicService.byId(j['musicService'] as String?)?.id;
     s.galleryMap = j['galleryMap'] == true;
+    s.certificateName = j['certificateName'] as String?;
     s.quizTwoAcross = j['quizTwoAcross'] != false;
     s.quizRecord = j['quizRecord'] != false;
     s.quizRing = j['quizRing'] != false;
@@ -2897,6 +2902,37 @@ class AppModel extends ChangeNotifier {
   // ── Quiz (Notion "가사 빈칸 문제", levels; clearing all marks the song conquered) ──
 
   late final QuizProgress quiz = QuizProgress(prefs);
+
+  /// 0 to 1 while the on-device model comes down; it goes on when the settings are closed.
+  double? modelProgress;
+
+  /// Gets the on-device model and then translates with it; until then the engine stays as it was.
+  /// Throws what [ModelManager.download] throws.
+  Future<void> downloadModel() async {
+    if (modelProgress != null) return;
+    modelProgress = 0;
+    notifyListeners();
+    try {
+      await ModelManager.download((p) {
+        // A whole percent at a time: the bytes come in thousands of pieces.
+        if ((p * 100).floor() == (modelProgress! * 100).floor()) return;
+        modelProgress = p;
+        notifyListeners();
+      });
+      settings.engine = EngineKind.onDevice;
+    } finally {
+      modelProgress = null;
+      updateSettings((_) {});
+    }
+  }
+
+  /// The saved lines were asked for from elsewhere: their words (true) or sentences (false), once.
+  bool? phrasesAsked;
+
+  void openPhrases({required bool words}) {
+    phrasesAsked = words;
+    selectTab(AppTab.phrases);
+  }
 
   /// The song just hung in the gallery; its LP drops into place there once, then it is null again.
   String? galleryArrival;

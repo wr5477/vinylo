@@ -1,8 +1,10 @@
 import Flutter
+import SafariServices
 import UIKit
 
 /// iOS side of the Dart `vinylo/links` channel (see lib/app/platform_services.dart, class Links):
 /// - `open` {url}: opens an http(s) link in the browser (Spotify login, lyric search, Pinterest).
+/// - `openInApp` {url}: opens a web page over the app (SFSafariViewController).
 /// - `initialLink`: the URL the app was launched with (cold start), read once.
 /// - `link` (native → Dart): a URL that arrives while running, e.g. vinylo://spotify-callback.
 enum LinkBridge {
@@ -27,6 +29,21 @@ enum LinkBridge {
             result(FlutterError(code: "open_failed", message: "Could not open the link", details: nil))
           }
         }
+      case "openInApp":
+        guard let args = call.arguments as? [String: Any],
+              let text = args["url"] as? String,
+              let url = URL(string: text), ["http", "https"].contains(url.scheme?.lowercased() ?? "") else {
+          result(FlutterError(code: "bad_url", message: "Missing or invalid url", details: nil))
+          return
+        }
+        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+        guard var top = scene?.windows.first(where: { $0.isKeyWindow })?.rootViewController else {
+          result(FlutterError(code: "open_failed", message: "Could not open the link", details: nil))
+          return
+        }
+        while let next = top.presentedViewController { top = next }
+        top.present(SFSafariViewController(url: url), animated: true)
+        result(nil)
       case "initialLink":
         result(initialLink)
         initialLink = nil

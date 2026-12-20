@@ -159,19 +159,21 @@ class _ShareImageBarState extends State<ShareImageBar> {
 }
 
 /// A sheet with one picture and the ways to share it.
-Future<void> showStoryShare(BuildContext context, Widget picture) => showModalBottomSheet<void>(
+/// [extra] goes between the picture and the buttons.
+Future<void> showStoryShare(BuildContext context, Widget picture, {Widget? extra}) => showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: context.theme.background,
       showDragHandle: true,
-      builder: (_) => _StorySheet(picture),
+      builder: (_) => _StorySheet(picture, extra),
     );
 
 class _StorySheet extends StatefulWidget {
   final Widget picture;
-  const _StorySheet(this.picture);
+  final Widget? extra;
+  const _StorySheet(this.picture, this.extra);
   @override
   State<_StorySheet> createState() => _StorySheetState();
 }
@@ -188,7 +190,8 @@ class _StorySheetState extends State<_StorySheet> {
               height: MediaQuery.sizeOf(context).height * 0.6,
               child: StoryPreview(boundary: _boundary, child: widget.picture),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: widget.extra == null ? 20 : 8),
+            ?widget.extra,
             ShareImageBar(boundary: _boundary),
           ]),
         ),

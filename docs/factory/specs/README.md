@@ -11,6 +11,7 @@
 | 5 | [05-onboarding.md](05-onboarding.md) | 95, 97, 8 | 구현 |
 | 6 | [06-recommend.md](06-recommend.md) | 89, 99, 100 | 구현 |
 | + | [07-restore.md](07-restore.md) | 기록 복원 (새 폰) | **기획만** |
+| + | [08-yellow-vintage.md](08-yellow-vintage.md) | 노랑 빈티지 v3: 문장저장함 이중자막 + 갤러리 디깅 랙 (01·02 시각 방향 대체) | **최신** |
 
 ## 공통 규칙
 

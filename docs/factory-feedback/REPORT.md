@@ -11,5 +11,5 @@
 | 5. 온보딩 (95, 97, 8) | 시안·구현 피드백 완료 | [시안](stage-5-onboarding-design.md) · [구현](stage-5-onboarding-impl.md) |
 | 6. 추천곡 (89, 99, 100) + #139 공부 카드 | 시안·구현 피드백 완료 | [시안](stage-6-recommend-design.md) · [구현](stage-6-recommend-impl.md) |
 | 1·2 v3 노랑 빈티지 (스펙) | 스펙 피드백 완료 | [stage-1-2-v3-spec.md](stage-1-2-v3-spec.md) |
-| stage-1-v3 문장저장함 자막 스틸 | 시안·구현 피드백 완료 | [시안](stage-1-v3.md) · [구현](stage-1-2-v3-impl.md) |
-| stage-2-v3 갤러리 디깅 랙 | 시안·구현 피드백 완료 | [시안](stage-2-v3.md) · [구현](stage-1-2-v3-impl.md) |
+| stage-1-v3 문장저장함 자막 스틸 | 완료 (da778a4 최종 확인) | [시안](stage-1-v3.md) · [구현](stage-1-2-v3-impl.md) |
+| stage-2-v3 갤러리 디깅 랙 | 완료 (da778a4 최종 확인) | [시안](stage-2-v3.md) · [구현](stage-1-2-v3-impl.md) |

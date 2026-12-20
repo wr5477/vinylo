@@ -89,6 +89,14 @@ class Racks {
     names[rack] = name.trim().isEmpty ? null : name.trim();
   }
 
+  /// Takes an empty rack away; the last one stays.
+  void remove(List<String> conquered, int rack) {
+    final racks = _settle(conquered);
+    if (names.length < 2 || racks[rack].isNotEmpty) return;
+    names.removeAt(rack);
+    placed.updateAll((_, at) => at > rack ? at - 1 : at);
+  }
+
   void store(List<String> conquered, String id) {
     _settle(conquered);
     placed[id] = storage;

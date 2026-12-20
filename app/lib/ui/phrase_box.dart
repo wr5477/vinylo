@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import '../app/app_model.dart';
 import '../app/i18n.dart';
 import '../app/theme.dart';
-import '../core/collection.dart' show ShelfEntry;
 import '../core/models.dart';
 import '../core/romanize.dart';
 import 'components.dart';
@@ -208,7 +207,7 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
       child: ChapterHeader(
         chapter: number,
         title: name,
-        titleRomanized: I18n.lang == 'ko' ? null : ShelfEntry.romanizedTitle(name),
+        titleRomanized: I18n.lang == 'ko' ? null : model.latinTitle(name, song?.artist ?? ''),
         artist: song?.artist ?? '',
         count: count,
         words: tab != PhraseSegment.lines,
@@ -221,13 +220,10 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
 
   /// From looking at the lines to practising them, or to the song.
   Future<void> _songMenu(AppModel model, Song song) {
-    final t = context.theme;
-    return showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      backgroundColor: t.background,
-      showDragHandle: true,
-      builder: (sheet) {
+    final t = cinemaTheme;
+    return showCinemaSheet<void>(
+      context,
+      (sheet) {
         Widget item(IconData icon, String label, VoidCallback run) => ListTile(
               leading: Icon(icon, size: 22, color: t.textPrimary),
               title: Text(label, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w500, color: t.textPrimary)),
@@ -284,13 +280,9 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
     };
   }
 
-  Future<void> _menu(AppModel model, Phrase p, CaptionData c) => showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      backgroundColor: context.theme.background,
-      showDragHandle: true,
-      builder: (sheet) {
+  Future<void> _menu(AppModel model, Phrase p, CaptionData c) => showCinemaSheet<void>(
+      context,
+      (sheet) {
         VoidCallback then(VoidCallback run) => () {
               Navigator.pop(sheet);
               run();
@@ -340,7 +332,7 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
       reading: korean && I18n.lang != 'ko' ? Romanize.hangul(w.text) : null,
       meaning: w.meaning,
       timecode: known ? timecode(song.id, index) : null,
-      level: LevelChip(w.text),
+      level: AppThemeScope(theme: cinemaTheme, child: LevelChip(w.text)),
       onTap: known ? () => showLineDetail(context, songID: song.id, index: index, canReplay: false) : null,
       onUnsave: () {
         model.toggleWord(w.text, w.meaning, kind: w.kind, songID: w.songID, index: w.index);
@@ -355,6 +347,7 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
       duration: const Duration(seconds: 5),
+      persist: false,
       content: Text(said),
       action: SnackBarAction(label: tr('실행 취소'), onPressed: undo),
     ));

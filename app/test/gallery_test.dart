@@ -143,6 +143,10 @@ void main() {
     expect(front(tester), 'Morning Train 1');
     expect(find.text('est. 2026 · 3 records · 1 crate'), findsOneWidget);
     expect(m.settings.racks.placed.values, contains(Racks.storage));
+    expect(find.text('실행 취소'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6));
+    await settle(tester);
+    expect(find.text('실행 취소'), findsNothing);
     await tester.tap(find.byType(RackTape));
     await settle(tester);
     await tester.tap(find.text('STORAGE'));
@@ -164,13 +168,19 @@ void main() {
     expect(find.text('+ 새 랙'), findsNothing);
     expect(find.text(keepWords('다음 LP가 여기 꽂혀요')), findsOneWidget);
     expect(m.settings.racks.names, hasLength(2));
+    await tester.tap(find.byType(RackTape));
+    await settle(tester);
+    await tester.tap(find.byTooltip('삭제'));
+    await settle(tester);
+    expect(m.settings.racks.names, hasLength(1));
+    expect(find.text('  8/10'), findsOneWidget);
   });
 
   testWidgets('an LP gets dusty after two weeks without a review, and shines again after one', (tester) async {
     final m = await open(tester, [20, 1]);
     expect(galleryEntries(m).map((e) => e.dusty), [true, false]);
     await dig(tester, -200);
-    expect(find.text('복습하고 닦기'), findsOneWidget);
+    expect(tester.widget<ShopButton>(find.widgetWithText(ShopButton, '복습하고 닦기')).filled, isTrue);
     m.quiz.recordReview(galleryEntries(m).first.songID);
     expect(galleryEntries(m).map((e) => e.dusty), [false, false]);
   });

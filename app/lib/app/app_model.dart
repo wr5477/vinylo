@@ -371,6 +371,11 @@ class AppModel extends ChangeNotifier {
   AppBanner? banner;
   final List<CuratedShelf> shelves;
 
+  final _latinTitles = <(String, String), String?>{};
+
+  /// A song's title for people who cannot read Hangul (Recommender.latinTitle).
+  String? latinTitle(String title, String artist) => _latinTitles.putIfAbsent((title, artist), () => Recommender.latinTitle(title, artist, shelves));
+
   // ── Dependencies ──
   final CollectionRepository repository;
   final SecureStore secureStore;

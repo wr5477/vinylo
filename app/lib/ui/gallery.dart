@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show min;
 
 import 'package:flutter/material.dart' hide Route;
 import 'package:flutter/services.dart';
@@ -7,7 +8,6 @@ import '../app/app_model.dart';
 import '../app/i18n.dart';
 import '../app/platform_services.dart';
 import '../app/theme.dart';
-import '../core/collection.dart' show ShelfEntry;
 import '../core/models.dart';
 import '../core/racks.dart';
 import 'gallery/crate_gallery.dart';
@@ -115,7 +115,7 @@ class _GalleryViewState extends State<GalleryView> with TickerProviderStateMixin
     if (MediaQuery.disableAnimationsOf(context)) return;
     final from = _step.toDouble();
     _turn
-        .animateTo(from + 0.14, duration: const Duration(milliseconds: 420), curve: Curves.easeInOut)
+        .animateTo(from + 0.07, duration: const Duration(milliseconds: 420), curve: Curves.easeInOut)
         .then((_) => mounted ? _turn.animateTo(from, duration: const Duration(milliseconds: 520), curve: Curves.easeInOut) : null);
   }
 
@@ -166,7 +166,7 @@ class _GalleryViewState extends State<GalleryView> with TickerProviderStateMixin
       e,
       quote: quote,
       quoteTranslation: translated ? model.collection.translationText(e.songID, at!, model.targetFor(e.songID).code) : null,
-      titleRomanized: foreign ? ShelfEntry.romanizedTitle(e.title) : null,
+      titleRomanized: foreign ? model.latinTitle(e.title, e.artist) : null,
       isNew: newest,
     );
   }
@@ -250,7 +250,7 @@ class _GalleryViewState extends State<GalleryView> with TickerProviderStateMixin
             ? null
             : () => showStoryShare(context, PlatinumPoster(count: milestone, since: shop.entries.first.conqueredAt, holder: certificateHolder(model))),
         onIndex: () => _index(model, shop),
-        onShare: n == 0 ? null : () => _share([for (var i = 0; i < n; i++) dug[(_step + i) % n]], shop.info[shop.at]),
+        onShare: n == 0 ? null : () => _share([...dug]..sort((a, b) => b.entry.number.compareTo(a.entry.number)), shop.info[shop.at]),
       ),
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
@@ -265,9 +265,16 @@ class _GalleryViewState extends State<GalleryView> with TickerProviderStateMixin
             RecordCaption(record: front, tone: tone, position: (shop.racks[shop.at].indexOf(_front!) + 1, n)),
             const SizedBox(height: 14),
             Wrap(spacing: 8, runSpacing: 8, children: [
-              ShopButton(label: tr('가사 다시 보기'), filled: true, tone: tone, onTap: () => _lyrics(model, front.entry.songID)),
-              if (model.canQuiz(front.entry.songID))
-                ShopButton(label: front.entry.dusty ? tr('복습하고 닦기') : tr('복습 퀴즈'), tone: tone, onTap: () => openReview(context, front.entry.songID)),
+              // A dusty record asks for a review first.
+              if (front.entry.dusty && model.canQuiz(front.entry.songID))
+                ShopButton(label: tr('복습하고 닦기'), filled: true, tone: tone, onTap: () => openReview(context, front.entry.songID)),
+              ShopButton(
+                  label: tr('가사 다시 보기'),
+                  filled: !front.entry.dusty || !model.canQuiz(front.entry.songID),
+                  tone: tone,
+                  onTap: () => _lyrics(model, front.entry.songID)),
+              if (!front.entry.dusty && model.canQuiz(front.entry.songID))
+                ShopButton(label: tr('복습 퀴즈'), tone: tone, onTap: () => openReview(context, front.entry.songID)),
             ]),
           ]),
         ),
@@ -438,8 +445,11 @@ class _GalleryViewState extends State<GalleryView> with TickerProviderStateMixin
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
         duration: const Duration(seconds: 5),
+        persist: false,
         content: Text(tr('보관 상자로 옮겼어요. 정복 기록은 그대로예요.')),
-        action: SnackBarAction(label: tr('실행 취소'), onPressed: () => model.updateSettings((s) => s.racks.putBack(ids, id))),
+        action: SnackBarAction(label: tr('실행 취소'), onPressed: () {
+          if (model.settings.racks.placed[id] == Racks.storage) model.updateSettings((s) => s.racks.putBack(ids, id));
+        }),
       ));
   }
 
@@ -460,6 +470,10 @@ class _GalleryViewState extends State<GalleryView> with TickerProviderStateMixin
             final name = await showDialog<String>(context: sheet, builder: (_) => RackNameDialog(model.settings.racks.nameOf(i)));
             if (name != null) model.updateSettings((s) => s.racks.rename(shop.ids, i, name));
           },
+          onRemove: (i) => then(() {
+            model.updateSettings((s) => s.racks.remove(shop.ids, i));
+            _show(min(i, shop.racks.length - 2));
+          })(),
           onStorage: then(() => _index(model, shop, filter: IndexFilter.stored)),
           onNewRack: shop.nearlyFull ? then(() => _newRack(model, shop)) : null,
         );
@@ -484,7 +498,7 @@ class _GalleryViewState extends State<GalleryView> with TickerProviderStateMixin
     }
   }
 
-  /// The rack as it stands now; or only the record at its front.
+  /// The rack with the record conquered last in front; or only that one.
   Future<void> _share(List<RackRecord> records, RackInfo rack) {
     final single = ValueNotifier(false);
     return showStoryShare(

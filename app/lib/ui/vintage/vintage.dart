@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../../app/theme.dart';
+
 // "노랑 빈티지" kit shared by the phrase box (movie dual subtitles) and the gallery (record zine).
 // Jun 12/20: "완전 그 영화 이중자막 같이 … 둘다 노랑 빈티지 느낌". Notion UI/UX refs: film stills,
 // collage / photo prints on paper, a crate of records, thread-connected index boards.
@@ -140,6 +142,49 @@ class _GrainPainter extends CustomPainter {
   bool shouldRepaint(_GrainPainter old) => old.opacity != opacity || old.light != light || old.seed != seed;
 }
 
+/// The colours of what opens over the phrase box: black film and yellow, no mint.
+const cinemaTheme = AppTheme(
+  isDark: true,
+  background: Vintage.filmBlack,
+  surface: Color(0xFF1B1813),
+  surfaceRaised: Color(0xFF2A251C),
+  stroke: Color(0xFF463E2E),
+  textPrimary: Color(0xFFF1EADB),
+  textSecondary: Color(0xFFC2B79F),
+  textTertiary: Color(0xFF968B75),
+  disabled: Color(0xFF4F4839),
+  accent: Vintage.subYellow,
+  onAccent: Vintage.filmBlack,
+  brand: Vintage.subYellow,
+  brandInk: Vintage.subYellow,
+  marker: Color(0xFF3A3115),
+  gold: Color(0xFFE3B341),
+);
+
+/// A bottom sheet in [cinemaTheme].
+Future<T?> showCinemaSheet<T>(BuildContext context, WidgetBuilder builder) => showModalBottomSheet<T>(
+  context: context,
+  useRootNavigator: true,
+  isScrollControlled: true,
+  useSafeArea: true,
+  backgroundColor: cinemaTheme.background,
+  builder: (_) => AppThemeScope(
+    theme: cinemaTheme,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 32,
+          height: 4,
+          margin: const EdgeInsets.symmetric(vertical: 18),
+          decoration: BoxDecoration(color: Vintage.subYellowDim, borderRadius: BorderRadius.circular(2)),
+        ),
+        Flexible(child: Builder(builder: builder)),
+      ],
+    ),
+  ),
+);
+
 /// Soft dark corners.
 class Vignette extends StatelessWidget {
   final double strength;
@@ -231,12 +276,39 @@ class SubtitleText extends StatelessWidget {
   final Color color;
   final int? maxLines;
   final double outline;
-  const SubtitleText(this.text, {super.key, this.size = 17, this.weight = FontWeight.w800, this.color = Vintage.subYellow, this.maxLines, this.outline = 1.2});
+
+  /// Lines of about the same length, so that no single word is left on the last one.
+  final bool balance;
+  const SubtitleText(this.text, {super.key, this.balance = false, this.size = 17, this.weight = FontWeight.w800, this.color = Vintage.subYellow, this.maxLines, this.outline = 1.2});
 
   @override
   Widget build(BuildContext context) {
     TextStyle base() => TextStyle(fontFamily: Vintage.subtitleFont, fontFamilyFallback: Vintage.fallback, fontSize: size, fontWeight: weight, height: 1.32, letterSpacing: -0.1);
     final overflow = maxLines == null ? null : TextOverflow.ellipsis;
+    final words = _words(base, overflow);
+    if (!balance) return words;
+    return LayoutBuilder(
+      builder: (context, box) {
+        if (!box.hasBoundedWidth) return words;
+        final painter = TextPainter(
+          text: TextSpan(text: text, style: DefaultTextStyle.of(context).style.merge(base())),
+          textDirection: TextDirection.ltr,
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout(maxWidth: box.maxWidth);
+        final lines = painter.computeLineMetrics().length;
+        var low = box.maxWidth / 2, high = box.maxWidth;
+        while (lines > 1 && high - low > 2) {
+          final mid = (low + high) / 2;
+          painter.layout(maxWidth: mid);
+          painter.computeLineMetrics().length > lines ? low = mid : high = mid;
+        }
+        painter.dispose();
+        return SizedBox(width: high, child: words);
+      },
+    );
+  }
+
+  Widget _words(TextStyle Function() base, TextOverflow? overflow) {
     return Stack(
       alignment: Alignment.center,
       children: [

@@ -44,4 +44,20 @@ void main() {
     expect(Racks.fromJson('x').plan(songs(2)).racks.single, hasLength(2));
     expect(Racks.fromJson({'names': [], 'placed': {'s1': 7, 's2': 'x'}}).plan(songs(2)).racks.single, hasLength(2));
   });
+
+  test('only an empty rack can be taken away, and the others keep their songs', () {
+    final ids = [for (var i = 0; i < 12; i++) '$i'];
+    final r = Racks();
+    final last = r.add(ids);
+    r.remove(ids, 0);
+    expect(r.names, hasLength(last + 1));
+    r.store(ids, '10');
+    r.store(ids, '11');
+    r.putBack(ids, '10');
+    r.remove(ids, last);
+    final p = r.plan(ids);
+    expect(p.racks, hasLength(2));
+    expect(p.racks[1], ['10']);
+    expect(p.stored, ['11']);
+  });
 }

@@ -148,7 +148,7 @@ class RecordDetail extends StatelessWidget {
       Container(height: 0.8, color: tone.text.withValues(alpha: 0.18)),
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if (onLyrics != null) action(Icons.lyrics_outlined, tr('가사 다시 보기'), onLyrics!),
-        if (onQuiz != null) action(Icons.quiz_outlined, tr('복습 퀴즈'), onQuiz!),
+        if (onQuiz != null) action(Icons.quiz_outlined, e.dusty ? tr('복습하고 닦기') : tr('복습 퀴즈'), onQuiz!, color: e.dusty ? accent : null),
         if (onShare != null) action(Icons.ios_share_rounded, tr('자랑하기'), onShare!),
         if (onMove != null)
           action(stored ? Icons.unarchive_outlined : Icons.inventory_2_outlined, stored ? tr('랙에 다시 꽂기') : tr('보관 상자로'), onMove!, color: accent),
@@ -170,6 +170,9 @@ class RackList extends StatelessWidget {
   final int current, stored;
   final ValueChanged<int> onPick, onRename;
   final VoidCallback? onStorage, onNewRack;
+
+  /// Takes an empty rack away.
+  final ValueChanged<int> onRemove;
   const RackList({
     super.key,
     required this.racks,
@@ -177,6 +180,7 @@ class RackList extends StatelessWidget {
     required this.stored,
     required this.onPick,
     required this.onRename,
+    required this.onRemove,
     this.onStorage,
     this.onNewRack,
   });
@@ -212,6 +216,8 @@ class RackList extends StatelessWidget {
               Expanded(child: Text(r.name.toUpperCase(), maxLines: 2, overflow: TextOverflow.ellipsis, style: _mono(14, tone.text, bold: true))),
               const SizedBox(width: 8),
               Text('${r.used}/${Racks.size}', style: _mono(13, r.used >= Racks.size ? accent : tone.soft)),
+              if (r.used == 0 && racks.length > 1)
+                IconButton(tooltip: tr('삭제'), onPressed: () => onRemove(i), icon: Icon(Icons.delete_outline_rounded, size: 18, color: tone.soft)),
               IconButton(tooltip: tr('이름 바꾸기'), onPressed: () => onRename(i), icon: Icon(Icons.edit_outlined, size: 18, color: tone.soft)),
             ]),
           ),

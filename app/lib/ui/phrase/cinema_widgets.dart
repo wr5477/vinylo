@@ -84,7 +84,7 @@ class CinemaFrame extends StatelessWidget {
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              SubtitleText(keepWords(data.text), size: size, maxLines: clampLines ? 2 : null),
+              SubtitleText(keepWords(data.text), size: size, balance: !clampLines, maxLines: clampLines ? 2 : null),
               if (showReading && data.reading != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 1),
@@ -93,7 +93,7 @@ class CinemaFrame extends StatelessWidget {
               if (data.translation != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
-                  child: SubtitleText(keepWords(data.translation!), size: size * 15 / 17, weight: FontWeight.w400, maxLines: clampLines ? 3 : null),
+                  child: SubtitleText(keepWords(data.translation!), size: size * 15 / 17, balance: !clampLines, weight: FontWeight.w400, maxLines: clampLines ? 3 : null),
                 ),
             ],
           ),

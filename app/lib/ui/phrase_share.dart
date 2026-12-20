@@ -3,23 +3,15 @@ import 'package:flutter/material.dart';
 import '../app/app_model.dart';
 import '../app/i18n.dart';
 import '../app/platform_services.dart';
-import '../app/theme.dart';
 import 'phrase/cinema_widgets.dart' show lineTimecode;
 import 'phrase/phrase_share_card.dart';
 import 'phrase_box.dart' show showsReading;
 import 'share_image.dart';
+import 'vintage/vintage.dart' show showCinemaSheet;
 
 /// Shares one saved line as a picture (QA #76): a look, with or without translation and
 /// pronunciation, then the photos, Instagram or another app.
-Future<void> showPhraseShare(BuildContext context, {required String songID, required int index}) => showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: context.theme.background,
-      showDragHandle: true,
-      builder: (_) => PhraseShareView(songID: songID, index: index),
-    );
+Future<void> showPhraseShare(BuildContext context, {required String songID, required int index}) => showCinemaSheet<void>(context, (_) => PhraseShareView(songID: songID, index: index));
 
 class PhraseShareView extends StatefulWidget {
   final String songID;

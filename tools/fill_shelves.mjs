@@ -1,0 +1,95 @@
+// Fills app/assets/curated_shelves.json before a release (QA #99, #100):
+//   node tools/fill_shelves.mjs
+// - adds the album cover of every song (iTunes Search, us store), and drops songs without one
+// - rebuilds the two chart shelves from Apple Music's Korean chart: the English songs in it for
+//   people learning English, the Korean ones for people learning Korean
+// - keeps only songs LRCLIB has synced lyrics for. Lyrics are only looked at here, never saved.
+// The app makes none of these calls itself.
+import { readFile, writeFile } from 'node:fs/promises';
+
+const FILE = new URL('../app/assets/curated_shelves.json', import.meta.url);
+const CHART = 'https://rss.marketingtools.apple.com/api/v2/kr/music/most-played/100/songs.json';
+const PER_CHART = 10;
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function json(url) {
+  for (let i = 0; i < 4; i++) {
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(20000) });
+      if (r.ok) return await r.json();
+      if (r.status === 404) return null;
+    } catch {
+      // Tried again below.
+    }
+    await wait(4000 * (i + 1));
+  }
+  return null;
+}
+
+const plain = (s) => s.toLowerCase().replace(/[([{].*?[)\]}]/g, ' ').replace(/\b(feat|ft)\.?\s.*$/, ' ').replace(/[^\p{L}\p{N}]+/gu, '');
+const mainArtist = (s) => s.split(/[/,&;]/)[0].trim();
+const same = (a, b) => a === b || (a.length > 2 && b.length > 2 && (a.includes(b) || b.includes(a)));
+
+async function cover(song) {
+  for (const country of ['us', 'kr']) {
+    const found = await json(`https://itunes.apple.com/search?media=music&entity=song&limit=15&country=${country}&term=${encodeURIComponent(`${song.aka ?? song.title} ${mainArtist(song.artist)}`)}`);
+    await wait(3200); // iTunes allows about 20 calls a minute.
+    const hit = (found?.results ?? []).find((r) => plain(r.trackName) === plain(song.title) && same(plain(mainArtist(r.artistName)), plain(mainArtist(song.artist))))
+      ?? (found?.results ?? []).find((r) => same(plain(r.trackName), plain(song.aka ?? song.title)) && (country === 'us' || same(plain(mainArtist(r.artistName)), plain(mainArtist(song.artist)))));
+    if (hit?.artworkUrl100) return { artworkUrl: hit.artworkUrl100.replace('100x100', '300x300'), duration: song.duration ?? Math.round(hit.trackTimeMillis / 1000) };
+  }
+  return null;
+}
+
+const COMMON = new Set(['the', 'you', 'and', 'i', 'to', 'me', 'my', "i'm", 'a', 'in', 'it', 'be', 'of', 'is', 'on', 'that', "it's", 'your']);
+
+/** 'ko', 'en', or null when there are no synced lyrics or the language is another one. Most K-pop
+ *  is part English, and some entries of a Korean song are romanised, so one in Hangul is enough. */
+async function language(song) {
+  const found = await json(`https://lrclib.net/api/search?track_name=${encodeURIComponent(song.title)}&artist_name=${encodeURIComponent(mainArtist(song.artist))}`);
+  let english = false;
+  for (const text of (found ?? []).filter((r) => r.syncedLyrics).map((r) => r.syncedLyrics.replace(/\[[^\]]*\]/g, ' '))) {
+    const letters = text.match(/\p{L}/gu) ?? [];
+    const share = (text.match(/\p{Script=Hangul}/gu) ?? []).length / (letters.length || 1);
+    if (share >= 0.1) return 'ko';
+    const words = text.toLowerCase().match(/[a-z']+/g) ?? [];
+    if (share < 0.1 && words.filter((w) => COMMON.has(w)).length / (words.length || 1) > 0.15) english = true;
+  }
+  return english ? 'en' : null;
+}
+
+const file = JSON.parse(await readFile(FILE, 'utf8'));
+const curated = file.shelves.filter((s) => !s.id.startsWith('chart-'));
+for (const shelf of curated) {
+  const kept = [];
+  for (const song of shelf.songs) {
+    const lang = await language(song);
+    const art = song.artworkUrl ? song : await cover(song);
+    if (!art || lang !== (shelf.lang ?? 'en')) {
+      console.log(`dropped from ${shelf.id}: ${song.artist} - ${song.title} (${art ? `lyrics: ${lang}` : 'no cover'})`);
+      continue;
+    }
+    kept.push({ ...song, duration: art.duration, artworkUrl: art.artworkUrl });
+  }
+  shelf.songs = kept;
+}
+
+const chart = await json(CHART);
+const charts = { en: [], ko: [] };
+for (const [i, r] of (chart?.feed?.results ?? []).entries()) {
+  if (charts.en.length >= PER_CHART && charts.ko.length >= PER_CHART) break;
+  const song = { title: r.name, artist: r.artistName };
+  const lang = await language(song);
+  if (!lang || charts[lang].length >= PER_CHART) continue;
+  if (charts[lang].filter((s) => mainArtist(s.artist) === mainArtist(song.artist)).length >= 2) continue;
+  charts[lang].push({ ...song, rank: i + 1, artworkUrl: r.artworkUrl100.replace('100x100', '300x300') });
+}
+const asOf = new Date().toISOString().slice(0, 10);
+const shelves = [...curated];
+for (const lang of ['en', 'ko']) {
+  const old = file.shelves.find((s) => s.id === `chart-${lang}`);
+  if (charts[lang].length) shelves.push({ id: `chart-${lang}`, lang, title: '요즘 인기 있는 노래', subtitle: 'Apple Music 한국 차트 · {0}', asOf, songs: charts[lang] });
+  else if (old) shelves.push(old); // The chart did not answer: last time's stays.
+}
+await writeFile(FILE, `${JSON.stringify({ ...file, shelves }, null, 2)}\n`);
+for (const s of shelves) console.log(s.id, s.songs.length, s.songs.map((x) => `${x.artist} - ${x.title}`).join(' | '));

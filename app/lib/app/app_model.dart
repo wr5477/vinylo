@@ -218,6 +218,9 @@ class AppSettings {
   bool studiesKorean = false; // Korean songs explained in English; else English songs in Korean
   int? readingLevel; // 1 hardly any, 2 the chorus, 3 most of it
   List<String> favoriteArtists = [];
+
+  /// The songs to learn next, bookmarked from the suggestions.
+  List<ShelfEntry> queue = [];
   String? referral;
 
   /// Minutes past midnight of the daily study reminder; null when it is off.
@@ -268,6 +271,7 @@ class AppSettings {
         'studiesKorean': studiesKorean,
         'readingLevel': readingLevel,
         'favoriteArtists': favoriteArtists,
+        'queue': [for (final e in queue) e.toJson()],
         'referral': referral,
         'reminderAt': reminderAt,
         'keyConsentAt': keyConsentAt?.toIso8601String(),
@@ -309,6 +313,7 @@ class AppSettings {
     s.studiesKorean = j['studiesKorean'] == true;
     s.readingLevel = (j['readingLevel'] as num?)?.toInt();
     s.favoriteArtists = [...(j['favoriteArtists'] as List? ?? const []).whereType<String>()];
+    s.queue = [for (final e in (j['queue'] as List? ?? const []).whereType<Map>()) if (e['title'] is String && e['artist'] is String) ShelfEntry.fromJson(e)];
     s.referral = j['referral'] as String?;
     s.reminderAt = (j['reminderAt'] as num?)?.toInt();
     s.keyConsentAt = DateTime.tryParse('${j['keyConsentAt']}');
@@ -2962,7 +2967,52 @@ class AppModel extends ChangeNotifier {
       _recommendCache.clear();
       _recommendVersion = collection.version;
     }
-    return _recommendCache['${after?.id}:$limit'] ??= Recommender.pick(shelves, collection, after: after, limit: limit);
+    final lang = after == null ? (settings.studiesKorean ? 'ko' : 'en') : (_hangul.hasMatch('${after.title}${collection.lines.where((l) => l.songID == after.id).take(8).map((l) => l.text).join()}') ? 'ko' : 'en');
+    return _recommendCache['${after?.id}:$limit:$lang'] ??= Recommender.pick([for (final s in shelves) if (s.lang == lang) s], collection, after: after, limit: limit);
+  }
+
+  static final _hangul = RegExp('[가-힣]');
+  (int, bool, int?, String)? _shelvesAt;
+  List<CuratedShelf> _suggested = const [];
+
+  /// The shelves under the library and before a search (QA #99), cached like [recommendations].
+  List<CuratedShelf> get suggestedShelves {
+    final at = (collection.version, settings.studiesKorean, settings.readingLevel, settings.favoriteArtists.join('|'));
+    if (_shelvesAt != at) {
+      _shelvesAt = at;
+      final own = collection.songs.where((s) => !isDemo(s.id)).toList()..sort((a, b) => b.addedAt.compareTo(a.addedAt));
+      _suggested = Recommender.shelvesFor(
+        shelves,
+        collection,
+        korean: settings.studiesKorean,
+        level: settings.readingLevel,
+        likes: settings.favoriteArtists,
+        last: own.firstOrNull,
+      );
+    }
+    return _suggested;
+  }
+
+  // ── Songs to learn next ──
+
+  static const queueMax = 10;
+
+  /// Without the ones added meanwhile.
+  List<ShelfEntry> get queue => [for (final e in settings.queue) if (!Recommender.owned(e, collection.songs)) e];
+
+  bool isQueued(ShelfEntry e) => settings.queue.any((q) => q.id == e.id);
+
+  /// Puts [e] at the end of the queue, or takes it out; false when the queue is full.
+  bool toggleQueued(ShelfEntry e) {
+    if (!isQueued(e) && queue.length >= queueMax) return false;
+    updateSettings((s) => s.queue = isQueued(e) ? [for (final q in s.queue) if (q.id != e.id) q] : [...queue, e]);
+    return true;
+  }
+
+  /// Adding [e], from any tab.
+  void startNext(ShelfEntry e) {
+    selectedTab = AppTab.library;
+    openAdd(e.trackKey, true);
   }
 
   final Map<String, bool> _quizable = {};

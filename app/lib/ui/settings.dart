@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'music_service_picker.dart';
+import 'quiz.dart' show openReview;
 import 'song_actions.dart';
 import '../app/account.dart';
 import '../app/app_model.dart';
@@ -83,6 +84,11 @@ class MyPageView extends StatelessWidget {
             onPhrases: () => model.openPhrases(words: false),
             onWords: () => model.openPhrases(words: true),
           ),
+          // Conquered songs not looked at for two weeks (dusty in the gallery), the oldest first.
+          if (conquered.where((e) => e.faded && model.canQuiz(e.songID)).toList() case final dusty when dusty.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            ReviewTile(count: dusty.length, onTap: () => openReview(context, dusty.reduce((a, b) => a.restedDays >= b.restedDays ? a : b).songID)),
+          ],
           const SizedBox(height: 20),
           Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 8), child: SectionLabel(tr('내 컬렉션 달력'))),
           const CollectionCalendar(),
@@ -442,7 +448,7 @@ class _SettingsViewState extends State<SettingsView> {
               ),
             ),
           ]),
-          _group('engine', tr('번역 엔진'), switch (s.engine) {
+          _group('engine', tr('번역 엔진'), !model.currentEngine().isAvailable ? tr('선택 안 함') : switch (s.engine) {
             EngineKind.onDevice => tr('온디바이스'),
             EngineKind.gateway => tr('LLM 게이트웨이'),
             _ => 'Gemini API',

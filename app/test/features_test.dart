@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -50,6 +51,61 @@ void main() {
       final picks = Recommender.pick(_shelves, c, after: added).map((e) => e.title).toList();
       expect(picks.first, 'Shape of You');
       expect(picks, isNot(contains('Perfect')));
+    });
+
+    test('owned, however it is written (QA #89)', () {
+      bool owned(ShelfEntry e, String title, String artist, [double? length]) =>
+          Recommender.owned(e, [Song(title: title, artist: artist, duration: length, lyricsType: LyricsType.plain, sourceProvider: 'manual')]);
+      const apt = ShelfEntry('APT.', 'ROSÉ & Bruno Mars', 170);
+      expect(owned(apt, 'APT', 'ROSÉ'), isTrue);
+      expect(owned(apt, 'A.P.T', 'Bruno Mars, ROSÉ'), isTrue);
+      expect(owned(const ShelfEntry('Shape of You', 'Ed Sheeran', 234), 'Shape of You (Official Video)', 'Ed Sheeran'), isTrue);
+      expect(owned(const ShelfEntry('Love Yourself', 'Justin Bieber', 233), 'Love Yourself', 'Ed Sheeran, Justin Bieber'), isTrue);
+      expect(owned(const ShelfEntry('Perfect', 'Ed Sheeran', 263), 'Perfect (Acoustic) [feat. X]', 'Ed Sheeran'), isTrue);
+      expect(owned(const ShelfEntry('봄날', 'BTS', 274, aka: 'Spring Day'), 'Spring Day', 'BTS'), isTrue);
+      expect(owned(const ShelfEntry('밤편지', 'IU', 253), '밤편지', '아이유', 254), isTrue);
+      // Another song of the same name, and another song of the artist, stay.
+      expect(owned(const ShelfEntry('Hello', 'Adele', 295), 'Hello', 'Lionel Richie', 251), isFalse);
+      expect(owned(const ShelfEntry('Hello', 'Adele', 295), 'Someone Like You', 'Adele'), isFalse);
+    });
+
+    test('shelves: by language, favourites first, easy first for beginners, no song twice', () {
+      const all = [
+        CuratedShelf('easy-first', 'Easy', '', [ShelfEntry('Yellow', 'Coldplay', null), ShelfEntry('Perfect', 'Ed Sheeran', null)]),
+        CuratedShelf('popular', 'Popular', '', [ShelfEntry('Happy', 'Pharrell Williams', null)]),
+        CuratedShelf('chart-en', 'Chart', '', [ShelfEntry('Happy', 'Pharrell Williams', null, rank: 4)]),
+        CuratedShelf('artists-en', 'Pool', '', [ShelfEntry('Fix You', 'Coldplay', null), ShelfEntry('Hello', 'Adele', null)]),
+        CuratedShelf('easy-ko', 'Easy', '', [ShelfEntry('밤편지', 'IU', null)], lang: 'ko'),
+      ];
+      final c = CollectionSnapshot();
+      Map<String, List<String>> show(List<CuratedShelf> l) => {for (final s in l) s.id: [for (final e in s.songs) e.title]};
+      expect(show(Recommender.shelvesFor(all, c, likes: ['Coldplay'])), {
+        'favorites': ['Yellow', 'Fix You'],
+        'chart-en': ['Happy'],
+        'easy-first': ['Perfect'],
+      });
+      expect(Recommender.shelvesFor(all, c, likes: ['Coldplay'], level: 1).first.id, 'easy-first');
+      expect(show(Recommender.shelvesFor(all, c, korean: true, likes: ['Nobody'])), {'easy-ko': ['밤편지']});
+      c.songs.add(_song('Hello', 'Adele'));
+      c.songs.add(_song('Happy', 'Pharrell Williams'));
+      expect(show(Recommender.shelvesFor(all, c, last: _song('Trouble', 'Coldplay'))), {
+        'similar': ['Yellow', 'Fix You'],
+        'easy-first': ['Perfect'],
+      });
+    });
+
+    test('the bundled shelves: both languages, every song with a cover', () {
+      final shelves = CuratedShelf.parseFile(File('assets/curated_shelves.json').readAsStringSync());
+      for (final lang in ['en', 'ko']) {
+        final ids = [for (final s in shelves) if (s.lang == lang) s.id];
+        expect(ids, containsAll([startsWith('easy-'), startsWith('chart-'), startsWith('artists-')]));
+      }
+      for (final s in shelves) {
+        expect(s.songs.length, greaterThan(2), reason: s.id);
+        for (final e in s.songs) {
+          expect(e.artworkUrl, startsWith('https://'), reason: e.title);
+        }
+      }
     });
   });
 

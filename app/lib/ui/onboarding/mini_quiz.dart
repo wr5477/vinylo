@@ -19,17 +19,21 @@ class MiniQuiz extends StatefulWidget {
 
 class _MiniQuizState extends State<MiniQuiz> {
   int _at = 0, _right = 0;
-  bool _missed = false, _solved = false;
+  int _misses = 0;
+  bool _solved = false;
+
+  /// Missed twice: the answer shows itself and the quiz goes on. Pairs end by themselves.
+  bool get _shown => _misses >= 2 && _q.kind != DemoKind.pairs;
 
   DemoQuestion get _q => widget.demo.quiz[_at];
 
   void _answer(bool right) {
     setState(() {
       if (!right) {
-        _missed = true;
+        _misses++;
       } else if (!_solved) {
         _solved = true;
-        if (!_missed) _right++;
+        if (_misses == 0) _right++;
       }
     });
     right ? Haptics.success() : Haptics.wrong();
@@ -43,7 +47,8 @@ class _MiniQuizState extends State<MiniQuiz> {
     }
     setState(() {
       _at++;
-      _missed = _solved = false;
+      _misses = 0;
+      _solved = false;
     });
   }
 
@@ -72,7 +77,7 @@ class _MiniQuizState extends State<MiniQuiz> {
             else
               _Choices(
                 key: ValueKey(_at),
-                prompt: q.kind == DemoKind.blank && _solved ? q.prompt.replaceFirst('___', q.answer) : q.prompt,
+                prompt: q.kind == DemoKind.blank && (_solved || _shown) ? q.prompt.replaceFirst('___', q.answer) : q.prompt,
                 hint: q.kind == DemoKind.blank ? widget.demo.lines[q.line!].translation : null,
                 answer: q.answer,
                 choices: q.choices,
@@ -87,11 +92,11 @@ class _MiniQuizState extends State<MiniQuiz> {
           SizedBox(
             height: 26,
             child: Text(
-              _solved ? tr('맞았어요!') : (_missed ? tr('아쉬워요. 다시 골라보세요.') : ''),
-              style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: _solved ? t.brandInk : const Color(0xFFE5484D)),
+              _solved ? tr('맞았어요!') : _shown ? tr('정답을 보여드릴게요. 다음으로 가요.') : (_misses > 0 ? tr('아쉬워요. 다시 골라보세요.') : ''),
+              style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: _solved || _shown ? t.brandInk : const Color(0xFFE5484D)),
             ),
           ),
-          PrimaryButton(tr('다음'), onPressed: _solved ? _next : null),
+          PrimaryButton(tr('다음'), onPressed: _solved || _shown ? _next : null),
         ]),
       ),
     ]);
@@ -135,7 +140,10 @@ class _ChoicesState extends State<_Choices> {
 
   void _pick(String c) {
     final right = c == widget.answer;
-    setState(() => right ? _done = true : _wrong.add(c));
+    setState(() {
+      if (!right) _wrong.add(c);
+      _done = right || _wrong.length >= 2;
+    });
     widget.onAnswer(right);
   }
 }

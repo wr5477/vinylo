@@ -3,9 +3,11 @@ import 'package:flutter/material.dart' hide Route;
 import '../app/app_model.dart';
 import '../app/i18n.dart';
 import '../app/theme.dart';
+import '../core/collection.dart';
+import '../core/recommend.dart';
 import 'components.dart';
 import 'covers.dart';
-import 'library.dart';
+import 'recommend/recommend_widgets.dart';
 
 /// FG-05 Saved (RQ-8). Signature motion #2: LP drops onto the shelf. ≤ 1.2 s, reduced-motion aware.
 class SavedView extends StatefulWidget {
@@ -73,9 +75,8 @@ class _SavedViewState extends State<SavedView> with SingleTickerProviderStateMix
                   offset: const Offset(-20, 0),
                   child: SizedBox(
                     width: MediaQuery.of(context).size.width,
-                    child: RecommendRow(
-                      title: tr('이 노래가 좋다면'),
-                      entries: model.recommendations(after: song, limit: 6),
+                    child: RecommendShelf(
+                      CuratedShelf(Recommender.similar, '이 노래가 좋다면', '', model.recommendations(after: song, limit: 6)),
                       onSelect: (e) => model.openAdd(e.trackKey, true),
                     ),
                   ),

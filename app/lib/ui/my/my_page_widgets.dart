@@ -188,6 +188,36 @@ class MyStatTiles extends StatelessWidget {
   }
 }
 
+/// "복습할 LP N장": conquered songs that gathered dust; a tap reviews the oldest.
+class ReviewTile extends StatelessWidget {
+  final int count;
+  final VoidCallback onTap;
+  const ReviewTile({super.key, required this.count, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.theme;
+    return Material(
+      color: t.surface,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+          child: Row(children: [
+            Icon(Icons.auto_awesome_outlined, size: 18, color: t.gold),
+            const SizedBox(width: 8),
+            Expanded(child: Text(tr('복습할 LP {0}장', [count]), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.textPrimary))),
+            Text(tr('복습하기'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: t.gold)),
+            Icon(Icons.chevron_right_rounded, size: 16, color: t.textTertiary),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
 // ─────────────── Conquered songs and the certificate (#82) ───────────────
 
 /// Gold records in a row, the newest first. Gold records are only here, on the conquered screen and

@@ -498,7 +498,33 @@ class ShelfEntry {
   final String title;
   final String artist;
   final double? duration;
-  const ShelfEntry(this.title, this.artist, this.duration);
+
+  /// The album cover, filled in by tools/fill_shelves.mjs.
+  final String? artworkUrl;
+
+  /// The title in the other language ("봄날" / "Spring Day"): the collection may have either.
+  final String? aka;
+
+  /// The place in the chart.
+  final int? rank;
+  const ShelfEntry(this.title, this.artist, this.duration, {this.artworkUrl, this.aka, this.rank});
+
+  factory ShelfEntry.fromJson(Map j) => ShelfEntry(
+        j['title'] as String,
+        j['artist'] as String,
+        (j['duration'] as num?)?.toDouble(),
+        artworkUrl: j['artworkUrl'] as String?,
+        aka: j['aka'] as String?,
+        rank: (j['rank'] as num?)?.toInt(),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'title': title,
+        'artist': artist,
+        'duration': ?duration,
+        'artworkUrl': ?artworkUrl,
+        'aka': ?aka,
+      };
 
   String get id => '$artist—$title';
   TrackKey get trackKey => TrackKey(title: title, artist: artist, duration: duration);
@@ -509,7 +535,13 @@ class CuratedShelf {
   final String title;
   final String subtitle;
   final List<ShelfEntry> songs;
-  const CuratedShelf(this.id, this.title, this.subtitle, this.songs);
+
+  /// The language of the songs: 'en' for people learning English, 'ko' for people learning Korean.
+  final String lang;
+
+  /// What fills the {0} of [subtitle].
+  final List<Object> about;
+  const CuratedShelf(this.id, this.title, this.subtitle, this.songs, {this.lang = 'en', this.about = const []});
 
   /// Reads the versioned shelf file shared with the iOS app.
   static List<CuratedShelf> parseFile(String json) {
@@ -517,9 +549,16 @@ class CuratedShelf {
       final j = jsonDecode(json) as Map;
       return (j['shelves'] as List).map((s) {
         final songs = (s['songs'] as List)
-            .map((e) => ShelfEntry(e['title'] as String, e['artist'] as String, (e['duration'] as num?)?.toDouble()))
+            .map((e) => ShelfEntry.fromJson(e as Map))
             .toList();
-        return CuratedShelf(s['id'] as String, s['title'] as String, s['subtitle'] as String, songs);
+        return CuratedShelf(
+          s['id'] as String,
+          s['title'] as String,
+          s['subtitle'] as String,
+          songs,
+          lang: s['lang'] as String? ?? 'en',
+          about: [?(s['asOf'] as String?)?.replaceAll('-', '.')],
+        );
       }).toList();
     } catch (_) {
       return [];

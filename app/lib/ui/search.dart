@@ -7,13 +7,14 @@ import '../app/app_model.dart';
 import '../app/i18n.dart';
 import '../app/platform_services.dart';
 import '../app/theme.dart';
+import '../core/collection.dart' show CuratedShelf;
 import '../core/lyrics.dart';
 import '../core/models.dart';
 import '../core/playback.dart';
 import '../core/song_search.dart';
 import 'components.dart';
 import 'covers.dart';
-import 'library.dart';
+import 'recommend/recommend_widgets.dart';
 import 'lyrics_browser.dart';
 import 'spotify_library.dart';
 
@@ -287,10 +288,10 @@ class _SearchViewState extends State<SearchView> {
       // Suggestions before searching: easy songs, popular songs and more.
       return SingleChildScrollView(
         padding: const EdgeInsets.only(top: 8, bottom: 20),
-        child: CuratedShelvesView(
-          shelves: model.shelves,
-          onSelect: (e, _) => _setQuery('${e.title} ${e.artist}'),
-        ),
+        child: Column(children: [
+          // Also here: the stacked home has no room for suggestions.
+          for (final s in [CuratedShelf('queue', '다음에 배울 곡', '', model.queue), ...model.suggestedShelves]) RecommendShelf(s, onSelect: (e) => _setQuery('${e.title} ${e.artist}')),
+        ]),
       );
     }
     final r = results;

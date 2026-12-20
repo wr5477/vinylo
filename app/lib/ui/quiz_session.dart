@@ -15,6 +15,7 @@ import '../app/quiz_sounds.dart';
 import '../app/quiz_words.dart';
 import '../app/speech.dart';
 import '../app/theme.dart';
+import '../core/collection.dart' show ShelfEntry;
 import '../core/models.dart';
 import '../core/quiz.dart';
 import '../core/reading.dart';
@@ -23,6 +24,7 @@ import 'conquer/conquer_celebration.dart';
 import 'gallery.dart';
 import 'gallery/gallery_styles.dart';
 import 'quiz_kinds.dart';
+import 'recommend/recommend_widgets.dart';
 import 'share_image.dart';
 import 'line_detail.dart';
 import 'say_button.dart';
@@ -1141,6 +1143,11 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     final lp = conqueredNow ? galleryEntries(context.model).where((e) => e.songID == widget.songID).firstOrNull : null;
     final time = '${took.inMinutes}:${(took.inSeconds % 60).toString().padLeft(2, '0')}';
     if (lp != null) {
+      final model = context.model;
+      // The next song to learn: one the user put aside, or one like this.
+      final queue = model.queue;
+      final song = model.collection.song(lp.songID);
+      final next = queue.isNotEmpty ? queue : (song == null ? const <ShelfEntry>[] : model.recommendations(after: song, limit: 1));
       return Stack(children: [
         ConquerCelebration(
           entry: lp,
@@ -1152,6 +1159,16 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
             model.hangInGallery(lp.songID);
           },
           onShare: () => showStoryShare(context, ConqueredPoster(lp)),
+          nextUp: next.isEmpty
+              ? null
+              : NextUpCard(
+                  songs: next,
+                  headline: queue.isEmpty ? tr('이 노래가 좋다면') : null,
+                  onStart: (e) {
+                    Navigator.pop(context);
+                    model.startNext(e);
+                  },
+                ),
           continueLabel: tr('닫기'),
           onContinue: () => Navigator.pop(context),
         ),

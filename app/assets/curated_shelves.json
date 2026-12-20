@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-31",
+  "updatedAt": "2026-12-20",
   "shelves": [
     {
       "id": "easy-first",
@@ -10,29 +10,35 @@
         {
           "title": "Viva La Vida",
           "artist": "Coldplay",
-          "duration": 242
+          "duration": 242,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/52/aa/85/52aa851f-15b7-6322-f91f-df84b15b7b19/190295978044.jpg/300x300bb.jpg"
         },
         {
           "title": "Perfect",
           "artist": "Ed Sheeran",
-          "duration": 263
+          "duration": 263,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/15/e6/e8/15e6e8a4-4190-6a8b-86c3-ab4a51b88288/190295851286.jpg/300x300bb.jpg"
         },
         {
           "title": "Count on Me",
           "artist": "Bruno Mars",
-          "duration": 197
+          "duration": 197,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/52/b1/45/52b1452b-229e-78db-231b-7b43fa0077cc/075679956491.jpg/300x300bb.jpg"
         },
         {
           "title": "Let It Be",
           "artist": "The Beatles",
-          "duration": 243
+          "duration": 243,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/ae/98/4c/ae984c7a-cd06-a7cd-e8bf-32cb15ba698d/00602567705475.rgb.jpg/300x300bb.jpg"
         },
         {
           "title": "Yellow",
           "artist": "Coldplay",
-          "duration": 269
+          "duration": 269,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f5/93/8c/f5938c49-964c-31d1-4b33-78b634f71fb7/190295978075.jpg/300x300bb.jpg"
         }
-      ]
+      ],
+      "lang": "en"
     },
     {
       "id": "popular",
@@ -42,96 +48,685 @@
         {
           "title": "Shape of You",
           "artist": "Ed Sheeran",
-          "duration": 234
+          "duration": 234,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/15/e6/e8/15e6e8a4-4190-6a8b-86c3-ab4a51b88288/190295851286.jpg/300x300bb.jpg"
         },
         {
           "title": "Someone Like You",
           "artist": "Adele",
-          "duration": 285
+          "duration": 285,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/eb/ca/25/ebca2596-cd1e-b295-91a3-771c868d0a79/191404113868.png/300x300bb.jpg"
         },
         {
           "title": "Blinding Lights",
           "artist": "The Weeknd",
-          "duration": 200
+          "duration": 200,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/61/e7/3f/61e73f94-018d-5f50-50ec-8521952bc72e/20UM1IM11629.rgb.jpg/300x300bb.jpg"
         },
         {
           "title": "Dynamite",
           "artist": "BTS",
-          "duration": 199
+          "duration": 199,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/ff/f0/c1/fff0c13f-20a9-aa27-db6b-87cc059db07e/195497762934_Cover.jpg/300x300bb.jpg"
         },
         {
           "title": "Happy",
           "artist": "Pharrell Williams",
-          "duration": 233
+          "duration": 233,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/76/ff/5e/76ff5ee0-7ab4-2ac2-2598-486a9ccc06e1/886444516877.jpg/300x300bb.jpg"
         },
         {
           "title": "Flowers",
           "artist": "Miley Cyrus",
-          "duration": 200
+          "duration": 200,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/8c/67/ff/8c67ff91-31c3-3fef-1884-ce3ec89f3af4/196589946874.jpg/300x300bb.jpg"
         }
-      ]
+      ],
+      "lang": "en"
     },
     {
       "id": "slang-heavy",
       "title": "슬랭 가득한 노래",
-      "subtitle": "Slang-heavy songs",
+      "subtitle": "교과서에는 없는 표현을 배워요",
       "songs": [
         {
           "title": "Uptown Funk",
           "artist": "Mark Ronson",
-          "duration": 270
+          "duration": 270,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/7e/30/c5/7e30c572-aa47-5f7b-c6fd-42d50cd2c56d/886444959797.jpg/300x300bb.jpg"
         },
         {
           "title": "Espresso",
           "artist": "Sabrina Carpenter",
-          "duration": 175
+          "duration": 175,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/57/e8/7b/57e87ba0-5057-9bb9-c247-ce7dbe426e89/24UMGIM55213.rgb.jpg/300x300bb.jpg"
         },
         {
           "title": "Levitating",
           "artist": "Dua Lipa",
-          "duration": 203
+          "duration": 203,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/6c/11/d6/6c11d681-aa3a-d59e-4c2e-f77e181026ab/190295092665.jpg/300x300bb.jpg"
         },
         {
           "title": "Watermelon Sugar",
           "artist": "Harry Styles",
-          "duration": 174
+          "duration": 174,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/2b/c4/c9/2bc4c9d4-3bc6-ab13-3f71-df0b89b173de/886448022213.jpg/300x300bb.jpg"
         },
         {
           "title": "Bad Guy",
           "artist": "Billie Eilish",
-          "duration": 194
+          "duration": 194,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/1a/37/d1/1a37d1b1-8508-54f2-f541-bf4e437dda76/19UMGIM05028.rgb.jpg/300x300bb.jpg"
+        }
+      ],
+      "lang": "en"
+    },
+    {
+      "id": "easy-ko",
+      "lang": "ko",
+      "title": "처음 공부하기 좋은 노래",
+      "subtitle": "천천히 또박또박 부르는 K-pop",
+      "songs": [
+        {
+          "title": "밤편지",
+          "artist": "IU",
+          "duration": 253,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music123/v4/94/ec/24/94ec2442-5add-d1ca-5eba-37f1298abfbc/cover_KM0005225_1.jpg/300x300bb.jpg",
+          "aka": "Through the Night"
+        },
+        {
+          "title": "봄날",
+          "artist": "BTS",
+          "duration": 274,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/ce/fb/eb/cefbebd4-d53b-8d6c-33cf-2ee55408bd79/8804775077494_Cover.jpg/300x300bb.jpg",
+          "aka": "Spring Day"
+        },
+        {
+          "title": "너의 의미",
+          "artist": "IU",
+          "duration": 196,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/30/1a/7b/301a7b9e-edf2-2db1-e4c5-64044774389a/KM0002740-_-0516.jpg/300x300bb.jpg",
+          "aka": "Meaning of You"
+        },
+        {
+          "title": "첫 눈",
+          "artist": "EXO",
+          "duration": 208,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/ae/ae/5b/aeae5b60-57e1-a742-084c-06e4fcbc6707/asset.jpg/300x300bb.jpg",
+          "aka": "The First Snow"
+        },
+        {
+          "title": "Hype Boy",
+          "artist": "NewJeans",
+          "duration": 179,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/4e/64/34/4e64344b-3ac6-c503-2c41-257a15401416/192641873096_Cover.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "Ditto",
+          "artist": "NewJeans",
+          "duration": 186,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/f6/29/42/f629426e-92fe-535c-cbe4-76e70850819b/196922287107_Cover.jpg/300x300bb.jpg"
         }
       ]
     },
     {
-      "id": "trending-pop",
-      "title": "이달의 트렌딩 팝",
-      "subtitle": "This month's trending pop",
+      "id": "popular-ko",
+      "lang": "ko",
+      "title": "Vinylo가 추천하는 노래",
+      "subtitle": "K-pop을 처음 공부한다면 이 노래부터",
       "songs": [
         {
-          "title": "APT.",
-          "artist": "ROSÉ",
-          "duration": 170
-        },
-        {
-          "title": "Die With A Smile",
-          "artist": "Lady Gaga",
-          "duration": 252
-        },
-        {
-          "title": "Birds of a Feather",
-          "artist": "Billie Eilish",
-          "duration": 210
-        },
-        {
-          "title": "Golden",
-          "artist": "HUNTR/X",
-          "duration": 194
+          "title": "Love Dive",
+          "artist": "IVE",
+          "duration": 177,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/67/f8/16/67f8164a-bfc2-f29b-e241-800426a968ef/cover_KM0015013_1.jpg/300x300bb.jpg"
         },
         {
           "title": "Supernova",
           "artist": "aespa",
-          "duration": 179
+          "duration": 179,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/50/7e/e0/507ee09f-ccfd-1e3c-af90-ca5e92b1221b/00888735949869_Cover.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "Magnetic",
+          "artist": "ILLIT",
+          "duration": 161,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/3e/49/1e/3e491e43-4961-21ab-2abe-37fb1c0feb40/196922879227_Cover.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "How You Like That",
+          "artist": "BLACKPINK",
+          "duration": 181,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/6f/9a/bd/6f9abd30-9001-110c-7724-86e466eca1c4/21UMGIM51685.rgb.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "What is Love?",
+          "artist": "TWICE",
+          "duration": 208,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/7e/41/69/7e4169e8-8358-27ff-66b4-1564ec800abd/00602508875137_Cover.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "ANTIFRAGILE",
+          "artist": "LE SSERAFIM",
+          "duration": 184,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/c8/79/da/c879dadf-db1e-95a5-caf5-b18c7c81d2b6/192641874413_Cover.jpg/300x300bb.jpg"
+        }
+      ]
+    },
+    {
+      "id": "artists-en",
+      "lang": "en",
+      "title": "좋아하는 가수",
+      "subtitle": "",
+      "songs": [
+        {
+          "title": "Espresso",
+          "artist": "Sabrina Carpenter",
+          "duration": 175,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/57/e8/7b/57e87ba0-5057-9bb9-c247-ce7dbe426e89/24UMGIM55213.rgb.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "Please Please Please",
+          "artist": "Sabrina Carpenter",
+          "duration": 184,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/c9/a3/e9/c9a3e987-3952-a6ac-7975-680f2033e660/25UMGIM10586.rgb.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "BIRDS OF A FEATHER",
+          "artist": "Billie Eilish",
+          "duration": 210,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/92/9f/69/929f69f1-9977-3a44-d674-11f70c852d1b/24UMGIM36186.rgb.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "everything i wanted",
+          "artist": "Billie Eilish",
+          "duration": 245,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/c5/6c/b1/c56cb16a-52c3-33b5-5189-6c65028001fb/19UM1IM00404.rgb.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "Love Story",
+          "artist": "Taylor Swift",
+          "duration": 235,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/cb/6e/a7/cb6ea70a-6cb8-89a0-4da7-91e2d04a7bba/08PNDIM05386.rgb.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "Blank Space",
+          "artist": "Taylor Swift",
+          "duration": 232,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/a7/98/d8/a798d867-344d-2bf2-fbfe-d2d1412dcef8/14UMDIM03793.rgb.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "Just the Way You Are",
+          "artist": "Bruno Mars",
+          "duration": 221,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/98/ae/c2/98aec2e1-3be4-0311-1b44-69348fc87abb/075679956484.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "When I Was Your Man",
+          "artist": "Bruno Mars",
+          "duration": 214,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/e0/a4/7c/e0a47c6f-005a-9f9f-ce29-8e858e2bcfcb/075679957283.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "drivers license",
+          "artist": "Olivia Rodrigo",
+          "duration": 242,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/02/ed/8c/02ed8cab-c089-2fdd-7ce6-ab334a9a4e19/21UMGIM26093.rgb.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "good 4 u",
+          "artist": "Olivia Rodrigo",
+          "duration": 178,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/76/46/48/76464884-0e9c-1951-a3f6-ce02f74c2b19/21UMGIM26093.rgb.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "Fix You",
+          "artist": "Coldplay",
+          "duration": 295,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/0c/82/48/0c8248a8-4a5b-d30d-8056-f32d650d2fc9/190295978068.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "The Scientist",
+          "artist": "Coldplay",
+          "duration": 309,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/b9/b4/2a/b9b42ad1-1e25-5096-da43-497a247e69a3/190295978051.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "thank u, next",
+          "artist": "Ariana Grande",
+          "duration": 207,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/bb/69/07/bb6907de-8ad4-970b-3311-121320e1bf9c/19UMGIM03691.rgb.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "7 rings",
+          "artist": "Ariana Grande",
+          "duration": 179,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/bb/69/07/bb6907de-8ad4-970b-3311-121320e1bf9c/19UMGIM03691.rgb.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "Save Your Tears",
+          "artist": "The Weeknd",
+          "duration": 216,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/83/3a/f7/833af71b-2e0c-3303-24f5-8f5c546c073b/20UMGIM21167.rgb.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "Photograph",
+          "artist": "Ed Sheeran",
+          "duration": 259,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/2d/36/f9/2d36f9a7-2c3e-ce0f-7fb6-036feecb221f/825646974450.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "Thinking Out Loud",
+          "artist": "Ed Sheeran",
+          "duration": 282,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/2d/36/f9/2d36f9a7-2c3e-ce0f-7fb6-036feecb221f/825646974450.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "We Don't Talk Anymore",
+          "artist": "Charlie Puth",
+          "duration": 218,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/7e/05/fd/7e05fd3e-597b-db52-5d87-3ed146d2e2bb/mzm.omtrmqdi.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "Attention",
+          "artist": "Charlie Puth",
+          "duration": 209,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/a8/e2/1b/a8e21b3b-9c8d-2974-2318-6bcd4c9d2370/075679884336.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "Easy On Me",
+          "artist": "Adele",
+          "duration": 225,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/73/6d/7c/736d7cfb-c79d-c9a9-4170-5e71d008dea1/886449666430.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "Hello",
+          "artist": "Adele",
+          "duration": 296,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/08/8c/24/088c2405-2e33-801b-5c38-e967f2c01e69/191404113974.png/300x300bb.jpg"
+        },
+        {
+          "title": "Don't Start Now",
+          "artist": "Dua Lipa",
+          "duration": 183,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/41/ee/66/41ee66fa-f8dd-7e82-155a-3a1b360dc562/190295322175.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "New Rules",
+          "artist": "Dua Lipa",
+          "duration": 209,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/31/33/cf/3133cffc-4b77-f3c6-3ee3-5c9b6cfb6bd4/190295806675.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "Best Part",
+          "artist": "Daniel Caesar",
+          "duration": 283,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/6e/4f/69/6e4f69f4-a732-256d-bf23-f5245ab174bd/859734199319.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "Always",
+          "artist": "Daniel Caesar",
+          "duration": 225,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/91/30/85/9130858b-bc2c-ec38-cf9f-864befea4374/23UMGIM38673.rgb.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "Love Yourself",
+          "artist": "Justin Bieber",
+          "duration": 234,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/75/11/84/751184b0-77df-1eff-bb20-dac03247425d/15UMGIM59808.rgb.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "Peaches",
+          "artist": "Justin Bieber",
+          "duration": 198,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/e0/92/da/e092da2d-9f6d-11dc-7843-2021e95a2b61/21UMGIM17518.rgb.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "Sugar",
+          "artist": "Maroon 5",
+          "duration": 236,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/b7/25/76/b72576f1-072e-3da2-60d5-2724a9bccf4a/14UMGIM31673.rgb.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "Memories",
+          "artist": "Maroon 5",
+          "duration": 189,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/69/20/10/692010ef-8e2d-0137-b060-ff4fa420062a/21UMGIM44927.rgb.jpg/300x300bb.jpg"
+        }
+      ]
+    },
+    {
+      "id": "artists-ko",
+      "lang": "ko",
+      "title": "좋아하는 가수",
+      "subtitle": "",
+      "songs": [
+        {
+          "title": "피 땀 눈물",
+          "artist": "BTS",
+          "duration": 217,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/71/43/02/714302d0-a9d6-5d03-4967-c3c2c23df962/8804775073618_Cover.jpg/300x300bb.jpg",
+          "aka": "Blood Sweat & Tears"
+        },
+        {
+          "title": "작은 것들을 위한 시",
+          "artist": "BTS",
+          "duration": 230,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/40/d4/93/40d493e3-ac9e-1746-8d4c-f380f27c97cb/193483706238_Cover.jpg/300x300bb.jpg",
+          "aka": "Boy With Luv"
+        },
+        {
+          "title": "뚜두뚜두",
+          "artist": "BLACKPINK",
+          "duration": 201,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/d6/2a/db/d62adbe1-6994-581c-b3b2-aeacafa35c1d/19UMGIM30819.rgb.jpg/300x300bb.jpg",
+          "aka": "DDU-DU DDU-DU"
+        },
+        {
+          "title": "마지막처럼",
+          "artist": "BLACKPINK",
+          "duration": 215,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/0b/d6/6e/0bd66efc-caba-41e0-7d84-c92e925b1d94/as_if_its_your_last.jpg/300x300bb.jpg",
+          "aka": "AS IF IT'S YOUR LAST"
+        },
+        {
+          "title": "OMG",
+          "artist": "NewJeans",
+          "duration": 212,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/48/96/08/4896085e-b550-cb0a-3e5b-1f203521cb82/196922265464_Cover.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "Attention",
+          "artist": "NewJeans",
+          "duration": 180,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/4e/64/34/4e64344b-3ac6-c503-2c41-257a15401416/192641873096_Cover.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "After LIKE",
+          "artist": "IVE",
+          "duration": 177,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/01/f5/0a/01f50af1-89da-cb51-a809-c613600451e9/196925429900.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "I AM",
+          "artist": "IVE",
+          "duration": 184,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/3a/23/b7/3a23b7f4-0b43-df9d-b7e4-14f992443324/197188335663.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "Whiplash",
+          "artist": "aespa",
+          "duration": 183,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/d5/c1/f5/d5c1f505-f588-775f-df05-c672a8ec22e9/888735949562_Cover.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "Next Level",
+          "artist": "aespa",
+          "duration": 222,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/60/8d/ac/608dacc2-d6d6-462d-26f0-d693e4364751/artwork.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "FEARLESS",
+          "artist": "LE SSERAFIM",
+          "duration": 168,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/77/c9/7f/77c97fcc-e72d-13e9-2e41-d5c23ceb5e43/196922016622_Cover.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "UNFORGIVEN",
+          "artist": "LE SSERAFIM",
+          "duration": 182,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/27/13/c3/2713c389-4f01-b5e7-59f5-3204b37cb594/196922444470_Cover.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "손오공",
+          "artist": "SEVENTEEN",
+          "duration": 200,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/d1/66/eb/d166eb7e-7210-b3ff-be39-638cd37bfc89/196922401282_Cover.jpg/300x300bb.jpg",
+          "aka": "Super"
+        },
+        {
+          "title": "예쁘다",
+          "artist": "SEVENTEEN",
+          "duration": 207,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/6b/90/22/6b9022f4-e1ae-0eb1-6ecd-b81fa47e5678/COVER-.jpg/300x300bb.jpg",
+          "aka": "Pretty U"
+        },
+        {
+          "title": "神메뉴",
+          "artist": "Stray Kids",
+          "duration": 168,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/a8/99/a9/a899a9bb-bddc-1ce6-61d0-bea282420aa3/192641939464_Cover.jpg/300x300bb.jpg",
+          "aka": "God's Menu"
+        },
+        {
+          "title": "소리꾼",
+          "artist": "Stray Kids",
+          "duration": 183,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/af/dc/2b/afdc2b64-deb3-cf5f-84e2-c43be4105636/192641939495_Cover.jpg/300x300bb.jpg",
+          "aka": "Thunderous"
+        },
+        {
+          "title": "CHEER UP",
+          "artist": "TWICE",
+          "duration": 209,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/7d/46/66/7d4666f3-1dec-c3ae-e81c-1efef0ae5d6b/00602508870033_Cover.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "FANCY",
+          "artist": "TWICE",
+          "duration": 214,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/03/76/e6/0376e6f9-f6d8-68f7-ae85-1a4ef17002aa/00602508875229_Cover.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "좋은 날",
+          "artist": "IU",
+          "duration": 234,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/6d/2e/c9/6d2ec954-d8d8-b26a-1a8f-def6026815c5/mzi.orccormf.jpg/300x300bb.jpg",
+          "aka": "Good Day"
+        },
+        {
+          "title": "Blueming",
+          "artist": "IU",
+          "duration": 217,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/b8/b8/18/b8b81899-a984-be85-5656-ec1f2fc10227/5_Love_poem.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "뱅뱅뱅",
+          "artist": "BIGBANG",
+          "duration": 220,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/5b/9b/8e/5b9b8ef2-998e-1210-8454-dfebfbf6271c/BB_COVER_IMAGE_4000.jpg/300x300bb.jpg",
+          "aka": "BANG BANG BANG"
+        },
+        {
+          "title": "하루하루",
+          "artist": "BIGBANG",
+          "duration": 256,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/b9/9e/94/b99e9493-030c-5f73-b5c8-e69de5b04a6d/edit_3rd.jpg/300x300bb.jpg",
+          "aka": "Haru Haru"
+        },
+        {
+          "title": "빨간 맛",
+          "artist": "Red Velvet",
+          "duration": 191,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/9c/0f/10/9c0f107b-5c6a-eb24-c4f6-74661f5f19db/RV-DIGITAL_COVER.jpg/300x300bb.jpg",
+          "aka": "Red Flavor"
+        },
+        {
+          "title": "Psycho",
+          "artist": "Red Velvet",
+          "duration": 211,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/92/5d/da/925ddaf9-1108-ddc9-ce9c-34247d6ffce4/D-Cover.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "으르렁",
+          "artist": "EXO",
+          "duration": 207,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/3a/10/77/3a1077bc-cfb4-dc63-eb69-bf8bc7d7245e/asset.jpg/300x300bb.jpg",
+          "aka": "Growl"
+        },
+        {
+          "title": "Love Shot",
+          "artist": "EXO",
+          "duration": 200,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/41/9a/62/419a621b-bd1a-c9ba-2c77-fe3b233a33b4/EXO_DC.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "Lucky Girl Syndrome",
+          "artist": "ILLIT",
+          "duration": 140,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/3e/49/1e/3e491e43-4961-21ab-2abe-37fb1c0feb40/196922879227_Cover.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "Cherish (My Love)",
+          "artist": "ILLIT",
+          "duration": 204,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/11/f4/ed/11f4ed06-8a08-2aae-740e-448409e7e089/198704217340_Cover.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "어느날 머리에서 뿔이 자랐다",
+          "artist": "TXT",
+          "duration": 231,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/48/92/92/489292c4-01d7-593d-3d38-5a551d7a8fe9/00602577581465_Cover.jpg/300x300bb.jpg",
+          "aka": "CROWN"
+        }
+      ]
+    },
+    {
+      "id": "chart-en",
+      "lang": "en",
+      "title": "요즘 인기 있는 노래",
+      "subtitle": "Apple Music 한국 차트 · {0}",
+      "asOf": "2026-12-20",
+      "songs": [
+        {
+          "title": "All I Want for Christmas Is You",
+          "artist": "Mariah Carey",
+          "rank": 14,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/c6/b7/27/c6b727f7-3a32-6b43-cee2-05bb71daf1cf/dj.itfmdeif.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "Last Christmas (Single Version)",
+          "artist": "Wham!",
+          "rank": 23,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/eb/4a/f9/eb4af984-fc68-56ab-7b89-1d070c04e1dd/5099765318524.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "LEMONADE",
+          "artist": "aespa",
+          "rank": 31,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/00/1d/e6/001de64e-c2f1-fd4b-3604-3d2e16641968/888735955211.png/300x300bb.jpg"
+        },
+        {
+          "title": "Underneath the Tree",
+          "artist": "Kelly Clarkson",
+          "rank": 40,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/d8/e3/a5/d8e3a5f3-9296-07cc-9714-26069c01fd44/886448741190.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "It's Beginning To Look a Lot Like Christmas",
+          "artist": "Michael Bublé",
+          "rank": 45,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/37/2d/6e/372d6e16-7a32-91f0-1a03-0f2d9dbe389e/093624942788.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "Looks Can Kill",
+          "artist": "아이브",
+          "rank": 49,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/60/e4/60/60e46075-77f3-3a9f-af82-6f114e0f6cea/FrontCoverImage_1.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "Jingle Bell Rock",
+          "artist": "Bobby Helms",
+          "rank": 50,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/e8/18/6b/e8186bf9-5696-e721-b273-a5f173caf8c1/18UMGIM07062.rgb.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "Santa Tell Me",
+          "artist": "Ariana Grande",
+          "rank": 51,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/60/c8/2b/60c82b22-cd58-cdcd-5b51-6fad7a8b7055/14UMGIM55455.rgb.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "toxic till the end",
+          "artist": "로제",
+          "rank": 69,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/4d/cb/54/4dcb5453-7493-cd68-81f8-fc7ae28101ce/8800287299416_cover.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "CRASH",
+          "artist": "ALLDAY PROJECT",
+          "rank": 75,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/ca/6c/4e/ca6c4e31-23b8-4ce9-da0a-ecb0581074c7/8800388635953_cover.png/300x300bb.jpg"
+        }
+      ]
+    },
+    {
+      "id": "chart-ko",
+      "lang": "ko",
+      "title": "요즘 인기 있는 노래",
+      "subtitle": "Apple Music 한국 차트 · {0}",
+      "asOf": "2026-12-20",
+      "songs": [
+        {
+          "title": "Love Options",
+          "artist": "베스티",
+          "rank": 1,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music4/v4/3d/d6/3f/3dd63f74-ceba-a540-cb38-7de3f26f3628/KM0002907-_-0829.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "NEON",
+          "artist": "A2O & A2O LITE",
+          "rank": 4,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/47/9c/af/479caf36-9941-3b8e-51f5-98e761463502/888272190403_Cover.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "꿈꾸던 어른이 되었나요?",
+          "artist": "머무르",
+          "rank": 6,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/04/26/86/04268661-4972-f0fa-5699-7ce96d9a4e6b/8800362305407.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "With",
+          "artist": "리센느",
+          "rank": 7,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/b3/df/b7/b3dfb7ba-715f-1f5a-5528-eb82acd5225a/888272191394_Cover.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "REDRED",
+          "artist": "코르티스",
+          "rank": 9,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/9b/5f/47/9b5f4711-dc78-2dea-6721-d06709ea5121/198704992810_Cover.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "Heavy Serenade",
+          "artist": "NMIXX",
+          "rank": 10,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/fe/cd/64/fecd6408-3ace-12b5-7ad7-c5d2ac891168/8809928958262.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "사랑한 만큼",
+          "artist": "팀",
+          "rank": 11,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/a1/20/25/a120258f-237f-1e41-f0df-995487a0ecf4/8809856761217.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "RUDE!",
+          "artist": "Hearts2Hearts",
+          "rank": 12,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/78/b9/fb/78b9fb30-169a-eab0-38e9-8df725f8f2d6/888735954603.png/300x300bb.jpg"
+        },
+        {
+          "title": "LOVE ATTACK",
+          "artist": "리센느",
+          "rank": 16,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/43/0b/4c/430b4c8e-3cb8-da27-648f-435ec3b391a6/8804775334160.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "It's Me",
+          "artist": "아일릿",
+          "rank": 17,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/db/56/04/db5604ab-c7f4-b982-8c76-98ee766ac294/823375069195_Cover.jpg/300x300bb.jpg"
         }
       ]
     }

@@ -14,8 +14,10 @@ import 'package:lyrics_translator/core/collection.dart';
 import 'package:lyrics_translator/core/demo_song.dart';
 import 'package:lyrics_translator/core/llm.dart';
 import 'package:lyrics_translator/main.dart';
+import 'package:lyrics_translator/ui/add_song.dart';
 import 'package:lyrics_translator/ui/components.dart';
 import 'package:lyrics_translator/ui/onboarding/key_flow.dart';
+import 'package:lyrics_translator/ui/onboarding/mini_quiz.dart';
 import 'package:lyrics_translator/ui/onboarding/onboarding_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -193,6 +195,22 @@ void main() {
     expect(m.collection.translationText(m.collection.songs.single.id, 0, 'en'), d.lines.first.translation);
   });
 
+  testWidgets('two misses show the answer and the quiz goes on', (tester) async {
+    final m = await model();
+    final d = demo('en'), q = d.quiz.first;
+    int? right;
+    await tester.pumpWidget(AppScope(model: m, child: MaterialApp(home: Scaffold(body: MiniQuiz(demo: d, onDone: (r) => right = r)))));
+    final wrong = q.choices.where((c) => c != q.answer).toList();
+    await tap(tester, find.text(keepWords(wrong[0])));
+    await tap(tester, find.text('다음'));
+    expect(find.text('1 / 3'), findsOneWidget, reason: 'one miss: try again first');
+    await tap(tester, find.text(keepWords(wrong[1])));
+    expect(find.text('정답을 보여드릴게요. 다음으로 가요.'), findsOneWidget);
+    await tap(tester, find.text('다음'));
+    expect(find.text('2 / 3'), findsOneWidget);
+    expect(right, isNull);
+  });
+
   for (final (size, text) in [(const Size(320, 568), 1.3), (const Size(360, 640), 1.6)]) {
     testWidgets('small phone $size, text x$text: nothing overflows', (tester) async {
       final m = await model();
@@ -238,6 +256,24 @@ void main() {
     }
 
     void answer(int status, Object body) => KeyFlow.debugClient = MockClient((_) async => http.Response(jsonEncode(body), status));
+
+    testWidgets('a first song with no engine goes to the key flow, and is not added when it is closed', (tester) async {
+      final m = await model(onboarded: true);
+      await start(tester, m);
+      expect(m.currentEngine().isAvailable, isFalse);
+      final draft = AddSongDraft()
+        ..title = 'Test song'
+        ..artist = 'Vinylo'
+        ..lyrics = 'One line';
+      var done = false;
+      addToCollection(tester.element(find.byType(MainTabView)), draft).then((_) => done = true);
+      await settle(tester);
+      expect(find.text('이미 키가 있어요'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+      expect(done, isTrue);
+      expect(m.collection.songs, isEmpty);
+    });
 
     testWidgets('consents, then a key that works connects and goes back to the song', (tester) async {
       answer(200, {

@@ -9,14 +9,13 @@ import '../app/app_model.dart';
 import '../app/i18n.dart';
 import '../app/platform_services.dart';
 import '../app/theme.dart';
-import '../core/collection.dart';
-import '../core/lyrics.dart' show TrackMatcher;
 import '../core/models.dart';
 import 'coin_sheet.dart';
 import 'components.dart';
 import 'song_actions.dart';
 import 'streak.dart';
 import 'covers.dart';
+import 'recommend/recommend_widgets.dart';
 import 'spotify_library.dart';
 
 /// FG-01 Library ("내 컬렉션"), following the Figma home frame and the Notion home ideas:
@@ -360,13 +359,11 @@ class _CarouselPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final model = context.model;
     return ListView(padding: EdgeInsets.only(bottom: _bottomPad(context)), children: [
       // QA #81: tighter (was 452), so '내 Apple Music' / '내 Spotify' below shows more.
       SizedBox(height: 424, child: _Carousel(songs: songs, initial: initial, onFocus: onFocus)),
       const SpotifyShelf(),
-      RecommendRow(title: tr('이런 노래는 어때요?'), entries: model.recommendations(after: songs.first)),
-      const MoreShelves(),
+      const HomeShelves(),
     ]);
   }
 }
@@ -1058,8 +1055,7 @@ class _Grid extends StatelessWidget {
           ),
         ),
         const SliverToBoxAdapter(child: SpotifyShelf()),
-        SliverToBoxAdapter(child: RecommendRow(title: tr('이런 노래는 어때요?'), entries: model.recommendations(after: songs.first))),
-        const SliverToBoxAdapter(child: MoreShelves()),
+        const SliverToBoxAdapter(child: HomeShelves()),
         SliverToBoxAdapter(child: SizedBox(height: _bottomPad(context))),
       ]);
     });
@@ -1126,8 +1122,7 @@ class _List extends StatelessWidget {
           ),
         ),
       const SpotifyShelf(),
-      RecommendRow(title: tr('이런 노래는 어때요?'), entries: model.recommendations(after: songs.first)),
-      const MoreShelves(),
+      const HomeShelves(),
     ]);
   }
 }
@@ -1189,7 +1184,6 @@ class _EmptyHome extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.theme;
-    final model = context.model;
     void search() => startAddSong(context);
     return ListView(padding: EdgeInsets.only(top: 12, bottom: _bottomPad(context)), children: [
       SizedBox(
@@ -1259,123 +1253,12 @@ class _EmptyHome extends StatelessWidget {
       Text(tr('좋아하는 팝송을 검색해서 LP로 모아요'), textAlign: TextAlign.center, style: _artistStyle(t)),
       const SizedBox(height: 4),
       const SpotifyShelf(),
-      const SizedBox(height: 12),
-      // 삭제한 문구("가사를 바로 불러올 수 있는 곡")가 있던 자리. 아래 목록 위치를 그대로 두려고 높이만 남겨요.
-      const Padding(
-        padding: EdgeInsets.fromLTRB(20, 0, 20, 4),
-        child: SizedBox(height: 19.5),
-      ),
-      CuratedShelvesView(shelves: model.shelves, onSelect: (e, _) => model.openAdd(e.trackKey)),
+      const HomeShelves(),
     ]);
   }
 }
 
 // ─────────────── Recommendations ───────────────
-
-/// A horizontal row of suggested songs with generated covers. Tapping one searches for it.
-class RecommendRow extends StatelessWidget {
-  final String title;
-  final String? subtitle;
-  final List<ShelfEntry> entries;
-  final void Function(ShelfEntry)? onSelect;
-  const RecommendRow({super.key, required this.title, this.subtitle, required this.entries, this.onSelect});
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.theme;
-    final model = context.model;
-    if (entries.isEmpty) return const SizedBox();
-    return Padding(
-      padding: const EdgeInsets.only(top: 16, bottom: 8),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: -0.24, color: t.textPrimary)),
-            if (subtitle != null) ...[
-              const SizedBox(height: 2),
-              Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: t.textTertiary)),
-            ],
-          ]),
-        ),
-        const SizedBox(height: 12),
-        SizedBox(
-          height: 166,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            itemCount: entries.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 12),
-            itemBuilder: (_, i) {
-              final e = entries[i];
-              final owned = model.collection.existingSong(TrackKey(title: e.title, artist: e.artist)) != null;
-              return Semantics(
-                button: true,
-                label: '${e.title}, ${e.artist}${owned ? ', ${tr('이미 추가됨')}' : ''}',
-                excludeSemantics: true,
-                child: GestureDetector(
-                  onTap: () => onSelect != null ? onSelect!(e) : model.openAdd(e.trackKey),
-                  child: SizedBox(
-                    width: 112,
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Stack(children: [
-                        SizedBox(width: 112, height: 112, child: GeneratedCover(seed: e.id, label: e.title)),
-                        if (owned) Positioned(right: 6, top: 6, child: Icon(Icons.check_circle, size: 20, color: t.brand)),
-                      ]),
-                      const SizedBox(height: 8),
-                      Text(e.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, letterSpacing: -0.21, color: t.textPrimary)),
-                      Text(e.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: t.textTertiary)),
-                    ]),
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-      ]),
-    );
-  }
-}
-
-/// Curated shelves (RQ-17, DCR-8): easy songs, popular songs, slang and trending, as a feed of rows.
-class CuratedShelvesView extends StatelessWidget {
-  final List<CuratedShelf> shelves;
-  final void Function(ShelfEntry, CuratedShelf) onSelect;
-  const CuratedShelvesView({super.key, required this.shelves, required this.onSelect});
-
-  @override
-  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        for (final shelf in shelves) RecommendRow(title: shelf.title, subtitle: shelf.subtitle, entries: shelf.songs, onSelect: (e) => onSelect(e, shelf)),
-      ]);
-}
-
-/// The curated shelves of the empty home ("가사를 바로 불러올 수 있는 곡", slang songs and so on), kept
-/// under the library after the first song is added, minus what is already in the collection.
-class MoreShelves extends StatelessWidget {
-  const MoreShelves({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final model = context.model;
-    bool owned(ShelfEntry e) =>
-        model.collection.songs.any((s) => TrackMatcher.matches(TrackKey(title: s.title, artist: s.artist), TrackKey(title: e.title, artist: e.artist)));
-    final rows = <Widget>[
-      for (final shelf in model.shelves)
-        if (shelf.songs.where((e) => !owned(e)).toList() case final left when left.isNotEmpty)
-          RecommendRow(title: shelf.title, subtitle: shelf.subtitle, entries: left, onSelect: (e) => model.openAdd(e.trackKey)),
-    ];
-    if (rows.isEmpty) return const SizedBox();
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const SizedBox(height: 12),
-      // 삭제한 문구("가사를 바로 불러올 수 있는 곡")가 있던 자리. 아래 목록 위치를 그대로 두려고 높이만 남겨요.
-      const Padding(
-        padding: EdgeInsets.fromLTRB(20, 0, 20, 4),
-        child: SizedBox(height: 19.5),
-      ),
-      ...rows,
-    ]);
-  }
-}
 
 /// Suggests following the user's music app (any app, through notification access).
 class _MusicAppCard extends StatelessWidget {

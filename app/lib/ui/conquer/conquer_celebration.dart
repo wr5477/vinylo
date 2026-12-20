@@ -56,19 +56,24 @@ class ConquerCelebration extends StatelessWidget {
       body: SafeArea(
         child: Stack(children: [
           const Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _Sparkles()))),
-          Padding(
+          LayoutBuilder(builder: (context, box) {
+            // With the next song under it, a small phone (or large text) has no room left for the
+            // record: the page scrolls there instead.
+            final short = nextUp != null && box.maxHeight < 400 + MediaQuery.textScalerOf(context).scale(240);
+            Widget gap(int flex) => short ? const SizedBox(height: 14) : Spacer(flex: flex);
+            final page = Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
             child: Column(children: [
-              const Spacer(flex: 2),
+              gap(2),
               Text(first ? tr('첫 곡 정복!') : tr('이 노래를 정복했어요!'),
                   textAlign: TextAlign.center, style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, letterSpacing: -0.8, color: t.gold)),
               if (subtitle != null) ...[
                 const SizedBox(height: 6),
                 Text(subtitle!, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: t.textSecondary)),
               ],
-              const Spacer(),
-              Expanded(
-                flex: 12,
+              gap(1),
+              _Record(
+                height: short ? 130 : null,
                 child: Center(child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: TweenAnimationBuilder<double>(
@@ -83,7 +88,7 @@ class ConquerCelebration extends StatelessWidget {
               const SizedBox(height: 12),
               Text(entry.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: t.textPrimary)),
               Text(entry.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, color: t.textSecondary)),
-              const Spacer(),
+              gap(1),
               if (isHung || first)
                 Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
                   if (isHung) chip(Icons.photo_library_outlined, tr('갤러리에 걸었어요'), t.brandInk),
@@ -95,13 +100,25 @@ class ConquerCelebration extends StatelessWidget {
               ]),
               const SizedBox(height: 16),
               if (nextUp != null) nextUp! else PrimaryButton(continueLabel ?? tr('계속하기'), onPressed: onContinue ?? () {}),
-              if (nextUp != null) TextButton(onPressed: onContinue ?? () {}, child: Text(tr('나중에 할게요'), style: TextStyle(color: t.textTertiary))),
+              if (nextUp != null) TextButton(onPressed: onContinue ?? () {}, child: Text(continueLabel ?? tr('나중에 할게요'), style: TextStyle(color: t.textTertiary))),
             ]),
-          ),
+          );
+            return short ? SingleChildScrollView(child: page) : page;
+          }),
         ]),
       ),
     );
   }
+}
+
+/// The record's place: what is left of the page, or a fixed [height] when the page scrolls.
+class _Record extends StatelessWidget {
+  final double? height;
+  final Widget child;
+  const _Record({this.height, required this.child});
+
+  @override
+  Widget build(BuildContext context) => height == null ? Expanded(flex: 12, child: child) : SizedBox(height: height, child: child);
 }
 
 class _Sparkles extends CustomPainter {

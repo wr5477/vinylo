@@ -24,6 +24,9 @@ class GalleryEntry {
   final Color tone;
   final int savedLines;
 
+  /// Not reviewed for 14+ days: the LP gathers dust until it is reviewed again (#140 "진짜 공부").
+  final bool dusty;
+
   const GalleryEntry({
     required this.songID,
     required this.title,
@@ -32,6 +35,7 @@ class GalleryEntry {
     this.cover,
     required this.tone,
     this.savedLines = 0,
+    this.dusty = false,
   });
 
   Widget coverWidget({double radius = 2}) => cover ?? GeneratedCover(seed: songID, label: title, radius: radius);
@@ -49,16 +53,48 @@ enum GalleryStyle {
 }
 
 /// Small style switcher under the app bar: four round chips, the chosen one labelled.
+/// Feedback round 1: shelf is the default, the stage map the one alternative, the picture wall
+/// a locked skin for later (paid or unlocked). The route map stays in code but is not offered.
 class GalleryStylePicker extends StatelessWidget {
   final GalleryStyle value;
   final ValueChanged<GalleryStyle> onChanged;
   final Color ink;
   final Color paper;
-  const GalleryStylePicker({super.key, required this.value, required this.onChanged, this.ink = const Color(0xFF26231F), this.paper = const Color(0xFFF6F3EC)});
+  final List<GalleryStyle> offered;
+  final List<GalleryStyle> locked;
+  final VoidCallback? onLocked;
+  const GalleryStylePicker({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.ink = const Color(0xFF26231F),
+    this.paper = const Color(0xFFF6F3EC),
+    this.offered = const [GalleryStyle.shelf, GalleryStyle.stage],
+    this.locked = const [GalleryStyle.wall],
+    this.onLocked,
+  });
 
   @override
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-        for (final s in GalleryStyle.values)
+        for (final s in locked)
+          Padding(
+            padding: const EdgeInsets.only(right: 6),
+            child: GestureDetector(
+              onTap: onLocked,
+              child: Container(
+                height: 32,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), border: Border.all(color: ink.withValues(alpha: 0.18))),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(Icons.lock_rounded, size: 13, color: ink.withValues(alpha: 0.45)),
+                  const SizedBox(width: 4),
+                  Text(tr(s.label), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: ink.withValues(alpha: 0.45))),
+                ]),
+              ),
+            ),
+          ),
+      ].reversed.toList()..insertAll(0, [
+        for (final s in offered)
           Padding(
             padding: const EdgeInsets.only(right: 6),
             child: GestureDetector(
@@ -66,22 +102,20 @@ class GalleryStylePicker extends StatelessWidget {
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
                 height: 32,
-                padding: EdgeInsets.symmetric(horizontal: s == value ? 12 : 8),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(
                   color: s == value ? ink : ink.withValues(alpha: 0.06),
                   borderRadius: BorderRadius.circular(99),
                 ),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(s.icon, size: 16, color: s == value ? paper : ink.withValues(alpha: 0.6)),
-                  if (s == value) ...[
-                    const SizedBox(width: 5),
-                    Text(tr(s.label), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: paper)),
-                  ],
+                  Icon(s.icon, size: 16, color: s == value ? paper : ink.withValues(alpha: 0.7)),
+                  const SizedBox(width: 5),
+                  Text(tr(s.label), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: s == value ? paper : ink.withValues(alpha: 0.7))),
                 ]),
               ),
             ),
           ),
-      ]);
+      ]));
 }
 
 // ═════════════════════════ B. LP shelf ═════════════════════════
@@ -113,10 +147,12 @@ class ShelfGallery extends StatelessWidget {
     final rows = <Widget>[];
     for (var s = 0; s < shelves; s++) {
       final slice = entries.skip(s * perShelf).take(perShelf).toList();
-      rows.add(_ShelfRow(index: s, entries: slice, onTap: onTap));
+      rows.add(_ShelfRow(index: s, entries: slice, onTap: onTap, newest: entries.isEmpty ? null : entries.last.songID));
       rows.add(const SizedBox(height: 26));
     }
-    rows.add(_LockedShelf(onTap: onAddShelf));
+    // Offer more room only when the last shelf is nearly full, so it never reads as a paywall.
+    final last = entries.length - (shelves - 1) * perShelf;
+    if (last >= 8) rows.add(_LockedShelf(onTap: onAddShelf));
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows);
   }
 }
@@ -125,7 +161,8 @@ class _ShelfRow extends StatelessWidget {
   final int index;
   final List<GalleryEntry> entries;
   final void Function(GalleryEntry)? onTap;
-  const _ShelfRow({required this.index, required this.entries, this.onTap});
+  final String? newest;
+  const _ShelfRow({required this.index, required this.entries, this.onTap, this.newest});
 
   @override
   Widget build(BuildContext context) {
@@ -173,7 +210,8 @@ class _ShelfRow extends StatelessWidget {
                       child: CustomPaint(painter: _MiniRecord(gold: true)),
                     ),
                     Positioned.fill(child: faceOut.coverWidget(radius: 1)),
-                    const Positioned(left: 6, top: 6, child: _NewTag()),
+                    if (faceOut.songID == newest) const Positioned(left: 6, top: 6, child: _NewTag()),
+                    if (faceOut.dusty) const Positioned.fill(child: _Dust()),
                   ]),
                 ),
               ),
@@ -233,18 +271,51 @@ class _Spine extends StatelessWidget {
           // Gold band: every LP here is conquered.
           Container(height: 2, color: const Color(0xFFE3B341)),
           Expanded(
-            child: RotatedBox(
-              quarterTurns: 1,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: Text(entry.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.w700, letterSpacing: 0.4, color: fg)),
-              ),
-            ),
+            // Hangul stacks upright (세로쓰기); Latin runs sideways like a real spine.
+            child: RegExp(r'[가-힣]').hasMatch(entry.title)
+                ? Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Column(children: [
+                      for (final ch in entry.title.replaceAll(' ', '').characters.take(7))
+                        Text(ch, style: TextStyle(fontSize: 9, height: 1.15, fontWeight: FontWeight.w800, color: fg)),
+                    ]),
+                  )
+                : RotatedBox(
+                    quarterTurns: 1,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: Text(entry.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.w700, letterSpacing: 0.4, color: fg)),
+                    ),
+                  ),
           ),
         ]),
+        foregroundDecoration: entry.dusty
+            ? BoxDecoration(
+                borderRadius: BorderRadius.circular(1.5),
+                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [const Color(0xFFD9D2C3).withValues(alpha: 0.85), const Color(0xFFD9D2C3).withValues(alpha: 0.45)]),
+              )
+            : null,
       ),
     );
   }
+}
+
+/// Dust over an LP not reviewed for a while; reviewing it makes it shine again.
+class _Dust extends StatelessWidget {
+  const _Dust();
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        child: Container(
+          color: const Color(0xFFD9D2C3).withValues(alpha: 0.55),
+          alignment: Alignment.bottomRight,
+          padding: const EdgeInsets.all(6),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            decoration: BoxDecoration(color: const Color(0xFF2B231C).withValues(alpha: 0.75), borderRadius: BorderRadius.circular(4)),
+            child: Text(tr('복습할 때예요'), style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: Colors.white)),
+          ),
+        ),
+      );
 }
 
 class _EmptySpine extends StatelessWidget {
@@ -528,7 +599,7 @@ class _Zone extends StatelessWidget {
     return LayoutBuilder(builder: (context, c) {
       final w = c.maxWidth;
       const nodes = StageMapGallery.perZone;
-      const step = 74.0;
+      const step = 88.0;
       final h = nodes * step + 120;
       // Snake path: x oscillates across the width.
       Offset at(int i) => Offset(w / 2 + sin(i * 0.9 + index + 1.2) * (w * 0.3), 110 + i * step);
@@ -806,7 +877,8 @@ class HangInGalleryCard extends StatelessWidget {
   final GalleryStyle style;
   final VoidCallback? onHang;
   final VoidCallback? onLater;
-  const HangInGalleryCard({super.key, required this.entry, required this.number, required this.style, this.onHang, this.onLater});
+  final VoidCallback? onShare;
+  const HangInGalleryCard({super.key, required this.entry, required this.number, required this.style, this.onHang, this.onLater, this.onShare});
 
   @override
   Widget build(BuildContext context) {
@@ -871,7 +943,19 @@ class HangInGalleryCard extends StatelessWidget {
           label: Text(tr('갤러리에 걸기'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
         ),
       ),
-      TextButton(onPressed: onLater, child: Text(tr('나중에'), style: TextStyle(color: t.textTertiary))),
+      const SizedBox(height: 8),
+      SizedBox(
+        width: double.infinity,
+        height: 50,
+        child: OutlinedButton.icon(
+          onPressed: onShare,
+          style: OutlinedButton.styleFrom(foregroundColor: t.textPrimary, side: BorderSide(color: t.stroke), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+          icon: const Icon(Icons.ios_share_rounded, size: 18),
+          label: Text(tr('자랑하기'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+        ),
+      ),
+      TextButton(onPressed: onLater, child: Text(tr('나중에 걸게요'), style: TextStyle(color: t.textTertiary))),
+      Text(tr('갤러리 맨 위 "걸 LP"에 보관돼요'), style: TextStyle(fontSize: 11.5, color: t.textTertiary.withValues(alpha: 0.8))),
     ]);
   }
 }

@@ -30,6 +30,7 @@ List<GalleryEntry> entries(int n) => [
           conqueredAt: DateTime(2026, 11, 20).add(Duration(days: i * 2)),
           tone: seedTone('song-$i-${_titles[i].$1}'),
           savedLines: (i * 3) % 7,
+          dusty: i == 1 || i == 4,
         ),
     ];
 
@@ -182,7 +183,7 @@ class ConquerMock extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 30, 20, 10),
             child: Column(children: [
               const Spacer(),
-              HangInGalleryCard(entry: entries(11).last, number: 11, style: style, onHang: () {}, onLater: () {}),
+              HangInGalleryCard(entry: entries(11).last, number: 11, style: style, onHang: () {}, onLater: () {}, onShare: () {}),
               const Spacer(),
             ]),
           ),
@@ -195,7 +196,7 @@ void main() {
 
   testWidgets('gallery looks', (tester) async {
     for (final s in [GalleryStyle.shelf, GalleryStyle.wall, GalleryStyle.stage]) {
-      for (final n in [7, 17]) {
+      for (final n in [7, 18]) {
         await renderPhone(tester, AppTheme.light, GalleryMock(style: s, count: n), stage, '0${s.index}_${s.name}_$n');
       }
     }

@@ -37,3 +37,21 @@
 | 06_my_bottom_light | 스크롤 아래: 정복 진열장 + 정보 섹션 |
 
 렌더: `cd app && flutter test test/design/stage3_my_page_test.dart`
+
+## v2 (피드백 반영, 2026-12-20)
+
+| P | 변경 | 위젯 |
+|---|---|---|
+| P0 | 온디바이스 모델을 안 받았으면 **사용 중은 이전 엔진 그대로**. 온디바이스 카드에 "받으면 바로 바뀌어요 · 0.98GB · Wi-Fi 권장 [받기]", 받는 중엔 진행 바 + "받는 중 42% · 끝나면 바로 바뀌어요" | `EngineOption.progress` |
+| P0 | [받기] 버튼 브랜드색(민트) 채움 + 어두운 글자 (전엔 accent 회색이라 비활성처럼 보였음) | `EngineOptionTile` |
+| P1 | Gemini 카드 상태 한 줄: "키 연결됨 ···a1F"(체크) / "키 없음 · 눌러서 연결"(주황) | `EngineOption.status/statusOk` |
+| P1 | 온디바이스 설명에 품질 차이 ("대신 느리고 해설·퀴즈가 짧아요") | 문구 |
+| P1 | LLM 게이트웨이는 "고급 ▾" 접기 안으로 | `AdvancedSection` |
+| P1 | 달력 범례(금테 정복 / 링 오늘 / 점 퀴즈한 날) + 날짜 탭 → 그날 곡 시트 | `CalendarLegend`, `CoverCalendar.onDay`, `DaySongsSheet` |
+| P1 | 통계 타일 탭 가능 (라벨 옆 ›): 모은 노래→홈, 정복→갤러리, 문장/단어→저장 탭 | `MyStatTiles.onSongs/onConquered/onPhrases/onWords` |
+| P1 | 증서에 "Jun 님" + 금 밑줄, K-pop 곡 로마자 병기, 영어 로케일은 `Dec 6, 2026` | `CertificateCard.holder/romanized`, `dateLabel` |
+| P1 | 비로그인 카드 "지금까지 모은 24곡, 로그인하면 그대로 옮겨져요" | `ProfileHeaderCard.localSongs` |
+| P2 | 학습 지표 카드 "이번 주 퀴즈 정답률 82% · 먼지 쌓인 LP 3장 [복습하기]" (갤러리 먼지와 연결) | `StudyPulseCard` |
+| P2 | 달력 높이: 이미 그 달 주 수만큼만 그림 (shrinkWrap). 노션 링크 비로그인 열림은 코딩 봇 확인 TODO 유지. 백업/내보내기는 다음 라운드 | - |
+
+추가 시안: 04b_engine_downloading_dark, 04c_engine_no_key_light, 05b_certificate_en, 07_calendar_day_sheet_dark

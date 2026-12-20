@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 abstract final class Vintage {
   // Fonts (spec 08 §1, all OFL, see assets/fonts/OFL-*.txt).
   /// Subtitle body, Korean + Latin in one face like DVD subtitles. ExtraBold = w800 (lyric),
-  /// Regular = w400 (translation). All 11,172 Hangul syllables bundled; SUIT as fallback.
+  /// Regular = w400 (translation). KS X 1001 2,350 syllables bundled; SUIT (full Hangul) as fallback.
   static const subtitleFont = 'NanumGothic';
 
   /// Timecodes, labels, dates: film slate / typewriter.

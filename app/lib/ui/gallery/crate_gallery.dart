@@ -13,7 +13,7 @@ import 'gallery_styles.dart' show GalleryEntry;
 // Jun's Notion basis: 생각중 B안 "보관함 안 — 디깅" mockup (big cover, LP sliding out, crate,
 // "STUDY MIX 8/10" label) + the two rack photos under it (records leaning in a black X-frame
 // rack, only the front one facing you). Paper + mustard + burgundy, gold disc for conquered.
-// Layout, top to bottom: [RecordsSign], [FrontRecord] (+ sticky note), [DiggingRack] with its tape
+// Layout, top to bottom: [RecordsSign], [FrontRecord] = [RackStage] (+ sticky note) + title, [RackFooter] with its tape
 // label and progress. Always paper (the 저장 tab is always the dark theatre); dark theme = night shop.
 
 class RackRecord {
@@ -189,12 +189,224 @@ class _PlatinumFrame extends StatelessWidget {
   );
 }
 
-/// The record facing you: 240dp cover, gold disc sliding out 1/3 to the right, sticky note,
-/// title / Courier meta, [가사 다시 보기] [복습 퀴즈].
-/// [discOut] 0..1 slides the disc further out (tap animation, 300ms); [drop] 0..1 is the hang-in
-/// animation (record falls from above into the rack front, 600ms; 1 = settled).
+/// The rack itself (spec 08 §3-2, planning rev. 12/20 after Jun's rack photos): a black iron
+/// X-frame cradle; the records stand upright on its base and lean left (-18°) against each other,
+/// so only their thin cover-coloured edges show; the front record leans at the front of the rack,
+/// cover facing you, its bottom on the base, the gold disc pulled up out of the sleeve by 1/3.
+/// [discOut] 0..1 pulls the disc further (cover tap, 300ms); [drop] 0..1 = hang-in (the record
+/// falls into the front slot, 600ms). Titles are not written on the edges: the title under the
+/// rack changes as you swipe.
+class RackStage extends StatelessWidget {
+  final RackRecord? front;
+  final List<RackRecord> behind;
+  final ShopTone tone;
+  final double coverSize;
+  final double discOut;
+  final double drop;
+  final Widget? note;
+  final VoidCallback? onCover, onNote;
+  const RackStage({super.key, this.front, this.behind = const [], required this.tone, this.coverSize = 240, this.discOut = 0, this.drop = 1, this.note, this.onCover, this.onNote});
+
+  static const _base = 14.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = coverSize;
+    final h = s * 1.36 + _base;
+    final baseY = h - _base;
+    return LayoutBuilder(
+      builder: (context, c) {
+        final w = c.maxWidth;
+        const left = 22.0;
+        final firstPlate = left + s + 4;
+        const pitch = 10.0;
+        final room = ((w - 30 - firstPlate) / pitch).floor() + 1;
+        final plates = behind.take(max(0, room)).toList();
+        final lastPlate = firstPlate + max(plates.length - 1, 0) * pitch;
+        final e = front?.entry;
+        return SizedBox(
+          height: h,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: _CradlePainter(baseY: baseY, rightX: min(w - 12, lastPlate + 34), night: tone.night),
+                ),
+              ),
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: _PlatesPainter(colors: [for (final r in plates) _edgeColor(r.entry)], firstX: firstPlate, pitch: pitch, baseY: baseY, height: s * 0.9),
+                ),
+              ),
+              if (e != null)
+                Positioned(
+                  left: left,
+                  top: baseY - s,
+                  width: s,
+                  height: s,
+                  child: Transform.translate(
+                    offset: Offset(0, -(1 - drop) * 240),
+                    child: Transform.rotate(
+                      angle: -4 * pi / 180 + (1 - drop) * -0.2,
+                      alignment: Alignment.bottomLeft,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          // Disc pulled up out of the sleeve.
+                          Positioned(
+                            left: s * 0.08,
+                            top: -s / 3 - discOut * s * 0.25,
+                            width: s * 0.84,
+                            height: s * 0.84,
+                            // Dusty records: the gold goes grey too (feedback 12/20).
+                            child: ColorFiltered(
+                              colorFilter: e.dusty ? Vintage.dusty : const ColorFilter.mode(Colors.transparent, BlendMode.dst),
+                              child: GoldDisc(cover: e.coverWidget(radius: 0)),
+                            ),
+                          ),
+                          GestureDetector(
+                            onTap: onCover,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                boxShadow: [BoxShadow(color: const Color(0xFF2A1A05).withValues(alpha: 0.35), blurRadius: 8, offset: const Offset(3, 3))],
+                              ),
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  ColorFiltered(
+                                    colorFilter: e.dusty ? Vintage.dusty : Vintage.print,
+                                    child: FittedBox(
+                                      fit: BoxFit.cover,
+                                      clipBehavior: Clip.hardEdge,
+                                      child: SizedBox(width: 200, height: 200, child: e.coverWidget(radius: 0)),
+                                    ),
+                                  ),
+                                  const Grain(opacity: 0.07, seed: 5),
+                                  if (e.dusty) const _Dust(),
+                                  DecoratedBox(
+                                    decoration: BoxDecoration(border: Border.all(color: Colors.black.withValues(alpha: 0.12), width: 1)),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              // Front rail of the cradle, in front of everything.
+              Positioned(
+                left: 0,
+                right: w - min(w - 4, lastPlate + 46),
+                top: baseY - 2,
+                height: _base + 2,
+                child: CustomPaint(painter: _RailPainter()),
+              ),
+              if (note != null)
+                Positioned(left: left + s * 0.5, top: baseY - s * 0.62, child: note!)
+              else if (front != null)
+                Positioned(
+                  left: left + s * 0.62,
+                  top: baseY - s * 1.14,
+                  child: GestureDetector(
+                    onTap: onNote,
+                    child: StickyNote(record: front!),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  static Color _edgeColor(GalleryEntry e) {
+    final hsl = HSLColor.fromColor(e.tone);
+    if (e.dusty) return const Color(0xFF8E8A82);
+    return hsl.withSaturation(min(hsl.saturation, 0.42)).withLightness(0.34).toColor();
+  }
+}
+
+/// Upright records leaning left, packed edge to edge: each is a 9dp cover-coloured edge with a
+/// paper sleeve lip on its right and a 1dp shadow on its left.
+class _PlatesPainter extends CustomPainter {
+  final List<Color> colors;
+  final double firstX, pitch, baseY, height;
+  _PlatesPainter({required this.colors, required this.firstX, required this.pitch, required this.baseY, required this.height});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const lean = 18 * pi / 180;
+    final dx = sin(lean) * height, dy = cos(lean) * height;
+    const t = 9.0;
+    // Back (right) first, so nearer plates overlap the ones leaning on them.
+    for (var i = colors.length - 1; i >= 0; i--) {
+      final b = firstX + i * pitch;
+      final path = Path()
+        ..moveTo(b, baseY)
+        ..lineTo(b + t, baseY)
+        ..lineTo(b + t - dx, baseY - dy)
+        ..lineTo(b - dx, baseY - dy)
+        ..close();
+      canvas.drawPath(path.shift(const Offset(-1.2, 0)), Paint()..color = Colors.black.withValues(alpha: 0.35));
+      canvas.drawPath(path, Paint()..color = colors[i]);
+      // Sleeve lip and a worn top corner.
+      canvas.drawLine(
+        Offset(b + t - 1, baseY),
+        Offset(b + t - 1 - dx, baseY - dy),
+        Paint()
+          ..color = const Color(0xFFEFE3C4).withValues(alpha: 0.55)
+          ..strokeWidth = 1.4,
+      );
+      canvas.drawLine(
+        Offset(b - dx, baseY - dy),
+        Offset(b + t - dx, baseY - dy),
+        Paint()
+          ..color = Colors.white.withValues(alpha: 0.25)
+          ..strokeWidth = 1,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PlatesPainter old) => old.colors != colors || old.firstX != firstX || old.baseY != baseY;
+}
+
+/// Black iron X legs at both ends of the cradle + the back bar the records lean towards.
+class _CradlePainter extends CustomPainter {
+  final double baseY, rightX;
+  final bool night;
+  _CradlePainter({required this.baseY, required this.rightX, required this.night});
+  @override
+  void paint(Canvas canvas, Size s) {
+    final p = Paint()
+      ..color = night
+          ? const Color(0xFF8C867B)
+          : Vintage
+                .rackBlack // night: lit iron, black sank into the dark
+      ..strokeWidth = 3.2
+      ..strokeCap = StrokeCap.round;
+    final top = baseY - 120;
+    void x(double cx) {
+      canvas.drawLine(Offset(cx - 16, top), Offset(cx + 16, baseY + 12), p);
+      canvas.drawLine(Offset(cx + 16, top), Offset(cx - 16, baseY + 12), p);
+    }
+
+    x(14);
+    x(rightX - 16);
+    canvas.drawLine(Offset(4, top + 6), Offset(rightX, top + 6), p..strokeWidth = 2.4);
+  }
+
+  @override
+  bool shouldRepaint(_CradlePainter old) => old.baseY != baseY || old.rightX != rightX || old.night != night;
+}
+
+/// Rack + the front record's title / Courier meta / [가사 다시 보기] [복습 퀴즈].
 class FrontRecord extends StatelessWidget {
   final RackRecord record;
+  final List<RackRecord> behind;
   final ShopTone tone;
   final double coverSize;
   final double discOut;
@@ -204,6 +416,7 @@ class FrontRecord extends StatelessWidget {
   const FrontRecord({
     super.key,
     required this.record,
+    this.behind = const [],
     required this.tone,
     this.coverSize = 240,
     this.discOut = 0,
@@ -218,96 +431,40 @@ class FrontRecord extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final e = record.entry;
-    final s = coverSize;
-    final peek = s / 3 + discOut * s * 0.3;
-    final art = Stack(
-      clipBehavior: Clip.none,
-      children: [
-        // Disc behind the sleeve.
-        Positioned(
-          left: peek,
-          top: 4,
-          width: s - 8,
-          height: s - 8,
-          child: Transform.rotate(
-            angle: discOut * 1.2,
-            child: GoldDisc(cover: e.coverWidget(radius: 0)),
-          ),
-        ),
-        // Sleeve.
-        GestureDetector(
-          onTap: onCover,
-          child: Container(
-            width: s,
-            height: s,
-            decoration: BoxDecoration(
-              boxShadow: [BoxShadow(color: const Color(0xFF2A1A05).withValues(alpha: 0.35), blurRadius: 10, offset: const Offset(2, 6))],
-            ),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                ColorFiltered(
-                  colorFilter: e.dusty ? Vintage.dusty : Vintage.print,
-                  child: FittedBox(
-                    fit: BoxFit.cover,
-                    clipBehavior: Clip.hardEdge,
-                    child: SizedBox(width: 200, height: 200, child: e.coverWidget(radius: 0)),
-                  ),
-                ),
-                const Grain(opacity: 0.07, seed: 5),
-                if (e.dusty) const _Dust(),
-                // Sleeve edge wear.
-                DecoratedBox(
-                  decoration: BoxDecoration(border: Border.all(color: Colors.black.withValues(alpha: 0.12), width: 1)),
-                ),
-              ],
-            ),
-          ),
-        ),
-        // Sticky note, over the disc.
-        Positioned(
-          left: s * 0.80,
-          top: s * 0.42,
-          child: GestureDetector(
-            onTap: onNote,
-            child: StickyNote(record: record),
-          ),
-        ),
-      ],
-    );
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Transform.translate(
-          offset: Offset(0, -(1 - drop) * 220),
-          child: Transform.rotate(
-            angle: (1 - drop) * -0.18,
-            alignment: Alignment.bottomLeft,
-            child: SizedBox(width: s + s / 3 + 60, height: s, child: art),
-          ),
-        ),
+        RackStage(front: record, behind: behind, tone: tone, coverSize: coverSize, discOut: discOut, drop: drop, onCover: onCover, onNote: onNote),
         const SizedBox(height: 16),
-        Text(
-          e.title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontFamily: Vintage.serif, fontWeight: FontWeight.w700, fontSize: 20, color: tone.text),
-        ),
-        const SizedBox(height: 3),
-        Text(
-          '${e.artist} · No.${record.number.toString().padLeft(2, '0')} · ${e.dusty ? 'Dusty' : 'Mastered'}',
-          style: TextStyle(fontFamily: Vintage.mono, fontSize: 11, color: tone.soft),
-        ),
-        if (showActions) const SizedBox(height: 14),
-        if (showActions)
-          Row(
+        Padding(
+          padding: const EdgeInsets.only(left: 6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _ShopButton(label: '가사 다시 보기', filled: true, tone: tone, onTap: onLyrics),
-              const SizedBox(width: 8),
-              _ShopButton(label: e.dusty ? '복습하고 닦기' : '복습 퀴즈', tone: tone, onTap: onQuiz),
+              Text(
+                e.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontFamily: Vintage.serif, fontWeight: FontWeight.w700, fontSize: 20, color: tone.text),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                '${e.artist} · No.${record.number.toString().padLeft(2, '0')} · ${e.dusty ? 'Dusty' : 'Mastered'}',
+                style: TextStyle(fontFamily: Vintage.mono, fontSize: 11, color: tone.soft),
+              ),
+              if (showActions) ...[
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    _ShopButton(label: '가사 다시 보기', filled: true, tone: tone, onTap: onLyrics),
+                    const SizedBox(width: 8),
+                    _ShopButton(label: e.dusty ? '복습하고 닦기' : '복습 퀴즈', tone: tone, onTap: onQuiz),
+                  ],
+                ),
+              ],
             ],
           ),
+        ),
       ],
     );
   }
@@ -462,220 +619,58 @@ class StickyNote extends StatelessWidget {
   }
 }
 
-/// The black X-frame rack: the records behind the front one lean back in it, each showing only
-/// its top band (24dp). Swipe left/right = flip one record (the front one tips forward and out).
-/// Mustard tape label on the front rail, progress to the next rack under it.
-class DiggingRack extends StatelessWidget {
-  final List<RackRecord> behind;
+/// Under the rack: mustard tape label (tap → rack list), [+ 새 랙] from 8/10, progress bar.
+class RackFooter extends StatelessWidget {
   final RackInfo rack;
   final ShopTone tone;
   final VoidCallback? onLabel, onNewRack;
-  final void Function(RackRecord)? onRecord;
-
-  /// false = rack only (share card): no tape label / new-rack / progress.
-  final bool showControls;
-  final int maxVisible;
-  const DiggingRack({super.key, required this.behind, required this.rack, required this.tone, this.onLabel, this.onNewRack, this.onRecord, this.showControls = true, this.maxVisible = defaultVisible});
-
-  static const band = 24.0;
-  static const _bodyVisible = 16.0;
-
-  /// Bands shown; the rest are "behind" (Courier +N at the back rail). Keeps the tape label
-  /// above the tab bar on a 844dp phone.
-  static const defaultVisible = 5;
+  const RackFooter({super.key, required this.rack, required this.tone, this.onLabel, this.onNewRack});
 
   @override
-  Widget build(BuildContext context) {
-    final n = min(behind.length, maxVisible);
-    final hidden = behind.length - n;
-    final stackH = n * band + _bodyVisible + 6;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SizedBox(
-          height: max(stackH, 70) + 22,
-          child: LayoutBuilder(
-            builder: (context, c) {
-              final w = c.maxWidth;
-              final sleeveW = w - 64;
-              final children = <Widget>[];
-              // Back to front: the last of [behind] is the backmost (highest).
-              for (var i = n - 1; i >= 0; i--) {
-                children.add(
-                  Positioned(
-                    left: 32 + (i.isOdd ? 3 : -2),
-                    width: sleeveW,
-                    top: 4 + (n - 1 - i) * band,
-                    height: band + _bodyVisible + 40,
-                    child: _LeaningSleeve(record: behind[i], onTap: () => onRecord?.call(behind[i])),
-                  ),
-                );
-              }
-              return Stack(
-                clipBehavior: Clip.hardEdge,
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Row(
+        children: [
+          GestureDetector(
+            onTap: onLabel,
+            child: LabelTape(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Positioned.fill(child: CustomPaint(painter: _RackFramePainter(tone.night))),
-                  ...children,
-                  if (hidden > 0)
-                    Positioned(
-                      right: 40,
-                      top: 8,
-                      child: Text(
-                        '+$hidden',
-                        style: TextStyle(fontFamily: Vintage.mono, fontWeight: FontWeight.w700, fontSize: 11, color: const Color(0xFFF3EAD3).withValues(alpha: 0.8)),
-                      ),
-                    ),
-                  // Front rail hides the sleeves' lower bodies.
-                  Positioned(left: 0, right: 0, bottom: 0, height: 22, child: CustomPaint(painter: _RailPainter())),
+                  Text(
+                    '${rack.name.toUpperCase()}  ${rack.used}/${rack.capacity}',
+                    style: const TextStyle(fontFamily: Vintage.mono, fontWeight: FontWeight.w700, fontSize: 13, color: Vintage.ink),
+                  ),
+                  const Icon(Icons.chevron_right_rounded, size: 18, color: Vintage.ink),
                 ],
-              );
-            },
+              ),
+            ),
           ),
-        ),
-        if (showControls) ...[
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              GestureDetector(
-                onTap: onLabel,
-                child: LabelTape(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        '${rack.name.toUpperCase()}  ${rack.used}/${rack.capacity}',
-                        style: const TextStyle(fontFamily: Vintage.mono, fontWeight: FontWeight.w700, fontSize: 13, color: Vintage.ink),
-                      ),
-                      const Icon(Icons.chevron_right_rounded, size: 18, color: Vintage.ink),
-                    ],
-                  ),
+          const Spacer(),
+          // Only from 8/10 (feedback P1). Free in the launch version: the 11th record opens a new
+          // rack by itself; a paid rack is Jun's later call (B안 payment sheet).
+          if (rack.used >= 8)
+            GestureDetector(
+              onTap: onNewRack,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  border: Border.all(color: tone.text.withValues(alpha: 0.55)),
+                  borderRadius: BorderRadius.circular(3),
+                ),
+                child: Text(
+                  tr('+ 새 랙'),
+                  style: TextStyle(fontFamily: AppTheme.fontFamilyOverride, fontWeight: FontWeight.w700, fontSize: 12.5, color: tone.text),
                 ),
               ),
-              const Spacer(),
-              // Only from 8/10 (feedback P1). Free in the launch version: the 11th record opens a new rack
-              // by itself; a paid rack is Jun's later call (B안 payment sheet).
-              if (rack.used >= 8)
-                GestureDetector(
-                  onTap: onNewRack,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: tone.text.withValues(alpha: 0.55)),
-                      borderRadius: BorderRadius.circular(3),
-                    ),
-                    child: Text(
-                      tr('+ 새 랙'),
-                      style: TextStyle(fontFamily: AppTheme.fontFamilyOverride, fontWeight: FontWeight.w700, fontSize: 12.5, color: tone.text),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          RackProgress(rack: rack, tone: tone),
+            ),
         ],
-      ],
-    );
-  }
-}
-
-class _LeaningSleeve extends StatelessWidget {
-  final RackRecord record;
-  final VoidCallback? onTap;
-  const _LeaningSleeve({required this.record, this.onTap});
-  @override
-  Widget build(BuildContext context) {
-    final e = record.entry;
-    final hsl = HSLColor.fromColor(e.tone);
-    final bandColor = hsl.withSaturation(min(hsl.saturation, 0.38)).withLightness(0.30).toColor();
-    // Leaning back ~18°: a slight perspective tilt around the bottom edge.
-    return Transform(
-      alignment: Alignment.bottomCenter,
-      transform: Matrix4.identity()
-        ..setEntry(3, 2, 0.0018)
-        ..rotateX(-18 * pi / 180),
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          decoration: BoxDecoration(
-            color: const Color(0xFFF3E9D2),
-            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 3, offset: const Offset(0, -1))],
-          ),
-          clipBehavior: Clip.hardEdge,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                height: DiggingRack.band,
-                color: bandColor,
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Row(
-                  children: [
-                    Text(
-                      record.number.toString().padLeft(2, '0'),
-                      style: const TextStyle(fontFamily: Vintage.mono, fontWeight: FontWeight.w700, fontSize: 11, color: Vintage.stickyYellow),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        e.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontFamily: Vintage.serif, fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFFF3EAD3)),
-                      ),
-                    ),
-                    if (e.dusty) const Icon(Icons.schedule_rounded, size: 13, color: Color(0xFFD9CBA6)),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    ColorFiltered(
-                      colorFilter: e.dusty ? Vintage.dusty : Vintage.print,
-                      child: FittedBox(
-                        fit: BoxFit.cover,
-                        alignment: Alignment.topCenter,
-                        clipBehavior: Clip.hardEdge,
-                        child: SizedBox(width: 200, height: 200, child: e.coverWidget(radius: 0)),
-                      ),
-                    ),
-                    if (e.dusty) const _Dust(),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
-    );
-  }
-}
-
-/// Two X legs (left and right ends) + a back rail, in black iron.
-class _RackFramePainter extends CustomPainter {
-  final bool night;
-  _RackFramePainter(this.night);
-  @override
-  void paint(Canvas canvas, Size s) {
-    final p = Paint()
-      ..color = night ? const Color(0xFF0E0C0A) : Vintage.rackBlack
-      ..strokeWidth = 3.2
-      ..strokeCap = StrokeCap.round;
-    void x(double cx) {
-      canvas.drawLine(Offset(cx - 14, 6), Offset(cx + 14, s.height - 4), p);
-      canvas.drawLine(Offset(cx + 14, 6), Offset(cx - 14, s.height - 4), p);
-    }
-
-    x(18);
-    x(s.width - 18);
-    // Back rail along the top.
-    canvas.drawLine(Offset(4, 8), Offset(s.width - 4, 8), p..strokeWidth = 2.4);
-  }
-
-  @override
-  bool shouldRepaint(_RackFramePainter old) => old.night != night;
+      const SizedBox(height: 12),
+      RackProgress(rack: rack, tone: tone),
+    ],
+  );
 }
 
 class _RailPainter extends CustomPainter {
@@ -726,6 +721,9 @@ class CrateGallery extends StatelessWidget {
   final int racks;
   final int front;
   final double drop;
+
+  /// All records across racks (sign + milestones); [records] are only the current rack's.
+  final int? totalRecords;
   final VoidCallback? onShare, onIndex, onLabel, onNewRack, onCover, onNote, onLyrics, onQuiz;
   const CrateGallery({
     super.key,
@@ -734,6 +732,7 @@ class CrateGallery extends StatelessWidget {
     this.racks = 1,
     this.front = 0,
     this.drop = 1,
+    this.totalRecords,
     this.onShare,
     this.onIndex,
     this.onLabel,
@@ -748,7 +747,8 @@ class CrateGallery extends StatelessWidget {
   Widget build(BuildContext context) {
     final tone = ShopTone.of(context);
     final behind = [for (var i = 1; i < records.length; i++) records[(front + i) % records.length]];
-    final milestone = [50, 25, 10].firstWhere((m) => records.length >= m, orElse: () => 0);
+    final total = totalRecords ?? records.length;
+    final milestone = [50, 25, 10].firstWhere((m) => total >= m, orElse: () => 0);
     return ShopPage(
       tone: tone,
       child: SafeArea(
@@ -756,14 +756,14 @@ class CrateGallery extends StatelessWidget {
         child: ListView(
           padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 100),
           children: [
-            RecordsSign(tone: tone, records: records.length, racks: racks, milestone: milestone == 0 ? null : milestone, onShare: onShare, onIndex: onIndex),
+            RecordsSign(tone: tone, records: total, racks: racks, milestone: milestone == 0 ? null : milestone, onShare: onShare, onIndex: onIndex),
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 14, 16, 0),
-              child: FrontRecord(record: records[front], tone: tone, drop: drop, onCover: onCover, onNote: onNote, onLyrics: onLyrics, onQuiz: onQuiz),
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+              child: FrontRecord(record: records[front], behind: behind, tone: tone, drop: drop, onCover: onCover, onNote: onNote, onLyrics: onLyrics, onQuiz: onQuiz),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
-              child: DiggingRack(behind: behind, rack: rack, tone: tone, onLabel: onLabel, onNewRack: onNewRack),
+              padding: const EdgeInsets.fromLTRB(22, 18, 16, 0),
+              child: RackFooter(rack: rack, tone: tone, onLabel: onLabel, onNewRack: onNewRack),
             ),
           ],
         ),
@@ -791,27 +791,13 @@ class CrateEmpty extends StatelessWidget {
             const Spacer(),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 28),
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  SizedBox(
-                    height: 150,
-                    child: Stack(
-                      children: [
-                        Positioned.fill(child: CustomPaint(painter: _RackFramePainter(tone.night))),
-                        Positioned(left: 0, right: 0, bottom: 0, height: 22, child: CustomPaint(painter: _RailPainter())),
-                      ],
-                    ),
-                  ),
-                  Positioned(
-                    left: 70,
-                    top: 6,
-                    child: StickyNote(
-                      record: RackRecord(GalleryEntry(songID: '-', title: '', artist: '', conqueredAt: DateTime(2026), tone: Vintage.mustard), number: 0),
-                      width: 150,
-                    )._emptyNote(context),
-                  ),
-                ],
+              child: RackStage(
+                tone: tone,
+                coverSize: 200,
+                note: StickyNote(
+                  record: RackRecord(GalleryEntry(songID: '-', title: '', artist: '', conqueredAt: DateTime(2026), tone: Vintage.mustard), number: 0),
+                  width: 150,
+                )._emptyNote(context),
               ),
             ),
             const SizedBox(height: 14),
@@ -1129,7 +1115,7 @@ class CrateShareCard extends StatelessWidget {
       child: ShopPage(
         tone: ShopTone.day,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(28, 84, 28, 0),
+          padding: const EdgeInsets.fromLTRB(24, 72, 24, 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1148,15 +1134,12 @@ class CrateShareCard extends StatelessWidget {
                 single ? 'NOW IN MY CRATE · ${_ymd(front.entry.conqueredAt)}' : 'MY CRATE · ${rack.name.toUpperCase()}',
                 style: const TextStyle(fontFamily: Vintage.mono, fontSize: 10.5, color: Vintage.inkSoft),
               ),
-              const SizedBox(height: 30),
+              const SizedBox(height: 46),
               if (single)
-                SizedBox(
-                  width: 300,
-                  child: FrontRecord(record: front, tone: ShopTone.day, coverSize: 196, showActions: false),
-                )
+                FrontRecord(record: front, tone: ShopTone.day, coverSize: 190, showActions: false)
               else ...[
                 const Spacer(),
-                DiggingRack(behind: records, rack: rack, tone: ShopTone.day, showControls: false, maxVisible: 10),
+                FrontRecord(record: front, behind: records.skip(1).toList(), tone: ShopTone.day, coverSize: 190, showActions: false),
               ],
               const Spacer(),
               Center(
@@ -1167,7 +1150,7 @@ class CrateShareCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 110),
+              const SizedBox(height: 96),
             ],
           ),
         ),

@@ -52,7 +52,7 @@ class CinemaFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final content = Padding(
-      padding: const EdgeInsets.fromLTRB(12, 16, 12, 19),
+      padding: const EdgeInsets.fromLTRB(12, 16, 12, 24),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -441,8 +441,9 @@ class CinemaMasthead extends StatelessWidget {
 class TodayScene extends StatelessWidget {
   final CaptionData data;
   final int index, total;
+  final String? timecode;
   final VoidCallback? onTap;
-  const TodayScene({super.key, required this.data, required this.index, required this.total, this.onTap});
+  const TodayScene({super.key, required this.data, required this.index, required this.total, this.timecode, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -457,7 +458,7 @@ class TodayScene extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           const _Perforations(),
-          CinemaFrame(data: data, aspect: 16 / 9, size: 19, timecode: lineTimecode(index * 5 + 9), onTap: onTap),
+          CinemaFrame(data: data, aspect: 16 / 9, size: 19, timecode: timecode, onTap: onTap),
           const _Perforations(),
           const SizedBox(height: 6),
           Text(
@@ -552,7 +553,10 @@ class CinemaEmpty extends StatelessWidget {
 class SubtitleStillCard extends StatelessWidget {
   final CaptionData data;
   final bool showTranslation, showReading, showCover;
-  const SubtitleStillCard({super.key, required this.data, this.showTranslation = true, this.showReading = true, this.showCover = true});
+
+  /// The line's real timecode (same as in the list); null hides it.
+  final String? timecode;
+  const SubtitleStillCard({super.key, required this.data, this.timecode, this.showTranslation = true, this.showReading = true, this.showCover = true});
 
   @override
   Widget build(BuildContext context) {
@@ -583,7 +587,7 @@ class SubtitleStillCard extends StatelessWidget {
                   style: TextStyle(fontFamily: Vintage.mono, fontSize: 12, letterSpacing: 2, color: Vintage.subYellowDim),
                 ),
                 const Spacer(),
-                CinemaFrame(data: shown, aspect: 16 / 9, size: 21, timecode: lineTimecode(7), showTitle: false, clampLines: false),
+                CinemaFrame(data: shown, aspect: 16 / 9, size: 21, timecode: timecode, showTitle: false, clampLines: false),
                 const Spacer(),
                 Text(
                   data.songTitle,

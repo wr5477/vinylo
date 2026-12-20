@@ -105,7 +105,7 @@ flutter:
           weight: 700
     # Vintage subtitle face for the phrase box / gallery (OFL, subset to KS X 1001 + Latin).
     # Yellow-vintage screens (spec 08): subtitles, film labels, record-shop signage, sticky notes.
-    # All OFL (assets/fonts/OFL-*.txt). NanumGothic keeps all 11,172 Hangul syllables (user lyrics); the others are KS X 1001 2,350 + Latin.
+    # All OFL (assets/fonts/OFL-*.txt). Korean faces are KS X 1001 2,350 + Latin; rarer syllables fall back to SUIT (full Hangul).
     - family: GowunBatang
       fonts:
         - asset: assets/fonts/GowunBatang-Bold.ttf

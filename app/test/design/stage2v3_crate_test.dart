@@ -5,6 +5,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lyrics_translator/app/i18n.dart';
 import 'package:lyrics_translator/app/theme.dart';
 import 'package:lyrics_translator/ui/gallery/crate_gallery.dart';
 import 'package:lyrics_translator/ui/gallery/gallery_styles.dart' show GalleryEntry;
@@ -15,26 +16,36 @@ import 'harness.dart';
 
 const stage = 'stage2v3_crate';
 
+/// Korean UI = English songs only (app scope); Korean songs only in the English-UI render.
 const _songs = [
   ('Paper Planes', 'Team 9', 'Fold my worries into paper planes'),
-  ('별빛 산책', '한결', '너와 걷던 그 길 위에'),
+  ('Late Night Bus', 'Lumen', 'Window seat, city lights'),
   ('Morning Train', 'Lumen', 'Catch me at the morning train'),
   ('Quiet Room', 'Team 9', 'Say it once, say it slow'),
-  ('여름의 끝', '모아', '여름이 끝나도 우린'),
+  ('End of Summer', 'Moa', 'Even when summer ends'),
   ('Neon Rain', 'Sora', null),
   ('Golden Hour', 'Mellow', 'Hold the light before it fades'),
-  ('첫눈', '한결', '첫눈이 오면 만나자'),
+  ('First Snow', 'Pastel', "Let's meet at the first snow"),
   ('Satellite', 'Orbit', 'Orbit around your voice'),
   ('Blue Hour', 'Mellow', 'Blue is just the light'),
   ('Ocean Eyes', 'Wave', null),
-  ('봄날의 편지', '모아', '봄이 오면 다시'),
+  ('Spring Letter', 'Moa', "I'll write you in the spring"),
+];
+
+const _koSongs = [
+  ('별빛 산책', 'Hangyeol', '너와 걷던 그 길 위에'),
+  ('여름의 끝', 'Moa', '여름이 끝나도 우린'),
+  ('바람의 노래', 'Haeon', '바람이 불면 생각나'),
+  ('첫눈', 'Hangyeol', '첫눈이 오면 만나자'),
+  ('달빛 정류장', 'Haeon', null),
+  ('봄날의 편지', 'Moa', '봄이 오면 다시'),
 ];
 
 /// Newest first, as the rack shows them (front = most recently conquered).
-List<RackRecord> rackRecords(int n, {bool dustyFront = false}) {
+List<RackRecord> rackRecords(int n, {bool dustyFront = false, bool korean = false}) {
   final out = <RackRecord>[];
   for (var i = n - 1; i >= 0; i--) {
-    final (title, artist, quote) = _songs[i];
+    final (title, artist, quote) = (korean ? _koSongs : _songs)[i];
     final id = 'song-$i-$title';
     out.add(
       RackRecord(
@@ -80,7 +91,13 @@ void main() {
     const studyMix = RackInfo('Study Mix', 8);
     await renderPhone(tester, AppTheme.light, GalleryScreen(CrateGallery(records: eight, rack: studyMix, racks: 1)), stage, '01_rack');
     await renderPhone(tester, AppTheme.light, GalleryScreen(CrateGallery(records: rackRecords(8, dustyFront: true), rack: studyMix)), stage, '02_front_dusty');
-    await renderPhone(tester, AppTheme.dark, GalleryScreen(CrateGallery(records: rackRecords(12), rack: const RackInfo('Daily Pop', 2), racks: 2)), stage, '03_night_shop');
+    await renderPhone(
+      tester,
+      AppTheme.dark,
+      GalleryScreen(CrateGallery(records: rackRecords(12).take(2).toList(), totalRecords: 12, rack: const RackInfo('Daily Pop', 2), racks: 2)),
+      stage,
+      '03_night_shop',
+    );
     await renderPhone(tester, AppTheme.light, GalleryScreen(CrateGallery(records: eight, rack: studyMix, drop: 0.45)), stage, '04_hang_in_dropping');
     await renderPhone(
       tester,
@@ -100,6 +117,9 @@ void main() {
     await renderPhone(tester, AppTheme.light, const GalleryScreen(CrateEmpty(recentSong: 'Golden Hour · Mellow')), stage, '08_empty');
     await renderAt(tester, AppTheme.light, const Size(360, 640), CrateShareCard(records: eight, rack: studyMix), stage, '09_share_rack');
     await renderAt(tester, AppTheme.light, const Size(360, 640), CrateShareCard(records: eight, rack: studyMix, single: true), stage, '10_share_single');
+    I18n.lang = 'en';
+    await renderPhone(tester, AppTheme.light, GalleryScreen(CrateGallery(records: rackRecords(6, korean: true), rack: const RackInfo('K-Ballads', 6))), stage, '12_english_ui_korean_songs');
+    I18n.lang = 'ko';
     await renderPhone(tester, AppTheme.dark, ConquerCelebration(title: 'Satellite', subtitle: '3단계까지 모두 통과했어요', cover: const StandInPhoto(3, seed: 9)), stage, '11_conquer_rack_it');
   });
 }

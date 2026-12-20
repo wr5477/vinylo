@@ -1,4 +1,4 @@
-# 5단계 온보딩 시안 (QA 95, 97, 8)
+# 5단계 온보딩 시안 v2 (QA 95, 97, 8)
 
 스펙: `/mnt/project-files/factory/specs/05-onboarding.md`. 위젯: `app/lib/ui/onboarding/onboarding_widgets.dart` (모델 없음, `onboarding.dart`가 연결).
 렌더: `cd app && flutter test test/design/stage5_onboarding_test.dart` → `build/design/stage5_onboarding/`
@@ -47,6 +47,27 @@
 6. 키 흐름: 곡 추가 진입점에서 `hasGeminiKey == false && engine == gemini` 이면 `KeyFlowScaffold` 단계 A→E. 동의 저장 `geminiTermsAgreedAt`, `age18Confirmed`. 검증 = `GET https://generativelanguage.googleapis.com/v1beta/models?key=…` (무료). 실패 매핑: 400 API_KEY_INVALID → invalid, 403 + "User location is not supported" → region, SocketException/timeout → network, 정규식 불일치 → format.
 7. 약관 링크는 `VinyloLinks`(3단계) + Gemini 약관 `https://ai.google.dev/gemini-api/terms`.
 8. i18n: 새 문구 en/zh/ja 추가 완료 (`i18n_test` 통과). 질문 문구도 사전에 넣어 둠(테스트에만 쓰이고 있음).
+
+## v2 피드백 반영 (2026-12-20)
+
+**흐름 (키 전까지 11 → 8화면)**: 1 방향+실력(한 화면) → 2 아티스트 → 3 음악 앱 → 4 데모 곡 → 미니 퀴즈 → 정복 → (유입 경로 1장, 건너뛰기 가능) → 6 연속 목표 → 7 알림 → 홈. 진행 바 total 7.
+
+| P | 변경 | 위젯 |
+|---|---|---|
+| P0 | **한국어 데모 곡(demo_ko) 필요**: 기획 봇에 작성 요청됨. K-pop 방향 사용자는 그 곡으로 같은 화면 | 데이터 |
+| P1 | 실력 질문을 방향 화면 아래 3칩으로 합침 (K-pop 방향이면 "한국어 가사, 얼마나 읽혀요?") | `LevelChips` |
+| P1 | 유입 경로는 정복 직후 "마지막으로 하나만" (건너뛰기 가능, 마이페이지에서도 가능) | `ReferralGrid` 재사용 |
+| P1 | 아티스트 1명 이상 + 검색창. K-pop 방향이면 K-pop 아티스트 그리드(6단계 추천 데이터) | `PickCountButton(need: 1)`, `ArtistSearchField` |
+| P1 | 기기 언어가 한국어가 아니면 K-pop 카드가 위 + 기본 선택 | `directionQ(foreign: true)` 패턴 (17_en_direction) |
+| P1 | 데모 곡 음원 없음 안내 "체험은 음원 없이 가사만으로 해요" | `DemoLyricsView` |
+| P1 | 키 A에 체험 종료 분기 (하이브리드 B안 채택 시): "무료 체험 3곡을 다 들었어요 / 4곡째부터는 내 Google AI 키로" | `KeyWhyView(trialEnded: true)` |
+| P1 | C 3컷은 일반화한 그림. **실제 AI Studio 모바일 흐름과 맞는지 코딩 봇이 에뮬레이터 크롬으로 확인** 후 문구 조정 (구글 UI가 자주 바뀌어 아트워크는 일부러 단순화) | TODO |
+| P1 | 18세 미만 화면: 기기 안 AI [받기] + Vinylo AI [알림 받기] | `Under18View` |
+| P2 | 동의 2번 문구 축약 "가사가 Google로 전송되고, 무료 키 데이터는 Google 개선에 쓰일 수 있어요" | 문구 |
+| P2 | 1GB 받기는 Wi-Fi 기본 ("처음에 Wi-Fi로 약 1GB") → 셀룰러면 "Wi-Fi 연결되면 받을게요" 대기 | 문구 + 로직 |
+| P2 | 연속 목표 보상은 흐리게 + "예정" 테두리 칩 | `StreakGoalPicker` |
+
+추가 시안: 11_key_a_trial_ended_dark, 12b_under18_dark, 08b_referral_after_conquer_dark. 파일명 재번호: 02 아티스트, 03 음악 앱, 04 데모 코치, 05 해설 시트 (03_level 삭제).
 
 ## 시안 목록
 

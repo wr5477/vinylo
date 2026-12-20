@@ -14,7 +14,7 @@ import 'package:lyrics_translator/ui/onboarding/onboarding_widgets.dart';
 import 'harness.dart';
 
 const stage = 'stage5_onboarding';
-const total = 9; // questions 1–5, demo, quiz, goal, notification
+const total = 7; // 3 questions, demo, quiz, goal, notification (referral moved after conquer)
 
 // The team-written demo song (assets/onboarding/): no licensing issue.
 const demoTitle = 'Porch Light';
@@ -44,18 +44,21 @@ class Q extends StatelessWidget {
       OnboardingQuestion(step: step, total: total, title: tr(title), subtitle: subtitle == null ? null : tr(subtitle!), onBack: step > 1 ? () {} : null, onSkip: () {}, footer: footer, child: child);
 }
 
-Widget directionQ() => Q(1, '어떤 노래로 공부할래요?', subtitle: '고른 방향에 맞춰 해석과 퀴즈를 준비할게요.', Column(children: [
-      ChoiceCard(leading: const DirectionBadge(from: 'EN', to: '한'), title: tr('영어 노래'), subtitle: tr('팝송 가사를 한국어로 해석해요'), selected: true, onTap: () {}),
-      ChoiceCard(leading: const DirectionBadge(from: '한', to: 'EN'), title: tr('K-pop'), subtitle: tr('Korean lyrics, explained in English · 앱도 영어로 바뀌어요'), onTap: () {}),
-    ]));
+/// Question 1 (+ old 3): direction cards and the reading level chips on one screen.
+/// [foreign]: device language isn't Korean → K-pop first and preselected.
+Widget directionQ({bool foreign = false}) {
+  final en = ChoiceCard(leading: const DirectionBadge(from: 'EN', to: '한'), title: tr('영어 노래'), subtitle: tr('팝송 가사를 한국어로 해석해요'), selected: !foreign, onTap: () {});
+  final ko = ChoiceCard(leading: const DirectionBadge(from: '한', to: 'EN'), title: tr('K-pop'), subtitle: tr('Korean lyrics, explained in English · 앱도 영어로 바뀌어요'), selected: foreign, onTap: () {});
+  return Q(1, '어떤 노래로 공부할래요?', subtitle: '고른 방향에 맞춰 해석과 퀴즈를 준비할게요.',
+      Column(children: [
+        ...foreign ? [ko, en] : [en, ko],
+        const SizedBox(height: 14),
+        LevelChips(title: tr(foreign ? '한국어 가사, 얼마나 읽혀요?' : '영어 가사, 얼마나 읽혀요?'), selected: 1),
+      ]),
+      footer: PrimaryButton('다음', onPressed: () {}));
+}
 
-Widget referralQ() => Q(2, '어디서 Vinylo를 알게 됐어요?', subtitle: '더 많은 분께 닿도록 참고할게요.', const ReferralGrid(selected: '인스타그램'));
-
-Widget levelQ() => Q(3, '영어 가사, 얼마나 읽혀요?', Column(children: [
-      ChoiceCard(leading: const LevelMeter(1), title: tr('거의 못 읽어요'), subtitle: tr('발음을 같이 보여드릴게요'), selected: true, onTap: () {}),
-      ChoiceCard(leading: const LevelMeter(2), title: tr('후렴 정도는 읽어요'), onTap: () {}),
-      ChoiceCard(leading: const LevelMeter(3), title: tr('대부분 읽혀요'), subtitle: tr('뉘앙스와 표현 위주로 알려드릴게요'), onTap: () {}),
-    ]));
+Widget referralQ() => Q(5, '어디서 Vinylo를 알게 됐어요?', subtitle: '정복 축하해요! 마지막으로 하나만 물어볼게요.', const ReferralGrid(selected: '인스타그램'));
 
 const artists = [
   ArtistPick('a1', 'Lumen'),
@@ -72,10 +75,11 @@ const artists = [
   ArtistPick('b3', 'Velvet 7'),
 ];
 
-Widget artistQ() => Q(4, '좋아하는 가수를 3명 골라주세요', subtitle: '첫 추천곡을 여기서 골라요.', const ArtistGrid(artists: artists, picked: {'a2', 'a5'}),
-    footer: const PickCountButton(count: 2));
+Widget artistQ({int picked = 2}) => Q(2, '좋아하는 가수를 골라주세요', subtitle: '한 명만 골라도 돼요. 첫 추천곡을 여기서 골라요.',
+    Column(children: [const ArtistSearchField(), Expanded(child: ArtistGrid(artists: artists, picked: {'a2', 'a5'}.take(picked).toSet()))]),
+    footer: PickCountButton(count: picked, onNext: () {}));
 
-Widget musicAppQ() => Q(5, '평소에 어떤 앱으로 음악 들어요?', subtitle: '듣던 노래를 바로 가져올 수 있게 연결해요.', const MusicAppList(selected: 'Spotify'));
+Widget musicAppQ() => Q(3, '평소에 어떤 앱으로 음악 들어요?', subtitle: '듣던 노래를 바로 가져올 수 있게 연결해요.', const MusicAppList(selected: 'Spotify'));
 
 class DemoMock extends StatelessWidget {
   final bool sheet;
@@ -88,7 +92,7 @@ class DemoMock extends StatelessWidget {
         bottom: false,
         child: Stack(children: [
           Column(children: [
-            OnboardingHeader(step: 6, total: total, onBack: () {}, onSkip: () {}),
+            OnboardingHeader(step: 4, total: total, onBack: () {}, onSkip: () {}),
             const Expanded(child: DemoLyricsView(title: demoTitle, artist: demoArtist, lines: demoLines, spotlight: 2)),
           ]),
           if (sheet) ...[
@@ -101,10 +105,10 @@ class DemoMock extends StatelessWidget {
   }
 }
 
-Widget streakQ() => Q(8, '며칠 연속으로 해볼까요?', subtitle: '하루 한 곡, 한 줄이면 충분해요.', const StreakGoalPicker(selected: 7),
+Widget streakQ() => Q(6, '며칠 연속으로 해볼까요?', subtitle: '하루 한 곡, 한 줄이면 충분해요.', const StreakGoalPicker(selected: 7),
     footer: PrimaryButton('7일로 시작하기', onPressed: () {}));
 
-Widget notifyQ() => Q(9, '하루 한 번,\n노래로 공부해요', subtitle: '연속 기록이 끊기기 전에 살짝 알려드릴게요.',
+Widget notifyQ() => Q(7, '하루 한 번,\n노래로 공부해요', subtitle: '연속 기록이 끊기기 전에 살짝 알려드릴게요.',
     const NotificationPrePrompt(sampleLine: "call it a day · '오늘은 여기까지'"));
 
 void main() {
@@ -113,14 +117,13 @@ void main() {
   testWidgets('onboarding questions + demo', (tester) async {
     for (final (t, n) in [(AppTheme.dark, 'dark'), (AppTheme.light, 'light')]) {
       await renderPhone(tester, t, directionQ(), stage, '01_direction_$n');
-      await renderPhone(tester, t, const DemoMock(), stage, '06_demo_coach_$n');
+      await renderPhone(tester, t, const DemoMock(), stage, '04_demo_coach_$n');
     }
     final t = AppTheme.dark;
-    await renderPhone(tester, t, referralQ(), stage, '02_referral_dark');
-    await renderPhone(tester, t, levelQ(), stage, '03_level_dark');
-    await renderPhone(tester, t, artistQ(), stage, '04_artists_dark');
-    await renderPhone(tester, t, musicAppQ(), stage, '05_music_app_dark');
-    await renderPhone(tester, t, const DemoMock(sheet: true), stage, '07_demo_detail_dark');
+    await renderPhone(tester, t, referralQ(), stage, '08b_referral_after_conquer_dark');
+    await renderPhone(tester, t, artistQ(), stage, '02_artists_dark');
+    await renderPhone(tester, t, musicAppQ(), stage, '03_music_app_dark');
+    await renderPhone(tester, t, const DemoMock(sheet: true), stage, '05_demo_detail_dark');
     await renderPhone(tester, t, FirstConquerView(title: demoTitle, correct: 3, total: 3, cover: GeneratedCover(seed: 'demo-$demoTitle', radius: 0)), stage, '08_first_conquer');
     await renderPhone(tester, t, streakQ(), stage, '09_streak_goal_dark');
     await renderPhone(tester, t, notifyQ(), stage, '10_notification_dark');
@@ -132,6 +135,8 @@ void main() {
       await renderPhone(tester, t, const KeyFlowScaffold(step: 0, child: KeyWhyView(expanded: true)), stage, '11_key_a_why_$n');
       await renderPhone(tester, t, const KeyFlowScaffold(step: 1, child: KeyConsentView(age18: true, dataUse: true)), stage, '12_key_b_consent_$n');
     }
+    await renderPhone(tester, AppTheme.dark, const KeyFlowScaffold(step: 0, child: KeyWhyView(trialEnded: true)), stage, '11_key_a_trial_ended_dark');
+    await renderPhone(tester, AppTheme.dark, const KeyFlowScaffold(step: 1, child: Under18View()), stage, '12b_under18_dark');
     final t = AppTheme.dark;
     await renderPhone(tester, t, const KeyFlowScaffold(step: 0, child: KeyWhyView()), stage, '11_key_a_why_collapsed_dark');
     await renderPhone(tester, t, const KeyFlowScaffold(step: 2, child: KeyGuideSteps()), stage, '13_key_c_guide_dark');
@@ -146,7 +151,7 @@ void main() {
   testWidgets('english app language', (tester) async {
     I18n.lang = 'en';
     addTearDown(() => I18n.lang = 'ko');
-    await renderPhone(tester, AppTheme.dark, directionQ(), stage, '17_en_direction');
+    await renderPhone(tester, AppTheme.dark, directionQ(foreign: true), stage, '17_en_direction');
     await renderPhone(tester, AppTheme.dark, const KeyFlowScaffold(step: 1, child: KeyConsentView(age18: true, dataUse: true, terms: true)), stage, '18_en_consent');
   });
 }

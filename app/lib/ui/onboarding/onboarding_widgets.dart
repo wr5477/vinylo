@@ -369,10 +369,74 @@ class PickCountButton extends StatelessWidget {
   final int count;
   final int need;
   final VoidCallback? onNext;
-  const PickCountButton({super.key, required this.count, this.need = 3, this.onNext});
+  const PickCountButton({super.key, required this.count, this.need = 1, this.onNext});
 
   @override
-  Widget build(BuildContext context) => PrimaryButton(count >= need ? tr('다음 ({0}명 선택)', [count]) : tr('{0}명 더 골라주세요', [need - count]), onPressed: count >= need ? onNext : null);
+  Widget build(BuildContext context) => PrimaryButton(count >= need ? tr('다음 ({0}명 선택)', [count]) : tr('한 명 이상 골라주세요'), onPressed: count >= need ? onNext : null);
+}
+
+/// Search above the artist grid (for anyone whose favourite isn't shown).
+class ArtistSearchField extends StatelessWidget {
+  final String? query;
+  const ArtistSearchField({super.key, this.query});
+  @override
+  Widget build(BuildContext context) {
+    final t = context.theme;
+    return Container(
+      height: 46,
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(12)),
+      child: Row(children: [
+        Icon(Icons.search_rounded, size: 20, color: t.textTertiary),
+        const SizedBox(width: 8),
+        Text(query ?? tr('가수 이름 검색'), style: TextStyle(fontSize: 15, color: query == null ? t.textTertiary : t.textPrimary)),
+      ]),
+    );
+  }
+}
+
+/// Reading level as one row of 3 chips, under the direction cards (question 1 + 3 merged).
+class LevelChips extends StatelessWidget {
+  final String title;
+  final int? selected; // 1..3
+  final ValueChanged<int>? onPick;
+  const LevelChips({super.key, required this.title, this.selected, this.onPick});
+  @override
+  Widget build(BuildContext context) {
+    final t = context.theme;
+    const labels = ['거의 못 읽어요', '후렴 정도', '대부분 읽혀요'];
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.textPrimary)),
+      const SizedBox(height: 10),
+      Row(children: [
+        for (var i = 1; i <= 3; i++)
+          Expanded(
+            child: GestureDetector(
+              onTap: () => onPick?.call(i),
+              child: Container(
+                margin: EdgeInsets.only(right: i < 3 ? 8 : 0),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                decoration: BoxDecoration(
+                  color: selected == i ? t.marker : t.surface,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: selected == i ? t.brandInk : Colors.transparent, width: 1.5),
+                ),
+                child: Column(children: [
+                  LevelMeter(i),
+                  const SizedBox(height: 6),
+                  Text(tr(labels[i - 1]), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: selected == i ? t.textPrimary : t.textSecondary)),
+                ]),
+              ),
+            ),
+          ),
+      ]),
+      if (selected == 1) ...[
+        const SizedBox(height: 8),
+        Text(tr('발음을 같이 보여드릴게요'), style: TextStyle(fontSize: 12.5, color: t.brandInk)),
+      ],
+    ]);
+  }
 }
 
 // ─────────────── Music app (#95) ───────────────
@@ -489,7 +553,13 @@ class DemoLyricsView extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: 10),
+        Row(children: [
+          Icon(Icons.volume_off_rounded, size: 14, color: t.textTertiary),
+          const SizedBox(width: 5),
+          Text(tr('체험은 음원 없이 가사만으로 해요'), style: TextStyle(fontSize: 12, color: t.textTertiary)),
+        ]),
+        const SizedBox(height: 16),
         for (final (i, l) in lines.indexed) ...[
           AnimatedOpacity(
             duration: const Duration(milliseconds: 200),
@@ -843,13 +913,19 @@ class StreakGoalPicker extends StatelessWidget {
                           const SizedBox(height: 8),
                           Row(
                             children: [
-                              Icon(o.rewardIcon, size: 15, color: t.gold),
+                              Icon(o.rewardIcon, size: 15, color: t.gold.withValues(alpha: 0.5)),
                               const SizedBox(width: 5),
                               Flexible(
                                 child: Text(
                                   tr('달성하면 {0}', [tr(o.reward)]),
-                                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: t.textSecondary),
+                                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: t.textTertiary),
                                 ),
+                              ),
+                              const SizedBox(width: 5),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                                decoration: BoxDecoration(border: Border.all(color: t.stroke), borderRadius: BorderRadius.circular(5)),
+                                child: Text(tr('예정'), style: TextStyle(fontSize: 10, color: t.textTertiary)),
                               ),
                             ],
                           ),
@@ -1008,8 +1084,11 @@ class NotificationPrePrompt extends StatelessWidget {
 class KeyWhyView extends StatelessWidget {
   final bool expanded;
   final bool notifyRequested;
+
+  /// Only if Jun picks the hybrid plan (first 3 songs on the team key): A opens after the trial.
+  final bool trialEnded;
   final VoidCallback? onMakeKey, onToggle, onOnDevice, onNotify;
-  const KeyWhyView({super.key, this.expanded = false, this.notifyRequested = false, this.onMakeKey, this.onToggle, this.onOnDevice, this.onNotify});
+  const KeyWhyView({super.key, this.expanded = false, this.notifyRequested = false, this.trialEnded = false, this.onMakeKey, this.onToggle, this.onOnDevice, this.onNotify});
 
   @override
   Widget build(BuildContext context) {
@@ -1040,12 +1119,12 @@ class KeyWhyView extends StatelessWidget {
         const _KeyHero(),
         const SizedBox(height: 22),
         Text(
-          tr('처음 한 번만 하면 돼요!'),
-          style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: t.brandInk),
+          trialEnded ? tr('무료 체험 3곡을 다 들었어요') : tr('처음 한 번만 하면 돼요!'),
+          style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: trialEnded ? t.gold : t.brandInk),
         ),
         const SizedBox(height: 6),
         Text(
-          tr('내 노래를 해석하려면\nGoogle AI 키가 필요해요'),
+          trialEnded ? tr('4곡째부터는\n내 Google AI 키로 계속해요') : tr('내 노래를 해석하려면\nGoogle AI 키가 필요해요'),
           style: TextStyle(fontSize: 24, height: 1.3, fontWeight: FontWeight.w800, letterSpacing: -0.6, color: t.textPrimary),
         ),
         const SizedBox(height: 10),
@@ -1071,7 +1150,7 @@ class KeyWhyView extends StatelessWidget {
           ),
         ),
         if (expanded) ...[
-          _NoKeyOption(icon: Icons.phone_android_rounded, title: tr('기기 안 AI로 해석'), body: tr('인터넷 없이 돼요. 대신 처음에 약 1GB를 받고, 해석이 느리고 해설은 짧아요.'), action: tr('받기'), onAction: onOnDevice),
+          _NoKeyOption(icon: Icons.phone_android_rounded, title: tr('기기 안 AI로 해석'), body: tr('인터넷 없이 돼요. 처음에 Wi-Fi로 약 1GB를 받고, 해석이 느리고 해설은 짧아요.'), action: tr('받기'), onAction: onOnDevice),
           const SizedBox(height: 10),
           _NoKeyOption(
             icon: Icons.auto_awesome_rounded,
@@ -1294,7 +1373,7 @@ class KeyConsentView extends StatelessWidget {
             child: Column(
               children: [
                 row(0, age18, tr('만 18세 이상이에요 (Google 정책)')),
-                row(1, dataUse, tr('가사가 해석을 위해 Google로 전송되고, 무료 키는 Google 서비스 개선에 쓰일 수 있다는 걸 알아요'), link: tr('자세히')),
+                row(1, dataUse, tr('가사가 Google로 전송되고, 무료 키 데이터는 Google 개선에 쓰일 수 있어요'), link: tr('자세히')),
                 row(2, terms, tr('Google Gemini API 약관에 동의해요'), link: tr('보기')),
               ],
             ),
@@ -1730,4 +1809,33 @@ class KeyFlowScaffold extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// Under 18: no key path (Google policy). On-device now, Vinylo AI later (fake door).
+class Under18View extends StatelessWidget {
+  final bool notifyRequested;
+  final VoidCallback? onOnDevice, onNotify;
+  const Under18View({super.key, this.notifyRequested = false, this.onOnDevice, this.onNotify});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.theme;
+    return ListView(padding: const EdgeInsets.fromLTRB(24, 12, 24, 24), children: [
+      Text(tr('키 없이도 쓸 수 있어요'), style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -0.6, color: t.textPrimary)),
+      const SizedBox(height: 8),
+      Text(tr('Google AI 키는 만 18세부터 만들 수 있어요. 대신 이렇게 써요.'), style: TextStyle(fontSize: 14.5, height: 1.5, color: t.textSecondary)),
+      const SizedBox(height: 22),
+      _NoKeyOption(icon: Icons.phone_android_rounded, title: tr('기기 안 AI로 해석'), body: tr('인터넷 없이 돼요. 처음에 Wi-Fi로 약 1GB를 받고, 해석이 느리고 해설은 짧아요.'), action: tr('받기'), onAction: onOnDevice),
+      const SizedBox(height: 10),
+      _NoKeyOption(
+        icon: Icons.auto_awesome_rounded,
+        title: tr('Vinylo AI'),
+        badge: tr('곧 나와요'),
+        body: tr('키 없이 LP 코인으로 바로 해석해요.'),
+        action: notifyRequested ? tr('알림 신청됨') : tr('알림 받기'),
+        done: notifyRequested,
+        onAction: onNotify,
+      ),
+    ]);
+  }
 }

@@ -24,7 +24,7 @@
 5. **리스트**
    - 곡별: 챕터 헤더 `— CHAPTER 03 — DITTO · NewJeans 3 lines ▾` → 그 아래 컷들.
    - 최신순: `— 2026.12.20 —` 날짜 구분선 → 컷들.
-6. **컷(행)**: 16:7, 위아래 레터박스, 좌상단 타임코드 `00:01:24 DITTO · NewJeans`, 가운데 원문(노랑 17 ExtraBold) / [로마자(흐린 노랑 12) – 한국곡만] / 해석(노랑 15 Bold). 검정 외곽선 + 그림자.
+6. **컷(행)**: 16:7, 위아래 레터박스, 좌상단 타임코드 `00:01:24 DITTO · NewJeans`, 가운데 원문(노랑 17 ExtraBold) / [로마자(흐린 노랑 12) – 한국곡만] / 해석(노랑 15 Regular, 굵기로 원문과 구분). 높이는 최소 132dp, 내용만큼 늘어남. 검정 외곽선 + 그림자.
 7. **빈 상태**: 검은 화면 가운데 노란 자막 "아직 저장한 장면이 없어요" + [노래 열고 ☆ 누르기].
 
 ## ④ 누르면 뭐가 나오나
@@ -51,7 +51,7 @@
 | `app/lib/ui/phrase/caption_widgets.dart` | `CaptionLine`, `SongGroupHeader`, `DateDivider`, `TodayLinesStrip`, `PhraseActionSheet` | v3에서 `FilmCut`, `ChapterHeader`로 스타일 교체 |
 | `app/lib/ui/phrase/phrase_share_card.dart` + `phrase_share.dart` + `share_image.dart` | 공유 카드 3스타일 + PNG 렌더 + share_plus | 구현됨. 기본 스타일만 "자막 스틸"로 |
 | `app/lib/app/theme.dart` | `VintageTokens` 추가 (filmBlack, subYellow …) | v3 신규 |
-| `app/assets/fonts/` | Nanum Gothic Bold/ExtraBold, Courier Prime (서브셋) + OFL 라이선스 | v3 신규 |
+| `app/assets/fonts/` | Nanum Gothic Regular/ExtraBold (한글 11,172자 전체), Courier Prime (서브셋) + OFL 라이선스 | v3 신규 |
 | `app/assets/textures/grain_128.png` | 필름 그레인 | v3 신규 |
 
 - 데이터: 기존 `SavedPhrase`(songID, lineIndex, text, translation, reading, savedAt) 그대로. 새 필드 없음. 타임코드는 가사 싱크 시간(있으면), 없으면 생략.

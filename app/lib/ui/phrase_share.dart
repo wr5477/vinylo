@@ -4,7 +4,7 @@ import '../app/app_model.dart';
 import '../app/i18n.dart';
 import '../app/platform_services.dart';
 import '../app/theme.dart';
-import 'components.dart';
+import 'phrase/cinema_widgets.dart' show lineTimecode;
 import 'phrase/phrase_share_card.dart';
 import 'phrase_box.dart' show showsReading;
 import 'share_image.dart';
@@ -33,6 +33,7 @@ class _PhraseShareViewState extends State<PhraseShareView> {
   final _boundary = GlobalKey();
   var _style = ShareCardStyle.caption;
   var _translation = true;
+  var _cover = true;
   late var _reading = showsReading(context.readModel, widget.songID);
   late var _tone = seedTone(widget.songID);
 
@@ -61,14 +62,16 @@ class _PhraseShareViewState extends State<PhraseShareView> {
     final skipped = model.translationSkipped(widget.songID);
     final translation = skipped ? null : model.collection.translationText(widget.songID, widget.index, target);
     final reading = skipped ? '' : (model.collection.readingText(widget.songID, widget.index, target) ?? '').trim();
+    final line = model.collection.line(widget.songID, widget.index);
     final content = ShareCardContent(
-      lines: [model.collection.line(widget.songID, widget.index)?.text ?? ''],
+      lines: [line?.text ?? ''],
       translations: [?translation],
       readings: [reading],
       songTitle: song?.title ?? tr('삭제된 노래'),
       artist: song?.artist ?? '',
       songID: widget.songID,
-      cover: song?.coverPath == null ? null : CoverArt(path: song!.coverPath, radius: 0),
+      coverPath: song?.coverPath,
+      timecode: lineTimecode(line?.start),
       tone: _tone,
     );
     return SafeArea(
@@ -78,7 +81,7 @@ class _PhraseShareViewState extends State<PhraseShareView> {
           content: content,
           preview: StoryPreview(
             boundary: _boundary,
-            child: PhraseShareCard(content: content, style: _style, showTranslation: _translation, showReading: _reading && reading.isNotEmpty),
+            child: PhraseShareCard(content: content, style: _style, showTranslation: _translation, showReading: _reading && reading.isNotEmpty, showCover: _cover),
           ),
           actions: ShareImageBar(boundary: _boundary),
           style: _style,
@@ -89,6 +92,8 @@ class _PhraseShareViewState extends State<PhraseShareView> {
           onStyle: (s) => setState(() => _style = s),
           onTranslation: (v) => setState(() => _translation = v),
           onReading: (v) => setState(() => _reading = v),
+          showCover: _cover,
+          onCover: (v) => setState(() => _cover = v),
         ),
       ),
     );

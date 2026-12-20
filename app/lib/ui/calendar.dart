@@ -7,7 +7,7 @@ import '../app/theme.dart';
 import '../core/models.dart';
 import 'components.dart';
 import 'covers.dart';
-import 'phrase/caption_widgets.dart' show DateDivider;
+import 'phrase/caption_widgets.dart' show monthName;
 import 'share_image.dart';
 import 'streak.dart';
 
@@ -145,7 +145,7 @@ class _CollectionCalendarState extends State<CollectionCalendar> {
       );
 }
 
-String _dayName(DateTime d) => I18n.lang == 'en' ? '${DateDivider.monthName(d.month)} ${d.day}' : tr('{0}월 {1}일', [d.month, d.day]);
+String _dayName(DateTime d) => I18n.lang == 'en' ? '${monthName(d.month)} ${d.day}' : tr('{0}월 {1}일', [d.month, d.day]);
 
 Widget _cover(Song s, double radius) => s.coverPath != null ? CoverArt(path: s.coverPath, radius: radius) : GeneratedCover(seed: s.id, radius: radius);
 
@@ -168,7 +168,7 @@ class _MonthTitle extends StatelessWidget {
       Flexible(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           FittedBox(
-            child: Text(I18n.lang == 'ko' ? '${month.year}년 ${month.month}월' : '${DateDivider.monthName(month.month)} ${month.year}',
+            child: Text(I18n.lang == 'ko' ? '${month.year}년 ${month.month}월' : '${monthName(month.month)} ${month.year}',
                 style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.2, color: t.textTertiary)),
           ),
           const SizedBox(height: 2),

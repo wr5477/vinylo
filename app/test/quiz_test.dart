@@ -660,7 +660,7 @@ void main() {
     expect(find.text('자랑하기'), findsOneWidget);
     expect(find.text('닫기'), findsOneWidget);
     expect(tester.takeException(), isNull);
-    await tester.tap(find.text('갤러리에 걸기'));
+    await tester.tap(find.text('랙에 꽂기'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(QuizSessionView), findsNothing);

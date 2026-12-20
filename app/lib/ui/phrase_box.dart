@@ -1,36 +1,36 @@
 import 'package:flutter/material.dart' hide Route;
+import 'package:flutter/services.dart';
 
 import '../app/app_model.dart';
 import '../app/i18n.dart';
 import '../app/theme.dart';
+import '../core/collection.dart' show ShelfEntry;
 import '../core/models.dart';
+import '../core/romanize.dart';
 import 'components.dart';
-import 'covers.dart';
-import 'film_scene.dart';
 import 'line_detail.dart';
 import 'phrase/caption_widgets.dart';
-import 'phrase/phrase_share_card.dart' show seedTone;
+import 'phrase/cinema_widgets.dart';
 import 'phrase_share.dart';
 import 'song_actions.dart';
+import 'vintage/vintage.dart';
 import 'word_card.dart';
 
 /// FG-08 Phrase box (RQ-12; the RQ-13 numbers are on My page), with the word book beside it (QA
-/// #124). Saved lines read like film subtitles, grouped by song or by date, with five of them on
-/// top each day (QA #96); each can be shared as a picture (QA #76).
+/// #124). Saved lines are cuts of a film with subtitles in both languages, by song or by date, with
+/// five of them on top each day (QA #96); each can be shared as a picture (QA #76).
 class PhraseBoxView extends StatefulWidget {
   const PhraseBoxView({super.key});
   @override
   State<PhraseBoxView> createState() => _PhraseBoxViewState();
 }
 
-enum _Tab { sentences, words }
-
 /// Pronunciation with a saved line: where the song has it on, and for someone learning Korean from
 /// another app language, who may not read Hangul yet.
 bool showsReading(AppModel model, String songID) => model.readingOn(songID) || (I18n.lang != 'ko' && model.targetFor(songID).code != 'ko');
 
 class _PhraseBoxViewState extends State<PhraseBoxView> {
-  _Tab tab = _Tab.sentences;
+  PhraseSegment tab = PhraseSegment.lines;
   bool bySong = true;
 
   /// Songs folded in the by-song view; kept while the app is open.
@@ -38,8 +38,6 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
 
   /// What is searched for; null while the search field is closed.
   String? _query;
-
-  static const _hintKey = 'phrases.shareHint.v1';
 
   bool _matches(Iterable<String?> texts) {
     final q = _query?.trim().toLowerCase() ?? '';
@@ -59,8 +57,7 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
       reading: reading == null || reading.isEmpty ? null : reading,
       songTitle: song?.title ?? tr('삭제된 노래'),
       artist: song?.artist ?? '',
-      cover: song?.coverPath == null ? null : CoverArt(path: song!.coverPath, radius: 4),
-      scene: FilmBackdrop(song: song, seed: p.songID),
+      coverPath: song?.coverPath,
       savedAt: p.savedAt.toLocal(),
     );
   }
@@ -68,255 +65,212 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
   @override
   Widget build(BuildContext context) {
     final model = context.model;
-    final t = context.theme;
     final phrases = {for (final p in model.collection.phrases) p.id: p};
     final lines = [for (final p in phrases.values) _caption(model, p)];
     if (model.phrasesAsked case final words?) {
       model.phrasesAsked = null;
-      tab = words ? _Tab.words : _Tab.sentences;
+      tab = words ? PhraseSegment.words : PhraseSegment.lines;
     }
     final words = model.collection.words;
-    final sentences = tab == _Tab.sentences;
+    final sentences = tab == PhraseSegment.lines;
     final searching = _query != null;
     final today = sentences && !searching ? pickTodayLines([for (final c in lines) if (c.text.isNotEmpty) c], DateTime.now()) : const <CaptionData>[];
     final shown = [for (final c in lines) if (_matches([c.text, c.translation, c.reading, c.songTitle, c.artist])) c];
     final shownWords = [for (final w in words) if (_matches([w.text, w.meaning, w.line, w.songTitle, w.artist])) w];
     final empty = sentences ? lines.isEmpty : words.isEmpty;
-    return Scaffold(
-      appBar: AppBar(
-        title: searching
-            ? TextField(
-                autofocus: true,
-                onChanged: (v) => setState(() => _query = v),
-                textInputAction: TextInputAction.search,
-                style: TextStyle(fontSize: 16, color: t.textPrimary),
-                decoration: InputDecoration(
-                    border: InputBorder.none, hintText: tr('문장, 해석, 노래 찾기'), hintStyle: TextStyle(fontSize: 16, color: t.textTertiary)),
-              )
-            : Text(tr('저장함')),
-        actions: [
-          if (searching || !empty)
-            IconButton(
-              tooltip: searching ? tr('닫기') : tr('검색'),
-              icon: Icon(searching ? Icons.close_rounded : Icons.search_rounded),
-              onPressed: () => setState(() => _query = searching ? null : ''),
-            ),
-        ],
-      ),
-      body: ListView(
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: EdgeInsets.only(top: 8, bottom: 20 + MediaQuery.paddingOf(context).bottom),
-        children: [
-          if (today.isNotEmpty) ...[
-            TodayLinesStrip(
-              lines: today,
-              toneOf: (c) => seedTone(c.songID),
-              onTap: (c) => _open(phrases[c.id]!),
-              playOf: (c) => _playOf(model, phrases[c.id]!),
-              onShare: (c) => _share(phrases[c.id]!),
-            ),
-            const SizedBox(height: 22),
-          ],
-          _inset(Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            runSpacing: 8,
+    String? timecode(String songID, int index) => lineTimecode(model.collection.line(songID, index)?.start);
+    // Always the dark theatre, in the light theme too.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: Vintage.filmBlack,
+        body: SafeArea(
+          bottom: false,
+          child: ListView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: EdgeInsets.only(bottom: 20 + MediaQuery.paddingOf(context).bottom),
             children: [
-              Wrap(spacing: 16, children: [
-                _segment(t, tr('문장'), lines.length, _Tab.sentences),
-                _segment(t, tr('단어/표현'), words.length, _Tab.words),
-              ]),
-              if (!empty) ViewToggle(bySong: bySong, onChanged: (v) => setState(() => bySong = v)),
-            ],
-          )),
-          const SizedBox(height: 8),
-          if (empty)
-            sentences ? _emptyLines(model) : _note(tr('해설의 ☆를 눌러 모르는 단어와 표현을 모아보세요.'))
-          else if (sentences ? shown.isEmpty : shownWords.isEmpty)
-            _note(tr('찾는 내용이 없어요'))
-          else if (sentences) ...[
-            if (!searching && model.prefs.getBool(_hintKey) != true) _hint(model),
-            ..._groups(model, shown, (c) => (c.songID, c.songTitle, c.savedAt), (c) {
-              final p = phrases[c.id]!;
-              return Padding(
-                padding: EdgeInsets.only(left: bySong ? 18 : 0),
-                child: CaptionLine(
-                  data: c,
-                  showSong: !bySong,
-                  onTap: () => _open(p),
-                  onLongPress: () => _menu(model, p, c),
-                  onUnsave: () => _unsave(model, p),
+              if (searching)
+                _searchField()
+              else
+                CinemaMasthead(
+                  lines: lines.length,
+                  songs: {for (final c in lines) c.songID}.length,
+                  segment: tab,
+                  bySong: bySong,
+                  showSort: !empty,
+                  onSegment: (v) => setState(() => tab = v),
+                  onSort: (v) => setState(() => bySong = v),
+                  onSearch: empty ? null : () => setState(() => _query = ''),
                 ),
-              );
-            }),
-          ] else
-            ..._groups(model, shownWords, (w) => (w.songID ?? '', w.songTitle ?? '', w.savedAt.toLocal()),
-                (w) => Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: _wordCard(model, w))),
-        ],
-      ),
-    );
-  }
-
-  static Widget _inset(Widget child) => Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: child);
-
-  /// Text tabs with an underline; the list is the content.
-  Widget _segment(AppTheme t, String label, int n, _Tab value) {
-    final on = tab == value;
-    return Semantics(
-      button: true,
-      selected: on,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => setState(() => tab = value),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text.rich(TextSpan(children: [
-              TextSpan(
-                  text: label, style: TextStyle(fontSize: 16, fontWeight: on ? FontWeight.w700 : FontWeight.w500, color: on ? t.textPrimary : t.textTertiary)),
-              TextSpan(text: ' $n', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: on ? t.brandInk : t.textTertiary)),
-            ])),
-            const SizedBox(height: 6),
-            AnimatedContainer(duration: const Duration(milliseconds: 160), height: 2, width: on ? 28 : 0, color: t.textPrimary),
-          ]),
+              if (today.isNotEmpty)
+                TodayScenes(
+                  lines: today,
+                  timecodeOf: (c) => timecode(c.songID, phrases[c.id]!.index),
+                  onTap: (c) => _open(phrases[c.id]!),
+                  playOf: (c) => _playOf(model, phrases[c.id]!),
+                  onShare: (c) => _share(phrases[c.id]!),
+                ),
+              if (empty)
+                sentences ? _emptyLines(model) : _note(tr('해설의 ☆를 눌러 모르는 단어와 표현을 모아보세요.'))
+              else if (sentences ? shown.isEmpty : shownWords.isEmpty)
+                _note(tr('찾는 내용이 없어요'))
+              else if (sentences)
+                ..._groups(model, shown, (c) => (c.songID, c.songTitle, c.savedAt), (c) {
+                  final p = phrases[c.id]!;
+                  return CinemaRow(
+                    data: c,
+                    timecode: timecode(p.songID, p.index),
+                    showTitle: !bySong,
+                    meta: bySong ? dotDate(c.savedAt) : null,
+                    onTap: () => _open(p),
+                    onLongPress: () => _menu(model, p, c),
+                    onShare: () => _share(p),
+                    onUnsave: () => _unsave(model, p),
+                  );
+                })
+              else
+                ..._groups(model, shownWords, (w) => (w.songID ?? '', w.songTitle ?? '', w.savedAt.toLocal()), (w) => _word(model, w, timecode)),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  /// The entries under their song (the one saved to last comes first), or under dates, newest first.
+  Widget _searchField() => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 6, 10, 8),
+        child: Row(children: [
+          Expanded(
+            child: TextField(
+              autofocus: true,
+              onChanged: (v) => setState(() => _query = v),
+              textInputAction: TextInputAction.search,
+              cursorColor: Vintage.subYellow,
+              keyboardAppearance: Brightness.dark,
+              style: const TextStyle(fontSize: 16, color: Vintage.subYellow),
+              decoration: InputDecoration(
+                border: InputBorder.none,
+                hintText: tr('문장, 해석, 노래 찾기'),
+                hintStyle: const TextStyle(fontSize: 16, color: Vintage.subYellowDim),
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: tr('닫기'),
+            icon: const Icon(Icons.close_rounded, color: Vintage.subYellowDim),
+            onPressed: () => setState(() => _query = null),
+          ),
+        ]),
+      );
+
+  static Widget _inset(Widget child) => Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: child);
+
+  /// The entries under their song as chapters (the one saved to last comes first), or under dates,
+  /// newest first.
   List<Widget> _groups<T>(AppModel model, List<T> items, (String, String, DateTime) Function(T) of, Widget Function(T) row) {
-    final t = context.theme;
     final newest = [...items]..sort((a, b) => of(b).$3.compareTo(of(a).$3));
-    final now = DateTime.now();
     final groups = <String, List<T>>{};
     for (final x in newest) {
-      groups.putIfAbsent(bySong ? of(x).$1 : DateDivider.labelFor(of(x).$3, now), () => []).add(x);
+      groups.putIfAbsent(bySong ? of(x).$1 : dotDate(of(x).$3), () => []).add(x);
     }
+    final chapters = _chapters(model);
     return [
       for (final (i, g) in groups.entries.indexed) ...[
-        if (!bySong)
-          _inset(DateDivider(g.key))
-        else ...[
-          if (i > 0) _inset(Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Divider(color: t.stroke, height: 1))),
-          _inset(_songHeader(model, g.key, of(g.value.first).$2, g.value.length)),
-        ],
+        _inset(bySong ? _chapter(model, g.key, chapters[g.key] ?? groups.length - i, of(g.value.first).$2, g.value.length) : SceneDateDivider(of(g.value.first).$3)),
         // A search shows what it found in folded songs too.
-        if (!bySong || _query != null || !_folded.contains(g.key)) ...[
+        if (!bySong || _query != null || !_folded.contains(g.key))
           for (final x in g.value) FadeIn(index: i, child: _inset(row(x))),
-          if (bySong && g.value.length > 1) _quizButton(model, g.key),
-        ],
       ],
     ];
   }
 
-  Widget _songHeader(AppModel model, String songID, String title, int count) {
+  /// Numbers the songs of this tab in the order they were first saved from.
+  Map<String, int> _chapters(AppModel model) {
+    final saved = tab == PhraseSegment.lines
+        ? [for (final p in model.collection.phrases) (p.songID, p.savedAt)]
+        : [for (final w in model.collection.words) (w.songID ?? '', w.savedAt)];
+    saved.sort((a, b) => a.$2.compareTo(b.$2));
+    final out = <String, int>{};
+    for (final (id, _) in saved) {
+      out.putIfAbsent(id, () => out.length + 1);
+    }
+    return out;
+  }
+
+  Widget _chapter(AppModel model, String songID, int number, String title, int count) {
     final song = model.collection.song(songID);
     final open = !_folded.contains(songID);
+    final name = song?.title ?? (title.isEmpty ? tr('삭제된 노래') : title);
     return Semantics(
       button: true,
       expanded: open,
-      child: SongGroupHeader(
-        songID: songID,
-        title: song?.title ?? (title.isEmpty ? tr('삭제된 노래') : title),
+      child: ChapterHeader(
+        chapter: number,
+        title: name,
+        titleRomanized: I18n.lang == 'ko' ? null : ShelfEntry.romanizedTitle(name),
         artist: song?.artist ?? '',
         count: count,
-        countLabel: tab == _Tab.words ? '$count' : null,
-        cover: song?.coverPath == null ? null : CoverArt(path: song!.coverPath, radius: 6),
-        expanded: open,
-        conquered: song?.isConquered ?? false,
+        words: tab != PhraseSegment.lines,
+        open: open,
         onTap: () => setState(() => open ? _folded.add(songID) : _folded.remove(songID)),
+        onMenu: song == null ? null : () => _songMenu(model, song),
       ),
     );
   }
 
-  /// From looking at the lines to practising them: the song's quiz.
-  Widget _quizButton(AppModel model, String songID) {
-    final song = model.collection.song(songID);
-    if (song == null || !model.canQuiz(songID)) return const SizedBox();
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Padding(
-        padding: const EdgeInsets.only(left: 30),
-        child: TextButton.icon(
-          onPressed: () => openSongQuiz(context, song),
-          style: TextButton.styleFrom(foregroundColor: context.theme.brandInk, padding: const EdgeInsets.symmetric(horizontal: 8)),
-          icon: const Icon(Icons.bolt_rounded, size: 18),
-          label: Text(tr('이 노래 퀴즈 풀기'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
-        ),
-      ),
-    );
-  }
-
-  /// Once: holding a line is the way to its picture and the rest.
-  Widget _hint(AppModel model) {
+  /// From looking at the lines to practising them, or to the song.
+  Future<void> _songMenu(AppModel model, Song song) {
     final t = context.theme;
-    return _inset(Container(
-      margin: const EdgeInsets.only(bottom: 4),
-      padding: const EdgeInsets.only(left: 14),
-      decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(12)),
-      child: Row(children: [
-        Icon(Icons.touch_app_outlined, size: 18, color: t.brandInk),
-        const SizedBox(width: 8),
-        Expanded(child: Text(keepWords(tr('문장을 길게 누르면 이미지로 공유할 수 있어요')), style: TextStyle(letterSpacing: 0, fontSize: 13, height: 1.4, color: t.textSecondary))),
-        IconButton(
-          tooltip: tr('닫기'),
-          icon: Icon(Icons.close_rounded, size: 18, color: t.textTertiary),
-          onPressed: () => _hintSeen(model),
-        ),
-      ]),
-    ));
+    return showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      backgroundColor: t.background,
+      showDragHandle: true,
+      builder: (sheet) {
+        Widget item(IconData icon, String label, VoidCallback run) => ListTile(
+              leading: Icon(icon, size: 22, color: t.textPrimary),
+              title: Text(label, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w500, color: t.textPrimary)),
+              onTap: () {
+                Navigator.pop(sheet);
+                run();
+              },
+            );
+        return SafeArea(
+          top: false,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            if (model.canQuiz(song.id)) item(Icons.bolt_rounded, tr('이 노래 퀴즈 풀기'), () => openSongQuiz(context, song)),
+            item(Icons.lyrics_outlined, tr('가사 보기'), () => _openSong(model, song)),
+            const SizedBox(height: 8),
+          ]),
+        );
+      },
+    );
   }
 
-  void _hintSeen(AppModel model) {
-    model.prefs.setBool(_hintKey, true);
-    if (mounted) setState(() {});
+  static void _openSong(AppModel model, Song song) {
+    model.selectTab(AppTab.library);
+    model.push(PlayerRoute(song.id));
   }
 
   Widget _emptyLines(AppModel model) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 48, 20, 0),
-        child: Column(children: [
-          SizedBox(
-            width: 260,
-            height: 150,
-            child: FilmStillCard(
-              tone: context.theme.brandInk,
-              data: CaptionData(
-                id: '',
-                songID: 'vinylo',
-                text: tr('마음에 드는 가사 한 줄'),
-                translation: tr('여기에 자막처럼 모여요'),
-                songTitle: 'Vinylo',
-                artist: '',
-                scene: const FilmBackdrop(song: null, seed: 'vinylo'),
-                savedAt: DateTime(2026),
-              ),
-            ),
-          ),
-          const SizedBox(height: 24),
-          _noteText(tr('가사 옆의 ☆를 눌러 마음에 드는 문장을 모아보세요.')),
-          const SizedBox(height: 20),
-          PrimaryButton(tr('노래 열고 ☆ 눌러보기'), onPressed: () {
-            final song = model.collection.songsNewestFirst.where((s) => model.collection.linesFor(s.id).isNotEmpty).firstOrNull;
-            model.selectTab(AppTab.library);
-            if (song != null) model.push(PlayerRoute(song.id));
-          }),
-        ]),
+        padding: const EdgeInsets.only(top: 40),
+        child: CinemaEmpty(onStart: () {
+          final song = model.collection.songsNewestFirst.where((s) => model.collection.linesFor(s.id).isNotEmpty).firstOrNull;
+          song == null ? model.selectTab(AppTab.library) : _openSong(model, song);
+        }),
       );
 
-  Widget _note(String text) => Padding(padding: const EdgeInsets.fromLTRB(20, 56, 20, 0), child: _noteText(text));
-
-  Widget _noteText(String text) =>
-      Text(keepWords(text), textAlign: TextAlign.center, style: TextStyle(letterSpacing: 0, fontSize: 15, height: 1.45, color: context.theme.textSecondary));
+  Widget _note(String text) => Padding(
+        padding: const EdgeInsets.fromLTRB(24, 72, 24, 0),
+        child: SubtitleText(keepWords(text), size: 16, weight: FontWeight.w400),
+      );
 
   // ── A line ──
 
   void _open(Phrase p) => showLineDetail(context, songID: p.songID, index: p.index, canReplay: false);
 
-  void _share(Phrase p) {
-    _hintSeen(context.readModel);
-    showPhraseShare(context, songID: p.songID, index: p.index);
-  }
+  void _share(Phrase p) => showPhraseShare(context, songID: p.songID, index: p.index);
 
   /// Opens the song and starts it at this line; null where that can't work.
   VoidCallback? _playOf(AppModel model, Phrase p) {
@@ -330,9 +284,7 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
     };
   }
 
-  Future<void> _menu(AppModel model, Phrase p, CaptionData c) {
-    _hintSeen(model);
-    return showModalBottomSheet<void>(
+  Future<void> _menu(AppModel model, Phrase p, CaptionData c) => showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
@@ -359,107 +311,51 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
         );
       },
     );
-  }
 
   void _unsave(AppModel model, Phrase p) {
     model.toggleSaved(p.songID, p.index);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        duration: const Duration(seconds: 5),
-        content: Text(tr('문장을 삭제했어요')),
-        action: SnackBarAction(
-          label: tr('실행 취소'),
-          onPressed: () {
-            if (!model.collection.isSaved(p.songID, p.index)) model.toggleSaved(p.songID, p.index);
-          },
-        ),
-      ));
+    _undo(tr('문장을 삭제했어요'), () {
+      if (!model.collection.isSaved(p.songID, p.index)) model.toggleSaved(p.songID, p.index);
+    });
   }
 
-  /// A word book entry: the word and its meaning, then the line it came from (QA #124).
-  Widget _wordCard(AppModel model, SavedWord w) {
-    final t = context.theme;
+  /// A word book entry: the word, its meaning and where it was heard (QA #124).
+  Widget _word(AppModel model, SavedWord w, String? Function(String, int) timecode) {
+    final songID = w.songID, index = w.index;
+    final song = songID == null ? null : model.collection.song(songID);
+    final known = song != null && index != null && model.collection.line(song.id, index) != null;
     final full = SavedWord.fullForm(w.text);
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(border: Border.all(color: t.stroke), borderRadius: BorderRadius.circular(12)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, runSpacing: 4, children: [
-                Text.rich(TextSpan(children: [
-                  TextSpan(text: w.text, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: t.textPrimary)),
-                  if (full != null) TextSpan(text: '  = $full', style: TextStyle(fontSize: 14, color: t.textTertiary)),
-                ])),
-                LevelChip(w.text),
-              ]),
-              if (w.meaning.isNotEmpty) ...[
-                const SizedBox(height: 6),
-                Text(w.meaning, style: TextStyle(fontSize: 15, height: 1.4, color: t.textPrimary)),
-              ],
-            ]),
-          ),
-          SizedBox(
-            width: 36,
-            height: 36,
-            child: IconButton(
-              padding: EdgeInsets.zero,
-              tooltip: tr('저장 취소'),
-              icon: Icon(Icons.star_rounded, color: t.brand),
-              onPressed: () {
-                model.toggleWord(w.text, w.meaning, kind: w.kind, songID: w.songID, index: w.index);
-                ScaffoldMessenger.of(context)
-                  ..hideCurrentSnackBar()
-                  ..showSnackBar(SnackBar(
-                    duration: const Duration(seconds: 5),
-                    content: Text(tr('단어를 삭제했어요')),
-                    action: SnackBarAction(
-                      label: tr('실행 취소'),
-                      onPressed: () {
-                        if (!model.collection.isWordSaved(w.text)) model.restoreWord(w);
-                      },
-                    ),
-                  ));
-              },
-            ),
-          ),
-        ]),
-        if (w.line != null) ...[
-          const SizedBox(height: 12),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(8)),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(w.line!, style: TextStyle(fontSize: 14, height: 1.4, fontWeight: FontWeight.w600, color: t.textPrimary)),
-              if (w.lineTranslation != null) ...[
-                const SizedBox(height: 4),
-                Text(w.lineTranslation!, style: TextStyle(fontSize: 13, height: 1.4, color: t.textSecondary)),
-              ],
-            ]),
-          ),
-        ],
-        if (w.songTitle != null) ...[
-          const SizedBox(height: 10),
-          Row(children: [
-            SizedBox(
-              width: 18,
-              height: 18,
-              child: switch (model.collection.song(w.songID ?? '')?.coverPath) {
-                final cover? => CoverArt(path: cover, radius: 3),
-                _ => GeneratedCover(seed: w.songID ?? w.songTitle!, radius: 3),
-              },
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text('${w.songTitle} · ${w.artist ?? ''}',
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: t.textSecondary)),
-            ),
-          ]),
-        ],
-      ]),
+    final korean = RegExp('[가-힣]').hasMatch(w.text);
+    return WordCut(
+      source: CaptionData(
+        id: w.id,
+        songID: songID ?? w.songTitle ?? w.text,
+        text: w.line ?? '',
+        songTitle: w.songTitle ?? '',
+        artist: w.artist ?? '',
+        coverPath: song?.coverPath,
+        savedAt: w.savedAt.toLocal(),
+      ),
+      word: full == null ? w.text : '${w.text} = $full',
+      reading: korean && I18n.lang != 'ko' ? Romanize.hangul(w.text) : null,
+      meaning: w.meaning,
+      timecode: known ? timecode(song.id, index) : null,
+      level: LevelChip(w.text),
+      onTap: known ? () => showLineDetail(context, songID: song.id, index: index, canReplay: false) : null,
+      onUnsave: () {
+        model.toggleWord(w.text, w.meaning, kind: w.kind, songID: w.songID, index: w.index);
+        _undo(tr('단어를 삭제했어요'), () {
+          if (!model.collection.isWordSaved(w.text)) model.restoreWord(w);
+        });
+      },
     );
   }
+
+  void _undo(String said, VoidCallback undo) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(
+      duration: const Duration(seconds: 5),
+      content: Text(said),
+      action: SnackBarAction(label: tr('실행 취소'), onPressed: undo),
+    ));
 }

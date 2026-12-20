@@ -1169,7 +1169,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
                     model.startNext(e);
                   },
                 ),
-          continueLabel: tr('닫기'),
+          continueLabel: next.isEmpty ? tr('닫기') : null,
           onContinue: () => Navigator.pop(context),
         ),
         const Positioned.fill(child: IgnorePointer(child: _Confetti(gold: true))),

@@ -5,18 +5,19 @@ import 'package:flutter/material.dart';
 
 import '../../app/i18n.dart';
 import '../../app/theme.dart';
-import '../components.dart' show keepWords;
+import '../components.dart' show CoverArt, keepWords;
 import '../covers.dart';
 import '../share_image.dart';
 import 'caption_widgets.dart';
+import 'cinema_widgets.dart';
 
 // Line share card (QA #76, factory stage 1). A 9:16 card laid out at 360×640 logical pixels and
 // rendered at pixelRatio 3 → 1080×1920 PNG for Instagram stories. Three looks, so people are not
 // stuck with one fixed box (the main complaint about Spotify's lyric cards).
 
 enum ShareCardStyle {
+  caption('자막 스틸'),
   album('앨범색'),
-  caption('영화 자막'),
   paper('종이');
 
   final String label;
@@ -30,7 +31,10 @@ class ShareCardContent {
   final String songTitle;
   final String artist;
   final String songID;
-  final Widget? cover;
+  final String? coverPath;
+
+  /// Where the line sits in the song, on the film still; null when it has no time.
+  final String? timecode;
   final Color tone;
 
   const ShareCardContent({
@@ -40,11 +44,13 @@ class ShareCardContent {
     required this.songTitle,
     required this.artist,
     required this.songID,
-    this.cover,
+    this.coverPath,
+    this.timecode,
     required this.tone,
   });
 
-  Widget coverWidget({double radius = 4}) => cover ?? GeneratedCover(seed: songID, label: songTitle, radius: radius);
+  Widget coverWidget({double radius = 4}) =>
+      coverPath != null ? CoverArt(path: coverPath, radius: radius) : GeneratedCover(seed: songID, label: songTitle, radius: radius);
 }
 
 class PhraseShareCard extends StatelessWidget {
@@ -53,14 +59,31 @@ class PhraseShareCard extends StatelessWidget {
   final bool showTranslation;
   final bool showReading;
 
-  const PhraseShareCard({super.key, required this.content, required this.style, this.showTranslation = true, this.showReading = false});
+  /// The cover behind the film still.
+  final bool showCover;
+
+  const PhraseShareCard({super.key, required this.content, required this.style, this.showTranslation = true, this.showReading = false, this.showCover = true});
 
   @override
   Widget build(BuildContext context) => SizedBox.fromSize(
         size: storySize,
         child: switch (style) {
           ShareCardStyle.album => _AlbumCard(this),
-          ShareCardStyle.caption => _CaptionCard(this),
+          ShareCardStyle.caption => SubtitleStillCard(
+              data: CaptionData(
+                id: '',
+                songID: content.songID,
+                text: content.lines.join('\n'),
+                translation: showTranslation && content.translations.isNotEmpty ? content.translations.join('\n') : null,
+                reading: showReading && content.readings.isNotEmpty ? content.readings.join('\n') : null,
+                songTitle: content.songTitle,
+                artist: content.artist,
+                coverPath: content.coverPath,
+                savedAt: DateTime.now(),
+              ),
+              timecode: content.timecode,
+              showCover: showCover,
+            ),
           ShareCardStyle.paper => _PaperCard(this),
         },
       );
@@ -150,85 +173,7 @@ class _AlbumCard extends StatelessWidget {
   }
 }
 
-// ── 2. Film caption: blurred cover as the scene, letterbox, white line + yellow translation. ──
-
-class _CaptionCard extends StatelessWidget {
-  final PhraseShareCard c;
-  const _CaptionCard(this.c);
-
-  @override
-  Widget build(BuildContext context) {
-    final tone = c.content.tone;
-    final size = c.lineSize(22, 17);
-    return Stack(fit: StackFit.expand, children: [
-      const ColoredBox(color: Colors.black),
-      // Scene: the cover, huge and blurred, with a vignette; clipped so the letterbox stays black.
-      Positioned(
-        left: 0,
-        right: 0,
-        top: 40,
-        bottom: 40,
-        child: ClipRect(
-          child: Stack(fit: StackFit.expand, children: [
-            Transform.scale(
-              scale: 1.9,
-              child: ImageFiltered(
-                imageFilter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                child: FittedBox(fit: BoxFit.cover, child: SizedBox(width: 300, height: 300, child: c.content.coverWidget(radius: 0))),
-              ),
-            ),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [
-                  Colors.black.withValues(alpha: 0.35),
-                  Color.alphaBlend(Colors.black.withValues(alpha: 0.35), tone).withValues(alpha: 0.35),
-                  Colors.black.withValues(alpha: 0.88),
-                ], stops: const [0, 0.45, 1]),
-              ),
-            ),
-          ]),
-        ),
-      ),
-      // Film grain-ish top info.
-      Positioned(
-        left: 24,
-        right: 24,
-        top: 64,
-        child: Text('${c.content.songTitle}  ·  ${c.content.artist}'.toUpperCase(),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 10.5, letterSpacing: 1.6, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.7))),
-      ),
-      // Subtitles in the lower third.
-      Positioned(
-        left: 24,
-        right: 24,
-        bottom: 132,
-        child: Column(children: [
-          for (final (i, l) in c.content.lines.indexed) ...[
-            Text(keepWords(l), textAlign: TextAlign.center, style: TextStyle(letterSpacing: 0, fontSize: size, height: 1.3, fontWeight: FontWeight.w600, color: Colors.white, shadows: _shadow)),
-            if (c.showReading && i < c.content.readings.length && c.content.readings[i].isNotEmpty)
-              Text(c.content.readings[i], textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, height: 1.4, color: Colors.white.withValues(alpha: 0.8), shadows: _shadow)),
-            if (c.showTranslation && i < c.content.translations.length)
-              Padding(
-                padding: const EdgeInsets.only(top: 2, bottom: 10),
-                child: Text(keepWords(c.content.translations[i]),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(letterSpacing: 0, fontSize: size * 0.78, height: 1.3, fontWeight: FontWeight.w500, color: CaptionTokens.subtitleYellow, shadows: _shadow)),
-              )
-            else
-              const SizedBox(height: 10),
-          ],
-        ]),
-      ),
-      const Positioned(left: 0, right: 0, bottom: 92, child: Center(child: _Wordmark(Colors.white))),
-    ]);
-  }
-}
-
-const _shadow = [Shadow(color: Color(0xCC000000), blurRadius: 8, offset: Offset(0, 1))];
-
-// ── 3. Paper: the gallery's printed-spread look. Cover pasted like a photo, ink text. ──
+// ── 2. Paper: the gallery's printed-spread look. Cover pasted like a photo, ink text. ──
 
 const _paper = Color(0xFFF6F3EC);
 const _ink = Color(0xFF26231F);
@@ -308,10 +253,12 @@ class PhraseShareSheet extends StatelessWidget {
   final bool showReading;
   final bool hasTranslation;
   final bool hasReading;
+  final bool showCover;
   final Widget preview, actions;
   final ValueChanged<ShareCardStyle> onStyle;
   final ValueChanged<bool> onTranslation;
   final ValueChanged<bool> onReading;
+  final ValueChanged<bool> onCover;
 
   const PhraseShareSheet({
     super.key,
@@ -322,6 +269,8 @@ class PhraseShareSheet extends StatelessWidget {
     required this.onStyle,
     required this.onTranslation,
     required this.onReading,
+    required this.onCover,
+    this.showCover = true,
     this.showTranslation = true,
     this.showReading = false,
     this.hasTranslation = true,
@@ -348,9 +297,10 @@ class PhraseShareSheet extends StatelessWidget {
         for (final s in ShareCardStyle.values) _StyleChip(style: s, tone: content.tone, on: s == style, onTap: () => onStyle(s)),
       ]),
       const SizedBox(height: 12),
-      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+      Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: [
         if (hasTranslation) _Toggle(label: tr('해석'), on: showTranslation, onTap: () => onTranslation(!showTranslation)),
-        if (hasReading) ...[const SizedBox(width: 8), _Toggle(label: tr('발음'), on: showReading, onTap: () => onReading(!showReading))],
+        if (hasReading) _Toggle(label: tr('발음'), on: showReading, onTap: () => onReading(!showReading)),
+        if (style == ShareCardStyle.caption) _Toggle(label: tr('커버'), on: showCover, onTap: () => onCover(!showCover)),
       ]),
       const SizedBox(height: 20),
       Divider(color: t.stroke, height: 1),
@@ -391,7 +341,7 @@ class _StyleChip extends StatelessWidget {
             height: 22,
             decoration: swatch,
             child: style == ShareCardStyle.caption
-                ? const Center(child: Text('Aa', style: TextStyle(fontSize: 8, fontWeight: FontWeight.w800, color: CaptionTokens.subtitleYellow)))
+                ? const Center(child: Text('Aa', style: TextStyle(fontSize: 8, fontWeight: FontWeight.w800, color: Color(0xFFFFE066))))
                 : null,
           ),
           const SizedBox(width: 6),

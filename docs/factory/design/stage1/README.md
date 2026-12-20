@@ -1,5 +1,8 @@
 # 1단계 시안 · 문장저장함 (QA 96, 76)
 
+> **2026-12-20: 시각 디자인은 v3로 대체됨** → `docs/factory/design/v3-yellow-vintage/README.md` (스펙 08). 이 문서는 기능 흐름 참고용.
+
+
 스펙: `/mnt/project-files/factory/specs/01-phrase-box.md`
 원본 PNG(3x, 1170×2532 / 카드 1080×1920): `/mnt/project-files/factory/design/stage1/`
 여기 JPG는 절반 크기 미리보기.

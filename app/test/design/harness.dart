@@ -3,6 +3,7 @@
 //   flutter test test/design --dart-define=DESIGN_OUT=<dir>
 // Default output: build/design/<stage>/<name>.png (phone frames at 390×844, 3x).
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -29,6 +30,10 @@ Future<void> loadDesignFonts() async {
   await family('MaterialIcons', ['$sdk/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf']);
   // SUIT has Hangul and Latin but no kana/kanji; the phone falls back to the system CJK font.
   await family('CJKFallback', ['/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc']);
+  await family('GowunBatang', ['assets/fonts/GowunBatang-Bold.ttf']);
+  await family('NanumGothic', ['assets/fonts/NanumGothic-Regular.ttf', 'assets/fonts/NanumGothic-ExtraBold.ttf']);
+  await family('CourierPrime', ['assets/fonts/CourierPrime-Regular.ttf', 'assets/fonts/CourierPrime-Bold.ttf']);
+  await family('NanumPenScript', ['assets/fonts/NanumPenScript-Regular.ttf']);
   AppTheme.fontFamilyOverride = 'SUIT';
 }
 
@@ -137,3 +142,80 @@ ThemeData _withFallback(ThemeData d) => d.copyWith(
       textTheme: d.textTheme.apply(fontFamilyFallback: const ['CJKFallback']),
       appBarTheme: d.appBarTheme.copyWith(titleTextStyle: d.appBarTheme.titleTextStyle?.copyWith(fontFamilyFallback: const ['CJKFallback'])),
     );
+
+/// Stand-in for a real album photo in previews (no network/licensed art): a painted scene —
+/// 0 sunset sea, 1 city night, 2 field & sky, 3 room window, 4 neon portrait-ish blur.
+class StandInPhoto extends StatelessWidget {
+  final int kind;
+  final int seed;
+  const StandInPhoto(this.kind, {super.key, this.seed = 1});
+  @override
+  Widget build(BuildContext context) => CustomPaint(painter: _PhotoPainter(kind % 5, seed), size: Size.infinite);
+}
+
+class _PhotoPainter extends CustomPainter {
+  final int kind, seed;
+  _PhotoPainter(this.kind, this.seed);
+  @override
+  void paint(Canvas c, Size s) {
+    final r = math.Random(seed);
+    final rect = Offset.zero & s;
+    Paint grad(List<Color> cs, {Alignment b = Alignment.topCenter, Alignment e = Alignment.bottomCenter}) =>
+        Paint()..shader = LinearGradient(begin: b, end: e, colors: cs).createShader(rect);
+    switch (kind) {
+      case 0: // sunset sea
+        c.drawRect(rect, grad([const Color(0xFF3B4A7A), const Color(0xFFE38A5B), const Color(0xFFF6C66B)]));
+        c.drawCircle(Offset(s.width * 0.62, s.height * 0.58), s.width * 0.12, Paint()..color = const Color(0xFFFFE3A0));
+        c.drawRect(Rect.fromLTWH(0, s.height * 0.62, s.width, s.height * 0.38), grad([const Color(0xFF2C3E5C), const Color(0xFF16202F)]));
+        for (var i = 0; i < 14; i++) {
+          c.drawRect(Rect.fromLTWH(s.width * (0.5 + r.nextDouble() * 0.25), s.height * (0.64 + i * 0.022), s.width * (0.05 + r.nextDouble() * 0.1), 1.2), Paint()..color = const Color(0x99FFD58A));
+        }
+      case 1: // city night
+        c.drawRect(rect, grad([const Color(0xFF0B1020), const Color(0xFF2A2140)]));
+        for (var i = 0; i < 9; i++) {
+          final w = s.width * (0.08 + r.nextDouble() * 0.12), h = s.height * (0.3 + r.nextDouble() * 0.5), x = r.nextDouble() * s.width;
+          c.drawRect(Rect.fromLTWH(x, s.height - h, w, h), Paint()..color = Color.lerp(const Color(0xFF151A2A), const Color(0xFF222842), r.nextDouble())!);
+          for (var k = 0; k < 12; k++) {
+            if (r.nextBool()) c.drawRect(Rect.fromLTWH(x + 2 + r.nextDouble() * (w - 5), s.height - h + 4 + r.nextDouble() * (h - 8), 2.2, 2.6), Paint()..color = const Color(0xFFF7C96A).withValues(alpha: 0.5 + r.nextDouble() * 0.5));
+          }
+        }
+        for (var i = 0; i < 6; i++) {
+          c.drawCircle(Offset(r.nextDouble() * s.width, s.height * (0.7 + r.nextDouble() * 0.3)), 6 + r.nextDouble() * 10, Paint()
+            ..color = [const Color(0xFFFF5E7A), const Color(0xFF5ED1FF), const Color(0xFFFFC857)][i % 3].withValues(alpha: 0.35)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8));
+        }
+      case 2: // field & sky
+        c.drawRect(rect, grad([const Color(0xFF8DB6D9), const Color(0xFFD9E6EE)]));
+        for (var i = 0; i < 4; i++) {
+          c.drawOval(Rect.fromCenter(center: Offset(r.nextDouble() * s.width, s.height * (0.15 + r.nextDouble() * 0.25)), width: s.width * 0.35, height: s.height * 0.08), Paint()..color = Colors.white.withValues(alpha: 0.7)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6));
+        }
+        c.drawRect(Rect.fromLTWH(0, s.height * 0.6, s.width, s.height * 0.4), grad([const Color(0xFF7E9A4A), const Color(0xFF4C6430)]));
+        final tree = Paint()..color = const Color(0xFF2E3A22);
+        c.drawRect(Rect.fromLTWH(s.width * 0.3, s.height * 0.42, s.width * 0.025, s.height * 0.2), tree);
+        c.drawCircle(Offset(s.width * 0.31, s.height * 0.4), s.width * 0.1, tree);
+      case 3: // room window light
+        c.drawRect(rect, grad([const Color(0xFF6B4A33), const Color(0xFF2B1D14)], b: Alignment.topLeft, e: Alignment.bottomRight));
+        final win = Rect.fromLTWH(s.width * 0.18, s.height * 0.14, s.width * 0.42, s.height * 0.5);
+        c.drawRect(win, Paint()..color = const Color(0xFFF4D9A6));
+        c.drawLine(Offset(win.center.dx, win.top), Offset(win.center.dx, win.bottom), Paint()..color = const Color(0xFF4A3424)..strokeWidth = 3);
+        c.drawLine(Offset(win.left, win.center.dy), Offset(win.right, win.center.dy), Paint()..color = const Color(0xFF4A3424)..strokeWidth = 3);
+        c.drawPath(Path()..moveTo(win.left, win.bottom)..lineTo(win.right, win.bottom)..lineTo(s.width * 0.95, s.height)..lineTo(s.width * 0.05, s.height)..close(), Paint()..color = const Color(0x55F4D9A6));
+        c.drawCircle(Offset(s.width * 0.78, s.height * 0.7), s.width * 0.12, Paint()..color = const Color(0xFF1C130D));
+      default: // neon blur portrait-ish
+        c.drawRect(rect, grad([const Color(0xFF3A0F2E), const Color(0xFF0F1E3A)], b: Alignment.topLeft, e: Alignment.bottomRight));
+        c.drawOval(Rect.fromCenter(center: Offset(s.width * 0.5, s.height * 0.42), width: s.width * 0.34, height: s.height * 0.42), Paint()..color = const Color(0xFFE59A8A)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10));
+        c.drawRect(Rect.fromLTWH(s.width * 0.25, s.height * 0.62, s.width * 0.5, s.height * 0.4), Paint()..color = const Color(0xFF1B1330)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6));
+        c.drawCircle(Offset(s.width * 0.15, s.height * 0.2), s.width * 0.2, Paint()..color = const Color(0x66FF4FA0)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 20));
+        c.drawCircle(Offset(s.width * 0.85, s.height * 0.75), s.width * 0.22, Paint()..color = const Color(0x664FC3FF)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 20));
+    }
+    // Film-ish noise.
+    final n = Paint();
+    for (var i = 0; i < 500; i++) {
+      n.color = (r.nextBool() ? Colors.white : Colors.black).withValues(alpha: 0.06);
+      c.drawRect(Rect.fromLTWH(r.nextDouble() * s.width, r.nextDouble() * s.height, 1.2, 1.2), n);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PhotoPainter old) => false;
+}

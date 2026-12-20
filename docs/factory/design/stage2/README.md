@@ -1,5 +1,8 @@
 # 2단계 시안 · 갤러리 구체화 (QA 140)
 
+> **2026-12-20: 시각 디자인은 v3로 대체됨** → `docs/factory/design/v3-yellow-vintage/README.md` (스펙 08). 이 문서는 기능 흐름 참고용.
+
+
 스펙: `/mnt/project-files/factory/specs/02-gallery-study.md`
 원본 PNG: `/mnt/project-files/factory/design/stage2/` (3x). 여기 JPG는 절반 크기.
 

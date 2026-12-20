@@ -8,7 +8,7 @@ import '../components.dart';
 import '../my/my_page_widgets.dart' show GoldDisc;
 
 // The ONE conquer screen (feedback: stages 2, 5 and 6 had three different ones).
-// Order: gold LP → [갤러리에 걸기] [자랑하기] → next song (NextUpCard) or [계속하기].
+// Order: gold LP → [랙에 꽂기] [자랑하기] (spec 08 §3-5; skipping still racks it) → next song (NextUpCard) or [계속하기].
 // Used after any song's stage 3 (replaces HangInGalleryCard's full screen use), the onboarding
 // demo (first: true, already hung) and before the next-up suggestion.
 class ConquerCelebration extends StatelessWidget {
@@ -73,17 +73,17 @@ class ConquerCelebration extends StatelessWidget {
               const Spacer(),
               if (isHung || first)
                 Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
-                  if (isHung) chip(Icons.photo_library_outlined, tr('갤러리에 걸었어요'), t.brandInk),
+                  if (isHung) chip(Icons.album_outlined, tr('랙에 꽂았어요'), t.brandInk),
                   if (first) chip(Icons.album_rounded, tr('LP 코인 +1'), t.gold),
                 ]),
               const SizedBox(height: 14),
               Row(children: [
-                if (!isHung) ...[action(Icons.photo_library_outlined, tr('갤러리에 걸기'), onHang), const SizedBox(width: 10)],
+                if (!isHung) ...[action(Icons.album_outlined, tr('랙에 꽂기'), onHang), const SizedBox(width: 10)],
                 action(Icons.ios_share_rounded, tr('자랑하기'), onShare, filled: true),
               ]),
               const SizedBox(height: 16),
               if (nextUp != null) nextUp! else PrimaryButton('계속하기', onPressed: onContinue ?? () {}),
-              if (nextUp != null) TextButton(onPressed: onContinue ?? () {}, child: Text(tr('나중에 할게요'), style: TextStyle(color: t.textTertiary))),
+              if (nextUp != null) TextButton(onPressed: onContinue ?? () {}, child: Text(tr('나중에 할게요 · 랙에 자동으로 꽂아둘게요'), style: TextStyle(color: t.textTertiary, fontSize: 12.5))),
             ]),
           ),
         ]),

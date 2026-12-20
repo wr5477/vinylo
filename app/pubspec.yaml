@@ -103,6 +103,28 @@ flutter:
           weight: 600
         - asset: assets/fonts/SUIT-Bold.ttf
           weight: 700
+    # Vintage subtitle face for the phrase box / gallery (OFL, subset to KS X 1001 + Latin).
+    # Yellow-vintage screens (spec 08): subtitles, film labels, record-shop signage, sticky notes.
+    # All OFL (assets/fonts/OFL-*.txt). NanumGothic keeps all 11,172 Hangul syllables (user lyrics); the others are KS X 1001 2,350 + Latin.
+    - family: GowunBatang
+      fonts:
+        - asset: assets/fonts/GowunBatang-Bold.ttf
+          weight: 700
+    - family: NanumGothic
+      fonts:
+        - asset: assets/fonts/NanumGothic-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/NanumGothic-ExtraBold.ttf
+          weight: 800
+    - family: CourierPrime
+      fonts:
+        - asset: assets/fonts/CourierPrime-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/CourierPrime-Bold.ttf
+          weight: 700
+    - family: NanumPenScript
+      fonts:
+        - asset: assets/fonts/NanumPenScript-Regular.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

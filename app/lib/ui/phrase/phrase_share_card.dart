@@ -104,7 +104,9 @@ class _AlbumCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tone = c.content.tone;
+    // A grey cover would give a dull card: fall back to a deep blue-violet.
+    final raw = HSLColor.fromColor(c.content.tone);
+    final tone = raw.saturation < 0.15 ? const Color(0xFF4B4FA8) : c.content.tone;
     final hsl = HSLColor.fromColor(tone);
     final top = hsl.withLightness((hsl.lightness * 1.05).clamp(0.25, 0.62)).withSaturation((hsl.saturation * 0.9).clamp(0.2, 0.75)).toColor();
     final bottom = hsl.withLightness((hsl.lightness * 0.45).clamp(0.08, 0.3)).toColor();
@@ -114,7 +116,7 @@ class _AlbumCard extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [top, bottom])),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(28, 56, 28, 40),
+        padding: const EdgeInsets.fromLTRB(28, 90, 28, 90),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Container(
@@ -197,7 +199,7 @@ class _CaptionCard extends StatelessWidget {
       Positioned(
         left: 24,
         right: 24,
-        top: 64,
+        top: 92,
         child: Row(children: [
           Text('${c.content.songTitle}  ·  ${c.content.artist}'.toUpperCase(),
               style: TextStyle(fontSize: 10.5, letterSpacing: 1.6, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.7))),
@@ -207,7 +209,7 @@ class _CaptionCard extends StatelessWidget {
       Positioned(
         left: 24,
         right: 24,
-        bottom: 96,
+        bottom: 150,
         child: Column(children: [
           for (final (i, l) in c.content.lines.indexed) ...[
             Text(l, textAlign: TextAlign.center, style: TextStyle(fontSize: size, height: 1.3, fontWeight: FontWeight.w600, color: Colors.white, shadows: _shadow)),
@@ -225,7 +227,7 @@ class _CaptionCard extends StatelessWidget {
           ],
         ]),
       ),
-      const Positioned(left: 0, right: 0, bottom: 52, child: Center(child: _Wordmark(Colors.white))),
+      const Positioned(left: 0, right: 0, bottom: 100, child: Center(child: _Wordmark(Colors.white))),
     ]);
   }
 }
@@ -250,7 +252,7 @@ class _PaperCard extends StatelessWidget {
     return ColoredBox(
       color: _paper,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(28, 52, 28, 40),
+        padding: const EdgeInsets.fromLTRB(28, 88, 28, 90),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Text('Vinylo · saved line', style: mono(11)),

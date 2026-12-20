@@ -303,7 +303,10 @@ class TodayLinesStrip extends StatelessWidget {
   final void Function(CaptionData)? onShare;
   final int seen;
 
-  const TodayLinesStrip({super.key, required this.lines, required this.toneOf, this.onPlay, this.onShare, this.seen = 0});
+  /// "퀴즈로 굳히기": saved-line quiz (stage 2/#139). Hidden while null.
+  final VoidCallback? onQuiz;
+
+  const TodayLinesStrip({super.key, required this.lines, required this.toneOf, this.onPlay, this.onShare, this.seen = 0, this.onQuiz});
 
   @override
   Widget build(BuildContext context) {
@@ -316,6 +319,15 @@ class TodayLinesStrip extends StatelessWidget {
           Text(tr('오늘의 문장'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: -0.24, color: t.textPrimary)),
           const SizedBox(width: 8),
           Text('${min(seen, lines.length)}/${lines.length}', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: t.textTertiary)),
+          const Spacer(),
+          if (onQuiz != null)
+            GestureDetector(
+              onTap: onQuiz,
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Text(tr('퀴즈로 굳히기'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: t.brandInk)),
+                Icon(Icons.chevron_right_rounded, size: 18, color: t.brandInk),
+              ]),
+            ),
         ]),
       ),
       const SizedBox(height: 10),
@@ -353,7 +365,10 @@ class FilmStillCard extends StatelessWidget {
   final VoidCallback? onPlay;
   final VoidCallback? onShare;
 
-  const FilmStillCard({super.key, required this.data, required this.tone, this.index = 1, this.total = 1, this.onPlay, this.onShare});
+  /// Top row with the cover and song name; off for the empty-state example card.
+  final bool showSong;
+
+  const FilmStillCard({super.key, required this.data, required this.tone, this.index = 1, this.total = 1, this.onPlay, this.onShare, this.showSong = true});
 
   @override
   Widget build(BuildContext context) {
@@ -383,15 +398,15 @@ class FilmStillCard extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 24, 10, 22),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Row(children: [
+            if (showSong) Row(children: [
               SizedBox(width: 22, height: 22, child: data.coverWidget(radius: 3)),
               const SizedBox(width: 8),
               Expanded(
                 child: Text('${data.songTitle} · ${data.artist}',
                     maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: Colors.white.withValues(alpha: 0.7))),
               ),
-              _RoundIcon(icon: Icons.play_arrow_rounded, tooltip: tr('이 줄 다시 듣기'), onTap: onPlay),
-              _RoundIcon(icon: Icons.ios_share_rounded, tooltip: tr('공유'), onTap: onShare, size: 16),
+              if (onPlay != null) _RoundIcon(icon: Icons.play_arrow_rounded, tooltip: tr('이 줄 다시 듣기'), onTap: onPlay),
+              if (onShare != null) _RoundIcon(icon: Icons.ios_share_rounded, tooltip: tr('공유'), onTap: onShare, size: 16),
             ]),
             const Spacer(),
             Text(data.text,
@@ -408,11 +423,6 @@ class FilmStillCard extends StatelessWidget {
                   style: const TextStyle(fontSize: 13, height: 1.35, fontWeight: FontWeight.w500, color: CaptionTokens.subtitleYellow, shadows: _subShadow)),
             ],
           ]),
-        ),
-        Positioned(
-          left: 16,
-          bottom: 1,
-          child: Text('$index / $total', style: TextStyle(fontSize: 9.5, letterSpacing: 1, color: Colors.white.withValues(alpha: 0.45))),
         ),
       ]),
     );
@@ -480,4 +490,39 @@ class PhraseActionSheet extends StatelessWidget {
       item(Icons.star_outline_rounded, tr('저장 취소'), onRemove, color: const Color(0xFFE5484D)),
     ]);
   }
+}
+
+/// One-time hint bubble (coach mark) pointing up at the first row: "길게 눌러 이미지로 공유".
+class CoachBubble extends StatelessWidget {
+  final String text;
+  final VoidCallback? onClose;
+  const CoachBubble({super.key, required this.text, this.onClose});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.theme;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+      Padding(padding: const EdgeInsets.only(left: 28), child: CustomPaint(size: const Size(14, 7), painter: _Nub(t.accent))),
+      Container(
+        padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
+        decoration: BoxDecoration(color: t.accent, borderRadius: BorderRadius.circular(10)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(Icons.touch_app_rounded, size: 16, color: t.onAccent),
+          const SizedBox(width: 6),
+          Text(text, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: t.onAccent)),
+          const SizedBox(width: 4),
+          GestureDetector(onTap: onClose, child: Icon(Icons.close_rounded, size: 16, color: t.onAccent.withValues(alpha: 0.7))),
+        ]),
+      ),
+    ]);
+  }
+}
+
+class _Nub extends CustomPainter {
+  final Color color;
+  _Nub(this.color);
+  @override
+  void paint(Canvas canvas, Size s) => canvas.drawPath(Path()..moveTo(0, s.height)..lineTo(s.width / 2, 0)..lineTo(s.width, s.height)..close(), Paint()..color = color);
+  @override
+  bool shouldRepaint(_Nub old) => old.color != color;
 }

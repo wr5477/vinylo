@@ -21,7 +21,7 @@
 | | `coverTone(bytes)` / `seedTone(songID)` | 앨범색: 커버 24×24 디코드 평균색, 생성 커버는 첫 디스크 색 |
 | | `shareMaxLines = 4` | 연속 최대 4줄 (저작권) |
 
-i18n: 새 `tr()` 문구 17개 en/zh/ja 추가 완료 (`i18n_test` 통과).
+i18n: 새 `tr()` 문구 18개 en/zh/ja 추가 완료 (`i18n_test` 통과).
 
 ## 화면 적용 방법 (`phrase_box.dart`)
 
@@ -35,6 +35,15 @@ i18n: 새 `tr()` 문구 17개 en/zh/ja 추가 완료 (`i18n_test` 통과).
 8. 공유: `RepaintBoundary(key)` 로 `PhraseShareCard` 를 오프스크린 렌더 → `toImage(pixelRatio: 3)` (기존 `share_card.dart` `_share` 경로 그대로). 앨범색은 `CoverStore.file(path).readAsBytes()` → `coverTone`.
 9. 단어·표현 탭도 같은 곡별 그룹 구조 적용 (공유는 문장만).
 
+## 피드백 봇 1차 반영 (v2)
+
+- 예시를 한국곡(한글 + 로마자 독음 + 영어 뜻)으로 교체. 지원 언어쌍 = 영어곡→한국어, 한국곡→영어 (J-pop 없음).
+- 빈 상태 예시 카드: 버튼·곡명 숨김(`FilmStillCard(showSong: false)`, onPlay/onShare null이면 버튼 안 그림) + CTA "노래 열고 ☆ 눌러보기".
+- 앱바 우상단 = 공유 대신 **문장 검색**. 오늘의 문장 헤더 오른쪽에 "퀴즈로 굳히기 ›" (`TodayLinesStrip.onQuiz`, 2단계 저장 문장 퀴즈 연결 전엔 null로 숨김).
+- 공유 발견성: 첫 방문 1회 `CoachBubble('길게 누르면 이미지로 공유할 수 있어요')` 첫 행 아래 (닫으면 prefs에 저장).
+- 카드 안 "1 / 5" 중복 제거. 공유 카드 텍스트·로고를 인스타 스토리 안전영역(위아래 약 90 논리px) 안으로.
+- 앨범색 카드: 커버가 무채색(채도 < 0.15)이면 딥 블루바이올렛 #4B4FA8 로 대체.
+
 ## 시안 목록
 
 | 파일 | 내용 |
@@ -44,7 +53,7 @@ i18n: 새 `tr()` 문구 17개 en/zh/ja 추가 완료 (`i18n_test` 통과).
 | 03_by_song_collapsed_dark | 그룹 접힘 |
 | 04_empty_light | 빈 상태 |
 | 05_by_song_dark_yellow_accent | 강조색 노랑에서도 확인 |
-| 06_long_press_actions_dark | 길게 누르기 액션 시트 (일본어 독음 포함) |
+| 06_long_press_actions_dark | 길게 누르기 액션 시트 (한국곡 로마자 독음 포함) |
 | 10~12_share_sheet_* | 공유 시트: 앨범색(다크) / 영화 자막+발음(라이트) / 종이 2줄(다크) |
 | 20_card_{album,caption,paper}_{1line,2lines,jp_reading} | 1080×1920 실제 출력 카드 9장 |
 

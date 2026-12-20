@@ -19,8 +19,8 @@ final samples = [
   CaptionData(id: 'a', songID: 'paper-planes', text: 'Fold my worries into paper planes', translation: '걱정들을 종이비행기로 접어', songTitle: 'Paper Planes', artist: 'Team 9', savedAt: _now.subtract(const Duration(hours: 2))),
   CaptionData(id: 'b', songID: 'paper-planes', text: "Let it fly, don't look back", translation: '날려 보내, 뒤돌아보지 마', songTitle: 'Paper Planes', artist: 'Team 9', savedAt: _now.subtract(const Duration(hours: 3))),
   CaptionData(id: 'c', songID: 'paper-planes', text: 'We were young and the night was ours', translation: '우린 어렸고 밤은 우리 거였지', songTitle: 'Paper Planes', artist: 'Team 9', savedAt: _now.subtract(const Duration(days: 3))),
-  CaptionData(id: 'd', songID: 'yoake', text: '君がいれば それでいい', reading: 'kimi ga ireba sore de ii', translation: '네가 있다면 그걸로 충분해', songTitle: '夜明けのうた', artist: 'Hikari', savedAt: _now.subtract(const Duration(days: 1))),
-  CaptionData(id: 'e', songID: 'yoake', text: '朝が来るまで 歌っていよう', reading: 'asa ga kuru made utatte iyou', translation: '아침이 올 때까지 노래하자', songTitle: '夜明けのうた', artist: 'Hikari', savedAt: _now.subtract(const Duration(days: 5))),
+  CaptionData(id: 'd', songID: 'byeolbit', text: '너와 걷던 그 길 위에', reading: 'neowa geotdeon geu gil wie', translation: 'On the road I used to walk with you', songTitle: '별빛 산책', artist: '한결', savedAt: _now.subtract(const Duration(days: 1))),
+  CaptionData(id: 'e', songID: 'byeolbit', text: '괜찮아, 천천히 와도 돼', reading: 'gwaenchana, cheoncheonhi wado dwae', translation: "It's okay, take your time", songTitle: '별빛 산책', artist: '한결', savedAt: _now.subtract(const Duration(days: 5))),
   CaptionData(id: 'f', songID: 'morning-train', text: "I'm running late but I'm feeling fine", translation: '늦었지만 기분은 괜찮아', songTitle: 'Morning Train', artist: 'Lumen', savedAt: _now.subtract(const Duration(days: 12))),
   CaptionData(id: 'g', songID: 'morning-train', text: 'Take it easy, the sun is on my side', translation: '천천히 해, 햇살이 내 편이야', songTitle: 'Morning Train', artist: 'Lumen', savedAt: _now.subtract(const Duration(days: 20))),
   CaptionData(id: 'h', songID: 'quiet-room', text: 'Say it once, say it slow', translation: '한 번만, 천천히 말해줘', songTitle: 'Quiet Room', artist: 'Team 9', savedAt: _now.subtract(const Duration(days: 40))),
@@ -30,7 +30,8 @@ class PhraseBoxMock extends StatelessWidget {
   final bool bySong;
   final Set<String> collapsed;
   final bool empty;
-  const PhraseBoxMock({super.key, this.bySong = true, this.collapsed = const {}, this.empty = false});
+  final bool coach;
+  const PhraseBoxMock({super.key, this.bySong = true, this.collapsed = const {}, this.empty = false, this.coach = false});
 
   @override
   Widget build(BuildContext context) {
@@ -50,10 +51,21 @@ class PhraseBoxMock extends StatelessWidget {
             child: FilmStillCard(
               data: CaptionData(id: '-', songID: 'empty', text: '마음에 드는 가사 한 줄', translation: '여기에 자막처럼 모여요', songTitle: 'Vinylo', artist: '', savedAt: _now),
               tone: t.brand,
+              showSong: false,
             ),
           ),
           const SizedBox(height: 20),
           Text('가사 옆의 ☆를 눌러\n마음에 드는 문장을 모아보세요.', textAlign: TextAlign.center, style: TextStyle(fontSize: 15, height: 1.45, color: t.textSecondary)),
+          const SizedBox(height: 20),
+          SizedBox(
+            width: 200,
+            height: 46,
+            child: FilledButton(
+              onPressed: () {},
+              style: FilledButton.styleFrom(backgroundColor: t.accent, foregroundColor: t.onAccent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+              child: const Text('노래 열고 ☆ 눌러보기', style: TextStyle(fontWeight: FontWeight.w700)),
+            ),
+          ),
         ]),
       ));
     } else if (bySong) {
@@ -74,6 +86,7 @@ class PhraseBoxMock extends StatelessWidget {
         if (open) {
           for (final c in g) {
             rows.add(Padding(padding: const EdgeInsets.only(left: 22), child: CaptionLine(data: c, onUnsave: () {})));
+            if (coach && c == lines.first) rows.add(const Padding(padding: EdgeInsets.only(left: 22, bottom: 6), child: CoachBubble(text: '길게 누르면 이미지로 공유할 수 있어요')));
           }
         }
         rows.add(Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Divider(color: t.stroke, height: 1)));
@@ -92,10 +105,10 @@ class PhraseBoxMock extends StatelessWidget {
       extendBody: true,
       appBar: AppBar(
         title: const Text('저장함'),
-        actions: [IconButton(onPressed: () {}, icon: Icon(Icons.ios_share_rounded, color: t.textPrimary, size: 22))],
+        actions: [IconButton(onPressed: () {}, tooltip: '문장 검색', icon: Icon(Icons.search_rounded, color: t.textPrimary, size: 24))],
       ),
       body: ListView(padding: EdgeInsets.only(top: 8, bottom: bottom), children: [
-        if (today.isNotEmpty) ...[TodayLinesStrip(lines: today, toneOf: (c) => seedTone(c.songID), seen: 1, onPlay: (_) {}, onShare: (_) {}), const SizedBox(height: 22)],
+        if (today.isNotEmpty) ...[TodayLinesStrip(lines: today, toneOf: (c) => seedTone(c.songID), seen: 1, onPlay: (_) {}, onShare: (_) {}, onQuiz: () {}), const SizedBox(height: 22)],
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -211,10 +224,10 @@ void main() {
 
   testWidgets('phrase box screens', (tester) async {
     for (final (t, name) in [(AppTheme.dark, 'dark'), (AppTheme.light, 'light')]) {
-      await renderPhone(tester, t, const PhraseBoxMock(), stage, '01_by_song_$name');
+      await renderPhone(tester, t, PhraseBoxMock(coach: name == 'dark'), stage, '01_by_song_$name');
       await renderPhone(tester, t, const PhraseBoxMock(bySong: false), stage, '02_newest_$name');
     }
-    await renderPhone(tester, AppTheme.dark, const PhraseBoxMock(collapsed: {'paper-planes', 'yoake'}), stage, '03_by_song_collapsed_dark');
+    await renderPhone(tester, AppTheme.dark, const PhraseBoxMock(collapsed: {'paper-planes', 'byeolbit'}), stage, '03_by_song_collapsed_dark');
     await renderPhone(tester, AppTheme.light, const PhraseBoxMock(empty: true), stage, '04_empty_light');
     await renderPhone(tester, AppTheme.dark, const ActionSheetMock(), stage, '06_long_press_actions_dark');
     await renderPhone(tester, AppTheme.of(ThemeBase.dark, AccentColor.yellow), const PhraseBoxMock(), stage, '05_by_song_dark_yellow_accent');

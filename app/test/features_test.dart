@@ -94,6 +94,27 @@ void main() {
       });
     });
 
+    test('a chart leaves after two weeks', () {
+      final chart = CuratedShelf('chart-en', 'Chart', '', const [], asOf: DateTime(2026, 12, 20));
+      const easy = CuratedShelf('easy-first', 'Easy', '', []);
+      expect(Recommender.fresh([chart, easy], DateTime(2027, 1, 2)), hasLength(2));
+      expect(Recommender.fresh([chart, easy], DateTime(2027, 1, 3)), [easy]);
+    });
+
+    test('a singer is not repeated from shelf to shelf when others are left', () {
+      const all = [
+        CuratedShelf('easy-first', 'Easy', '', [ShelfEntry('Perfect', 'Ed Sheeran', null)]),
+        CuratedShelf('popular', 'Popular', '', [ShelfEntry('Shape of You', 'Ed Sheeran', null), ShelfEntry('Happy', 'Pharrell Williams', null), ShelfEntry('Flowers', 'Miley Cyrus', null), ShelfEntry('Hello', 'Adele', null)]),
+      ];
+      expect([for (final e in Recommender.shelvesFor(all, CollectionSnapshot()).last.songs) e.title], ['Happy', 'Flowers', 'Hello']);
+    });
+
+    test('a Korean title has an English one, or how it sounds', () {
+      expect(const ShelfEntry('봄날', 'BTS', null, aka: 'Spring Day').latinTitle, 'Spring Day');
+      expect(const ShelfEntry('하루하루', 'BIGBANG', null).latinTitle, 'Haruharu');
+      expect(const ShelfEntry('Ditto', 'NewJeans', null).latinTitle, isNull);
+    });
+
     test('the bundled shelves: both languages, every song with a cover', () {
       final shelves = CuratedShelf.parseFile(File('assets/curated_shelves.json').readAsStringSync());
       for (final lang in ['en', 'ko']) {

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'llm.dart';
 import 'lyrics.dart';
 import 'models.dart';
+import 'romanize.dart';
 
 class Stats {
   final int songs;
@@ -509,6 +510,11 @@ class ShelfEntry {
   final int? rank;
   const ShelfEntry(this.title, this.artist, this.duration, {this.artworkUrl, this.aka, this.rank});
 
+  /// The title for people who cannot read Hangul: the English one, or how it sounds.
+  String? get latinTitle => RegExp('[가-힣]').hasMatch(title) ? aka ?? _capital(Romanize.hangul(title)) : null;
+
+  static String _capital(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+
   factory ShelfEntry.fromJson(Map j) => ShelfEntry(
         j['title'] as String,
         j['artist'] as String,
@@ -539,9 +545,12 @@ class CuratedShelf {
   /// The language of the songs: 'en' for people learning English, 'ko' for people learning Korean.
   final String lang;
 
+  /// The day of the chart in it; a chart gets old (Recommender.fresh).
+  final DateTime? asOf;
+
   /// What fills the {0} of [subtitle].
   final List<Object> about;
-  const CuratedShelf(this.id, this.title, this.subtitle, this.songs, {this.lang = 'en', this.about = const []});
+  const CuratedShelf(this.id, this.title, this.subtitle, this.songs, {this.lang = 'en', this.asOf, this.about = const []});
 
   /// Reads the versioned shelf file shared with the iOS app.
   static List<CuratedShelf> parseFile(String json) {
@@ -551,13 +560,15 @@ class CuratedShelf {
         final songs = (s['songs'] as List)
             .map((e) => ShelfEntry.fromJson(e as Map))
             .toList();
+        final asOf = DateTime.tryParse(s['asOf'] as String? ?? '');
         return CuratedShelf(
           s['id'] as String,
           s['title'] as String,
           s['subtitle'] as String,
           songs,
           lang: s['lang'] as String? ?? 'en',
-          about: [?(s['asOf'] as String?)?.replaceAll('-', '.')],
+          asOf: asOf,
+          about: [if (asOf != null) '${asOf.month}.${asOf.day}'],
         );
       }).toList();
     } catch (_) {

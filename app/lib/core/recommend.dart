@@ -11,6 +11,11 @@ class Recommender {
   /// The songs by the artists of the onboarding: only shown through [favorites] and [similar].
   static const _pool = 'artists-';
 
+  /// Without charts older than two weeks: they are bundled with the app, and Christmas songs in
+  /// January look abandoned.
+  static List<CuratedShelf> fresh(List<CuratedShelf> shelves, DateTime now) =>
+      [for (final s in shelves) if (s.asOf == null || now.difference(s.asOf!).inDays < 14) s];
+
   static Set<String> _artists(String s) =>
       {for (final a in s.split(RegExp(r'\s*(?:[/,&;]|\b(?:feat|ft|featuring|with|x)\b\.?)\s*', caseSensitive: false))) TrackNormalizer.normalize(a).replaceAll(' ', '')}..remove('');
 
@@ -54,11 +59,19 @@ class Recommender {
       for (final s in mine) if (!s.id.startsWith(_pool)) (order(s), s),
     ];
     final at = [for (final (i, (n, _)) in shelves.indexed) (n, i)]..sort((a, b) => a.$1 != b.$1 ? a.$1.compareTo(b.$1) : a.$2.compareTo(b.$2));
-    final seen = <String>{};
+    final seen = <String>{}, artists = <String>{};
     final out = <CuratedShelf>[];
     for (final (_, i) in at) {
       final s = shelves[i].$2;
-      final left = [for (final e in s.songs) if (!owned(e, collection.songs) && seen.add(_title(e.title) + _artists(e.artist).first)) e];
+      var left = [for (final e in s.songs) if (!owned(e, collection.songs) && seen.add(_title(e.title) + _artists(e.artist).first)) e];
+      // The same singer again and again is dull: those already shown go, if enough is left.
+      if (s.id != favorites && s.id != similar) {
+        final others = [for (final e in left) if (!_artists(e.artist).any(artists.contains)) e];
+        if (others.length >= 3) left = others;
+      }
+      for (final e in left) {
+        artists.addAll(_artists(e.artist));
+      }
       if (left.isNotEmpty) out.add(CuratedShelf(s.id, s.title, s.subtitle, left, lang: s.lang, about: s.about));
     }
     return out;

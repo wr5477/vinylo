@@ -46,7 +46,10 @@ class DemoQuestion {
 
   /// Lyric word and its meaning (pairs).
   final List<(String, String)> pairs;
-  const DemoQuestion(this.kind, {this.line, this.prompt = '', this.answer = '', this.choices = const [], this.pairs = const []});
+
+  /// How a Korean answer sounds, for people who cannot read it yet.
+  final Map<String, String> sounds;
+  const DemoQuestion(this.kind, {this.line, this.prompt = '', this.answer = '', this.choices = const [], this.pairs = const [], this.sounds = const {}});
 
   factory DemoQuestion.fromJson(Map<String, dynamic> j) => DemoQuestion(
         DemoKind.values.byName(j['kind'] as String),
@@ -55,5 +58,6 @@ class DemoQuestion {
         answer: j['answer'] as String? ?? '',
         choices: [...(j['choices'] as List? ?? const []).cast<String>()],
         pairs: [for (final p in j['pairs'] as List? ?? const []) (p[0] as String, p[1] as String)],
+        sounds: (j['r'] as Map? ?? const {}).cast<String, String>(),
       );
 }

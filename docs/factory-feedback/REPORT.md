@@ -4,7 +4,7 @@
 
 | 스테이지 | 상태 | 파일 |
 |---|---|---|
-| 1. 문장저장함 (96, 76) | 시안 피드백 완료, 구현 대기 | [stage-1-phrase-box-design.md](stage-1-phrase-box-design.md) |
+| 1. 문장저장함 (96, 76) | 시안·구현 피드백 완료 | [시안](stage-1-phrase-box-design.md) · [구현](stage-1-phrase-box-impl.md) |
 | 2. 갤러리 (140) | 시안 피드백 완료, 구현 대기 | [stage-2-gallery-design.md](stage-2-gallery-design.md) |
 | 3. 마이페이지 (82, 40, 120, 37, 131) | 시안 피드백 완료, 구현 대기 | [stage-3-my-page-design.md](stage-3-my-page-design.md) |
 | 4. 번역·프롬프트·온디바이스 (8, 39, 94, 139) 기획 | 기획 피드백 완료 | [stage-4-ai-engine-plan.md](stage-4-ai-engine-plan.md) |

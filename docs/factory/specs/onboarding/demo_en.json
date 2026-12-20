@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "demo_en",
+  "direction": "en-ko",
+  "title": "Porch Light",
+  "artist": "Vinylo",
+  "license": "Team-written lyrics for onboarding. No third-party rights.",
+  "spotlight": 2,
+  "lines": [
+    { "text": "I left the porch light on for you", "r": "아이 레프트 더 포치 라잇 온 포 유", "t": "널 위해 현관 불을 켜뒀어" },
+    { "text": "Even when the night runs long", "r": "이븐 웬 더 나잇 런즈 롱", "t": "밤이 길게 이어져도" },
+    { "text": "You can call it a day, I'll call it ours", "r": "유 캔 콜리러 데이, 아일 콜릿 아워즈", "t": "넌 오늘은 여기까지라 해도, 난 우리 하루라 부를래" },
+    { "text": "Humming our song on the way home", "r": "허밍 아워 송 온 더 웨이 홈", "t": "집에 가는 길, 우리 노래를 흥얼거려" },
+    { "text": "Every street sounds like you're near", "r": "에브리 스트릿 사운즈 라잌 유어 니어", "t": "어느 길에서든 네가 가까이 있는 것 같아" }
+  ],
+  "notes": [
+    { "kind": "expression", "label": "표현", "body": "call it a day: '오늘은 여기까지 하자'는 관용 표현" },
+    { "kind": "wordplay", "label": "말장난", "body": "call it ours: 같은 call it을 '우리 것이라 부르다'로 뒤집었어요" },
+    { "kind": "pronunciation", "label": "발음", "body": "call it a는 '콜리러'처럼 이어서 불러요" }
+  ],
+  "quiz": [
+    { "kind": "blank", "line": 0, "prompt": "I left the porch ___ on for you", "answer": "light", "choices": ["light", "door", "key", "song"] },
+    { "kind": "meaning", "line": 2, "prompt": "call it a day", "answer": "오늘은 여기까지 하다", "choices": ["오늘은 여기까지 하다", "하루 종일 전화하다", "날짜를 정하다", "하루를 시작하다"] },
+    { "kind": "pairs", "pairs": [["porch", "현관"], ["night", "밤"], ["street", "거리"], ["home", "집"]] }
+  ]
+}

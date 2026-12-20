@@ -99,6 +99,7 @@ void main() {
     expect(lineTimecode(84.7), '00:01:24');
     expect(lineTimecode(3725), '01:02:05');
     expect(lineTimecode(null), isNull);
+    expect(lineTimecode(0.92), isNull);
   });
 
   testWidgets('holding a line opens its menu, and from there the picture', (tester) async {

@@ -348,7 +348,8 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
     ..showSnackBar(SnackBar(
       duration: const Duration(seconds: 5),
       persist: false,
-      content: Text(said),
-      action: SnackBarAction(label: tr('실행 취소'), onPressed: undo),
+      backgroundColor: cinemaTheme.surfaceRaised,
+      content: Text(said, style: TextStyle(color: cinemaTheme.textPrimary)),
+      action: SnackBarAction(textColor: Vintage.subYellow, label: tr('실행 취소'), onPressed: undo),
     ));
 }

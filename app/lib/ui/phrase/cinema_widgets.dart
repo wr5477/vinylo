@@ -13,7 +13,8 @@ import 'caption_widgets.dart';
 
 /// "00:01:24", where a line sits in its song; null when the lyrics have no times.
 String? lineTimecode(double? seconds) {
-  if (seconds == null) return null;
+  // In the first second it would read 00:00:00, like a time that is missing.
+  if (seconds == null || seconds < 1) return null;
   final s = seconds.floor();
   String two(int v) => v.toString().padLeft(2, '0');
   return '${two(s ~/ 3600)}:${two(s ~/ 60 % 60)}:${two(s % 60)}';

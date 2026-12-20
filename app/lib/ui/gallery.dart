@@ -248,7 +248,7 @@ class _GalleryViewState extends State<GalleryView> with TickerProviderStateMixin
         milestone: milestone,
         onMilestone: milestone == null
             ? null
-            : () => showStoryShare(context, PlatinumPoster(count: milestone, since: shop.entries.first.conqueredAt, holder: certificateHolder(model))),
+            : () => showStoryShare(context, PlatinumPoster(count: milestone, since: shop.entries.first.conqueredAt, holder: certificateHolder(model)), theme: shopTheme(context)),
         onIndex: () => _index(model, shop),
         onShare: n == 0 ? null : () => _share([...dug]..sort((a, b) => b.entry.number.compareTo(a.entry.number)), shop.info[shop.at]),
       ),
@@ -423,7 +423,7 @@ class _GalleryViewState extends State<GalleryView> with TickerProviderStateMixin
         stored: stored,
         onLyrics: then(() => _lyrics(model, id)),
         onQuiz: model.canQuiz(id) ? then(() => openReview(context, id)) : null,
-        onShare: then(() => showStoryShare(context, CratePoster(records: [record], rack: const RackInfo('', 1), single: true))),
+        onShare: then(() => showStoryShare(context, CratePoster(records: [record], rack: const RackInfo('', 1), single: true), theme: shopTheme(context))),
         onCertificate: then(() => showCertificate(context, record.entry)),
         onMove: then(() {
           if (stored) {
@@ -446,8 +446,9 @@ class _GalleryViewState extends State<GalleryView> with TickerProviderStateMixin
       ..showSnackBar(SnackBar(
         duration: const Duration(seconds: 5),
         persist: false,
-        content: Text(tr('보관 상자로 옮겼어요. 정복 기록은 그대로예요.')),
-        action: SnackBarAction(label: tr('실행 취소'), onPressed: () {
+        backgroundColor: cinemaTheme.surfaceRaised,
+        content: Text(tr('보관 상자로 옮겼어요. 정복 기록은 그대로예요.'), style: TextStyle(color: cinemaTheme.textPrimary)),
+        action: SnackBarAction(textColor: Vintage.mustard, label: tr('실행 취소'), onPressed: () {
           if (model.settings.racks.placed[id] == Racks.storage) model.updateSettings((s) => s.racks.putBack(ids, id));
         }),
       ));
@@ -503,6 +504,7 @@ class _GalleryViewState extends State<GalleryView> with TickerProviderStateMixin
     final single = ValueNotifier(false);
     return showStoryShare(
       context,
+      theme: shopTheme(context),
       ValueListenableBuilder(valueListenable: single, builder: (_, v, _) => CratePoster(records: records, rack: rack, single: v)),
       extra: ValueListenableBuilder(
         valueListenable: single,

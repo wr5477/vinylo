@@ -23,6 +23,44 @@ TextStyle _sans(double size, Color color, {FontWeight weight = FontWeight.w400})
 
 const _paperNight = Color(0xFF26211A), _paperDay = Color(0xFFF6EDD6);
 
+/// The shop's paper for the app's own sheets, by day and by night.
+AppTheme shopTheme(BuildContext context) => ShopTone.of(context).night ? _nightTheme : _dayTheme;
+
+const _dayTheme = AppTheme(
+  background: _paperDay,
+  surface: Vintage.paper,
+  surfaceRaised: Color(0xFFE8DABB),
+  stroke: Color(0xFFD3C4A0),
+  textPrimary: Vintage.ink,
+  textSecondary: Vintage.inkSoft,
+  textTertiary: Vintage.inkSoft,
+  disabled: Color(0xFFCDBF9E),
+  accent: Vintage.burgundy,
+  onAccent: Vintage.paper,
+  brand: Vintage.mustard,
+  brandInk: Vintage.burgundy,
+  marker: Vintage.stickyYellow,
+  gold: Color(0xFFE3B341),
+);
+
+const _nightTheme = AppTheme(
+  isDark: true,
+  background: _paperNight,
+  surface: Color(0xFF1E1A14),
+  surfaceRaised: Color(0xFF3A3328),
+  stroke: Color(0xFF4A4234),
+  textPrimary: Color(0xFFE9DFC6),
+  textSecondary: Color(0xFFA99C80),
+  textTertiary: Color(0xFFA99C80),
+  disabled: Color(0xFF544B3B),
+  accent: Vintage.subYellow,
+  onAccent: Vintage.ink,
+  brand: Vintage.mustard,
+  brandInk: Vintage.subYellow,
+  marker: Color(0xFF3A3115),
+  gold: Color(0xFFE3B341),
+);
+
 /// A paper sheet from the bottom of the shop.
 Future<T?> showPaperSheet<T>(BuildContext context, WidgetBuilder builder) => showModalBottomSheet<T>(
       context: context,

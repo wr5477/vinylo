@@ -10,6 +10,7 @@
 | 4 | [04-ai-engine-research.md](04-ai-engine-research.md) | 8, 39, 94, 139 | **기획만** |
 | 5 | [05-onboarding.md](05-onboarding.md) | 95, 97, 8 | 구현 |
 | 6 | [06-recommend.md](06-recommend.md) | 89, 99, 100 | 구현 |
+| + | [07-restore.md](07-restore.md) | 기록 복원 (새 폰) | **기획만** |
 
 ## 공통 규칙
 

@@ -615,6 +615,60 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the last stage conquers the song, and its LP can be shown off or hung', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final song = Song(title: 'Paper Boats', artist: 'Test', lyricsType: LyricsType.plain, sourceProvider: 'manual');
+    final model = AppModel.test(
+      collection: CollectionSnapshot()
+        ..songs.add(song)
+        ..lines.addAll([for (final (i, s) in _text.indexed) LyricLine(songID: song.id, index: i, text: s)]),
+      settings: AppSettings()..hasOnboarded = true,
+      prefs: await SharedPreferences.getInstance(),
+      baseDir: Directory.systemTemp.createTempSync(),
+    );
+    model.quiz
+      ..pass(song.id, 1)
+      ..pass(song.id, 2);
+    await tester.pumpWidget(AppScope(
+      model: model,
+      child: MaterialApp(
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.push(context,
+                MaterialPageRoute<void>(builder: (_) => QuizSessionView(songID: song.id, level: 3, words: (_, _) async => _lookup, rng: Random(3)))),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('open'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    final dynamic state = tester.state(find.byType(QuizSessionView));
+    for (var i = 0; i < 80 && !(state.finished as bool); i++) {
+      state.right = true;
+      (state.run as QuizRun).answer(true);
+      state.goOn();
+      await tester.pump();
+    }
+    expect(state.finished, isTrue);
+    expect(model.collection.song(song.id)!.isConquered, isTrue);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('자랑하기'), findsOneWidget);
+    expect(find.text('닫기 (갤러리에는 저절로 걸려요)'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('갤러리에 걸기'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(QuizSessionView), findsNothing);
+    expect(model.selectedTab, AppTab.gallery);
+    expect(model.galleryArrival, song.id);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
   group('by voice', () {
     late _FakeEar ear;
     late AppModel model;

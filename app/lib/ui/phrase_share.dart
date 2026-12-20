@@ -6,6 +6,7 @@ import '../app/platform_services.dart';
 import '../app/theme.dart';
 import 'components.dart';
 import 'phrase/phrase_share_card.dart';
+import 'phrase_box.dart' show showsReading;
 import 'share_image.dart';
 
 /// Shares one saved line as a picture (QA #76): a look, with or without translation and
@@ -32,7 +33,7 @@ class _PhraseShareViewState extends State<PhraseShareView> {
   final _boundary = GlobalKey();
   var _style = ShareCardStyle.caption;
   var _translation = true;
-  late var _reading = context.readModel.readingOn(widget.songID);
+  late var _reading = showsReading(context.readModel, widget.songID);
   late var _tone = seedTone(widget.songID);
 
   @override

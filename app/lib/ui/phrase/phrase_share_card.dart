@@ -132,7 +132,7 @@ class _AlbumCard extends StatelessWidget {
           for (final (i, l) in c.content.lines.indexed) ...[
             Text(keepWords(l), style: TextStyle(fontSize: size, height: 1.22, fontWeight: FontWeight.w800, letterSpacing: -0.6, color: fg)),
             if (c.showReading && i < c.content.readings.length && c.content.readings[i].isNotEmpty)
-              Padding(padding: const EdgeInsets.only(top: 2), child: Text(c.content.readings[i], style: TextStyle(fontSize: 13, color: sub))),
+              Padding(padding: const EdgeInsets.only(top: 2), child: Text(c.content.readings[i], style: TextStyle(fontSize: 14.5, height: 1.4, color: sub))),
             const SizedBox(height: 6),
           ],
           if (c.showTranslation && c.content.translations.isNotEmpty) ...[
@@ -208,7 +208,7 @@ class _CaptionCard extends StatelessWidget {
           for (final (i, l) in c.content.lines.indexed) ...[
             Text(keepWords(l), textAlign: TextAlign.center, style: TextStyle(fontSize: size, height: 1.3, fontWeight: FontWeight.w600, color: Colors.white, shadows: _shadow)),
             if (c.showReading && i < c.content.readings.length && c.content.readings[i].isNotEmpty)
-              Text(c.content.readings[i], textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: Colors.white.withValues(alpha: 0.65), shadows: _shadow)),
+              Text(c.content.readings[i], textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, height: 1.4, color: Colors.white.withValues(alpha: 0.8), shadows: _shadow)),
             if (c.showTranslation && i < c.content.translations.length)
               Padding(
                 padding: const EdgeInsets.only(top: 2, bottom: 10),
@@ -277,7 +277,7 @@ class _PaperCard extends StatelessWidget {
           Text('“', style: TextStyle(fontSize: 44, height: 0.8, fontWeight: FontWeight.w800, color: _ink.withValues(alpha: 0.25))),
           for (final (i, l) in c.content.lines.indexed) ...[
             Text(keepWords(l), style: TextStyle(fontSize: size, height: 1.3, fontWeight: FontWeight.w700, letterSpacing: -0.4, color: _ink)),
-            if (c.showReading && i < c.content.readings.length && c.content.readings[i].isNotEmpty) Text(c.content.readings[i], style: mono(12.5)),
+            if (c.showReading && i < c.content.readings.length && c.content.readings[i].isNotEmpty) Text(c.content.readings[i], style: mono(14)),
             const SizedBox(height: 4),
           ],
           if (c.showTranslation && c.content.translations.isNotEmpty) ...[

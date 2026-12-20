@@ -1117,6 +1117,22 @@ class QuizProgress {
     prefs.setString(_runsKey, jsonEncode(m));
   }
 
+  /// When each conquered song was last reviewed; the gallery fades the ones left alone.
+  static const _reviewsKey = 'quiz.reviews.v1';
+
+  Map<String, dynamic> get _reviews {
+    try {
+      return Map<String, dynamic>.from(jsonDecode(prefs.getString(_reviewsKey) ?? '{}') as Map);
+    } catch (_) {
+      return {};
+    }
+  }
+
+  DateTime? reviewedAt(String songID) => DateTime.tryParse('${_reviews[songID]}');
+
+  void recordReview(String songID) =>
+      prefs.setString(_reviewsKey, jsonEncode(_reviews..[songID] = DateTime.now().toUtc().toIso8601String()));
+
   void pass(String songID, int level) {
     final m = _levels;
     if ((m[songID] ?? 0) >= level) return;
@@ -1128,6 +1144,7 @@ class QuizProgress {
     final m = _levels..remove(songID);
     prefs.setString(_levelsKey, jsonEncode(m));
     prefs.setString(_runsKey, jsonEncode(runs..remove(songID)));
+    prefs.setString(_reviewsKey, jsonEncode(_reviews..remove(songID)));
     final s = scores..remove(songID);
     prefs.setString(
       _scoresKey,
@@ -1166,6 +1183,7 @@ class QuizProgress {
     prefs.remove(_levelsKey);
     prefs.remove(_daysKey);
     prefs.remove(_runsKey);
+    prefs.remove(_reviewsKey);
   }
 }
 

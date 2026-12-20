@@ -212,6 +212,9 @@ class AppSettings {
   bool quizRing = true; // the stages as bars, or around the record
   bool quizByKind = false; // the tab asks for a kind of question first (for trying them out)
 
+  /// The gallery as a stage map; else as LP shelves.
+  bool galleryMap = false;
+
   EngineConfig get engineConfig => EngineConfig(
       vinyloURL: vinyloURL, vinyloModel: vinyloModel, gatewayURL: gatewayURL, gatewayModel: gatewayModel, claudeModel: claudeModel);
 
@@ -243,6 +246,7 @@ class AppSettings {
         'quizRecord': quizRecord,
         'quizRing': quizRing,
         'quizByKind': quizByKind,
+        'galleryMap': galleryMap,
       };
 
   static AppSettings fromJson(Map j) {
@@ -276,6 +280,7 @@ class AppSettings {
     s.accent = AccentColor.values.firstWhere((e) => e.name == j['accent'], orElse: () => AccentColor.mint);
     s.libraryLayout = LibraryLayout.values.firstWhere((e) => e.name == j['libraryLayout'], orElse: () => LibraryLayout.stack);
     s.musicService = MusicService.byId(j['musicService'] as String?)?.id;
+    s.galleryMap = j['galleryMap'] == true;
     s.quizTwoAcross = j['quizTwoAcross'] != false;
     s.quizRecord = j['quizRecord'] != false;
     s.quizRing = j['quizRing'] != false;
@@ -2892,6 +2897,15 @@ class AppModel extends ChangeNotifier {
   // ── Quiz (Notion "가사 빈칸 문제", levels; clearing all marks the song conquered) ──
 
   late final QuizProgress quiz = QuizProgress(prefs);
+
+  /// The song just hung in the gallery; its LP drops into place there once, then it is null again.
+  String? galleryArrival;
+
+  /// "갤러리에 걸기" on the conquered screen.
+  void hangInGallery(String songID) {
+    galleryArrival = songID;
+    selectTab(AppTab.gallery);
+  }
 
   /// Lines with their translations for the quiz builder.
   Map<int, String> translationsFor(String songID) => {

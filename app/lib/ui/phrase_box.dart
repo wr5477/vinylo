@@ -25,6 +25,10 @@ class PhraseBoxView extends StatefulWidget {
 
 enum _Tab { sentences, words }
 
+/// Pronunciation with a saved line: where the song has it on, and for someone learning Korean from
+/// another app language, who may not read Hangul yet.
+bool showsReading(AppModel model, String songID) => model.readingOn(songID) || (I18n.lang != 'ko' && model.targetFor(songID).code != 'ko');
+
 class _PhraseBoxViewState extends State<PhraseBoxView> {
   _Tab tab = _Tab.sentences;
   bool bySong = true;
@@ -46,7 +50,7 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
     final song = model.collection.song(p.songID);
     final target = model.targetFor(p.songID).code;
     final skipped = model.translationSkipped(p.songID);
-    final reading = skipped || !model.readingOn(p.songID) ? null : model.collection.readingText(p.songID, p.index, target)?.trim();
+    final reading = skipped || !showsReading(model, p.songID) ? null : model.collection.readingText(p.songID, p.index, target)?.trim();
     return CaptionData(
       id: p.id,
       songID: p.songID,
@@ -196,7 +200,7 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
         // A search shows what it found in folded songs too.
         if (!bySong || _query != null || !_folded.contains(g.key)) ...[
           for (final x in g.value) FadeIn(index: i, child: _inset(row(x))),
-          if (bySong) _quizButton(model, g.key),
+          if (bySong && g.value.length > 1) _quizButton(model, g.key),
         ],
       ],
     ];

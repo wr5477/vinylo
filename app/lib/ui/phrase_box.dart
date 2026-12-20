@@ -258,7 +258,7 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
       child: Row(children: [
         Icon(Icons.touch_app_outlined, size: 18, color: t.brandInk),
         const SizedBox(width: 8),
-        Expanded(child: Text(keepWords(tr('문장을 길게 누르면 이미지로 공유할 수 있어요')), style: TextStyle(fontSize: 13, height: 1.4, color: t.textSecondary))),
+        Expanded(child: Text(keepWords(tr('문장을 길게 누르면 이미지로 공유할 수 있어요')), style: TextStyle(letterSpacing: 0, fontSize: 13, height: 1.4, color: t.textSecondary))),
         IconButton(
           tooltip: tr('닫기'),
           icon: Icon(Icons.close_rounded, size: 18, color: t.textTertiary),
@@ -307,7 +307,7 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
   Widget _note(String text) => Padding(padding: const EdgeInsets.fromLTRB(20, 56, 20, 0), child: _noteText(text));
 
   Widget _noteText(String text) =>
-      Text(keepWords(text), textAlign: TextAlign.center, style: TextStyle(fontSize: 15, height: 1.45, color: context.theme.textSecondary));
+      Text(keepWords(text), textAlign: TextAlign.center, style: TextStyle(letterSpacing: 0, fontSize: 15, height: 1.45, color: context.theme.textSecondary));
 
   // ── A line ──
 

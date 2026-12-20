@@ -658,7 +658,7 @@ void main() {
     expect(model.collection.song(song.id)!.isConquered, isTrue);
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('자랑하기'), findsOneWidget);
-    expect(find.text('닫기 (갤러리에는 저절로 걸려요)'), findsOneWidget);
+    expect(find.text('닫기'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.tap(find.text('갤러리에 걸기'));
     await tester.pump();

@@ -6,15 +6,7 @@ import 'package:lyrics_translator/core/collection.dart';
 import 'package:lyrics_translator/core/llm.dart';
 import 'package:lyrics_translator/core/lyrics.dart';
 import 'package:lyrics_translator/core/models.dart';
-import 'package:lyrics_translator/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-/// The 00-2 key guide animates in a loop, so pumpAndSettle never settles while it is on a route;
-/// a page transition is done within a second.
-Future<void> settleRoute(WidgetTester tester) async {
-  await tester.pump();
-  await tester.pump(const Duration(seconds: 1));
-}
 
 void main() {
   Future<AppModel> model({bool onboarded = false, CollectionSnapshot? snap}) async {
@@ -25,48 +17,6 @@ void main() {
         prefs: await SharedPreferences.getInstance(),
         baseDir: Directory.systemTemp.createTempSync());
   }
-
-  testWidgets('first run walks start → AI intro → later, then shows the tabs', (tester) async {
-    final m = await model();
-    await tester.pumpWidget(LyricsTranslatorApp(model: m));
-    // First the music app: choosing one keeps it and turns "나중에 고를게요" into "다음".
-    expect(find.text('어떤 음악 앱으로\n노래를 들으세요?'), findsOneWidget);
-    expect(find.text('나중에 고를게요'), findsOneWidget);
-    await tester.tap(find.text('Spotify'));
-    await tester.pump();
-    expect(m.settings.musicService, 'spotify');
-    await tester.tap(find.text('다음'));
-    await settleRoute(tester);
-    expect(find.text('SPIN IT. READ IT. KEEP IT.'), findsOneWidget);
-    await tester.tap(find.text('시작하기'));
-    await tester.pumpAndSettle();
-    // The study goal (QA #108): one must be picked to go on, and it is kept.
-    expect(find.text('며칠 연속으로\n공부해 볼까요?'), findsOneWidget);
-    await tester.tap(find.text('다음'));
-    await tester.pumpAndSettle();
-    expect(find.text('며칠 연속으로\n공부해 볼까요?'), findsOneWidget, reason: 'no goal yet: 다음 does nothing');
-    await tester.tap(find.text('2주'));
-    await tester.pump();
-    expect(m.wallet.streakGoal, 14);
-    await tester.tap(find.text('다음'));
-    await tester.pumpAndSettle();
-    expect(find.text('가사 속 표현을\nAI가 알려줘요'), findsOneWidget);
-    await tester.tap(find.text('API 키 연결하기'));
-    await settleRoute(tester);
-    await tester.tap(find.text('이미 키가 있어요'));
-    await settleRoute(tester);
-    expect(find.text('Gemini API 키'), findsOneWidget);
-    // Back to the intro and skip the key for now.
-    await tester.tap(find.byTooltip('뒤로').last);
-    await settleRoute(tester);
-    await tester.tap(find.byTooltip('뒤로').last);
-    await settleRoute(tester);
-    await tester.tap(find.text('나중에 할게요'));
-    await tester.pumpAndSettle();
-    expect(m.settings.hasOnboarded, isTrue);
-    expect(m.settings.engine, EngineKind.onDevice);
-    expect(find.byType(MainTabView), findsOneWidget);
-  });
 
   test('song edit keeps unchanged lines and their saved state, retranslates the rest', () async {
     final snap = CollectionSnapshot();

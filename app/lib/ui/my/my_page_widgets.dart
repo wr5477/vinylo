@@ -90,17 +90,17 @@ class SignInCard extends StatelessWidget {
       decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: t.brandInk.withValues(alpha: 0.35))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Expanded(child: Text(server ? tr('로그인하고 기록 남기기') : tr('로그인'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: t.textPrimary))),
+          Expanded(child: Text(tr('계정 연결'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: t.textPrimary))),
           const SizedBox(width: 8),
           const StreakChip(),
         ]),
         const SizedBox(height: 4),
         Text(
           !server
-              ? tr('선택 사항 · 계정 정보만 이 기기에 저장해요')
+              ? tr('선택 사항이에요. 지금은 계정만 연결되고, 새 폰으로 기록이 옮겨지지는 않아요.')
               : songs > 0
-                  ? tr('지금까지 모은 {0}곡의 제목과 정복 기록을 계정에 저장해요. 가사와 저장한 문장은 이 폰에만 있어요.', [songs])
-                  : tr('모은 노래 제목과 정복 기록을 계정에 저장해요. 가사와 저장한 문장은 이 폰에만 있어요.'),
+                  ? tr('지금까지 모은 {0}곡의 제목과 정복 기록을 계정에 남겨요. 아직 새 폰으로 옮겨지지는 않아요.', [songs])
+                  : tr('노래 제목과 정복 기록을 계정에 남겨요. 아직 새 폰으로 옮겨지지는 않아요.'),
           style: TextStyle(fontSize: 13, height: 1.45, color: t.textSecondary),
         ),
         const SizedBox(height: 14),
@@ -377,7 +377,7 @@ class EngineTile extends StatelessWidget {
                         ),
                     ]),
                     const SizedBox(height: 4),
-                    Text(keepWords(subtitle), style: TextStyle(fontSize: 12.5, height: 1.4, color: t.textSecondary)),
+                    Text(keepWords(subtitle), style: TextStyle(letterSpacing: 0, fontSize: 12.5, height: 1.4, color: t.textSecondary)),
                     if (progress case final p?) ...[
                       const SizedBox(height: 10),
                       ClipRRect(

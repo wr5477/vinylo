@@ -773,7 +773,11 @@ class LanguageSelectField extends StatelessWidget {
 
 /// Korean wraps between any two syllables, which strands one character on the last line.
 /// A word joiner between the syllables of each word keeps words whole and breaks only at spaces.
-String keepWords(String s) => s.split(' ').map((w) => w.runes.map(String.fromCharCode).join('\u2060')).join(' ');
+/// Only around Korean letters: other words do not break inside, and a screen reader would spell them.
+/// Use it without negative letter spacing, which the joiners get too and which cuts the last letter.
+String keepWords(String s) => s.replaceAllMapped(_besideHangul, (m) => '${m[0]}\u2060');
+
+final _besideHangul = RegExp(r'[가-힣](?=\S)|\S(?=[가-힣])', unicode: true);
 
 /// Fades and lifts its child in once, [index] steps after the screen opens (list rows).
 class FadeIn extends StatelessWidget {

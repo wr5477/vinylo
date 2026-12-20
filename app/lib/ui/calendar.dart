@@ -157,9 +157,6 @@ class _MonthTitle extends StatelessWidget {
   final int added, conquered;
   const _MonthTitle({required this.month, required this.added, required this.conquered});
 
-  /// In English in every language, as the design has it: the number beside it says the month.
-  static const _names = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
-
   @override
   Widget build(BuildContext context) {
     final t = context.theme;
@@ -171,8 +168,8 @@ class _MonthTitle extends StatelessWidget {
       Flexible(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           FittedBox(
-            child: Text('${_names[month.month - 1]} ${month.year}',
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.4, color: t.textTertiary)),
+            child: Text(I18n.lang == 'ko' ? '${month.year}년 ${month.month}월' : '${DateDivider.monthName(month.month)} ${month.year}',
+                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.2, color: t.textTertiary)),
           ),
           const SizedBox(height: 2),
           FittedBox(

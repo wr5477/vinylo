@@ -130,7 +130,7 @@ class _AlbumCard extends StatelessWidget {
           ]),
           const Spacer(),
           for (final (i, l) in c.content.lines.indexed) ...[
-            Text(keepWords(l), style: TextStyle(fontSize: size, height: 1.22, fontWeight: FontWeight.w800, letterSpacing: -0.6, color: fg)),
+            Text(keepWords(l), style: TextStyle(fontSize: size, height: 1.22, fontWeight: FontWeight.w800, letterSpacing: 0, color: fg)),
             if (c.showReading && i < c.content.readings.length && c.content.readings[i].isNotEmpty)
               Padding(padding: const EdgeInsets.only(top: 2), child: Text(c.content.readings[i], style: TextStyle(fontSize: 14.5, height: 1.4, color: sub))),
             const SizedBox(height: 6),
@@ -140,7 +140,7 @@ class _AlbumCard extends StatelessWidget {
             Container(width: 28, height: 2, color: fg.withValues(alpha: 0.5)),
             const SizedBox(height: 12),
             for (final tr in c.content.translations)
-              Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(keepWords(tr), style: TextStyle(fontSize: 16, height: 1.4, fontWeight: FontWeight.w500, color: sub))),
+              Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(keepWords(tr), style: TextStyle(letterSpacing: 0, fontSize: 16, height: 1.4, fontWeight: FontWeight.w500, color: sub))),
           ],
           const Spacer(),
           _Wordmark(fg),
@@ -206,7 +206,7 @@ class _CaptionCard extends StatelessWidget {
         bottom: 132,
         child: Column(children: [
           for (final (i, l) in c.content.lines.indexed) ...[
-            Text(keepWords(l), textAlign: TextAlign.center, style: TextStyle(fontSize: size, height: 1.3, fontWeight: FontWeight.w600, color: Colors.white, shadows: _shadow)),
+            Text(keepWords(l), textAlign: TextAlign.center, style: TextStyle(letterSpacing: 0, fontSize: size, height: 1.3, fontWeight: FontWeight.w600, color: Colors.white, shadows: _shadow)),
             if (c.showReading && i < c.content.readings.length && c.content.readings[i].isNotEmpty)
               Text(c.content.readings[i], textAlign: TextAlign.center, style: TextStyle(fontSize: 14.5, height: 1.4, color: Colors.white.withValues(alpha: 0.8), shadows: _shadow)),
             if (c.showTranslation && i < c.content.translations.length)
@@ -214,7 +214,7 @@ class _CaptionCard extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 2, bottom: 10),
                 child: Text(keepWords(c.content.translations[i]),
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: size * 0.78, height: 1.3, fontWeight: FontWeight.w500, color: CaptionTokens.subtitleYellow, shadows: _shadow)),
+                    style: TextStyle(letterSpacing: 0, fontSize: size * 0.78, height: 1.3, fontWeight: FontWeight.w500, color: CaptionTokens.subtitleYellow, shadows: _shadow)),
               )
             else
               const SizedBox(height: 10),
@@ -276,13 +276,13 @@ class _PaperCard extends StatelessWidget {
           const SizedBox(height: 28),
           Text('“', style: TextStyle(fontSize: 44, height: 0.8, fontWeight: FontWeight.w800, color: _ink.withValues(alpha: 0.25))),
           for (final (i, l) in c.content.lines.indexed) ...[
-            Text(keepWords(l), style: TextStyle(fontSize: size, height: 1.3, fontWeight: FontWeight.w700, letterSpacing: -0.4, color: _ink)),
+            Text(keepWords(l), style: TextStyle(fontSize: size, height: 1.3, fontWeight: FontWeight.w700, letterSpacing: 0, color: _ink)),
             if (c.showReading && i < c.content.readings.length && c.content.readings[i].isNotEmpty) Text(c.content.readings[i], style: mono(14)),
             const SizedBox(height: 4),
           ],
           if (c.showTranslation && c.content.translations.isNotEmpty) ...[
             const SizedBox(height: 10),
-            for (final tr in c.content.translations) Text(keepWords(tr), style: const TextStyle(fontSize: 15.5, height: 1.45, color: _inkSoft)),
+            for (final tr in c.content.translations) Text(keepWords(tr), style: const TextStyle(letterSpacing: 0, fontSize: 15.5, height: 1.45, color: _inkSoft)),
           ],
           const Spacer(),
           Container(height: 1, color: _ink.withValues(alpha: 0.25)),

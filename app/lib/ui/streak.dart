@@ -6,6 +6,7 @@ import '../app/screen_tracker.dart';
 import '../app/theme.dart';
 import 'calendar.dart';
 import 'coin_sheet.dart';
+import 'onboarding/onboarding_widgets.dart' show StreakGoalPicker;
 
 // The study streak (QA #108): the flame on the home's top bar, and its page (after Duolingo's):
 // the flame and the days, today's state, the goal and the calendar. The goal is chosen in
@@ -237,10 +238,29 @@ class _TodayCard extends StatelessWidget {
   }
 }
 
-/// The goal chosen in onboarding: how far the streak is, read only. Without one (set up before
-/// the goal existed) it can be chosen once, here.
+/// The goal: how far the streak is, and a way to change it. Without one it is chosen here.
 class _GoalCard extends StatelessWidget {
   const _GoalCard();
+
+  Future<void> _change(BuildContext context) => showModalBottomSheet<void>(
+        context: context,
+        useRootNavigator: true,
+        isScrollControlled: true,
+        showDragHandle: true,
+        backgroundColor: context.theme.background,
+        builder: (c) => SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            child: StreakGoalPicker(
+              selected: c.model.wallet.streakGoal,
+              onPick: (d) {
+                c.readModel.setStreakGoal(d);
+                Navigator.pop(c);
+              },
+            ),
+          ),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -265,9 +285,8 @@ class _GoalCard extends StatelessWidget {
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: t.textPrimary),
                 ),
                 const SizedBox(height: 4),
-                Text(tr('한 번 정하면 바꿀 수 없어요.'), style: TextStyle(fontSize: 13, color: t.textSecondary)),
-                const SizedBox(height: 12),
-                const StreakGoalPicker(),
+                const SizedBox(height: 8),
+                StreakGoalPicker(onPick: model.setStreakGoal),
               ],
             )
           : Column(
@@ -304,8 +323,16 @@ class _GoalCard extends StatelessWidget {
                   tr('목표 {0}일 중 {1}일째', [goal, days]),
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.textPrimary),
                 ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    onPressed: () => _change(context),
+                    style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(0, 36), foregroundColor: t.textSecondary),
+                    child: Text(tr('목표 바꾸기'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+                  ),
+                ),
                 if (next != null) ...[
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 2),
                   Row(
                     children: [
                       const LpCoin(size: 18),

@@ -305,7 +305,7 @@ export const LYRICS_REASONS = ['wrong_song', 'sync', 'missing', 'other'];
 export const AUDIO_REASONS = ['other_version', 'wrong_song', 'not_found', 'other'];
 export const FEEDBACK_KINDS = ['bug', 'idea', 'other'];
 /** What is not on sale yet but may be tapped (fake door test): a coin pack, Vinylo Premium, an ad. */
-export const INTEREST_ITEMS = ['coins_3', 'premium', 'ad'];
+export const INTEREST_ITEMS = ['coins_3', 'premium', 'ad', 'vinylo_ai'];
 
 /**
  * The phone's push token (Firebase Cloud Messaging) sent with "알려주세요" on a fake door, or null.

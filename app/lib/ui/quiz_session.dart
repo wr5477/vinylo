@@ -19,6 +19,7 @@ import '../core/models.dart';
 import '../core/quiz.dart';
 import '../core/reading.dart';
 import 'components.dart';
+import 'conquer/conquer_celebration.dart';
 import 'gallery.dart';
 import 'gallery/gallery_styles.dart';
 import 'quiz_kinds.dart';
@@ -1139,6 +1140,24 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     final hasNext = kind == null && !review && level < QuizBuilder.levels;
     final lp = conqueredNow ? galleryEntries(context.model).where((e) => e.songID == widget.songID).firstOrNull : null;
     final time = '${took.inMinutes}:${(took.inSeconds % 60).toString().padLeft(2, '0')}';
+    if (lp != null) {
+      return Stack(children: [
+        ConquerCelebration(
+          entry: lp,
+          subtitle: tr('첫 시도 정답 {0}% · 최고 연속 {1}개 · {2}', [run.score, run.bestCombo, time]),
+          onHang: () {
+            final model = context.readModel;
+            Navigator.pop(context);
+            Haptics.win();
+            model.hangInGallery(lp.songID);
+          },
+          onShare: () => showStoryShare(context, ConqueredPoster(lp)),
+          continueLabel: tr('닫기'),
+          onContinue: () => Navigator.pop(context),
+        ),
+        const Positioned.fill(child: IgnorePointer(child: _Confetti(gold: true))),
+      ]);
+    }
     Widget stat(String value, String label) => Expanded(
           child: Column(children: [
             Text(value, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: t.textPrimary)),
@@ -1157,7 +1176,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
           duration: const Duration(milliseconds: 700),
           curve: Curves.elasticOut,
           builder: (_, v, child) => Transform.scale(scale: v, child: child),
-          child: lp != null ? GoldLp(entry: lp, size: 170) : Icon(Icons.check_circle, size: 72, color: t.brand),
+          child: Icon(Icons.check_circle, size: 72, color: t.brand),
         ),
         const SizedBox(height: 16),
         Text(
@@ -1195,20 +1214,6 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
           }),
           const SizedBox(height: 12),
           SecondaryButton(tr('닫기'), onPressed: () => Navigator.pop(context)),
-        ] else if (lp != null) ...[
-          PrimaryButton(tr('갤러리에 걸기'), icon: Icons.push_pin_rounded, onPressed: () {
-            final model = context.readModel;
-            Navigator.pop(context);
-            Haptics.win();
-            model.hangInGallery(lp.songID);
-          }),
-          const SizedBox(height: 12),
-          SecondaryButton(tr('자랑하기'), icon: Icons.ios_share_rounded, onPressed: () => showStoryShare(context, ConqueredPoster(lp))),
-          const SizedBox(height: 4),
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(tr('닫기 (갤러리에는 저절로 걸려요)'), style: TextStyle(fontSize: 13.5, color: t.textTertiary)),
-          ),
         ] else
           PrimaryButton(tr('완료'), onPressed: () => Navigator.pop(context)),
       ]),

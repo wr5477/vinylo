@@ -21,10 +21,13 @@ val keyProperties = Properties().apply {
 
 android {
     namespace = "com.vinylo.lyrics"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23 asks for 37.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // java.time for flutter_local_notifications on old Android versions.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -131,4 +134,5 @@ dependencies {
     // Spotify App Remote SDK 0.8.0 (github.com/spotify/android-sdk) and the serializer it uses.
     implementation(files("libs/spotify-app-remote-release-0.8.0.aar"))
     implementation("com.google.code.gson:gson:2.11.0")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

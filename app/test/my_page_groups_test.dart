@@ -31,8 +31,7 @@ void main() {
   testWidgets('My page has the calendar and the coupon, and no settings', (tester) async {
     await open(tester);
     expect(find.text('내 컬렉션 달력'), findsOneWidget);
-    expect(tester.getTopLeft(find.text('실험중')).dy, greaterThan(tester.getBottomLeft(find.text('쿠폰 입력')).dy));
-    for (final g in ['LP 받는 방법', '테마', '계정 및 데이터', '버전']) {
+    for (final g in ['실험중', 'LP 받는 방법', '테마', '계정 및 데이터', '버전']) {
       expect(find.text(g), findsNothing, reason: g);
     }
     // No gap under the last week: the tab bar's height isn't the grid's.
@@ -78,6 +77,11 @@ void main() {
 
   testWidgets('실험중: two, LP, around it and Off to begin with; an album takes the ring away', (tester) async {
     final m = await open(tester);
+    m.openSettings();
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('실험중'), 200, scrollable: find.byType(Scrollable).hitTestable().first);
+    await tester.ensureVisible(find.text('실험중'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('실험중'));
     await tester.pumpAndSettle();
     (bool, bool, bool, bool) now(AppSettings s) => (s.quizTwoAcross, s.quizRecord, s.quizRing, s.quizByKind);

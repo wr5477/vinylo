@@ -48,8 +48,13 @@ class _LibraryViewState extends State<LibraryView> {
             padding: const EdgeInsets.fromLTRB(20, 8, 8, 0),
             child: Row(children: [
               // The wordmark alone; the record mark next to it went with the LP coins (QA #108).
-              Text('Vinylo', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -0.2, color: t.textPrimary)),
-              const Spacer(),
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text('Vinylo', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -0.2, color: t.textPrimary)),
+                ),
+              ),
               // The study streak, then LP coins (QA #108). Sharing and settings live on My page.
               const StreakChip(),
               const SizedBox(width: 6),
@@ -61,8 +66,7 @@ class _LibraryViewState extends State<LibraryView> {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
             child: Row(children: [
-              Text(tr('내 컬렉션'), style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w700, letterSpacing: -0.24, color: t.textPrimary)),
-              const Spacer(),
+              Expanded(child: Text(tr('내 컬렉션'), style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w700, letterSpacing: -0.24, color: t.textPrimary))),
               Text(conquered > 0 ? tr('{0}곡 · 정복 {1}곡', [songs.length, conquered]) : tr('{0}곡', [songs.length]),
                   style: TextStyle(fontSize: 13, letterSpacing: -0.2, color: t.textSecondary)),
             ]),

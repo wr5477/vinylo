@@ -17,6 +17,7 @@ import 'ui/phrase_box.dart';
 import 'ui/player.dart';
 import 'ui/quiz.dart';
 import 'ui/saved.dart';
+import 'app/reminders.dart';
 import 'ui/search.dart';
 import 'ui/settings.dart';
 import 'ui/spotify_library.dart';
@@ -30,6 +31,9 @@ Future<void> main() async {
   _addDictionaryLicenses();
   final model = await AppModel.create();
   runApp(LyricsTranslatorApp(model: model));
+  model
+    ..reminders = LocalReminders()
+    ..planReminders();
   // Push notifications and usage numbers (QA #98); the first frame does not wait for them.
   Push.start(onForeground: (title, body) => model.showBanner(AppBanner([title, body].whereType<String>().join('\n')))).then((p) {
     model.pushService = p;

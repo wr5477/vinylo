@@ -10,6 +10,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/demo_song.dart';
 import '../core/audio_links.dart';
 import '../core/audio_match.dart';
 import '../core/catalog_match.dart';
@@ -28,6 +29,7 @@ import 'apple_music_token.dart';
 import 'google_auth.dart';
 import 'i18n.dart';
 import 'natural_voice.dart';
+import 'reminders.dart';
 import 'platform_services.dart';
 import 'push.dart';
 import 'spotify_library.dart';
@@ -212,6 +214,18 @@ class AppSettings {
   bool quizRing = true; // the stages as bars, or around the record
   bool quizByKind = false; // the tab asks for a kind of question first (for trying them out)
 
+  // Onboarding answers. Only on this phone.
+  bool studiesKorean = false; // Korean songs explained in English; else English songs in Korean
+  int? readingLevel; // 1 hardly any, 2 the chorus, 3 most of it
+  List<String> favoriteArtists = [];
+  String? referral;
+
+  /// Minutes past midnight of the daily study reminder; null when it is off.
+  int? reminderAt;
+
+  /// When the user agreed to what using their own Gemini key means (QA #97); null before.
+  DateTime? keyConsentAt;
+
   /// The name on the certificates, when it isn't the account's.
   String? certificateName;
 
@@ -251,6 +265,12 @@ class AppSettings {
         'quizByKind': quizByKind,
         'galleryMap': galleryMap,
         'certificateName': certificateName,
+        'studiesKorean': studiesKorean,
+        'readingLevel': readingLevel,
+        'favoriteArtists': favoriteArtists,
+        'referral': referral,
+        'reminderAt': reminderAt,
+        'keyConsentAt': keyConsentAt?.toIso8601String(),
       };
 
   static AppSettings fromJson(Map j) {
@@ -286,6 +306,12 @@ class AppSettings {
     s.musicService = MusicService.byId(j['musicService'] as String?)?.id;
     s.galleryMap = j['galleryMap'] == true;
     s.certificateName = j['certificateName'] as String?;
+    s.studiesKorean = j['studiesKorean'] == true;
+    s.readingLevel = (j['readingLevel'] as num?)?.toInt();
+    s.favoriteArtists = [...(j['favoriteArtists'] as List? ?? const []).whereType<String>()];
+    s.referral = j['referral'] as String?;
+    s.reminderAt = (j['reminderAt'] as num?)?.toInt();
+    s.keyConsentAt = DateTime.tryParse('${j['keyConsentAt']}');
     s.quizTwoAcross = j['quizTwoAcross'] != false;
     s.quizRecord = j['quizRecord'] != false;
     s.quizRing = j['quizRing'] != false;
@@ -754,6 +780,40 @@ class AppModel extends ChangeNotifier {
     return song.id;
   }
 
+  /// The song tried in onboarding joins the collection, conquered, with the line starred there.
+  /// It costs no LP and gives none. Returns its id.
+  String addDemoSong(DemoSong demo, {required bool saved}) {
+    final song = Song(title: demo.title, artist: demo.artist, lyricsType: LyricsType.plain, sourceProvider: DemoSong.provider, status: SongStatus.done, showReading: settings.showReading)
+      ..conqueredAt = DateTime.now();
+    _mutate((s) {
+      s.addSong(song, LRCParser.parse(demo.lines.map((l) => l.text).join('\n')));
+      for (final l in s.lines.where((l) => l.songID == song.id)) {
+        l.detectedLanguage = LanguageGuess.detect(l.text);
+      }
+      final target = targetFor(song.id).code;
+      for (final (i, l) in demo.lines.indexed) {
+        s.commit(Translated(i, l.translation, reading: l.reading), songID: song.id, target: target, engineID: DemoSong.provider);
+      }
+      s.cacheExplanation(ExplanationRecord(
+        songID: song.id,
+        index: demo.spotlight,
+        targetLanguage: target,
+        engineID: DemoSong.provider,
+        promptVersion: Prompts.version,
+        explanation: Explanation(expressions: [for (final n in demo.notes) Expression(phrase: n.label, meaning: n.body)], structure: '', usage: '', example: ''),
+      ));
+      if (saved) s.toggleSaved(song.id, demo.spotlight);
+    });
+    for (var level = 1; level <= QuizBuilder.levels; level++) {
+      quiz.pass(song.id, level);
+    }
+    quiz.markToday();
+    _studied();
+    return song.id;
+  }
+
+  bool isDemo(String songID) => collection.song(songID)?.sourceProvider == DemoSong.provider;
+
   /// Engine id recorded for songs left untranslated because they are already in the target language.
   static const sameLanguageEngine = 'same-language';
 
@@ -775,6 +835,11 @@ class AppModel extends ChangeNotifier {
     if (_jobs.containsKey(songID)) return;
     _rateTimers.remove(songID)?.cancel();
     final engine = forceEngine ?? currentEngine();
+    // The on-device model is still coming down: [downloadModel] starts the song when it is here.
+    if (modelProgress != null && !engine.isAvailable) {
+      _mutate((s) => s.updateSong(songID, (song) => song.status = SongStatus.translating));
+      return;
+    }
     final lines = collection.linesFor(songID);
     final target = targetFor(songID);
     // Lyrics already in the target language are not sent to any engine (no cost, no waiting).
@@ -947,6 +1012,7 @@ class AppModel extends ChangeNotifier {
   void setConquered(String songID, bool conquered) {
     final at = conquered ? DateTime.now() : null;
     _mutate((s) => s.updateSong(songID, (song) => song.conqueredAt = at));
+    if (isDemo(songID)) return;
     final token = _serverToken;
     if (token == null) {
       if (conquered) _conquerCoin(wallet.conquered(songID));
@@ -985,7 +1051,7 @@ class AppModel extends ChangeNotifier {
     });
     if (lyricsChanged || targetChanged) startTranslation(songID);
     final song = collection.song(songID);
-    if (song != null) _toServer((api, token) => api.putSong(token, songID: songID, title: ti, artist: ar, addedAt: song.addedAt));
+    if (song != null && !isDemo(songID)) _toServer((api, token) => api.putSong(token, songID: songID, title: ti, artist: ar, addedAt: song.addedAt));
   }
 
   void setOffset(String songID, double offset) => _mutate((s) => s.updateSong(songID, (song) => song.offset = offset));
@@ -998,7 +1064,7 @@ class AppModel extends ChangeNotifier {
     }
     _mutate((s) => s.deleteSong(songID, keepPhrases: keepPhrases));
     quiz.forget(songID);
-    _toServer((api, token) => api.deleteSong(token, songID));
+    if (song?.sourceProvider != DemoSong.provider) _toServer((api, token) => api.deleteSong(token, songID));
   }
 
   void retranslate(String songID) {
@@ -1314,6 +1380,7 @@ class AppModel extends ChangeNotifier {
     final scores = quiz.scores;
     try {
       for (final song in [...collection.songs]) {
+        if (isDemo(song.id)) continue;
         await accountApi.putSong(token, songID: song.id, title: song.title, artist: song.artist, addedAt: song.addedAt);
         if (song.conqueredAt != null) await accountApi.setConquered(token, song.id, song.conqueredAt);
         for (final e in (scores[song.id] ?? const <int, int>{}).entries) {
@@ -1433,6 +1500,7 @@ class AppModel extends ChangeNotifier {
   /// A quiz level passed: counts today for the study streak and gives its rewards.
   void _studied() {
     prefs.setStringList(_studyDaysKey, ({...studyDays, walletDay}.toList()..sort()));
+    planReminders();
     final token = _serverToken;
     if (token == null) {
       final r = wallet.studied(walletDay);
@@ -1463,6 +1531,37 @@ class AppModel extends ChangeNotifier {
     _toServer((api, token) => api.setStreakGoal(token, days));
   }
 
+  /// The phone's own notifications; null in tests and before the app is running.
+  Reminders? reminders;
+
+  /// Turns the daily reminder on at [minutes] past midnight, or off. False when the phone does not
+  /// let Vinylo notify; nothing changes then.
+  Future<bool> setReminder(int? minutes) async {
+    if (minutes != null && !(await reminders?.ask() ?? false)) return false;
+    updateSettings((s) => s.reminderAt = minutes);
+    planReminders();
+    return true;
+  }
+
+  /// Plans the coming week anew: on every start, and once today's study is done.
+  void planReminders() {
+    final at = settings.reminderAt;
+    final today = DateTime.now();
+    // The streak in the text holds only for the next day to study; later ones say nothing of it.
+    final next = DateTime(today.year, today.month, today.day + (studiedToday ? 1 : 0));
+    unawaited(reminders?.schedule([
+      if (at != null)
+        for (final t in Reminders.times(today, at, studiedToday: studiedToday))
+          (
+            at: t,
+            title: tr('오늘의 노래 공부'),
+            body: streak > 0 && t.day == next.day
+                ? tr('퀴즈 한 단계면 {0}일 연속이에요.', [streak + 1])
+                : tr('좋아하는 노래 한 줄, 퀴즈 한 단계만 해볼까요?'),
+          ),
+    ]));
+  }
+
   /// Uses a coupon. Returns null when it worked, else what to tell the user.
   Future<String?> redeemCoupon(String code) async {
     final c = code.trim().toUpperCase();
@@ -1491,7 +1590,8 @@ class AppModel extends ChangeNotifier {
     }
   }
 
-  /// A tap on something not on sale yet (fake door test): [item] is coins_3, premium or ad, with
+  /// A tap on something not on sale yet (fake door test): [item] is coins_3, premium, ad or
+  /// vinylo_ai, with
   /// the user's feedback if any. Sent quietly; a failure is not shown.
   Future<void> noteInterest(String item, {required String source, String? tapId, bool notify = false, String? comment, String? pushToken}) async {
     try {
@@ -2042,6 +2142,10 @@ class AppModel extends ChangeNotifier {
   /// the music app being followed is asked to find and play it. The screens switch at once and the
   /// music app confirms a moment later.
   Future<void> playSong(Song song, {double at = 0}) async {
+    if (isDemo(song.id)) {
+      showBanner(AppBanner(tr('체험용 데모 곡이라 음원은 없어요.')));
+      return;
+    }
     // iOS with another app chosen: Apple Music is never started instead of it (#104).
     if (playsElsewhere) return;
     if (_manualPick?.songID != song.id) _dropManualPick();
@@ -2769,7 +2873,7 @@ class AppModel extends ChangeNotifier {
     _fillingCovers = true;
     try {
       for (final song in [...collection.songs]) {
-        if (song.coverPath != null || song.sourceProvider == 'demo' || !_coverTried.add(song.id)) continue;
+        if (song.coverPath != null || song.sourceProvider == 'demo' || isDemo(song.id) || !_coverTried.add(song.id)) continue;
         try {
           final url = useSpotify
               ? (await spotifyLibrary.findTrack(song.title, song.artist, album: song.album, duration: _lyricsLength(song), isrc: song.isrc))?.imageUrl
@@ -2923,6 +3027,7 @@ class AppModel extends ChangeNotifier {
     } finally {
       modelProgress = null;
       updateSettings((_) {});
+      _resumeUnfinishedJobs();
     }
   }
 
@@ -2956,7 +3061,7 @@ class AppModel extends ChangeNotifier {
     _studied();
     if (score != null) {
       final best = quiz.recordScore(songID, level, score);
-      _toServer((api, token) => api.putQuiz(token, songID, level, score: best, completedAt: DateTime.now()));
+      if (!isDemo(songID)) _toServer((api, token) => api.putQuiz(token, songID, level, score: best, completedAt: DateTime.now()));
     }
     notifyListeners();
     if (quiz.level(songID) >= QuizBuilder.levels && collection.song(songID)?.isConquered == false) {

@@ -58,6 +58,8 @@ dependencies:
   # The natural voice (lib/app/natural_voice.dart). Pinned: it must fit the model's files.
   sherpa_onnx: 2.0.4
   speech_to_text: ^7.5.0
+  flutter_local_notifications: ^23.2.0
+  timezone: ^0.11.2
 
 dev_dependencies:
   flutter_test:

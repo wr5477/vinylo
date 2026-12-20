@@ -144,7 +144,7 @@ class _GalleryViewState extends State<GalleryView> {
                     Icon(Icons.history_rounded, size: 18, color: p.ink),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(keepWords(tr('색이 바랜 LP {0}장, 복습하면 다시 반짝여요', [rested])), style: TextStyle(fontSize: 13, height: 1.4, color: p.ink)),
+                      child: Text(keepWords(tr('색이 바랜 LP {0}장, 복습하면 다시 반짝여요', [rested])), style: TextStyle(letterSpacing: 0, fontSize: 13, height: 1.4, color: p.ink)),
                     ),
                     Icon(Icons.chevron_right_rounded, size: 20, color: p.inkSoft),
                   ]),
@@ -234,7 +234,7 @@ class _GalleryViewState extends State<GalleryView> {
     return [
       const SizedBox(height: 8),
       Text(keepWords(first ? tr('첫 LP를 정복하면 여기에 꽂혀요') : tr('다음 LP는 이 노래 어때요?')),
-          textAlign: first ? TextAlign.center : TextAlign.start, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: p.ink)),
+          textAlign: first ? TextAlign.center : TextAlign.start, style: TextStyle(letterSpacing: 0, fontSize: 16, fontWeight: FontWeight.w700, color: p.ink)),
       SizedBox(height: first ? 20 : 12),
       if (song != null)
         Container(

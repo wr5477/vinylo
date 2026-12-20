@@ -30,6 +30,7 @@ import 'gallery.dart';
 import 'gallery/gallery_styles.dart';
 import 'my/my_page_widgets.dart';
 import 'onboarding.dart';
+import 'onboarding/key_flow.dart';
 import 'share_card.dart';
 import 'share_image.dart';
 
@@ -93,8 +94,7 @@ class MyPageView extends StatelessWidget {
           ],
           SecondaryButton(tr('쿠폰 입력'), icon: Icons.confirmation_number_outlined, onPressed: () => showCouponDialog(context)),
           const SizedBox(height: 16),
-          const _TrialGroup(),
-          const SizedBox(height: 20),
+          const SizedBox(height: 4),
           Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 8), child: SectionLabel(tr('정보'))),
           InfoSection([
             for (final (icon, label, url) in [
@@ -475,6 +475,25 @@ class _SettingsViewState extends State<SettingsView> {
               onChanged: (v) => model.updateSettings((x) => x.showReading = v),
             ),
           ]),
+          _group('reminder', tr('학습 알림'), s.reminderAt == null ? tr('끔') : clockText(s.reminderAt!), [
+            SwitchListTile(
+              title: Text(tr('하루 한 번 알려주기'), style: TextStyle(color: t.textPrimary)),
+              subtitle: Text(tr('그날 공부했으면 안 보내요'), style: TextStyle(fontSize: 12, color: t.textTertiary)),
+              value: s.reminderAt != null,
+              onChanged: (v) async {
+                if (!await model.setReminder(v ? 21 * 60 : null) && context.mounted) showMessage(context, tr('휴대폰 설정에서 Vinylo 알림을 켜 주세요.'));
+              },
+            ),
+            if (s.reminderAt case final at?)
+              ListTile(
+                title: Text(tr('알림 시간'), style: TextStyle(color: t.textPrimary)),
+                trailing: Text(clockText(at), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.brandInk)),
+                onTap: () async {
+                  final m = await pickReminderTime(context, at);
+                  if (m != null) await model.setReminder(m);
+                },
+              ),
+          ]),
           // The music app the user listens with (songs started from the home go there), and whether
           // Vinylo can follow it: notification access on Android, Apple Music (MusicKit) on iOS. iOS
           // can follow no other app yet.
@@ -630,6 +649,8 @@ class _SettingsViewState extends State<SettingsView> {
               }),
             _destructive(tr('전체 삭제'), _deleteAll),
           ]),
+          // The team's own switches, kept out of My page.
+          const Padding(padding: EdgeInsets.fromLTRB(16, 8, 16, 0), child: _TrialGroup()),
           if (_spotifyRow && SpotifyAuth.available)
             _section('Spotify', [
               ListTile(
@@ -778,6 +799,7 @@ class _SettingsViewState extends State<SettingsView> {
     final s = model.musicService;
     final name = s == null ? tr('선택 안 함') : tr(s.label);
     final linked = model.musicAppAccess && (!isIOS || s == null || s == MusicService.appleMusic);
+    if (s == null) return linked ? tr('재생 중인 앱에 연결됨') : name;
     return linked ? '$name · ${tr('연결됨')}' : name;
   }
 
@@ -878,7 +900,7 @@ class _SettingsViewState extends State<SettingsView> {
         chosen: s.engine == EngineKind.gemini,
         ready: key.isNotEmpty,
         status: key.isEmpty ? tr('키 없음 · 눌러서 연결') : tr('키 연결됨 · {0}', ['••••${key.length > 8 ? key.substring(key.length - 4) : ''}']),
-        onTap: () => key.isEmpty ? open(const APIKeyEntryView()) : use(EngineKind.gemini),
+        onTap: () => key.isEmpty ? showKeyFlow(context) : use(EngineKind.gemini),
         onDetail: key.isEmpty ? null : () => open(const APIKeyEntryView()),
       ),
       // Words only a few know: folded away, unless it is the one chosen.

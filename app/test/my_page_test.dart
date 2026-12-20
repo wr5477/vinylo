@@ -14,6 +14,7 @@ import 'package:lyrics_translator/core/models.dart';
 import 'package:lyrics_translator/main.dart';
 import 'package:lyrics_translator/ui/gallery/gallery_styles.dart';
 import 'package:lyrics_translator/ui/my/my_page_widgets.dart';
+import 'package:lyrics_translator/ui/onboarding/key_flow.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // My page (QA #37, #40, #82, #120, #131).
@@ -114,7 +115,7 @@ void main() {
     // Choosing Gemini without a key asks for the key and changes nothing.
     await tester.tap(find.text('키 없음 · 눌러서 연결'));
     await settle(tester);
-    expect(find.text('키 확인'), findsOneWidget);
+    expect(find.byType(KeyFlow), findsOneWidget);
     expect(m.settings.engine, EngineKind.onDevice);
   });
 

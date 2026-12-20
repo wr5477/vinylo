@@ -8,6 +8,7 @@ import '../core/llm.dart';
 import '../core/models.dart';
 import 'coin_sheet.dart';
 import 'components.dart';
+import 'onboarding/key_flow.dart';
 import 'lyrics_browser.dart';
 
 /// FG-03 노래 추가 (Figma / GitHub cover-select-prototype): title, artist, lyrics with a
@@ -167,7 +168,12 @@ class _AddSongViewState extends State<AddSongView> {
 Future<void> addToCollection(BuildContext context, AddSongDraft draft, {String? coverPath}) async {
   final model = context.readModel;
   // The chosen engine cannot translate yet (e.g. the on-device model is not downloaded).
-  if (!model.currentEngine().isAvailable) {
+  final own = const [EngineKind.gemini, EngineKind.onDevice].contains(model.settings.engine);
+  if (!model.currentEngine().isAvailable && own) {
+    // No key yet, or no model: how to get one, unless the model is already on its way.
+    if (model.modelProgress == null && await showKeyFlow(context, adding: true) == null) return;
+    if (!context.mounted) return;
+  } else if (!model.currentEngine().isAvailable) {
     final choice = await showActionSheet<String>(
       context,
       title: tr('번역 엔진을 먼저 준비해 주세요'),
@@ -211,6 +217,11 @@ Future<void> addToCollection(BuildContext context, AddSongDraft draft, {String? 
     model.showBanner(AppBanner(LLMError.missingAPIKey.userMessage, actionTitle: tr('설정')));
   }
   final id = model.addSong(draft, coverSourcePath: coverPath);
+  if (model.modelProgress != null && !model.currentEngine().isAvailable) {
+    model.showBanner(AppBanner(tr('노래를 저장했어요. 번역 모델을 다 받으면 바로 번역해요.')));
+    model.setPath([]);
+    return;
+  }
   // Replace the add flow with the translating screen (linear flow, SSRD 4.1.2).
   model.setPath([TranslatingRoute(id)]);
 }

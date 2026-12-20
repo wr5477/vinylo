@@ -5,7 +5,7 @@
 | 단계 | 파일 | QA 번호 | 코드 |
 |---|---|---|---|
 | 1 | [01-phrase-box.md](01-phrase-box.md) | 96, 76 | 구현 |
-| 2 | [02-gallery-study.md](02-gallery-study.md) | 140 (+갤러리 탭) | 구현 |
+| 2 | [02-gallery-study.md](02-gallery-study.md) | 140 (갤러리 구체화) | 구현 |
 | 3 | [03-my-page.md](03-my-page.md) | 82, 40, 120, 37, 131 | 구현 |
 | 4 | [04-ai-engine-research.md](04-ai-engine-research.md) | 8, 39, 94, 139 | **기획만** |
 | 5 | [05-onboarding.md](05-onboarding.md) | 95, 97, 8 | 구현 |
@@ -24,3 +24,7 @@
 ## 출처 노션
 
 - QA Sheet, 앱 UI/UX 아이디어, 생각중_원준, 온보딩 (Vinylo 문서함)
+
+## QA 번호 읽는 법 (중요)
+
+노션 "번호" 열 = `번호_수동` 이 있으면 그 값, 없으면 **ID - 1**. 그래서 #131 = ID132(약관 링크), #139 = ID140(진짜 공부 설계), #140 = ID141(갤러리 구체화).

@@ -1,0 +1,116 @@
+// Stage 6 design previews: recommendations (QA 89, 99, 100).
+//   flutter test test/design/stage6_recommend_test.dart
+@Tags(['design'])
+library;
+
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lyrics_translator/app/theme.dart';
+import 'package:lyrics_translator/ui/recommend/recommend_widgets.dart';
+
+import 'harness.dart';
+
+const stage = 'stage6_recommend';
+
+/// Stand-in for an iTunes artwork photo (no network in tests): gradient + soft shapes + type.
+class FakeArtwork extends StatelessWidget {
+  final int seed;
+  final String text;
+  const FakeArtwork(this.seed, this.text, {super.key});
+  @override
+  Widget build(BuildContext context) {
+    final r = Random(seed);
+    final hue = r.nextDouble() * 360;
+    final a = HSLColor.fromAHSL(1, hue, 0.45, 0.32).toColor();
+    final b = HSLColor.fromAHSL(1, (hue + 40) % 360, 0.55, 0.62).toColor();
+    return Container(
+      decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [a, b])),
+      child: Stack(children: [
+        Positioned(right: -20 + r.nextDouble() * 20, top: 10 + r.nextDouble() * 30, child: Container(width: 70, height: 70, decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.18)))),
+        Positioned(left: 10, bottom: 34, right: 10, child: Text(text.toUpperCase(), maxLines: 1, overflow: TextOverflow.clip, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, letterSpacing: 1.5, color: Colors.white.withValues(alpha: 0.85)))),
+      ]),
+    );
+  }
+}
+
+RecommendItem item(int i, String title, String artist, {String? tag, bool bookmarked = false}) =>
+    RecommendItem('r$i', title, artist, tag: tag, bookmarked: bookmarked, tone: HSLColor.fromAHSL(1, Random(i).nextDouble() * 360, 0.45, 0.4).toColor(), cover: FakeArtwork(i, title));
+
+final taste = [item(1, 'Golden Hour', 'Mellow', tag: '쉬움'), item(2, 'Low Tide', 'Harbor', tag: '발라드'), item(3, 'Neon Rain', 'Mellow'), item(4, 'Late Bus', 'Harbor', tag: '쉬움')];
+final likeThis = [item(5, 'Paper Planes', 'Team 9', tag: '슬랭'), item(6, 'Northbound', 'Nova Lane'), item(7, 'Kite Season', 'June Kite', bookmarked: true), item(8, 'Ember', 'Ray Blue')];
+final chart = [item(9, 'Overdrive', 'Velvet 7', tag: '인기 #1'), item(10, 'Sundial', 'Paper Sun', tag: '인기 #2'), item(11, 'Static', 'Slow Tide', tag: '인기 #3'), item(12, 'Halo', 'Oak & Ivy', tag: '인기 #4')];
+final starter = [item(13, 'Porch Light', 'Vinylo Band', tag: '쉬움'), item(14, 'Morning Train', 'Lumen', tag: '쉬움'), item(15, 'Blue Hour', 'Mirae', tag: '쉬움')];
+
+class HomeMock extends StatelessWidget {
+  final bool states;
+  const HomeMock({super.key, this.states = false});
+  @override
+  Widget build(BuildContext context) {
+    final t = context.theme;
+    return Scaffold(
+      extendBody: true,
+      body: SafeArea(
+        bottom: false,
+        child: Stack(children: [
+          ListView(padding: const EdgeInsets.only(bottom: 120), children: [
+            Padding(padding: const EdgeInsets.fromLTRB(20, 12, 20, 0), child: Text('추천', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: t.textPrimary))),
+            RecommendShelf(
+              title: '내 취향',
+              why: 'Mellow, Harbor를 좋아해서',
+              icon: Icons.favorite_rounded,
+              items: taste,
+              coverStates: states ? {'r2': CoverState.loading, 'r3': CoverState.failed} : const {},
+              leaving: states ? {'r1': 0.55} : const {},
+              onMore: () {},
+            ),
+            RecommendShelf(title: '이 노래가 좋다면', why: "최근 추가한 'Golden Hour'와 비슷해요", icon: Icons.auto_awesome_rounded, items: likeThis, onMore: () {}),
+            RecommendShelf(title: '이번 주 인기', why: 'Apple Music 미국 차트 · 싱크 가사 있는 곡만', icon: Icons.trending_up_rounded, items: chart, onMore: () {}),
+            RecommendShelf(title: '처음 공부하기 좋은', why: '느리고 가사가 또렷한 곡', icon: Icons.school_outlined, items: starter),
+          ]),
+          if (states) const Positioned(left: 0, right: 0, bottom: 110, child: QueueToast(title: 'Kite Season', count: 3)),
+        ]),
+      ),
+      bottomNavigationBar: const MockTabBar(selected: 0),
+    );
+  }
+}
+
+class NextUpMock extends StatelessWidget {
+  const NextUpMock({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final t = context.theme;
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 40, 20, 20),
+          child: Column(children: [
+            Icon(Icons.workspace_premium_rounded, size: 56, color: t.gold),
+            const SizedBox(height: 10),
+            Text('Porch Light 정복!', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: t.gold)),
+            const SizedBox(height: 6),
+            Text('갤러리에 걸었어요', style: TextStyle(fontSize: 14, color: t.textSecondary)),
+            const Spacer(),
+            NextUpCard(headline: '다음 곡은 이거 어때요?', queue: [likeThis[2], taste[0], chart[1], starter[1]]),
+            const SizedBox(height: 12),
+            TextButton(onPressed: () {}, child: Text('갤러리 보기', style: TextStyle(color: t.textTertiary))),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+void main() {
+  setUpAll(loadDesignFonts);
+
+  testWidgets('recommend', (tester) async {
+    for (final (t, n) in [(AppTheme.dark, 'dark'), (AppTheme.light, 'light')]) {
+      await renderPhone(tester, t, const HomeMock(), stage, '01_home_shelves_$n');
+    }
+    await renderPhone(tester, AppTheme.dark, const HomeMock(states: true), stage, '02_states_added_loading_failed_toast_dark');
+    await renderPhone(tester, AppTheme.dark, const NextUpMock(), stage, '03_next_up_after_conquer_dark');
+  });
+}

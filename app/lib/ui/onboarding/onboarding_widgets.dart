@@ -6,7 +6,7 @@ import '../../app/i18n.dart';
 import '../../app/theme.dart';
 import '../components.dart';
 import '../covers.dart';
-import '../my/my_page_widgets.dart' show GoldDisc;
+import '../conquer/conquer_celebration.dart';
 import '../phrase/caption_widgets.dart' show CoachBubble;
 
 // Onboarding redesign (factory stage 5, QA #95 #97 #8). Value first: questions → demo song →
@@ -758,95 +758,17 @@ class _CoachUp extends StatelessWidget {
 // ─────────────── First conquer (step 8) ───────────────
 
 /// The aha moment: a gold LP, "첫 곡 정복!", and what it earned (gallery + LP coin).
+/// Onboarding's conquer = the shared ConquerCelebration (first: hung automatically + coin).
 class FirstConquerView extends StatelessWidget {
   final String title;
   final int correct, total;
   final Widget cover;
-  final VoidCallback? onNext;
-  const FirstConquerView({super.key, required this.title, required this.correct, required this.total, required this.cover, this.onNext});
+  final VoidCallback? onNext, onShare;
+  const FirstConquerView({super.key, required this.title, required this.correct, required this.total, required this.cover, this.onNext, this.onShare});
 
   @override
-  Widget build(BuildContext context) {
-    final t = context.theme;
-    Widget reward(IconData icon, String text, Color c) => Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-      decoration: BoxDecoration(color: c.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(99)),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 16, color: c),
-          const SizedBox(width: 6),
-          Text(
-            text,
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c),
-          ),
-        ],
-      ),
-    );
-    return Scaffold(
-      body: SafeArea(
-        child: Stack(
-          children: [
-            const Positioned.fill(
-              child: IgnorePointer(child: CustomPaint(painter: _Sparkles())),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
-              child: Column(
-                children: [
-                  const Spacer(flex: 3),
-                  Text(
-                    tr('첫 곡 정복!'),
-                    style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: -0.8, color: t.gold),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(tr('{0} · {1}문제 중 {2}개 맞혔어요', [title, total, correct]), style: TextStyle(fontSize: 14.5, color: t.textSecondary)),
-                  const Spacer(flex: 2),
-                  SizedBox(width: 230, height: 230, child: GoldDisc(cover: cover)),
-                  const Spacer(flex: 2),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    alignment: WrapAlignment.center,
-                    children: [reward(Icons.photo_library_outlined, tr('갤러리에 걸었어요'), t.brandInk), reward(Icons.album_rounded, tr('LP 코인 +1'), t.gold)],
-                  ),
-                  const SizedBox(height: 14),
-                  Text(tr('이렇게 노래 한 곡씩 내 것이 돼요'), style: TextStyle(fontSize: 13.5, color: t.textTertiary)),
-                  const Spacer(flex: 3),
-                  PrimaryButton('계속하기', onPressed: onNext ?? () {}),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Sparkles extends CustomPainter {
-  const _Sparkles();
-  @override
-  void paint(Canvas canvas, Size size) {
-    final r = Random(7);
-    const colors = [Color(0xFFE3B341), Color(0xFFF3D27A), Color(0xFF08F0C4), Color(0xFFFFFFFF)];
-    for (var i = 0; i < 46; i++) {
-      final p = Offset(r.nextDouble() * size.width, r.nextDouble() * size.height * 0.62);
-      final c = colors[i % colors.length].withValues(alpha: 0.35 + r.nextDouble() * 0.5);
-      canvas.save();
-      canvas.translate(p.dx, p.dy);
-      canvas.rotate(r.nextDouble() * pi);
-      if (i.isEven) {
-        canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(-4, -1.5, 8, 3), const Radius.circular(1.5)), Paint()..color = c);
-      } else {
-        canvas.drawCircle(Offset.zero, 1.6 + r.nextDouble() * 1.4, Paint()..color = c);
-      }
-      canvas.restore();
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Sparkles old) => false;
+  Widget build(BuildContext context) =>
+      ConquerCelebration(title: title, subtitle: tr('{0} · {1}문제 중 {2}개 맞혔어요', [title, total, correct]), cover: cover, first: true, onShare: onShare, onContinue: onNext);
 }
 
 // ─────────────── Streak goal (#95) ───────────────

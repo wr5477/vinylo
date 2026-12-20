@@ -139,7 +139,10 @@ class StudyCard extends StatelessWidget {
   final String? note;
   final StudyCardSource source;
   final String songTitle;
-  const StudyCard({super.key, required this.expression, required this.meaning, required this.line, required this.lineTranslation, this.note, required this.source, required this.songTitle});
+  final String? reading; // romanization for Korean expressions (K-pop learners)
+  final bool saved;
+  final VoidCallback? onSave;
+  const StudyCard({super.key, required this.expression, required this.meaning, required this.line, required this.lineTranslation, this.note, required this.source, required this.songTitle, this.reading, this.saved = false, this.onSave});
 
   @override
   Widget build(BuildContext context) {
@@ -171,9 +174,23 @@ class StudyCard extends StatelessWidget {
           ),
           const Spacer(),
           Icon(Icons.volume_up_rounded, size: 22, color: t.textSecondary),
+          const SizedBox(width: 6),
+          GestureDetector(
+            onTap: onSave,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+              decoration: BoxDecoration(color: saved ? t.gold.withValues(alpha: 0.16) : t.surfaceRaised, borderRadius: BorderRadius.circular(99)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(saved ? Icons.star_rounded : Icons.star_outline_rounded, size: 16, color: saved ? t.gold : t.textSecondary),
+                const SizedBox(width: 3),
+                Text(saved ? tr('저장됨') : tr('표현 저장'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: saved ? t.gold : t.textSecondary)),
+              ]),
+            ),
+          ),
         ]),
         const SizedBox(height: 22),
         Text(expression, style: TextStyle(fontSize: 30, height: 1.2, fontWeight: FontWeight.w800, letterSpacing: -0.6, color: t.textPrimary)),
+        if (reading != null) Text(reading!, style: TextStyle(fontSize: 14, fontStyle: FontStyle.italic, color: t.textTertiary)),
         const SizedBox(height: 8),
         Text(meaning, style: TextStyle(fontSize: 17, height: 1.4, fontWeight: FontWeight.w600, color: t.brandInk)),
         if (note != null) ...[
@@ -255,8 +272,11 @@ class SegmentListenBar extends StatelessWidget {
   final String range;
   final bool playing;
   final bool available;
+
+  /// Why it's off, e.g. "iOS Spotify에선 구간 재생이 안 돼요". Null → the synced-lyrics reason.
+  final String? unavailableReason;
   final VoidCallback? onPlay;
-  const SegmentListenBar({super.key, required this.range, this.playing = false, this.available = true, this.onPlay});
+  const SegmentListenBar({super.key, required this.range, this.playing = false, this.available = true, this.unavailableReason, this.onPlay});
 
   @override
   Widget build(BuildContext context) {
@@ -275,10 +295,10 @@ class SegmentListenBar extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(tr('이 구간만 듣기'), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: available ? t.textPrimary : t.textTertiary)),
-            Text(available ? tr(range) : tr('싱크 가사가 있는 곡만 돼요'), style: TextStyle(fontSize: 11.5, color: t.textTertiary)),
+            Text(available ? tr(range) : (unavailableReason ?? tr('싱크 가사가 있는 곡만 돼요')), style: TextStyle(fontSize: 11.5, color: t.textTertiary)),
           ]),
         ),
-        Icon(Icons.headphones_rounded, size: 18, color: t.textTertiary),
+        available ? Icon(Icons.headphones_rounded, size: 18, color: t.textTertiary) : Icon(Icons.info_outline_rounded, size: 18, color: t.textTertiary),
       ]),
     );
   }

@@ -159,27 +159,36 @@ class RecommendShelf extends StatelessWidget {
   }
 }
 
-/// Snackbar-like toast after bookmarking: "나중에 배울 곡에 담았어요 (3/10)".
+/// Snackbar-like toast: bookmarked ("나중에 배울 곡에 담았어요 (3/10)" + 되돌리기), queue full,
+/// or a song just added from a shelf (+ 되돌리기).
+enum ToastKind { queued, full, added }
+
 class QueueToast extends StatelessWidget {
   final String title;
   final int count, max;
-  const QueueToast({super.key, required this.title, required this.count, this.max = 10});
+  final ToastKind kind;
+  final VoidCallback? onAction;
+  const QueueToast({super.key, required this.title, required this.count, this.max = 10, this.kind = ToastKind.queued, this.onAction});
 
   @override
   Widget build(BuildContext context) {
     final t = context.theme;
+    final ink = t.isDark ? const Color(0xFF16171B) : Colors.white;
+    final accent = t.isDark ? const Color(0xFF00A284) : t.brand;
+    final (IconData icon, String text, String action) = switch (kind) {
+      ToastKind.queued => (Icons.bookmark_rounded, tr("'{0}' 나중에 배울 곡에 담았어요 ({1}/{2})", [title, count, max]), tr('되돌리기')),
+      ToastKind.full => (Icons.inventory_2_outlined, tr('나중에 배울 곡이 꽉 찼어요 ({0}/{1}). 하나 빼고 담을까요?', [max, max]), tr('정리하기')),
+      ToastKind.added => (Icons.check_circle_rounded, tr("'{0}' 라이브러리에 추가했어요", [title]), tr('되돌리기')),
+    };
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
       decoration: BoxDecoration(color: t.isDark ? const Color(0xFFF3F4F5) : const Color(0xFF1A1C20), borderRadius: BorderRadius.circular(14)),
       child: Row(children: [
-        Icon(Icons.bookmark_rounded, size: 18, color: t.isDark ? const Color(0xFF00A284) : t.brand),
+        Icon(icon, size: 18, color: kind == ToastKind.full ? const Color(0xFFF59F00) : accent),
         const SizedBox(width: 8),
-        Expanded(
-          child: Text(tr("'{0}' 나중에 배울 곡에 담았어요 ({1}/{2})", [title, count, max]),
-              style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: t.isDark ? const Color(0xFF16171B) : Colors.white)),
-        ),
-        TextButton(onPressed: () {}, child: Text(tr('보기'), style: TextStyle(fontWeight: FontWeight.w800, color: t.isDark ? const Color(0xFF00A284) : t.brand))),
+        Expanded(child: Text(text, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: ink))),
+        TextButton(onPressed: onAction ?? () {}, child: Text(action, style: TextStyle(fontWeight: FontWeight.w800, color: accent))),
       ]),
     );
   }

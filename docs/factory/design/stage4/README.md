@@ -36,3 +36,9 @@
 | 02_card_stage1_dark / light | 1단계 카드 1/2 (세부 해설 출처) |
 | 03_card_stage2_review_dark | 2단계 오답 복습 카드 |
 | 04_stage3_saved_preview_dark | 3단계 저장 문장 미리보기 |
+
+## v2 피드백 반영 (2026-12-20)
+
+- 구간 재생 안 되는 앱(iOS Spotify·멜론 등) 비활성 상태: 회색 재생 + "iOS Spotify에선 구간 재생이 안 돼요 · 음악 앱에서 직접 틀어주세요" + ⓘ (`SegmentListenBar(available: false, unavailableReason:)`) → 05_segment_unavailable_dark
+- 카드 안 "☆ 표현 저장" 칩 (저장되면 금색 "저장됨") (`StudyCard.saved/onSave`)
+- 한국어 카드(외국인 K-pop 학습자): 표현 + 로마자(`reading`) + 영어 뜻, 영어 UI → 06_korean_card_en_dark

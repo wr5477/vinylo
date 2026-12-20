@@ -37,3 +37,14 @@
 | 01_home_shelves_dark / light | 홈 추천 선반 4개 |
 | 02_states_added_loading_failed_toast_dark | Golden Hour 추가 중(사라지는 중), Low Tide 커버 로딩, Neon Rain 커버 실패 폴백, 북마크 토스트 |
 | 03_next_up_after_conquer_dark | 정복 후 다음 곡 카드 |
+
+## v2 피드백 반영 (2026-12-20)
+
+| P | 변경 | 위젯/시안 |
+|---|---|---|
+| P1 | "이번 주 인기"를 방향별로: 영→한 = Apple Music **KR 차트 속 영어 노래**, 한→영 = KR 차트 K-pop. 서버 함수는 kr RSS 하나로 언어 감지해 둘로 나눔 | 04_kpop_direction_queue_full_dark |
+| P1 | **정복 화면 하나로 통일**: `lib/ui/conquer/conquer_celebration.dart` `ConquerCelebration`. 금 LP → [갤러리에 걸기][자랑하기] → `NextUpCard`(없으면 [계속하기]). 온보딩 `FirstConquerView`는 이걸 감싼 것(first: 자동으로 걸림 + 코인 칩). 2단계 `HangInGalleryCard` 전체화면 용도는 이걸로 대체(카드 위젯은 시트용으로만) | 03_next_up_after_conquer_dark, stage5/08_first_conquer |
+| P1 | 조사 문제: "OO를 좋아해서" → **"좋아하는 가수 · Mellow, Harbor"** 조사 없는 형태. 토스트도 "'곡' 라이브러리에 추가했어요" | 문구 |
+| P1 | 실력 "거의 못 읽어요" 사용자는 "처음 공부하기 좋은"(쉬움) 선반을 맨 위로 → 선반 순서 함수에 `readingLevel == 1` 분기 | 로직 |
+| P2 | 토스트 3종 `QueueToast(kind:)`: added [되돌리기] / queued [되돌리기] / full "꽉 찼어요 (10/10). 하나 빼고 담을까요? [정리하기]" | `ToastKind` |
+| P2 | iTunes 아트워크 출처: Apple 약관상 아트워크는 해당 콘텐츠 홍보용으로만 쓸 수 있고, Apple Music으로 가는 링크를 붙이는 게 안전한 쪽. **확정 전 확인 필요(법무/약관 원문)**. 안전안: 곡 상세에 "Apple Music에서 듣기" 링크 + 앱 정보에 출처 표기 | TODO |

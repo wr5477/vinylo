@@ -5,6 +5,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lyrics_translator/app/i18n.dart';
 import 'package:lyrics_translator/app/theme.dart';
 import 'package:lyrics_translator/ui/components.dart';
 import 'package:lyrics_translator/ui/covers.dart';
@@ -53,7 +54,8 @@ class CardMock extends StatelessWidget {
   final int index, count;
   final Widget card;
   final String cta;
-  const CardMock({super.key, required this.level, required this.index, required this.count, required this.card, required this.cta});
+  final String? noSegment;
+  const CardMock({super.key, required this.level, required this.index, required this.count, required this.card, required this.cta, this.noSegment});
   @override
   Widget build(BuildContext context) => Scaffold(
         body: SafeArea(
@@ -64,7 +66,7 @@ class CardMock extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
               child: Column(children: [
-                SegmentListenBar(range: stages[level - 1].range),
+                SegmentListenBar(range: stages[level - 1].range, available: noSegment == null, unavailableReason: noSegment),
                 const SizedBox(height: 12),
                 PrimaryButton(cta, onPressed: () {}),
               ]),
@@ -94,6 +96,18 @@ const reviewCard = StudyCard(
   songTitle: 'Porch Light',
 );
 
+const koCard = StudyCard(
+  expression: '설레다',
+  reading: 'seolle-da',
+  meaning: 'to feel a flutter of excitement',
+  note: 'The heart-racing feeling before something good, like a first date. No exact English word.',
+  line: '너를 보면 아직도 설레',
+  lineTranslation: 'Seeing you still makes my heart flutter',
+  source: StudyCardSource.saved,
+  songTitle: '별빛 산책',
+  saved: true,
+);
+
 void main() {
   setUpAll(loadDesignFonts);
 
@@ -103,6 +117,10 @@ void main() {
       await renderPhone(tester, t, const CardMock(level: 1, index: 0, count: 2, card: detailCard, cta: '다음 카드'), stage, '02_card_stage1_$n');
     }
     final t = AppTheme.dark;
+    await renderPhone(tester, t, const CardMock(level: 1, index: 1, count: 2, card: detailCard, cta: '문제 풀기', noSegment: 'iOS Spotify에선 구간 재생이 안 돼요 · 음악 앱에서 직접 틀어주세요'), stage, '05_segment_unavailable_dark');
+    I18n.lang = 'en';
+    await renderPhone(tester, t, const CardMock(level: 1, index: 0, count: 2, card: koCard, cta: '다음 카드'), stage, '06_korean_card_en_dark');
+    I18n.lang = 'ko';
     await renderPhone(tester, t, const CardMock(level: 2, index: 3, count: 4, card: reviewCard, cta: '문제 풀기'), stage, '03_card_stage2_review_dark');
     await renderPhone(
         tester,

@@ -18,6 +18,7 @@ class MainActivity : FlutterActivity() {
     private var mediaSessions: MediaSessionBridge? = null
     private var ear: SpeechEar? = null
     private var voice: VoicePlayer? = null
+    private var share: ShareBridge? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -34,6 +35,9 @@ class MainActivity : FlutterActivity() {
 
         // Words read by the natural voice.
         voice = VoicePlayer(applicationContext, messenger)
+
+        // Share images: save to the photos, send to Instagram.
+        share = ShareBridge(this, messenger)
 
         // On-device llama.cpp (vinylo-e2b-lyrics). All calls run on one background thread.
         val llama = MethodChannel(messenger, "vinylo/llama")
@@ -106,6 +110,7 @@ class MainActivity : FlutterActivity() {
         mediaSessions?.stop()
         ear?.stop()
         voice?.stop()
+        share?.dispose()
         super.onDestroy()
     }
 

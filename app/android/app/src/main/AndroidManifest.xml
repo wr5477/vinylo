@@ -81,6 +81,8 @@
         <package android:name="com.ktmusic.geniemusic"/>
         <package android:name="skplanet.musicmate"/>
         <package android:name="com.soundcloud.android"/>
+        <!-- Sending a saved line's picture to Instagram. -->
+        <package android:name="com.instagram.android"/>
         <intent>
             <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH"/>
         </intent>

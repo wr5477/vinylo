@@ -10,6 +10,7 @@ import '../app/theme.dart';
 import '../core/llm.dart';
 import '../core/models.dart';
 import 'explain_loader.dart';
+import 'phrase_share.dart';
 import 'player_controls.dart';
 import 'song_actions.dart';
 import 'word_card.dart';
@@ -196,6 +197,12 @@ class _LineDetailViewState extends State<LineDetailView> {
                   ],
                 ]),
               ),
+              if (line != null)
+                IconButton(
+                  tooltip: tr('이미지로 공유하기'),
+                  onPressed: () => showPhraseShare(context, songID: widget.songID, index: widget.index),
+                  icon: Icon(Icons.ios_share_rounded, size: 22, color: t.textTertiary),
+                ),
               IconButton(
                 tooltip: saved ? tr('담은 문장에서 빼기') : tr('문장 담기'),
                 onPressed: () {

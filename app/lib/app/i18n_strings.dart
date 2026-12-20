@@ -3,6 +3,7 @@
 
 const Map<String, Map<String, String>> uiStrings = {
   'en': {
+    '넘겨서 디깅': 'Swipe to dig',
     '전체 보기': 'See all',
     '가사 다시 보기': 'Lyrics again',
     '복습하고 닦기': 'Review to dust off',
@@ -1086,6 +1087,7 @@ const Map<String, Map<String, String>> uiStrings = {
     'Vinylo에서는 Apple Music 외의 앱은 재생과 멈춤만 지원하고 있어요. 더 많은 기능을 꼭 지원할 수 있도록 준비할게요.': 'In Vinylo, apps other than Apple Music support play and pause only. We\'re working to bring you more features.',
   },
   'zh': {
+    '넘겨서 디깅': '滑动翻找',
     '전체 보기': '查看全部',
     '가사 다시 보기': '再看歌词',
     '복습하고 닦기': '复习擦亮',
@@ -2169,6 +2171,7 @@ const Map<String, Map<String, String>> uiStrings = {
     'Vinylo에서는 Apple Music 외의 앱은 재생과 멈춤만 지원하고 있어요. 더 많은 기능을 꼭 지원할 수 있도록 준비할게요.': '在 Vinylo 中，Apple Music 以外的应用仅支持播放和暂停。我们会努力支持更多功能。',
   },
   'ja': {
+    '넘겨서 디깅': 'スワイプでディグ',
     '전체 보기': 'すべて見る',
     '가사 다시 보기': '歌詞をもう一度',
     '복습하고 닦기': '復習して磨く',

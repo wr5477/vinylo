@@ -48,6 +48,8 @@ final koSamples = [
   line('j', 'letter', 3, '봄이 오면 다시 너를 부를게', "When spring comes I'll call you again", '봄날의 편지', 'Haeon', 2, reading: 'bomi omyeon dasi neoreul bureulge'),
 ];
 
+const _roman = {'byeolbit': 'Byeolbit Sanchaek', 'snow': 'Cheonnun', 'letter': 'Bomnarui Pyeonji'};
+
 const _lineNo = {'a': 12, 'b': 19, 'g': 7, 'e': 3, 'h': 15, 'f': 21, 'c': 9, 'd': 21, 'i': 5, 'j': 14};
 
 /// Same line → same timecode everywhere (list, 오늘의 문장, share).
@@ -69,7 +71,7 @@ class CinemaMock extends StatelessWidget {
       }
       var ch = 1;
       for (final g in groups.values) {
-        rows.add(ChapterHeader(chapter: ch++, title: g.first.songTitle, artist: g.first.artist, count: g.length));
+        rows.add(ChapterHeader(chapter: ch++, title: g.first.songTitle, artist: g.first.artist, titleRomanized: _roman[g.first.songID], count: g.length));
         for (final (i, c) in g.indexed) {
           rows.add(CinemaRow(data: c, timecode: tc(c), meta: '${c.savedAt.year}.${c.savedAt.month}.${c.savedAt.day}'));
         }

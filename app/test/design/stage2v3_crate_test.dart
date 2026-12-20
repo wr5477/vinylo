@@ -32,6 +32,15 @@ const _songs = [
   ('Spring Letter', 'Moa', "I'll write you in the spring"),
 ];
 
+const _koRoman = {
+  '별빛 산책': ('Byeolbit Sanchaek', 'On the road we used to walk'),
+  '여름의 끝': ('Yeoreumui Kkeut', 'Even when summer ends, we'),
+  '바람의 노래': ('Baramui Norae', 'When the wind blows, I think of you'),
+  '첫눈': ('Cheonnun', "Let's meet at the first snow"),
+  '달빛 정류장': ('Dalbit Jeongnyujang', null),
+  '봄날의 편지': ('Bomnarui Pyeonji', 'When spring comes, again'),
+};
+
 const _koSongs = [
   ('별빛 산책', 'Hangyeol', '너와 걷던 그 길 위에'),
   ('여름의 끝', 'Moa', '여름이 끝나도 우린'),
@@ -62,6 +71,8 @@ List<RackRecord> rackRecords(int n, {bool dustyFront = false, bool korean = fals
         number: i + 1,
         quote: quote,
         isNew: i == n - 1 && !dustyFront,
+        titleRomanized: korean ? _koRoman[title]?.$1 : null,
+        quoteTranslation: korean ? _koRoman[title]?.$2 : null,
       ),
     );
   }
@@ -89,7 +100,7 @@ void main() {
   testWidgets('digging rack gallery', (tester) async {
     final eight = rackRecords(8);
     const studyMix = RackInfo('Study Mix', 8);
-    await renderPhone(tester, AppTheme.light, GalleryScreen(CrateGallery(records: eight, rack: studyMix, racks: 1)), stage, '01_rack');
+    await renderPhone(tester, AppTheme.light, GalleryScreen(CrateGallery(records: eight, rack: studyMix, racks: 1, firstVisit: true)), stage, '01_rack');
     await renderPhone(tester, AppTheme.light, GalleryScreen(CrateGallery(records: rackRecords(8, dustyFront: true), rack: studyMix)), stage, '02_front_dusty');
     await renderPhone(
       tester,

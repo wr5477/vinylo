@@ -274,10 +274,13 @@ class _Tap extends StatelessWidget {
 class ChapterHeader extends StatelessWidget {
   final int chapter;
   final String title, artist;
+
+  /// Korean song in the English UI: romanised title in Courier under the title row.
+  final String? titleRomanized;
   final int count;
   final bool open;
   final VoidCallback? onTap, onMenu;
-  const ChapterHeader({super.key, required this.chapter, required this.title, required this.artist, required this.count, this.open = true, this.onTap, this.onMenu});
+  const ChapterHeader({super.key, required this.chapter, required this.title, required this.artist, this.titleRomanized, required this.count, this.open = true, this.onTap, this.onMenu});
 
   @override
   Widget build(BuildContext context) {
@@ -331,6 +334,11 @@ class ChapterHeader extends StatelessWidget {
                 ),
               ],
             ),
+            if (titleRomanized != null)
+              Text(
+                titleRomanized!,
+                style: const TextStyle(fontFamily: Vintage.mono, fontSize: 11, color: Vintage.subYellowDim),
+              ),
           ],
         ),
       ),

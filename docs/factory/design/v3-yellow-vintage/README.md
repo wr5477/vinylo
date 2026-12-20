@@ -81,6 +81,8 @@
 - `RackStage`: X자 철제 크래들. 뒤 LP들 = 세로로 서서 옆으로 18° 기댄 9dp 판(커버 색 띠 + 슬리브 테두리 + 1dp 그림자), 곡명은 띠에 안 씀(넘길 때 아래 제목만 바뀜). 맨 앞 LP = 240 커버가 받침에 닿은 채 -4° 기대 섬, 금 디스크는 슬리브 위로 1/3 뽑혀 나옴. 폭에 들어가는 만큼만 판을 그림. `discOut` 0→1 (300ms, 커버 탭), `drop` 0→1 (600ms, 랙에 꽂기).
 - 먼지 LP: 커버·금 디스크 둘 다 회색 탈색 + 흰 먼지 점, 뒤쪽 판 띠도 회색.
 - 밤 모드: 랙 선 = 밝은 철색 #8C867B.
+- 넘기기 단서 (v3.2): 제목 오른쪽 Courier `08 / 08`(`FrontRecord.position`), 첫 방문 1회만 맨 앞 LP 한 번 흔들기 + `SwipeHint` 칩 "‹ 넘겨서 디깅 ›"(`CrateGallery.firstVisit`), 판 모서리 탭 → 그 LP가 맨 앞으로(`onPlate` → `onPick`).
+- 영어 UI + 한국곡: `RackRecord.titleRomanized`(제목 아래 Courier), `quoteTranslation`(포스트잇 영어 한 줄). 저장함 `ChapterHeader.titleRomanized`도 같은 규칙.
 - `RackFooter`: 테이프 라벨(탭 → 랙 시트) + `[+ 새 랙]`(8/10 이상, 출시 버전 무료, 11번째 LP는 새 랙 자동) + 진행바.
 - `RecordDetailSheet`: [가사 다시 보기][복습 퀴즈][공유][보관 상자로]. 보관 상자 = 삭제 아님, `RackListSheet`의 STORAGE 항목.
 - `CrateIndex`: 탭 → 그 LP를 `front`로 해서 디깅 화면으로.

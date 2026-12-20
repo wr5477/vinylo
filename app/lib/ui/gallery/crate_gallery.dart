@@ -27,7 +27,12 @@ class RackRecord {
 
   /// The newest record of all (only one shows "NEW").
   final bool isNew;
-  const RackRecord(this.entry, {required this.number, this.quote, this.isNew = false});
+
+  /// Korean song for an English-UI learner: romanised title (Courier, under the title) and
+  /// the chosen line in English (second line on the sticky note).
+  final String? titleRomanized;
+  final String? quoteTranslation;
+  const RackRecord(this.entry, {required this.number, this.quote, this.isNew = false, this.titleRomanized, this.quoteTranslation});
 }
 
 class RackInfo {
@@ -205,7 +210,10 @@ class RackStage extends StatelessWidget {
   final double drop;
   final Widget? note;
   final VoidCallback? onCover, onNote;
-  const RackStage({super.key, this.front, this.behind = const [], required this.tone, this.coverSize = 240, this.discOut = 0, this.drop = 1, this.note, this.onCover, this.onNote});
+
+  /// Tap a record edge → bring that record to the front (index into [behind]).
+  final ValueChanged<int>? onPlate;
+  const RackStage({super.key, this.front, this.behind = const [], required this.tone, this.coverSize = 240, this.discOut = 0, this.drop = 1, this.note, this.onCover, this.onNote, this.onPlate});
 
   static const _base = 14.0;
 
@@ -235,8 +243,16 @@ class RackStage extends StatelessWidget {
                 ),
               ),
               Positioned.fill(
-                child: CustomPaint(
-                  painter: _PlatesPainter(colors: [for (final r in plates) _edgeColor(r.entry)], firstX: firstPlate, pitch: pitch, baseY: baseY, height: s * 0.9),
+                child: GestureDetector(
+                  // Hit test by the edge's x at the tap height (edges lean left 18°).
+                  onTapUp: (d) {
+                    final x = d.localPosition.dx + (baseY - d.localPosition.dy) * tan(18 * pi / 180);
+                    final i = ((x - firstPlate) / pitch).floor();
+                    if (i >= 0 && i < plates.length) onPlate?.call(i);
+                  },
+                  child: CustomPaint(
+                    painter: _PlatesPainter(colors: [for (final r in plates) _edgeColor(r.entry)], firstX: firstPlate, pitch: pitch, baseY: baseY, height: s * 0.9),
+                  ),
                 ),
               ),
               if (e != null)
@@ -412,11 +428,21 @@ class FrontRecord extends StatelessWidget {
   final double discOut;
   final double drop;
   final bool showActions;
+
+  /// "08 / 08": where the front record sits in this rack (1-based), null hides it.
+  final (int, int)? position;
+
+  /// First visit only: one gentle sway of the front record + "넘겨서 디깅" chip.
+  final bool showSwipeHint;
   final VoidCallback? onCover, onNote, onLyrics, onQuiz;
+  final ValueChanged<int>? onPlate;
   const FrontRecord({
     super.key,
     required this.record,
     this.behind = const [],
+    this.position,
+    this.showSwipeHint = false,
+    this.onPlate,
     required this.tone,
     this.coverSize = 240,
     this.discOut = 0,
@@ -434,19 +460,49 @@ class FrontRecord extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        RackStage(front: record, behind: behind, tone: tone, coverSize: coverSize, discOut: discOut, drop: drop, onCover: onCover, onNote: onNote),
+        Stack(
+          clipBehavior: Clip.none,
+          children: [
+            RackStage(front: record, behind: behind, tone: tone, coverSize: coverSize, discOut: discOut, drop: drop, onCover: onCover, onNote: onNote, onPlate: onPlate),
+            if (showSwipeHint)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: -4,
+                child: Center(child: SwipeHint(tone: tone)),
+              ),
+          ],
+        ),
         const SizedBox(height: 16),
         Padding(
           padding: const EdgeInsets.only(left: 6),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                e.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontFamily: Vintage.serif, fontWeight: FontWeight.w700, fontSize: 20, color: tone.text),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Expanded(
+                    child: Text(
+                      e.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontFamily: Vintage.serif, fontWeight: FontWeight.w700, fontSize: 20, color: tone.text),
+                    ),
+                  ),
+                  if (position != null)
+                    Text(
+                      '${position!.$1.toString().padLeft(2, '0')} / ${position!.$2.toString().padLeft(2, '0')}',
+                      style: TextStyle(fontFamily: Vintage.mono, fontWeight: FontWeight.w700, fontSize: 12, color: tone.soft),
+                    ),
+                ],
               ),
+              if (record.titleRomanized != null)
+                Text(
+                  record.titleRomanized!,
+                  style: TextStyle(fontFamily: Vintage.mono, fontSize: 11.5, color: tone.soft),
+                ),
               const SizedBox(height: 3),
               Text(
                 '${e.artist} · No.${record.number.toString().padLeft(2, '0')} · ${e.dusty ? 'Dusty' : 'Mastered'}',
@@ -570,8 +626,18 @@ class StickyNote extends StatelessWidget {
           style: const TextStyle(fontFamily: Vintage.hand, fontSize: 23, height: 1.05, color: Vintage.burgundy),
         ),
       );
-      if (record.quote != null)
+      if (record.quoteTranslation != null)
         lines.add(
+          Text(
+            record.quoteTranslation!,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontFamily: Vintage.hand, fontSize: 17, height: 1.05, color: Vintage.inkSoft),
+          ),
+        );
+      if (record.quote != null)
+        lines.insert(
+          1,
           Text(
             record.quote!,
             maxLines: 3,
@@ -724,6 +790,8 @@ class CrateGallery extends StatelessWidget {
 
   /// All records across racks (sign + milestones); [records] are only the current rack's.
   final int? totalRecords;
+  final bool firstVisit;
+  final ValueChanged<int>? onPick;
   final VoidCallback? onShare, onIndex, onLabel, onNewRack, onCover, onNote, onLyrics, onQuiz;
   const CrateGallery({
     super.key,
@@ -733,6 +801,8 @@ class CrateGallery extends StatelessWidget {
     this.front = 0,
     this.drop = 1,
     this.totalRecords,
+    this.firstVisit = false,
+    this.onPick,
     this.onShare,
     this.onIndex,
     this.onLabel,
@@ -759,7 +829,19 @@ class CrateGallery extends StatelessWidget {
             RecordsSign(tone: tone, records: total, racks: racks, milestone: milestone == 0 ? null : milestone, onShare: onShare, onIndex: onIndex),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-              child: FrontRecord(record: records[front], behind: behind, tone: tone, drop: drop, onCover: onCover, onNote: onNote, onLyrics: onLyrics, onQuiz: onQuiz),
+              child: FrontRecord(
+                record: records[front],
+                behind: behind,
+                position: (records.length - front, records.length),
+                showSwipeHint: firstVisit,
+                onPlate: (i) => onPick?.call((front + 1 + i) % records.length),
+                tone: tone,
+                drop: drop,
+                onCover: onCover,
+                onNote: onNote,
+                onLyrics: onLyrics,
+                onQuiz: onQuiz,
+              ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(22, 18, 16, 0),
@@ -1321,4 +1403,27 @@ class CrateIndex extends StatelessWidget {
       ),
     );
   }
+}
+
+/// First-visit hint under the rack: "‹ 넘겨서 디깅 ›" (shown once with a single sway of the
+/// front record, ~1.2s; then never again).
+class SwipeHint extends StatelessWidget {
+  final ShopTone tone;
+  const SwipeHint({super.key, required this.tone});
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+    decoration: BoxDecoration(color: tone.text.withValues(alpha: 0.82), borderRadius: BorderRadius.circular(20)),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.chevron_left_rounded, size: 18, color: tone.page),
+        Text(
+          tr('넘겨서 디깅'),
+          style: TextStyle(fontFamily: AppTheme.fontFamilyOverride, fontWeight: FontWeight.w700, fontSize: 12.5, color: tone.page),
+        ),
+        Icon(Icons.chevron_right_rounded, size: 18, color: tone.page),
+      ],
+    ),
+  );
 }

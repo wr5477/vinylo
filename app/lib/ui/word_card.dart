@@ -52,7 +52,9 @@ class TappableLine extends StatefulWidget {
 class _TappableLineState extends State<TappableLine> {
   static final _word = RegExp(r'\S+');
   final _recognizers = <TapGestureRecognizer>[];
-  int? _open;
+
+  /// The tapped word, and the other words of its phrase (give … up), as places among the words.
+  Set<int> _open = const {};
 
   @override
   void dispose() {
@@ -82,24 +84,25 @@ class _TappableLineState extends State<TappableLine> {
       for (final m in words[n]) {
         // With a gap between, the word before the second part is the one left out.
         final before = text.substring(0, m.start);
+        final after = text.substring(m.end);
         if (m.start > at) spans.add(TextSpan(text: text.substring(at, m.start)));
         final w = m[0]!;
         final k = i++;
         if (Dictionaries.covers(w, widget.target)) {
-          final r = TapGestureRecognizer()..onTapUp = (d) => _tap(k, w, before, d.globalPosition);
+          final r = TapGestureRecognizer()..onTapUp = (d) => _tap(k, w, before, after, d.globalPosition);
           _recognizers.add(r);
           spans.add(TextSpan(
             text: w,
             recognizer: r,
             style: TextStyle(
-              backgroundColor: _open == k ? t.marker : null,
+              backgroundColor: _open.contains(k) ? t.marker : null,
               decoration: TextDecoration.underline,
               decorationStyle: TextDecorationStyle.dotted,
               decorationColor: t.textTertiary,
             ),
           ));
         } else {
-          spans.add(TextSpan(text: w));
+          spans.add(TextSpan(text: w, style: TextStyle(backgroundColor: _open.contains(k) ? t.marker : null)));
         }
         at = m.end;
       }
@@ -108,19 +111,24 @@ class _TappableLineState extends State<TappableLine> {
     return Text.rich(TextSpan(style: widget.style, children: spans));
   }
 
-  Future<void> _tap(int i, String word, String before, Offset at) async {
-    setState(() => _open = i);
+  Future<void> _tap(int i, String word, String before, String after, Offset at) async {
+    setState(() => _open = {i});
     await showWordCard(context,
         at: at,
         word: word,
         before: before,
+        after: after,
         target: widget.target,
         translation: widget.translation,
         songID: widget.songID,
         index: widget.index,
         explanation: widget.explanation,
-        compact: widget.compact);
-    if (mounted) setState(() => _open = null);
+        compact: widget.compact,
+        // a phrase lights all its words: give … up
+        onPhrase: (span) {
+          if (mounted) setState(() => _open = {for (final d in span) i + d});
+        });
+    if (mounted) setState(() => _open = const {});
   }
 }
 
@@ -138,7 +146,9 @@ class _NoExplanation implements ValueListenable<Explanation?> {
 }
 
 /// Mockup A: a small card by the tapped word. Taps outside close it. [before] is the line's text up
-/// to the word; left out, it is looked up in the song's line.
+/// to the word; left out, it is looked up in the song's line. [after] is the text after it: with
+/// both, an English phrase the word is part of (give you up) gets the phrase's card, and
+/// [onPhrase] hears where the phrase's words are, counted from the tapped word (0, 2).
 Future<void> showWordCard(
   BuildContext context, {
   required Offset at,
@@ -148,11 +158,19 @@ Future<void> showWordCard(
   required String songID,
   required int index,
   String? before,
+  String? after,
   ValueListenable<Explanation?> explanation = noExplanation,
   bool compact = false,
+  void Function(List<int> span)? onPhrase,
 }) {
   before ??= textBefore(context.model.collection.linesFor(songID).where((l) => l.index == index).firstOrNull?.text, word);
-  final future = Dictionaries.instance.cardMaker(word, target, before: before);
+  final future = Dictionaries.instance.cardMaker(word, target, before: before, after: after);
+  if (onPhrase != null) {
+    future.then((make) {
+      final span = make(translation)?.span ?? const <int>[];
+      if (span.length > 1) onPhrase(span);
+    }, onError: (Object _) {});
+  }
   return showGeneralDialog<void>(
     context: context,
     useRootNavigator: true,
@@ -167,13 +185,19 @@ Future<void> showWordCard(
       final left = (at.dx - width / 2).clamp(16.0, size.width - width - 16);
       // The quiz's choices are below its sentence, so its small card opens above when it fits.
       final below = compact ? at.dy < 220 : at.dy < size.height * 0.55;
+      // A long card (its "more" open) scrolls inside itself, in the room left on its side.
+      final pad = MediaQuery.of(ctx).padding;
+      final room = below ? size.height - pad.bottom - (at.dy + 18) - 16 : at.dy - 18 - pad.top - 16;
       return Stack(children: [
         Positioned(
           left: left,
           width: width,
           top: below ? at.dy + 18 : null,
           bottom: below ? null : size.height - at.dy + 18,
-          child: _WordCard(future: future, word: word, translation: translation, songID: songID, index: index, explanation: explanation, compact: compact),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: room.clamp(120.0, size.height)),
+            child: _WordCard(future: future, word: word, target: target, translation: translation, songID: songID, index: index, explanation: explanation, compact: compact),
+          ),
         ),
       ]);
     },
@@ -206,8 +230,8 @@ class LevelChip extends StatelessWidget {
   }
 }
 
-/// What the word book keeps for a word: the dictionary's meanings, the line's own first, at most
-/// two ("시간, 시각"). Null when the dictionary has none.
+/// What the word book keeps for a word: the dictionary's first two meanings ("시간, 시각"), the
+/// same whichever song or line it is saved from. Null when the dictionary has none.
 String? savedMeaning(DictCard? card) => card == null || card.meanings.isEmpty ? null : card.meanings.take(2).join(', ');
 
 /// The dictionary meaning for a one-word expression of the explanation (its star in the line
@@ -249,9 +273,10 @@ Expression? wordLineMeaning(Explanation? e, String word, String? headword) {
   return null;
 }
 
-class _WordCard extends StatelessWidget {
+class _WordCard extends StatefulWidget {
   final Future<DictCard? Function(String? context)> future;
   final String word;
+  final String target;
   final String? translation;
   final String songID;
   final int index;
@@ -259,7 +284,36 @@ class _WordCard extends StatelessWidget {
   final bool compact;
 
   const _WordCard(
-      {required this.future, required this.word, required this.translation, required this.songID, required this.index, required this.explanation, this.compact = false});
+      {required this.future, required this.word, this.target = '', required this.translation, required this.songID, required this.index, required this.explanation, this.compact = false});
+
+  @override
+  State<_WordCard> createState() => _WordCardState();
+}
+
+class _WordCardState extends State<_WordCard> {
+  /// "More" opened: the meanings past the fourth and the words of the same form.
+  bool _more = false;
+
+  /// Words tapped under "more", each opening its own card in this one; back returns.
+  final List<(String, Future<DictCard? Function(String? context)>)> _opened = [];
+
+  Future<DictCard? Function(String? context)> get future => _opened.isEmpty ? widget.future : _opened.last.$2;
+  String get word => _opened.isEmpty ? widget.word : _opened.last.$1;
+  String? get translation => _opened.isEmpty ? widget.translation : null;
+  ValueListenable<Explanation?> get explanation => _opened.isEmpty ? widget.explanation : noExplanation;
+
+  void _open(String headword) => setState(() {
+        _opened.add((headword, Dictionaries.instance.cardMaker(headword, widget.target)));
+        _more = false;
+      });
+
+  void _back() => setState(() {
+        _opened.removeLast();
+        _more = false;
+      });
+  String get songID => widget.songID;
+  int get index => widget.index;
+  bool get compact => widget.compact;
 
   static String posLabel(String pos) => switch (pos) {
         'n' => tr('명사'),
@@ -290,6 +344,7 @@ class _WordCard extends StatelessWidget {
       child: Padding(
         padding: compact ? const EdgeInsets.fromLTRB(14, 6, 4, 10) : const EdgeInsets.fromLTRB(16, 12, 8, 14),
         child: FutureBuilder<DictCard? Function(String?)>(
+          key: ValueKey(_opened.length),
           future: future,
           builder: (context, snap) {
             if (snap.connectionState != ConnectionState.done) {
@@ -304,7 +359,7 @@ class _WordCard extends StatelessWidget {
                 final first = make(translation);
                 final inLine = wordLineMeaning(e, word, first?.headword);
                 final card = inLine == null ? first : make([translation, inLine.meaning].whereType<String>().join(' '));
-                return _body(context, t, card, inLine ?? wordLineMeaning(e, word, card?.headword));
+                return SingleChildScrollView(child: _body(context, t, card, inLine ?? wordLineMeaning(e, word, card?.headword)));
               },
             );
           },
@@ -325,8 +380,8 @@ class _WordCard extends StatelessWidget {
     final small = TextStyle(fontSize: 13, height: 18 / 13, color: t.textTertiary);
     final body = TextStyle(fontSize: 15, height: 21 / 15, letterSpacing: -0.2, color: t.textPrimary);
     final String? build;
-    if (card == null) {
-      build = null;
+    if (card == null || card.own != null) {
+      build = null; // an idiom names its words itself
     } else if (card.parts.length >= 2) {
       build = '${card.word} = ${card.parts.join(' + ')}'; // 들어 = 듣다 + 어
     } else if (card.headword.toLowerCase() != card.word.toLowerCase()) {
@@ -334,8 +389,28 @@ class _WordCard extends StatelessWidget {
     } else {
       build = null;
     }
+    final more = body.copyWith(fontSize: 14, color: t.textSecondary);
+    // a word under "more", tapped for its own card
+    Widget tapWord(String h, String m) => InkWell(
+          key: ValueKey('word-card-open-$h'),
+          onTap: () => _open(h),
+          child: Padding(
+            padding: const EdgeInsets.only(top: 3, right: 8, bottom: 3),
+            child: Text.rich(TextSpan(children: [
+              TextSpan(text: h, style: more.copyWith(decoration: TextDecoration.underline, decorationColor: t.textTertiary)),
+              TextSpan(text: ' · $m'),
+            ]), style: more),
+          ),
+        );
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (_opened.isNotEmpty)
+          IconButton(
+            key: const ValueKey('word-card-back'),
+            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+            icon: Icon(Icons.arrow_back_rounded, size: 22, color: t.textTertiary),
+            onPressed: _back,
+          ),
         Expanded(
           child: Padding(
             padding: const EdgeInsets.only(top: 6),
@@ -365,20 +440,53 @@ class _WordCard extends StatelessWidget {
       if (card == null)
         Padding(padding: const EdgeInsets.only(right: 8), child: Text(tr('사전에서 찾지 못했어요.'), style: body.copyWith(color: t.textSecondary)))
       else ...[
-        for (final (i, m) in (compact ? card.meanings.take(2) : card.meanings).indexed)
+        // The commonest meanings, numbered; the one this line uses in bold and underlined. Further
+        // down than fourth, it takes the fourth place.
+        for (final (n, i) in card.shown(max: compact ? 2 : 4).indexed)
           Padding(
             padding: const EdgeInsets.only(right: 8, bottom: 2),
-            child: Text('${i + 1}. $m',
-                style: i == 0 && card.matchedTranslation ? body.copyWith(fontWeight: FontWeight.w700) : body),
-          ),
-        if (card.others.isNotEmpty && !compact) ...[
-          const SizedBox(height: 10),
-          Text(tr('다른 뜻'), style: small),
-          for (final (h, m) in card.others)
-            Padding(
-              padding: const EdgeInsets.only(top: 2, right: 8),
-              child: Text('$h · $m', style: body.copyWith(fontSize: 14, color: t.textSecondary)),
+            child: Text(
+              '${n + 1}. ${card.meanings[i]}',
+              style: i == card.lineIndex
+                  ? body.copyWith(fontWeight: FontWeight.w700, decoration: TextDecoration.underline, decorationColor: t.textPrimary)
+                  : body,
             ),
+          ),
+        if (!compact && (card.more().isNotEmpty || card.own != null || card.others.isNotEmpty)) ...[
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              key: const ValueKey('word-card-more'),
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 4),
+                minimumSize: const Size(0, 32),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                foregroundColor: t.textSecondary,
+              ),
+              onPressed: () => setState(() => _more = !_more),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Text(_more ? tr('접기') : tr('더보기'), style: small.copyWith(color: t.textSecondary, fontWeight: FontWeight.w600)),
+                Icon(_more ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 18, color: t.textSecondary),
+              ]),
+            ),
+          ),
+          if (_more) ...[
+            // the rest of the meanings, the tapped word's own for an idiom (걸다 · call), then the
+            // words it could be mistaken for (걷다 · walk); a word opens its own card
+            for (final (n, m) in card.more().indexed)
+              Padding(
+                padding: const EdgeInsets.only(right: 8, bottom: 2),
+                child: Text('${n + card.shown().length + 1}. $m', style: more),
+              ),
+            if (card.own case (final h, final m)) Padding(padding: const EdgeInsets.only(top: 4), child: tapWord(h, m)),
+            if (card.others.isNotEmpty) ...[
+              Padding(
+                padding: const EdgeInsets.only(top: 8, bottom: 1),
+                child: Text(tr('헷갈리는 단어'), style: small.copyWith(fontWeight: FontWeight.w600)),
+              ),
+              for (final (h, m) in card.others) tapWord(h, m),
+            ],
+          ],
         ],
       ],
       // The dictionary first, then what this line makes of the word.

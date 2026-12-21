@@ -10,7 +10,7 @@ void main() {
   test('every word card word has a level from 1 to 30, names too', () {
     final en = _read('en_ko.json.gz');
     final enLv = _read('en_levels.json.gz');
-    expect(en.keys.where((w) => enLv[w] == null), isEmpty);
+    expect(en.keys.where((w) => !w.contains(' ') && enLv[w] == null), isEmpty); // a phrase (give up) has none
     final ko = _read('ko_en.json.gz')['e'] as Map<String, dynamic>;
     final koLv = _read('ko_levels.json.gz');
     expect(ko.keys.where((w) => koLv[w] == null), isEmpty);

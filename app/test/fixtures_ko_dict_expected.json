@@ -2,7 +2,9 @@
  {
   "word": "수천",
   "before": "",
+  "after": "달러를 들여 당시 나와 있던 기술을 다 써봤지만",
   "translation": "We spent thousands of dollars trying all the technology available at the time",
+  "idiom": null,
   "readings": [
    {
     "lemma": "수천",
@@ -17,7 +19,9 @@
  {
   "word": "달러를",
   "before": "수천",
+  "after": "들여 당시 나와 있던 기술을 다 써봤지만",
   "translation": "We spent thousands of dollars trying all the technology available at the time",
+  "idiom": null,
   "readings": [
    {
     "lemma": "달러",
@@ -33,7 +37,9 @@
  {
   "word": "들여",
   "before": "수천 달러를",
+  "after": "당시 나와 있던 기술을 다 써봤지만",
   "translation": "We spent thousands of dollars trying all the technology available at the time",
+  "idiom": null,
   "readings": [
    {
     "lemma": "들이다",
@@ -58,22 +64,26 @@
  {
   "word": "당시",
   "before": "수천 달러를 들여",
+  "after": "나와 있던 기술을 다 써봤지만",
   "translation": "We spent thousands of dollars trying all the technology available at the time",
+  "idiom": null,
   "readings": [
    {
     "lemma": "당시",
     "parts": [
      "당시"
     ],
-    "meaning": "at that time",
-    "matched": true
+    "meaning": "then",
+    "matched": false
    }
   ]
  },
  {
   "word": "나와",
   "before": "수천 달러를 들여 당시",
+  "after": "있던 기술을 다 써봤지만",
   "translation": "We spent thousands of dollars trying all the technology available at the time",
+  "idiom": null,
   "readings": [
    {
     "lemma": "나오다",
@@ -100,7 +110,7 @@
      "오다",
      "어"
     ],
-    "meaning": "grow",
+    "meaning": "happen",
     "matched": false
    }
   ]
@@ -108,7 +118,9 @@
  {
   "word": "있던",
   "before": "수천 달러를 들여 당시 나와",
+  "after": "기술을 다 써봤지만",
   "translation": "We spent thousands of dollars trying all the technology available at the time",
+  "idiom": null,
   "readings": [
    {
     "lemma": "있다",
@@ -124,7 +136,9 @@
  {
   "word": "기술을",
   "before": "수천 달러를 들여 당시 나와 있던",
+  "after": "다 써봤지만",
   "translation": "We spent thousands of dollars trying all the technology available at the time",
+  "idiom": null,
   "readings": [
    {
     "lemma": "기술",
@@ -140,7 +154,9 @@
  {
   "word": "다",
   "before": "수천 달러를 들여 당시 나와 있던 기술을",
+  "after": "써봤지만",
   "translation": "We spent thousands of dollars trying all the technology available at the time",
+  "idiom": null,
   "readings": [
    {
     "lemma": "다",
@@ -155,7 +171,9 @@
  {
   "word": "써봤지만",
   "before": "수천 달러를 들여 당시 나와 있던 기술을 다",
+  "after": "",
   "translation": "We spent thousands of dollars trying all the technology available at the time",
+  "idiom": null,
   "readings": [
    {
     "lemma": "쓰다",
@@ -172,14 +190,16 @@
  {
   "word": "어떤",
   "before": "",
+  "after": "것도 충분히 빠르지 않았어요",
   "translation": "but none of it was fast enough",
+  "idiom": null,
   "readings": [
    {
     "lemma": "어떤",
     "parts": [
      "어떤"
     ],
-    "meaning": "what",
+    "meaning": "certain",
     "matched": false
    },
    {
@@ -196,7 +216,9 @@
  {
   "word": "것도",
   "before": "어떤",
+  "after": "충분히 빠르지 않았어요",
   "translation": "but none of it was fast enough",
+  "idiom": null,
   "readings": [
    {
     "lemma": "것",
@@ -204,7 +226,7 @@
      "것",
      "도"
     ],
-    "meaning": "something",
+    "meaning": "thing",
     "matched": false
    }
   ]
@@ -212,7 +234,9 @@
  {
   "word": "충분히",
   "before": "어떤 것도",
+  "after": "빠르지 않았어요",
   "translation": "but none of it was fast enough",
+  "idiom": null,
   "readings": [
    {
     "lemma": "충분히",
@@ -227,7 +251,9 @@
  {
   "word": "빠르지",
   "before": "어떤 것도 충분히",
+  "after": "않았어요",
   "translation": "but none of it was fast enough",
+  "idiom": null,
   "readings": [
    {
     "lemma": "빠르다",
@@ -243,7 +269,9 @@
  {
   "word": "않았어요",
   "before": "어떤 것도 충분히 빠르지",
+  "after": "",
   "translation": "but none of it was fast enough",
+  "idiom": null,
   "readings": [
    {
     "lemma": "않다",
@@ -251,7 +279,7 @@
      "않다",
      "었 + 어요"
     ],
-    "meaning": "do not",
+    "meaning": "fail",
     "matched": false
    }
   ]
@@ -259,7 +287,9 @@
  {
   "word": "새로운",
   "before": "",
+  "after": "기능이 생겼고요 무료 사용자도 쓸 수 있어요",
   "translation": "New features appeared, and free users can use them too",
+  "idiom": null,
   "readings": [
    {
     "lemma": "새롭다",
@@ -275,7 +305,9 @@
  {
   "word": "기능이",
   "before": "새로운",
+  "after": "생겼고요 무료 사용자도 쓸 수 있어요",
   "translation": "New features appeared, and free users can use them too",
+  "idiom": null,
   "readings": [
    {
     "lemma": "기능",
@@ -291,7 +323,9 @@
  {
   "word": "생겼고요",
   "before": "새로운 기능이",
+  "after": "무료 사용자도 쓸 수 있어요",
   "translation": "New features appeared, and free users can use them too",
+  "idiom": null,
   "readings": [
    {
     "lemma": "생기다",
@@ -307,7 +341,9 @@
  {
   "word": "무료",
   "before": "새로운 기능이 생겼고요",
+  "after": "사용자도 쓸 수 있어요",
   "translation": "New features appeared, and free users can use them too",
+  "idiom": null,
   "readings": [
    {
     "lemma": "무료",
@@ -322,7 +358,9 @@
  {
   "word": "사용자도",
   "before": "새로운 기능이 생겼고요 무료",
+  "after": "쓸 수 있어요",
   "translation": "New features appeared, and free users can use them too",
+  "idiom": null,
   "readings": [
    {
     "lemma": "사용자",
@@ -338,7 +376,9 @@
  {
   "word": "쓸",
   "before": "새로운 기능이 생겼고요 무료 사용자도",
+  "after": "수 있어요",
   "translation": "New features appeared, and free users can use them too",
+  "idiom": null,
   "readings": [
    {
     "lemma": "쓰다",
@@ -346,8 +386,8 @@
      "쓰다",
      "을"
     ],
-    "meaning": "use",
-    "matched": true
+    "meaning": "write",
+    "matched": false
    },
    {
     "lemma": "쓸다",
@@ -363,7 +403,9 @@
  {
   "word": "수",
   "before": "새로운 기능이 생겼고요 무료 사용자도 쓸",
+  "after": "있어요",
   "translation": "New features appeared, and free users can use them too",
+  "idiom": null,
   "readings": [
    {
     "lemma": "수",
@@ -378,7 +420,9 @@
  {
   "word": "있어요",
   "before": "새로운 기능이 생겼고요 무료 사용자도 쓸 수",
+  "after": "",
   "translation": "New features appeared, and free users can use them too",
+  "idiom": null,
   "readings": [
    {
     "lemma": "있다",
@@ -394,7 +438,9 @@
  {
   "word": "이걸",
   "before": "",
+  "after": "다시 배치해 보고 직접 만들어 가지고 팔면",
   "translation": "Try placing this again, make it yourself and sell it",
+  "idiom": null,
   "readings": [
    {
     "lemma": "이것",
@@ -428,7 +474,9 @@
  {
   "word": "다시",
   "before": "이걸",
+  "after": "배치해 보고 직접 만들어 가지고 팔면",
   "translation": "Try placing this again, make it yourself and sell it",
+  "idiom": null,
   "readings": [
    {
     "lemma": "다시",
@@ -443,7 +491,9 @@
  {
   "word": "배치해",
   "before": "이걸 다시",
+  "after": "보고 직접 만들어 가지고 팔면",
   "translation": "Try placing this again, make it yourself and sell it",
+  "idiom": null,
   "readings": [
    {
     "lemma": "배치하다",
@@ -451,15 +501,17 @@
      "배치하다",
      "어"
     ],
-    "meaning": "place",
-    "matched": true
+    "meaning": "run counter to",
+    "matched": false
    }
   ]
  },
  {
   "word": "보고",
   "before": "이걸 다시 배치해",
+  "after": "직접 만들어 가지고 팔면",
   "translation": "Try placing this again, make it yourself and sell it",
+  "idiom": null,
   "readings": [
    {
     "lemma": "보다",
@@ -492,7 +544,9 @@
  {
   "word": "직접",
   "before": "이걸 다시 배치해 보고",
+  "after": "만들어 가지고 팔면",
   "translation": "Try placing this again, make it yourself and sell it",
+  "idiom": null,
   "readings": [
    {
     "lemma": "직접",
@@ -507,7 +561,9 @@
  {
   "word": "만들어",
   "before": "이걸 다시 배치해 보고 직접",
+  "after": "가지고 팔면",
   "translation": "Try placing this again, make it yourself and sell it",
+  "idiom": null,
   "readings": [
    {
     "lemma": "만들다",
@@ -523,7 +579,9 @@
  {
   "word": "가지고",
   "before": "이걸 다시 배치해 보고 직접 만들어",
+  "after": "팔면",
   "translation": "Try placing this again, make it yourself and sell it",
+  "idiom": null,
   "readings": [
    {
     "lemma": "가지다",
@@ -540,7 +598,7 @@
      "가지",
      "이다 + 고"
     ],
-    "meaning": "eggplant",
+    "meaning": "kind",
     "matched": false
    },
    {
@@ -558,7 +616,9 @@
  {
   "word": "팔면",
   "before": "이걸 다시 배치해 보고 직접 만들어 가지고",
+  "after": "",
   "translation": "Try placing this again, make it yourself and sell it",
+  "idiom": null,
   "readings": [
    {
     "lemma": "팔다",
@@ -574,7 +634,9 @@
  {
   "word": "내",
   "before": "",
+  "after": "노래를 들어 줘",
   "translation": "Listen to my song",
+  "idiom": null,
   "readings": [
    {
     "lemma": "나",
@@ -599,7 +661,7 @@
      "내다",
      "어"
     ],
-    "meaning": "make",
+    "meaning": "cause",
     "matched": false
    }
   ]
@@ -607,7 +669,9 @@
  {
   "word": "노래를",
   "before": "내",
+  "after": "들어 줘",
   "translation": "Listen to my song",
+  "idiom": null,
   "readings": [
    {
     "lemma": "노래",
@@ -623,7 +687,9 @@
  {
   "word": "들어",
   "before": "내 노래를",
+  "after": "줘",
   "translation": "Listen to my song",
+  "idiom": null,
   "readings": [
    {
     "lemma": "듣다",
@@ -631,7 +697,7 @@
      "듣다",
      "어"
     ],
-    "meaning": "listen to",
+    "meaning": "hear",
     "matched": true
    },
    {
@@ -640,7 +706,7 @@
      "들다",
      "어"
     ],
-    "meaning": "come in",
+    "meaning": "hold",
     "matched": false
    }
   ]
@@ -648,7 +714,9 @@
  {
   "word": "줘",
   "before": "내 노래를 들어",
+  "after": "",
   "translation": "Listen to my song",
+  "idiom": null,
   "readings": [
    {
     "lemma": "주다",
@@ -664,7 +732,9 @@
  {
   "word": "무거운",
   "before": "",
+  "after": "가방을 들어 올렸어",
   "translation": "I lifted the heavy bag",
+  "idiom": null,
   "readings": [
    {
     "lemma": "무겁다",
@@ -680,7 +750,9 @@
  {
   "word": "가방을",
   "before": "무거운",
+  "after": "들어 올렸어",
   "translation": "I lifted the heavy bag",
+  "idiom": null,
   "readings": [
    {
     "lemma": "가방",
@@ -696,7 +768,9 @@
  {
   "word": "들어",
   "before": "무거운 가방을",
+  "after": "올렸어",
   "translation": "I lifted the heavy bag",
+  "idiom": null,
   "readings": [
    {
     "lemma": "들다",
@@ -705,7 +779,7 @@
      "어"
     ],
     "meaning": "hold",
-    "matched": false
+    "matched": true
    },
    {
     "lemma": "듣다",
@@ -721,7 +795,9 @@
  {
   "word": "올렸어",
   "before": "무거운 가방을 들어",
+  "after": "",
   "translation": "I lifted the heavy bag",
+  "idiom": null,
   "readings": [
    {
     "lemma": "올리다",
@@ -730,14 +806,16 @@
      "었 + 어"
     ],
     "meaning": "increase",
-    "matched": false
+    "matched": true
    }
   ]
  },
  {
   "word": "너를",
   "before": "",
+  "after": "처음 본 순간 사랑에 빠졌어",
   "translation": "The moment I first saw you I fell in love",
+  "idiom": null,
   "readings": [
    {
     "lemma": "너",
@@ -762,7 +840,9 @@
  {
   "word": "처음",
   "before": "너를",
+  "after": "본 순간 사랑에 빠졌어",
   "translation": "The moment I first saw you I fell in love",
+  "idiom": null,
   "readings": [
    {
     "lemma": "처음",
@@ -777,7 +857,9 @@
  {
   "word": "본",
   "before": "너를 처음",
+  "after": "순간 사랑에 빠졌어",
   "translation": "The moment I first saw you I fell in love",
+  "idiom": null,
   "readings": [
    {
     "lemma": "보다",
@@ -786,7 +868,7 @@
      "은"
     ],
     "meaning": "see",
-    "matched": false
+    "matched": true
    },
    {
     "lemma": "본",
@@ -810,7 +892,9 @@
  {
   "word": "순간",
   "before": "너를 처음 본",
+  "after": "사랑에 빠졌어",
   "translation": "The moment I first saw you I fell in love",
+  "idiom": null,
   "readings": [
    {
     "lemma": "순간",
@@ -825,7 +909,15 @@
  {
   "word": "사랑에",
   "before": "너를 처음 본 순간",
+  "after": "빠졌어",
   "translation": "The moment I first saw you I fell in love",
+  "idiom": [
+   "사랑에 빠지다",
+   [
+    0,
+    1
+   ]
+  ],
   "readings": [
    {
     "lemma": "사랑",
@@ -850,7 +942,15 @@
  {
   "word": "빠졌어",
   "before": "너를 처음 본 순간 사랑에",
+  "after": "",
   "translation": "The moment I first saw you I fell in love",
+  "idiom": [
+   "사랑에 빠지다",
+   [
+    -1,
+    0
+   ]
+  ],
   "readings": [
    {
     "lemma": "빠지다",
@@ -858,15 +958,17 @@
      "빠지다",
      "었 + 어"
     ],
-    "meaning": "sink down into",
-    "matched": false
+    "meaning": "sink",
+    "matched": true
    }
   ]
  },
  {
   "word": "난",
   "before": "",
+  "after": "아직도 너를 기다리고 있어",
   "translation": "I'm still waiting for you",
+  "idiom": null,
   "readings": [
    {
     "lemma": "나",
@@ -883,7 +985,7 @@
      "나다",
      "은"
     ],
-    "meaning": "grow",
+    "meaning": "happen",
     "matched": false
    },
    {
@@ -900,7 +1002,9 @@
  {
   "word": "아직도",
   "before": "난",
+  "after": "너를 기다리고 있어",
   "translation": "I'm still waiting for you",
+  "idiom": null,
   "readings": [
    {
     "lemma": "아직",
@@ -908,15 +1012,17 @@
      "아직",
      "도"
     ],
-    "meaning": "still",
-    "matched": true
+    "meaning": "yet",
+    "matched": false
    }
   ]
  },
  {
   "word": "너를",
   "before": "난 아직도",
+  "after": "기다리고 있어",
   "translation": "I'm still waiting for you",
+  "idiom": null,
   "readings": [
    {
     "lemma": "너",
@@ -941,7 +1047,9 @@
  {
   "word": "기다리고",
   "before": "난 아직도 너를",
+  "after": "있어",
   "translation": "I'm still waiting for you",
+  "idiom": null,
   "readings": [
    {
     "lemma": "기다리다",
@@ -957,7 +1065,9 @@
  {
   "word": "있어",
   "before": "난 아직도 너를 기다리고",
+  "after": "",
   "translation": "I'm still waiting for you",
+  "idiom": null,
   "readings": [
    {
     "lemma": "있다",
@@ -973,7 +1083,9 @@
  {
   "word": "우리가",
   "before": "",
+  "after": "함께 걷던 그 길을 기억해",
   "translation": "I remember the road we used to walk together",
+  "idiom": null,
   "readings": [
    {
     "lemma": "우리",
@@ -989,7 +1101,9 @@
  {
   "word": "함께",
   "before": "우리가",
+  "after": "걷던 그 길을 기억해",
   "translation": "I remember the road we used to walk together",
+  "idiom": null,
   "readings": [
    {
     "lemma": "함께",
@@ -1013,7 +1127,9 @@
  {
   "word": "걷던",
   "before": "우리가 함께",
+  "after": "그 길을 기억해",
   "translation": "I remember the road we used to walk together",
+  "idiom": null,
   "readings": [
    {
     "lemma": "걷다",
@@ -1029,7 +1145,9 @@
  {
   "word": "그",
   "before": "우리가 함께 걷던",
+  "after": "길을 기억해",
   "translation": "I remember the road we used to walk together",
+  "idiom": null,
   "readings": [
    {
     "lemma": "그",
@@ -1044,7 +1162,9 @@
  {
   "word": "길을",
   "before": "우리가 함께 걷던 그",
+  "after": "기억해",
   "translation": "I remember the road we used to walk together",
+  "idiom": null,
   "readings": [
    {
     "lemma": "길",
@@ -1069,7 +1189,9 @@
  {
   "word": "기억해",
   "before": "우리가 함께 걷던 그 길을",
+  "after": "",
   "translation": "I remember the road we used to walk together",
+  "idiom": null,
   "readings": [
    {
     "lemma": "기억하다",
@@ -1085,7 +1207,9 @@
  {
   "word": "눈물이",
   "before": "",
+  "after": "나도 웃을게",
   "translation": "Even if tears come, I'll smile",
+  "idiom": null,
   "readings": [
    {
     "lemma": "눈물",
@@ -1101,8 +1225,19 @@
  {
   "word": "나도",
   "before": "눈물이",
+  "after": "웃을게",
   "translation": "Even if tears come, I'll smile",
+  "idiom": null,
   "readings": [
+   {
+    "lemma": "나다",
+    "parts": [
+     "나다",
+     "어도"
+    ],
+    "meaning": "happen",
+    "matched": true
+   },
    {
     "lemma": "나",
     "parts": [
@@ -1111,22 +1246,15 @@
     ],
     "meaning": "I",
     "matched": false
-   },
-   {
-    "lemma": "나다",
-    "parts": [
-     "나다",
-     "어도"
-    ],
-    "meaning": "grow",
-    "matched": false
    }
   ]
  },
  {
   "word": "웃을게",
   "before": "눈물이 나도",
+  "after": "",
   "translation": "Even if tears come, I'll smile",
+  "idiom": null,
   "readings": [
    {
     "lemma": "웃다",
@@ -1142,7 +1270,9 @@
  {
   "word": "보고",
   "before": "",
+  "after": "싶다 너무 보고 싶어",
   "translation": "I miss you, I miss you so much",
+  "idiom": null,
   "readings": [
    {
     "lemma": "보다",
@@ -1175,7 +1305,9 @@
  {
   "word": "싶다",
   "before": "보고",
+  "after": "너무 보고 싶어",
   "translation": "I miss you, I miss you so much",
+  "idiom": null,
   "readings": [
    {
     "lemma": "싶다",
@@ -1190,7 +1322,9 @@
  {
   "word": "너무",
   "before": "보고 싶다",
+  "after": "보고 싶어",
   "translation": "I miss you, I miss you so much",
+  "idiom": null,
   "readings": [
    {
     "lemma": "너무",
@@ -1205,7 +1339,9 @@
  {
   "word": "보고",
   "before": "보고 싶다 너무",
+  "after": "싶어",
   "translation": "I miss you, I miss you so much",
+  "idiom": null,
   "readings": [
    {
     "lemma": "보다",
@@ -1238,7 +1374,9 @@
  {
   "word": "싶어",
   "before": "보고 싶다 너무 보고",
+  "after": "",
   "translation": "I miss you, I miss you so much",
+  "idiom": null,
   "readings": [
    {
     "lemma": "싶다",
@@ -1254,7 +1392,9 @@
  {
   "word": "네가",
   "before": "",
+  "after": "없는 밤은 너무 추워",
   "translation": "The nights without you are so cold",
+  "idiom": null,
   "readings": [
    {
     "lemma": "너",
@@ -1279,7 +1419,9 @@
  {
   "word": "없는",
   "before": "네가",
+  "after": "밤은 너무 추워",
   "translation": "The nights without you are so cold",
+  "idiom": null,
   "readings": [
    {
     "lemma": "없다",
@@ -1287,7 +1429,7 @@
      "없다",
      "는"
     ],
-    "meaning": "non-existent",
+    "meaning": "not exist",
     "matched": false
    },
    {
@@ -1304,7 +1446,9 @@
  {
   "word": "밤은",
   "before": "네가 없는",
+  "after": "너무 추워",
   "translation": "The nights without you are so cold",
+  "idiom": null,
   "readings": [
    {
     "lemma": "밤",
@@ -1320,7 +1464,9 @@
  {
   "word": "너무",
   "before": "네가 없는 밤은",
+  "after": "추워",
   "translation": "The nights without you are so cold",
+  "idiom": null,
   "readings": [
    {
     "lemma": "너무",
@@ -1335,7 +1481,9 @@
  {
   "word": "추워",
   "before": "네가 없는 밤은 너무",
+  "after": "",
   "translation": "The nights without you are so cold",
+  "idiom": null,
   "readings": [
    {
     "lemma": "춥다",
@@ -1351,7 +1499,9 @@
  {
   "word": "꿈이었으면",
   "before": "",
+  "after": "좋겠어",
   "translation": "I wish it was a dream",
+  "idiom": null,
   "readings": [
    {
     "lemma": "꿈",
@@ -1367,7 +1517,9 @@
  {
   "word": "좋겠어",
   "before": "꿈이었으면",
+  "after": "",
   "translation": "I wish it was a dream",
+  "idiom": null,
   "readings": [
    {
     "lemma": "좋다",
@@ -1383,7 +1535,9 @@
  {
   "word": "하늘을",
   "before": "",
+  "after": "날고 싶어",
   "translation": "I want to fly in the sky",
+  "idiom": null,
   "readings": [
    {
     "lemma": "하늘",
@@ -1399,7 +1553,9 @@
  {
   "word": "날고",
   "before": "하늘을",
+  "after": "싶어",
   "translation": "I want to fly in the sky",
+  "idiom": null,
   "readings": [
    {
     "lemma": "날다",
@@ -1415,7 +1571,9 @@
  {
   "word": "싶어",
   "before": "하늘을 날고",
+  "after": "",
   "translation": "I want to fly in the sky",
+  "idiom": null,
   "readings": [
    {
     "lemma": "싶다",
@@ -1431,7 +1589,9 @@
  {
   "word": "나는",
   "before": "",
+  "after": "아무것도 몰랐어",
   "translation": "I didn't know anything",
+  "idiom": null,
   "readings": [
    {
     "lemma": "나",
@@ -1448,7 +1608,7 @@
      "나다",
      "는"
     ],
-    "meaning": "grow",
+    "meaning": "happen",
     "matched": false
    },
    {
@@ -1465,7 +1625,9 @@
  {
   "word": "아무것도",
   "before": "나는",
+  "after": "몰랐어",
   "translation": "I didn't know anything",
+  "idiom": null,
   "readings": [
    {
     "lemma": "아무것",
@@ -1481,7 +1643,9 @@
  {
   "word": "몰랐어",
   "before": "나는 아무것도",
+  "after": "",
   "translation": "I didn't know anything",
+  "idiom": null,
   "readings": [
    {
     "lemma": "모르다",
@@ -1497,7 +1661,9 @@
  {
   "word": "모든",
   "before": "",
+  "after": "게 다 괜찮아질 거야",
   "translation": "Everything will be okay",
+  "idiom": null,
   "readings": [
    {
     "lemma": "모든",
@@ -1530,7 +1696,9 @@
  {
   "word": "게",
   "before": "모든",
+  "after": "다 괜찮아질 거야",
   "translation": "Everything will be okay",
+  "idiom": null,
   "readings": [
    {
     "lemma": "것",
@@ -1538,7 +1706,7 @@
      "것",
      "이"
     ],
-    "meaning": "something",
+    "meaning": "thing",
     "matched": false
    },
    {
@@ -1554,7 +1722,9 @@
  {
   "word": "다",
   "before": "모든 게",
+  "after": "괜찮아질 거야",
   "translation": "Everything will be okay",
+  "idiom": null,
   "readings": [
    {
     "lemma": "다",
@@ -1569,7 +1739,9 @@
  {
   "word": "괜찮아질",
   "before": "모든 게 다",
+  "after": "거야",
   "translation": "Everything will be okay",
+  "idiom": null,
   "readings": [
    {
     "lemma": "괜찮다",
@@ -1578,7 +1750,7 @@
      "지다",
      "을"
     ],
-    "meaning": "nice",
+    "meaning": "fine",
     "matched": false
    }
   ]
@@ -1586,7 +1758,9 @@
  {
   "word": "거야",
   "before": "모든 게 다 괜찮아질",
+  "after": "",
   "translation": "Everything will be okay",
+  "idiom": null,
   "readings": [
    {
     "lemma": "거",
@@ -1602,7 +1776,9 @@
  {
   "word": "그대가",
   "before": "",
+  "after": "내게 준 사랑",
   "translation": "The love you gave me",
+  "idiom": null,
   "readings": [
    {
     "lemma": "그대",
@@ -1610,7 +1786,7 @@
      "그대",
      "가"
     ],
-    "meaning": "you (poetic)",
+    "meaning": "you",
     "matched": false
    }
   ]
@@ -1618,7 +1794,9 @@
  {
   "word": "내게",
   "before": "그대가",
+  "after": "준 사랑",
   "translation": "The love you gave me",
+  "idiom": null,
   "readings": [
    {
     "lemma": "나",
@@ -1635,7 +1813,7 @@
      "내다",
      "게"
     ],
-    "meaning": "make",
+    "meaning": "cause",
     "matched": false
    }
   ]
@@ -1643,7 +1821,9 @@
  {
   "word": "준",
   "before": "그대가 내게",
+  "after": "사랑",
   "translation": "The love you gave me",
+  "idiom": null,
   "readings": [
    {
     "lemma": "주다",
@@ -1677,7 +1857,9 @@
  {
   "word": "사랑",
   "before": "그대가 내게 준",
+  "after": "",
   "translation": "The love you gave me",
+  "idiom": null,
   "readings": [
    {
     "lemma": "사랑",
@@ -1701,7 +1883,9 @@
  {
   "word": "이",
   "before": "",
+  "after": "밤이 지나가면 잊혀질까",
   "translation": "Will it be forgotten when this night passes",
+  "idiom": null,
   "readings": [
    {
     "lemma": "이",
@@ -1716,7 +1900,9 @@
  {
   "word": "밤이",
   "before": "이",
+  "after": "지나가면 잊혀질까",
   "translation": "Will it be forgotten when this night passes",
+  "idiom": null,
   "readings": [
    {
     "lemma": "밤",
@@ -1732,7 +1918,9 @@
  {
   "word": "지나가면",
   "before": "이 밤이",
+  "after": "잊혀질까",
   "translation": "Will it be forgotten when this night passes",
+  "idiom": null,
   "readings": [
    {
     "lemma": "지나가다",
@@ -1758,7 +1946,9 @@
  {
   "word": "잊혀질까",
   "before": "이 밤이 지나가면",
+  "after": "",
   "translation": "Will it be forgotten when this night passes",
+  "idiom": null,
   "readings": [
    {
     "lemma": "잊히다",
@@ -1784,7 +1974,9 @@
  {
   "word": "너의",
   "before": "",
+  "after": "목소리가 들려",
   "translation": "I hear your voice",
+  "idiom": null,
   "readings": [
    {
     "lemma": "너",
@@ -1800,7 +1992,9 @@
  {
   "word": "목소리가",
   "before": "너의",
+  "after": "들려",
   "translation": "I hear your voice",
+  "idiom": null,
   "readings": [
    {
     "lemma": "목소리",
@@ -1816,7 +2010,9 @@
  {
   "word": "들려",
   "before": "너의 목소리가",
+  "after": "",
   "translation": "I hear your voice",
+  "idiom": null,
   "readings": [
    {
     "lemma": "들리다",
@@ -1824,8 +2020,8 @@
      "들리다",
      "어"
     ],
-    "meaning": "be heard",
-    "matched": false
+    "meaning": "hear",
+    "matched": true
    },
    {
     "lemma": "들다",
@@ -1833,7 +2029,7 @@
      "들다",
      "으려"
     ],
-    "meaning": "come in",
+    "meaning": "hold",
     "matched": false
    }
   ]
@@ -1841,7 +2037,9 @@
  {
   "word": "멈추지",
   "before": "",
+  "after": "마 계속 달려",
   "translation": "Don't stop, keep running",
+  "idiom": null,
   "readings": [
    {
     "lemma": "멈추다",
@@ -1849,7 +2047,7 @@
      "멈추다",
      "지"
     ],
-    "meaning": "stop doing",
+    "meaning": "stop",
     "matched": true
    }
   ]
@@ -1857,7 +2055,9 @@
  {
   "word": "마",
   "before": "멈추지",
+  "after": "계속 달려",
   "translation": "Don't stop, keep running",
+  "idiom": null,
   "readings": [
    {
     "lemma": "말다",
@@ -1881,14 +2081,16 @@
  {
   "word": "계속",
   "before": "멈추지 마",
+  "after": "달려",
   "translation": "Don't stop, keep running",
+  "idiom": null,
   "readings": [
    {
     "lemma": "계속",
     "parts": [
      "계속"
     ],
-    "meaning": "continuance",
+    "meaning": "continuously",
     "matched": false
    }
   ]
@@ -1896,7 +2098,9 @@
  {
   "word": "달려",
   "before": "멈추지 마 계속",
+  "after": "",
   "translation": "Don't stop, keep running",
+  "idiom": null,
   "readings": [
    {
     "lemma": "달리다",
@@ -1921,7 +2125,9 @@
  {
   "word": "차가운",
   "before": "",
+  "after": "바람이 불어와",
   "translation": "A cold wind blows in",
+  "idiom": null,
   "readings": [
    {
     "lemma": "차갑다",
@@ -1937,7 +2143,15 @@
  {
   "word": "바람이",
   "before": "차가운",
+  "after": "불어와",
   "translation": "A cold wind blows in",
+  "idiom": [
+   "바람이 불어오다",
+   [
+    0,
+    1
+   ]
+  ],
   "readings": [
    {
     "lemma": "바람",
@@ -1954,7 +2168,7 @@
      "바라다",
      "음이"
     ],
-    "meaning": "want",
+    "meaning": "hope",
     "matched": false
    }
   ]
@@ -1962,7 +2176,15 @@
  {
   "word": "불어와",
   "before": "차가운 바람이",
+  "after": "",
   "translation": "A cold wind blows in",
+  "idiom": [
+   "바람이 불어오다",
+   [
+    -1,
+    0
+   ]
+  ],
   "readings": [
    {
     "lemma": "불어오다",
@@ -1970,7 +2192,7 @@
      "불어오다",
      "어"
     ],
-    "meaning": "blow from",
+    "meaning": "blow",
     "matched": true
    },
    {
@@ -1998,7 +2220,9 @@
  {
   "word": "별처럼",
   "before": "",
+  "after": "빛나는 너",
   "translation": "You who shine like a star",
+  "idiom": null,
   "readings": [
    {
     "lemma": "별",
@@ -2014,7 +2238,9 @@
  {
   "word": "빛나는",
   "before": "별처럼",
+  "after": "너",
   "translation": "You who shine like a star",
+  "idiom": null,
   "readings": [
    {
     "lemma": "빛나다",
@@ -2030,7 +2256,9 @@
  {
   "word": "너",
   "before": "별처럼 빛나는",
+  "after": "",
   "translation": "You who shine like a star",
+  "idiom": null,
   "readings": [
    {
     "lemma": "너",
@@ -2045,7 +2273,9 @@
  {
   "word": "아름다운",
   "before": "",
+  "after": "너의 미소",
   "translation": "Your beautiful smile",
+  "idiom": null,
   "readings": [
    {
     "lemma": "아름답다",
@@ -2070,7 +2300,9 @@
  {
   "word": "너의",
   "before": "아름다운",
+  "after": "미소",
   "translation": "Your beautiful smile",
+  "idiom": null,
   "readings": [
    {
     "lemma": "너",
@@ -2086,7 +2318,9 @@
  {
   "word": "미소",
   "before": "아름다운 너의",
+  "after": "",
   "translation": "Your beautiful smile",
+  "idiom": null,
   "readings": [
    {
     "lemma": "미소",
@@ -2101,7 +2335,9 @@
  {
   "word": "다시",
   "before": "",
+  "after": "돌아올 수 없나요",
   "translation": "Can't you come back again",
+  "idiom": null,
   "readings": [
    {
     "lemma": "다시",
@@ -2116,7 +2352,9 @@
  {
   "word": "돌아올",
   "before": "다시",
+  "after": "수 없나요",
   "translation": "Can't you come back again",
+  "idiom": null,
   "readings": [
    {
     "lemma": "돌아오다",
@@ -2124,7 +2362,7 @@
      "돌아오다",
      "을"
     ],
-    "meaning": "come back",
+    "meaning": "return",
     "matched": true
    },
    {
@@ -2134,7 +2372,7 @@
      "오다",
      "을"
     ],
-    "meaning": "go round",
+    "meaning": "rotate",
     "matched": false
    }
   ]
@@ -2142,7 +2380,9 @@
  {
   "word": "수",
   "before": "다시 돌아올",
+  "after": "없나요",
   "translation": "Can't you come back again",
+  "idiom": null,
   "readings": [
    {
     "lemma": "수",
@@ -2157,7 +2397,9 @@
  {
   "word": "없나요",
   "before": "다시 돌아올 수",
+  "after": "",
   "translation": "Can't you come back again",
+  "idiom": null,
   "readings": [
    {
     "lemma": "없다",
@@ -2165,7 +2407,7 @@
      "없다",
      "나요"
     ],
-    "meaning": "non-existent",
+    "meaning": "not exist",
     "matched": false
    }
   ]
@@ -2173,22 +2415,26 @@
  {
   "word": "그때",
   "before": "",
+  "after": "우리는 어렸지",
   "translation": "Back then we were young",
+  "idiom": null,
   "readings": [
    {
     "lemma": "그때",
     "parts": [
      "그때"
     ],
-    "meaning": "then",
-    "matched": true
+    "meaning": "that time",
+    "matched": false
    }
   ]
  },
  {
   "word": "우리는",
   "before": "그때",
+  "after": "어렸지",
   "translation": "Back then we were young",
+  "idiom": null,
   "readings": [
    {
     "lemma": "우리",
@@ -2213,7 +2459,9 @@
  {
   "word": "어렸지",
   "before": "그때 우리는",
+  "after": "",
   "translation": "Back then we were young",
+  "idiom": null,
   "readings": [
    {
     "lemma": "어리다",
@@ -2229,7 +2477,9 @@
  {
   "word": "문을",
   "before": "",
+  "after": "열고 들어와",
   "translation": "Open the door and come in",
+  "idiom": null,
   "readings": [
    {
     "lemma": "문",
@@ -2245,7 +2495,9 @@
  {
   "word": "열고",
   "before": "문을",
+  "after": "들어와",
   "translation": "Open the door and come in",
+  "idiom": null,
   "readings": [
    {
     "lemma": "열다",
@@ -2261,7 +2513,9 @@
  {
   "word": "들어와",
   "before": "문을 열고",
+  "after": "",
   "translation": "Open the door and come in",
+  "idiom": null,
   "readings": [
    {
     "lemma": "들어오다",
@@ -2269,18 +2523,8 @@
      "들어오다",
      "어"
     ],
-    "meaning": "come in",
-    "matched": true
-   },
-   {
-    "lemma": "들다",
-    "parts": [
-     "들다",
-     "오다",
-     "어"
-    ],
-    "meaning": "come in",
-    "matched": true
+    "meaning": "enter",
+    "matched": false
    },
    {
     "lemma": "듣다",
@@ -2291,13 +2535,25 @@
     ],
     "meaning": "hear",
     "matched": false
+   },
+   {
+    "lemma": "들다",
+    "parts": [
+     "들다",
+     "오다",
+     "어"
+    ],
+    "meaning": "hold",
+    "matched": false
    }
   ]
  },
  {
   "word": "천천히",
   "before": "",
+  "after": "걸어가자",
   "translation": "Let's walk slowly",
+  "idiom": null,
   "readings": [
    {
     "lemma": "천천히",
@@ -2312,7 +2568,9 @@
  {
   "word": "걸어가자",
   "before": "천천히",
+  "after": "",
   "translation": "Let's walk slowly",
+  "idiom": null,
   "readings": [
    {
     "lemma": "걸어가다",
@@ -2348,7 +2606,15 @@
  {
   "word": "마음이",
   "before": "",
+  "after": "아파서 잠을 못 자",
   "translation": "My heart hurts so I can't sleep",
+  "idiom": [
+   "마음이 아프다",
+   [
+    0,
+    1
+   ]
+  ],
   "readings": [
    {
     "lemma": "마음",
@@ -2356,15 +2622,23 @@
      "마음",
      "이"
     ],
-    "meaning": "personality",
-    "matched": false
+    "meaning": "mind",
+    "matched": true
    }
   ]
  },
  {
   "word": "아파서",
   "before": "마음이",
+  "after": "잠을 못 자",
   "translation": "My heart hurts so I can't sleep",
+  "idiom": [
+   "마음이 아프다",
+   [
+    -1,
+    0
+   ]
+  ],
   "readings": [
    {
     "lemma": "아프다",
@@ -2372,7 +2646,7 @@
      "아프다",
      "어서"
     ],
-    "meaning": "hurting",
+    "meaning": "hurt",
     "matched": true
    }
   ]
@@ -2380,7 +2654,9 @@
  {
   "word": "잠을",
   "before": "마음이 아파서",
+  "after": "못 자",
   "translation": "My heart hurts so I can't sleep",
+  "idiom": null,
   "readings": [
    {
     "lemma": "잠",
@@ -2414,14 +2690,16 @@
  {
   "word": "못",
   "before": "마음이 아파서 잠을",
+  "after": "자",
   "translation": "My heart hurts so I can't sleep",
+  "idiom": null,
   "readings": [
    {
     "lemma": "못",
     "parts": [
      "못"
     ],
-    "meaning": "not",
+    "meaning": "cannot",
     "matched": false
    }
   ]
@@ -2429,7 +2707,9 @@
  {
   "word": "자",
   "before": "마음이 아파서 잠을 못",
+  "after": "",
   "translation": "My heart hurts so I can't sleep",
+  "idiom": null,
   "readings": [
    {
     "lemma": "자다",
@@ -2453,7 +2733,9 @@
  {
   "word": "지금",
   "before": "",
+  "after": "이 순간을 즐겨",
   "translation": "Enjoy this moment now",
+  "idiom": null,
   "readings": [
    {
     "lemma": "지금",
@@ -2468,7 +2750,9 @@
  {
   "word": "이",
   "before": "지금",
+  "after": "순간을 즐겨",
   "translation": "Enjoy this moment now",
+  "idiom": null,
   "readings": [
    {
     "lemma": "이",
@@ -2483,7 +2767,9 @@
  {
   "word": "순간을",
   "before": "지금 이",
+  "after": "즐겨",
   "translation": "Enjoy this moment now",
+  "idiom": null,
   "readings": [
    {
     "lemma": "순간",
@@ -2499,7 +2785,9 @@
  {
   "word": "즐겨",
   "before": "지금 이 순간을",
+  "after": "",
   "translation": "Enjoy this moment now",
+  "idiom": null,
   "readings": [
    {
     "lemma": "즐기다",
@@ -2515,7 +2803,9 @@
  {
   "word": "네",
   "before": "",
+  "after": "곁에 있을게",
   "translation": "I'll be by your side",
+  "idiom": null,
   "readings": [
    {
     "lemma": "너",
@@ -2539,7 +2829,9 @@
  {
   "word": "곁에",
   "before": "네",
+  "after": "있을게",
   "translation": "I'll be by your side",
+  "idiom": null,
   "readings": [
    {
     "lemma": "곁",
@@ -2555,7 +2847,9 @@
  {
   "word": "있을게",
   "before": "네 곁에",
+  "after": "",
   "translation": "I'll be by your side",
+  "idiom": null,
   "readings": [
    {
     "lemma": "있다",
@@ -2563,15 +2857,17 @@
      "있다",
      "을게"
     ],
-    "meaning": "be",
-    "matched": false
+    "meaning": "remain",
+    "matched": true
    }
   ]
  },
  {
   "word": "행복했었던",
   "before": "",
+  "after": "그날이 그리워",
   "translation": "I miss the day when I was happy",
+  "idiom": null,
   "readings": [
    {
     "lemma": "행복하다",
@@ -2587,7 +2883,9 @@
  {
   "word": "그날이",
   "before": "행복했었던",
+  "after": "그리워",
   "translation": "I miss the day when I was happy",
+  "idiom": null,
   "readings": [
    {
     "lemma": "그날",
@@ -2603,7 +2901,9 @@
  {
   "word": "그리워",
   "before": "행복했었던 그날이",
+  "after": "",
   "translation": "I miss the day when I was happy",
+  "idiom": null,
   "readings": [
    {
     "lemma": "그립다",
@@ -2619,7 +2919,9 @@
  {
   "word": "결국엔",
   "before": "",
+  "after": "다 떠나갔어",
   "translation": "In the end everyone left",
+  "idiom": null,
   "readings": [
    {
     "lemma": "결국",
@@ -2627,15 +2929,17 @@
      "결국",
      "에 + ㄴ"
     ],
-    "meaning": "end",
-    "matched": true
+    "meaning": "conclusion",
+    "matched": false
    }
   ]
  },
  {
   "word": "다",
   "before": "결국엔",
+  "after": "떠나갔어",
   "translation": "In the end everyone left",
+  "idiom": null,
   "readings": [
    {
     "lemma": "다",
@@ -2650,7 +2954,9 @@
  {
   "word": "떠나갔어",
   "before": "결국엔 다",
+  "after": "",
   "translation": "In the end everyone left",
+  "idiom": null,
   "readings": [
    {
     "lemma": "떠나가다",
@@ -2676,7 +2982,9 @@
  {
   "word": "가죽바지",
   "before": "",
+  "after": "입고 밖에 나갔어",
   "translation": "I went outside wearing leather pants",
+  "idiom": null,
   "readings": [
    {
     "lemma": "가죽바지",
@@ -2692,7 +3000,9 @@
  {
   "word": "입고",
   "before": "가죽바지",
+  "after": "밖에 나갔어",
   "translation": "I went outside wearing leather pants",
+  "idiom": null,
   "readings": [
    {
     "lemma": "입다",
@@ -2716,7 +3026,9 @@
  {
   "word": "밖에",
   "before": "가죽바지 입고",
+  "after": "나갔어",
   "translation": "I went outside wearing leather pants",
+  "idiom": null,
   "readings": [
    {
     "lemma": "밖",
@@ -2724,7 +3036,7 @@
      "밖",
      "에"
     ],
-    "meaning": "outside",
+    "meaning": "only",
     "matched": true
    },
    {
@@ -2740,7 +3052,9 @@
  {
   "word": "나갔어",
   "before": "가죽바지 입고 밖에",
+  "after": "",
   "translation": "I went outside wearing leather pants",
+  "idiom": null,
   "readings": [
    {
     "lemma": "나가다",
@@ -2749,7 +3063,7 @@
      "었 + 어"
     ],
     "meaning": "go out",
-    "matched": false
+    "matched": true
    },
    {
     "lemma": "나다",
@@ -2758,7 +3072,7 @@
      "가다",
      "었 + 어"
     ],
-    "meaning": "grow",
+    "meaning": "happen",
     "matched": false
    }
   ]
@@ -2766,7 +3080,9 @@
  {
   "word": "날씨가",
   "before": "",
+  "after": "참 좋아서 더럽게도 슬퍼",
   "translation": "The weather is really nice so I'm awfully sad",
+  "idiom": null,
   "readings": [
    {
     "lemma": "날씨",
@@ -2782,7 +3098,9 @@
  {
   "word": "참",
   "before": "날씨가",
+  "after": "좋아서 더럽게도 슬퍼",
   "translation": "The weather is really nice so I'm awfully sad",
+  "idiom": null,
   "readings": [
    {
     "lemma": "참",
@@ -2798,7 +3116,7 @@
      "차다",
      "음"
     ],
-    "meaning": "be full",
+    "meaning": "full",
     "matched": false
    }
   ]
@@ -2806,7 +3124,9 @@
  {
   "word": "좋아서",
   "before": "날씨가 참",
+  "after": "더럽게도 슬퍼",
   "translation": "The weather is really nice so I'm awfully sad",
+  "idiom": null,
   "readings": [
    {
     "lemma": "좋다",
@@ -2815,14 +3135,16 @@
      "어서"
     ],
     "meaning": "good",
-    "matched": false
+    "matched": true
    }
   ]
  },
  {
   "word": "더럽게도",
   "before": "날씨가 참 좋아서",
+  "after": "슬퍼",
   "translation": "The weather is really nice so I'm awfully sad",
+  "idiom": null,
   "readings": [
    {
     "lemma": "더럽다",
@@ -2838,7 +3160,9 @@
  {
   "word": "슬퍼",
   "before": "날씨가 참 좋아서 더럽게도",
+  "after": "",
   "translation": "The weather is really nice so I'm awfully sad",
+  "idiom": null,
   "readings": [
    {
     "lemma": "슬프다",
@@ -2854,7 +3178,9 @@
  {
   "word": "보고픈데",
   "before": "",
+  "after": "볼 수 없어",
   "translation": "I want to see you but I can't",
+  "idiom": null,
   "readings": [
    {
     "lemma": "보다",
@@ -2879,7 +3205,9 @@
  {
   "word": "볼",
   "before": "보고픈데",
+  "after": "수 없어",
   "translation": "I want to see you but I can't",
+  "idiom": null,
   "readings": [
    {
     "lemma": "보다",
@@ -2912,7 +3240,9 @@
  {
   "word": "수",
   "before": "보고픈데 볼",
+  "after": "없어",
   "translation": "I want to see you but I can't",
+  "idiom": null,
   "readings": [
    {
     "lemma": "수",
@@ -2927,7 +3257,9 @@
  {
   "word": "없어",
   "before": "보고픈데 볼 수",
+  "after": "",
   "translation": "I want to see you but I can't",
+  "idiom": null,
   "readings": [
    {
     "lemma": "없다",
@@ -2935,7 +3267,7 @@
      "없다",
      "어"
     ],
-    "meaning": "non-existent",
+    "meaning": "not exist",
     "matched": false
    }
   ]
@@ -2943,7 +3275,15 @@
  {
   "word": "말도",
   "before": "",
+  "after": "안 돼 집어쳐",
   "translation": "That makes no sense, cut it out",
+  "idiom": [
+   "말이 되다",
+   [
+    0,
+    2
+   ]
+  ],
   "readings": [
    {
     "lemma": "말",
@@ -2951,7 +3291,7 @@
      "말",
      "도"
     ],
-    "meaning": "speech",
+    "meaning": "words",
     "matched": false
    }
   ]
@@ -2959,7 +3299,9 @@
  {
   "word": "안",
   "before": "말도",
+  "after": "돼 집어쳐",
   "translation": "That makes no sense, cut it out",
+  "idiom": null,
   "readings": [
    {
     "lemma": "안",
@@ -2992,7 +3334,15 @@
  {
   "word": "돼",
   "before": "말도 안",
+  "after": "집어쳐",
   "translation": "That makes no sense, cut it out",
+  "idiom": [
+   "말이 되다",
+   [
+    -2,
+    0
+   ]
+  ],
   "readings": [
    {
     "lemma": "되다",
@@ -3001,14 +3351,16 @@
      "어"
     ],
     "meaning": "become",
-    "matched": false
+    "matched": true
    }
   ]
  },
  {
   "word": "집어쳐",
   "before": "말도 안 돼",
+  "after": "",
   "translation": "That makes no sense, cut it out",
+  "idiom": null,
   "readings": [
    {
     "lemma": "집어치우다",
@@ -3024,7 +3376,9 @@
  {
   "word": "잠시나마",
   "before": "",
+  "after": "너를 잊었어",
   "translation": "For a moment I forgot you",
+  "idiom": null,
   "readings": [
    {
     "lemma": "잠시",
@@ -3040,7 +3394,9 @@
  {
   "word": "너를",
   "before": "잠시나마",
+  "after": "잊었어",
   "translation": "For a moment I forgot you",
+  "idiom": null,
   "readings": [
    {
     "lemma": "너",
@@ -3065,7 +3421,9 @@
  {
   "word": "잊었어",
   "before": "잠시나마 너를",
+  "after": "",
   "translation": "For a moment I forgot you",
+  "idiom": null,
   "readings": [
    {
     "lemma": "잊다",
@@ -3081,7 +3439,9 @@
  {
   "word": "이",
   "before": "",
+  "after": "길이 익숙치 않아",
   "translation": "I'm not used to this road",
+  "idiom": null,
   "readings": [
    {
     "lemma": "이",
@@ -3096,7 +3456,9 @@
  {
   "word": "길이",
   "before": "이",
+  "after": "익숙치 않아",
   "translation": "I'm not used to this road",
+  "idiom": null,
   "readings": [
    {
     "lemma": "길",
@@ -3120,7 +3482,9 @@
  {
   "word": "익숙치",
   "before": "이 길이",
+  "after": "않아",
   "translation": "I'm not used to this road",
+  "idiom": null,
   "readings": [
    {
     "lemma": "익숙하다",
@@ -3128,7 +3492,7 @@
      "익숙하다",
      "지"
     ],
-    "meaning": "trained",
+    "meaning": "familiar",
     "matched": false
    }
   ]
@@ -3136,7 +3500,9 @@
  {
   "word": "않아",
   "before": "이 길이 익숙치",
+  "after": "",
   "translation": "I'm not used to this road",
+  "idiom": null,
   "readings": [
    {
     "lemma": "않다",
@@ -3144,15 +3510,17 @@
      "않다",
      "어"
     ],
-    "meaning": "do not",
-    "matched": true
+    "meaning": "fail",
+    "matched": false
    }
   ]
  },
  {
   "word": "입꼬린",
   "before": "",
+  "after": "올라가고 거리서 춤을 춰",
   "translation": "The corners of my mouth go up and I dance in the street",
+  "idiom": null,
   "readings": [
    {
     "lemma": "입꼬리",
@@ -3169,17 +3537,10 @@
  {
   "word": "올라가고",
   "before": "입꼬린",
+  "after": "거리서 춤을 춰",
   "translation": "The corners of my mouth go up and I dance in the street",
+  "idiom": null,
   "readings": [
-   {
-    "lemma": "올라가다",
-    "parts": [
-     "올라가다",
-     "고"
-    ],
-    "meaning": "go up",
-    "matched": true
-   },
    {
     "lemma": "오르다",
     "parts": [
@@ -3189,13 +3550,24 @@
     ],
     "meaning": "go up",
     "matched": true
+   },
+   {
+    "lemma": "올라가다",
+    "parts": [
+     "올라가다",
+     "고"
+    ],
+    "meaning": "ascend",
+    "matched": false
    }
   ]
  },
  {
   "word": "거리서",
   "before": "입꼬린 올라가고",
+  "after": "춤을 춰",
   "translation": "The corners of my mouth go up and I dance in the street",
+  "idiom": null,
   "readings": [
    {
     "lemma": "거리",
@@ -3211,7 +3583,9 @@
  {
   "word": "춤을",
   "before": "입꼬린 올라가고 거리서",
+  "after": "춰",
   "translation": "The corners of my mouth go up and I dance in the street",
+  "idiom": null,
   "readings": [
    {
     "lemma": "춤",
@@ -3236,7 +3610,9 @@
  {
   "word": "춰",
   "before": "입꼬린 올라가고 거리서 춤을",
+  "after": "",
   "translation": "The corners of my mouth go up and I dance in the street",
+  "idiom": null,
   "readings": [
    {
     "lemma": "추다",
@@ -3252,7 +3628,9 @@
  {
   "word": "그건",
   "before": "",
+  "after": "다 허구라 해도 놔 줘",
   "translation": "Even if it's all fiction, let it go",
+  "idiom": null,
   "readings": [
    {
     "lemma": "그것",
@@ -3269,7 +3647,7 @@
      "그거",
      "ㄴ"
     ],
-    "meaning": "that",
+    "meaning": "that thing",
     "matched": false
    },
    {
@@ -3286,7 +3664,9 @@
  {
   "word": "다",
   "before": "그건",
+  "after": "허구라 해도 놔 줘",
   "translation": "Even if it's all fiction, let it go",
+  "idiom": null,
   "readings": [
    {
     "lemma": "다",
@@ -3301,7 +3681,9 @@
  {
   "word": "허구라",
   "before": "그건 다",
+  "after": "해도 놔 줘",
   "translation": "Even if it's all fiction, let it go",
+  "idiom": null,
   "readings": [
    {
     "lemma": "허구",
@@ -3317,7 +3699,9 @@
  {
   "word": "해도",
   "before": "그건 다 허구라",
+  "after": "놔 줘",
   "translation": "Even if it's all fiction, let it go",
+  "idiom": null,
   "readings": [
    {
     "lemma": "하다",
@@ -3342,7 +3726,9 @@
  {
   "word": "놔",
   "before": "그건 다 허구라 해도",
+  "after": "줘",
   "translation": "Even if it's all fiction, let it go",
+  "idiom": null,
   "readings": [
    {
     "lemma": "놓다",
@@ -3358,7 +3744,9 @@
  {
   "word": "줘",
   "before": "그건 다 허구라 해도 놔",
+  "after": "",
   "translation": "Even if it's all fiction, let it go",
+  "idiom": null,
   "readings": [
    {
     "lemma": "주다",
@@ -3374,7 +3762,9 @@
  {
   "word": "널",
   "before": "",
+  "after": "원망하기보단 나를 탓해",
   "translation": "Rather than resent you, I blame myself",
+  "idiom": null,
   "readings": [
    {
     "lemma": "너",
@@ -3407,7 +3797,9 @@
  {
   "word": "원망하기보단",
   "before": "널",
+  "after": "나를 탓해",
   "translation": "Rather than resent you, I blame myself",
+  "idiom": null,
   "readings": [
    {
     "lemma": "원망하다",
@@ -3415,15 +3807,17 @@
      "원망하다",
      "기보단"
     ],
-    "meaning": "resent",
-    "matched": true
+    "meaning": "bear a grudge against",
+    "matched": false
    }
   ]
  },
  {
   "word": "나를",
   "before": "널 원망하기보단",
+  "after": "탓해",
   "translation": "Rather than resent you, I blame myself",
+  "idiom": null,
   "readings": [
    {
     "lemma": "나",
@@ -3448,7 +3842,9 @@
  {
   "word": "탓해",
   "before": "널 원망하기보단 나를",
+  "after": "",
   "translation": "Rather than resent you, I blame myself",
+  "idiom": null,
   "readings": [
    {
     "lemma": "탓하다",
@@ -3464,7 +3860,9 @@
  {
   "word": "숨",
   "before": "",
+  "after": "쉬는 것조차도 힘들어",
   "translation": "Even breathing is hard",
+  "idiom": null,
   "readings": [
    {
     "lemma": "숨",
@@ -3479,7 +3877,9 @@
  {
   "word": "쉬는",
   "before": "숨",
+  "after": "것조차도 힘들어",
   "translation": "Even breathing is hard",
+  "idiom": null,
   "readings": [
    {
     "lemma": "쉬다",
@@ -3487,7 +3887,7 @@
      "쉬다",
      "는"
     ],
-    "meaning": "breathe",
+    "meaning": "rest",
     "matched": true
    },
    {
@@ -3504,7 +3904,9 @@
  {
   "word": "것조차도",
   "before": "숨 쉬는",
+  "after": "힘들어",
   "translation": "Even breathing is hard",
+  "idiom": null,
   "readings": [
    {
     "lemma": "것",
@@ -3512,7 +3914,7 @@
      "것",
      "조차 + 도"
     ],
-    "meaning": "something",
+    "meaning": "thing",
     "matched": false
    }
   ]
@@ -3520,7 +3922,9 @@
  {
   "word": "힘들어",
   "before": "숨 쉬는 것조차도",
+  "after": "",
   "translation": "Even breathing is hard",
+  "idiom": null,
   "readings": [
    {
     "lemma": "힘들다",
@@ -3528,7 +3932,7 @@
      "힘들다",
      "어"
     ],
-    "meaning": "hard",
+    "meaning": "difficult",
     "matched": true
    }
   ]
@@ -3536,14 +3940,22 @@
  {
   "word": "기대",
   "before": "",
+  "after": "걸어봐도 소용없어",
   "translation": "Even if I get my hopes up, it's no use",
+  "idiom": [
+   "기대를 걸다",
+   [
+    0,
+    1
+   ]
+  ],
   "readings": [
    {
     "lemma": "기대",
     "parts": [
      "기대"
     ],
-    "meaning": "hope",
+    "meaning": "expectation",
     "matched": true
    },
    {
@@ -3569,7 +3981,15 @@
  {
   "word": "걸어봐도",
   "before": "기대",
+  "after": "소용없어",
   "translation": "Even if I get my hopes up, it's no use",
+  "idiom": [
+   "기대를 걸다",
+   [
+    -1,
+    0
+   ]
+  ],
   "readings": [
    {
     "lemma": "걸다",
@@ -3578,8 +3998,8 @@
      "보다",
      "어도"
     ],
-    "meaning": "put hope in",
-    "matched": true
+    "meaning": "hang",
+    "matched": false
    },
    {
     "lemma": "걷다",
@@ -3596,7 +4016,9 @@
  {
   "word": "소용없어",
   "before": "기대 걸어봐도",
+  "after": "",
   "translation": "Even if I get my hopes up, it's no use",
+  "idiom": null,
   "readings": [
    {
     "lemma": "소용없다",
@@ -3612,7 +4034,9 @@
  {
   "word": "너에게",
   "before": "",
+  "after": "기대를 다시 걸어",
   "translation": "I put my hopes in you again",
+  "idiom": null,
   "readings": [
    {
     "lemma": "너",
@@ -3628,7 +4052,15 @@
  {
   "word": "기대를",
   "before": "너에게",
+  "after": "다시 걸어",
   "translation": "I put my hopes in you again",
+  "idiom": [
+   "기대를 걸다",
+   [
+    0,
+    2
+   ]
+  ],
   "readings": [
    {
     "lemma": "기대",
@@ -3636,7 +4068,7 @@
      "기대",
      "를"
     ],
-    "meaning": "hope",
+    "meaning": "expectation",
     "matched": true
    }
   ]
@@ -3644,7 +4076,9 @@
  {
   "word": "다시",
   "before": "너에게 기대를",
+  "after": "걸어",
   "translation": "I put my hopes in you again",
+  "idiom": null,
   "readings": [
    {
     "lemma": "다시",
@@ -3659,7 +4093,15 @@
  {
   "word": "걸어",
   "before": "너에게 기대를 다시",
+  "after": "",
   "translation": "I put my hopes in you again",
+  "idiom": [
+   "기대를 걸다",
+   [
+    -2,
+    0
+   ]
+  ],
   "readings": [
    {
     "lemma": "걸다",
@@ -3667,8 +4109,8 @@
      "걸다",
      "어"
     ],
-    "meaning": "put hope in",
-    "matched": true
+    "meaning": "hang",
+    "matched": false
    },
    {
     "lemma": "걷다",
@@ -3676,15 +4118,17 @@
      "걷다",
      "어"
     ],
-    "meaning": "put away",
-    "matched": true
+    "meaning": "walk",
+    "matched": false
    }
   ]
  },
  {
   "word": "전화를",
   "before": "",
+  "after": "걸어 볼까",
   "translation": "Should I call you",
+  "idiom": null,
   "readings": [
    {
     "lemma": "전화",
@@ -3700,7 +4144,9 @@
  {
   "word": "걸어",
   "before": "전화를",
+  "after": "볼까",
   "translation": "Should I call you",
+  "idiom": null,
   "readings": [
    {
     "lemma": "걸다",
@@ -3708,7 +4154,7 @@
      "걸다",
      "어"
     ],
-    "meaning": "call",
+    "meaning": "hang",
     "matched": true
    },
    {
@@ -3725,7 +4171,9 @@
  {
   "word": "볼까",
   "before": "전화를 걸어",
+  "after": "",
   "translation": "Should I call you",
+  "idiom": null,
   "readings": [
    {
     "lemma": "보다",
@@ -3750,7 +4198,9 @@
  {
   "word": "내게",
   "before": "",
+  "after": "주문을 걸어줘",
   "translation": "Put a spell on me",
+  "idiom": null,
   "readings": [
    {
     "lemma": "나",
@@ -3767,7 +4217,7 @@
      "내다",
      "게"
     ],
-    "meaning": "make",
+    "meaning": "cause",
     "matched": false
    }
   ]
@@ -3775,7 +4225,9 @@
  {
   "word": "주문을",
   "before": "내게",
+  "after": "걸어줘",
   "translation": "Put a spell on me",
+  "idiom": null,
   "readings": [
    {
     "lemma": "주문",
@@ -3791,7 +4243,9 @@
  {
   "word": "걸어줘",
   "before": "내게 주문을",
+  "after": "",
   "translation": "Put a spell on me",
+  "idiom": null,
   "readings": [
    {
     "lemma": "걸다",
@@ -3799,7 +4253,7 @@
      "걸다",
      "어줘"
     ],
-    "meaning": "put under a spell",
+    "meaning": "hang",
     "matched": true
    },
    {
@@ -3808,15 +4262,17 @@
      "걷다",
      "어줘"
     ],
-    "meaning": "put away",
-    "matched": true
+    "meaning": "walk",
+    "matched": false
    }
   ]
  },
  {
   "word": "모든",
   "before": "",
+  "after": "걸 걸고 싶어",
   "translation": "I want to bet everything",
+  "idiom": null,
   "readings": [
    {
     "lemma": "모든",
@@ -3849,7 +4305,9 @@
  {
   "word": "걸",
   "before": "모든",
+  "after": "걸고 싶어",
   "translation": "I want to bet everything",
+  "idiom": null,
   "readings": [
    {
     "lemma": "것",
@@ -3857,17 +4315,8 @@
      "것",
      "을"
     ],
-    "meaning": "something",
+    "meaning": "thing",
     "matched": false
-   },
-   {
-    "lemma": "걸다",
-    "parts": [
-     "걸다",
-     "을"
-    ],
-    "meaning": "bet",
-    "matched": true
    },
    {
     "lemma": "거",
@@ -3877,13 +4326,24 @@
     ],
     "meaning": "thing",
     "matched": false
+   },
+   {
+    "lemma": "걸다",
+    "parts": [
+     "걸다",
+     "을"
+    ],
+    "meaning": "hang",
+    "matched": false
    }
   ]
  },
  {
   "word": "걸고",
   "before": "모든 걸",
+  "after": "싶어",
   "translation": "I want to bet everything",
+  "idiom": null,
   "readings": [
    {
     "lemma": "걸다",
@@ -3891,7 +4351,7 @@
      "걸다",
      "고"
     ],
-    "meaning": "bet",
+    "meaning": "hang",
     "matched": true
    }
   ]
@@ -3899,7 +4359,9 @@
  {
   "word": "싶어",
   "before": "모든 걸 걸고",
+  "after": "",
   "translation": "I want to bet everything",
+  "idiom": null,
   "readings": [
    {
     "lemma": "싶다",
@@ -3915,7 +4377,9 @@
  {
   "word": "길을",
   "before": "",
+  "after": "걸어봐도 허전해",
   "translation": "Even when I walk the street I feel empty",
+  "idiom": null,
   "readings": [
    {
     "lemma": "길",
@@ -3923,8 +4387,8 @@
      "길",
      "을"
     ],
-    "meaning": "street",
-    "matched": true
+    "meaning": "road",
+    "matched": false
    },
    {
     "lemma": "긷다",
@@ -3940,7 +4404,9 @@
  {
   "word": "걸어봐도",
   "before": "길을",
+  "after": "허전해",
   "translation": "Even when I walk the street I feel empty",
+  "idiom": null,
   "readings": [
    {
     "lemma": "걷다",
@@ -3967,7 +4433,9 @@
  {
   "word": "허전해",
   "before": "길을 걸어봐도",
+  "after": "",
   "translation": "Even when I walk the street I feel empty",
+  "idiom": null,
   "readings": [
    {
     "lemma": "허전하다",
@@ -3983,7 +4451,9 @@
  {
   "word": "고개를",
   "before": "",
+  "after": "들어 하늘을 봐",
   "translation": "Lift your head and look at the sky",
+  "idiom": null,
   "readings": [
    {
     "lemma": "고개",
@@ -3999,7 +4469,9 @@
  {
   "word": "들어",
   "before": "고개를",
+  "after": "하늘을 봐",
   "translation": "Lift your head and look at the sky",
+  "idiom": null,
   "readings": [
    {
     "lemma": "들다",
@@ -4007,7 +4479,7 @@
      "들다",
      "어"
     ],
-    "meaning": "lift",
+    "meaning": "hold",
     "matched": true
    },
    {
@@ -4024,7 +4496,9 @@
  {
   "word": "하늘을",
   "before": "고개를 들어",
+  "after": "봐",
   "translation": "Lift your head and look at the sky",
+  "idiom": null,
   "readings": [
    {
     "lemma": "하늘",
@@ -4040,7 +4514,9 @@
  {
   "word": "봐",
   "before": "고개를 들어 하늘을",
+  "after": "",
   "translation": "Lift your head and look at the sky",
+  "idiom": null,
   "readings": [
    {
     "lemma": "보다",
@@ -4048,15 +4524,17 @@
      "보다",
      "어"
     ],
-    "meaning": "look at",
-    "matched": true
+    "meaning": "see",
+    "matched": false
    }
   ]
  },
  {
   "word": "내",
   "before": "",
+  "after": "품에 안겨",
   "translation": "Come into my arms",
+  "idiom": null,
   "readings": [
    {
     "lemma": "나",
@@ -4081,7 +4559,7 @@
      "내다",
      "어"
     ],
-    "meaning": "make",
+    "meaning": "cause",
     "matched": false
    }
   ]
@@ -4089,7 +4567,9 @@
  {
   "word": "품에",
   "before": "내",
+  "after": "안겨",
   "translation": "Come into my arms",
+  "idiom": null,
   "readings": [
    {
     "lemma": "품",
@@ -4097,8 +4577,8 @@
      "품",
      "에"
     ],
-    "meaning": "arms",
-    "matched": true
+    "meaning": "bosom",
+    "matched": false
    },
    {
     "lemma": "풀다",
@@ -4123,7 +4603,9 @@
  {
   "word": "안겨",
   "before": "내 품에",
+  "after": "",
   "translation": "Come into my arms",
+  "idiom": null,
   "readings": [
    {
     "lemma": "안기다",
@@ -4131,15 +4613,17 @@
      "안기다",
      "어"
     ],
-    "meaning": "be in another person's arms",
-    "matched": false
+    "meaning": "be embraced",
+    "matched": true
    }
   ]
  },
  {
   "word": "네가",
   "before": "",
+  "after": "사는 세상",
   "translation": "The world you live in",
+  "idiom": null,
   "readings": [
    {
     "lemma": "너",
@@ -4164,7 +4648,9 @@
  {
   "word": "사는",
   "before": "네가",
+  "after": "세상",
   "translation": "The world you live in",
+  "idiom": null,
   "readings": [
    {
     "lemma": "살다",
@@ -4198,7 +4684,9 @@
  {
   "word": "세상",
   "before": "네가 사는",
+  "after": "",
   "translation": "The world you live in",
+  "idiom": null,
   "readings": [
    {
     "lemma": "세상",

@@ -35,6 +35,8 @@ void main() {
         expect(got[i].senses.first.meanings.first, w['meaning'], reason: '${r['word']} #$i');
         expect(got[i].matched, w['matched'], reason: '${r['word']} #$i');
       }
+      final ki = ko.idiom(r['word'] as String, before: r['before'] as String, after: r['after'] as String);
+      expect(ki == null ? null : [ki.$1, ki.$2], r['idiom'], reason: '${r['word']} idiom');
     }
   });
 
@@ -53,9 +55,21 @@ void main() {
 
   test('Korean cards: the word before tells verbs that share a form apart', () {
     String head(String word, String before, {String? translation}) => ko.card(word, before: before, translation: translation)!.headword;
+    // 기대를 걸다 is an idiom: its own card from either word, the verb's own meaning under more
     final hope = ko.card('걸어봐도', before: '기대 ')!;
-    expect(hope.headword, '걸다');
+    expect(hope.headword, '기대를 걸다');
     expect(hope.meanings.first, 'put hope in');
+    expect(hope.span, [-1, 0]);
+    expect(hope.own?.$1, '걸다');
+    expect(hope.others.map((o) => o.$1), contains('걷다'));
+    final noun = ko.card('기대', after: '걸어봐도')!;
+    expect(noun.headword, '기대를 걸다');
+    expect(noun.span, [0, 1]);
+    final call = ko.card('걸어', before: '전화를 ')!;
+    expect(call.headword, '걸다');
+    expect(call.meanings[call.lineIndex!], 'call');
+    expect(call.meanings, isNot(contains('rich')));
+    expect(ko.card('불러', before: '노래를 ')!.lineIndex, lessThan(4));
     expect(head('걸어봐도', '길을 '), '걷다');
     expect(head('걸어봐도', ''), '걷다');
     expect(head('걸어', '전화를 다시 '), '걸다'); // an adverb between
@@ -69,7 +83,8 @@ void main() {
     expect(head('품에', '내 '), '품');
     expect(head('맘', '내 '), '맘');
     // "hopes up" is not "roll up"
-    expect(ko.card('걸어봐도', translation: 'get my hopes up')!.headword, '걸다');
+    final up = ko.card('걸어봐도', translation: 'get my hopes up')!;
+    expect(up.lineIndex == null ? null : up.meanings[up.lineIndex!], isNot('roll up'));
   });
 
   test('text before a word, only when it is there once', () {

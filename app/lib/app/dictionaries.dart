@@ -1,5 +1,6 @@
 import 'dart:isolate';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../core/dictionary.dart';
@@ -14,6 +15,14 @@ class Dictionaries {
   Future<Map<String, int>>? _enLevels, _koLevels;
   Map<String, int>? _enLevelsNow, _koLevelsNow;
 
+  /// Tests hand in dictionaries already read, as the isolate that reads the assets does not run
+  /// inside a widget test's fake time.
+  @visibleForTesting
+  void useForTests({KoDict? ko, EnDict? en}) {
+    if (ko != null) _ko = Future.value(ko);
+    if (en != null) _en = Future.value(en);
+  }
+
   static final _hangul = RegExp(r'[가-힣]');
   static final _latin = RegExp(r'[A-Za-z]');
 
@@ -27,15 +36,16 @@ class Dictionaries {
   /// Makes the card for a word once its dictionary is read. The card is made again with more
   /// context (the line's translation, then its explanation) as that arrives; null when no
   /// dictionary covers the word or none has a reading of it. [before] is the line's text up to the
-  /// word: it tells 걸다 (기대 걸어) from 걷다 (길을 걸어).
-  Future<DictCard? Function(String? context)> cardMaker(String word, String target, {String? before}) async {
+  /// word: it tells 걸다 (기대 걸어) from 걷다 (길을 걸어). With [after], the text after it, an English
+  /// word in a phrase (give you up) gets the phrase's card.
+  Future<DictCard? Function(String? context)> cardMaker(String word, String target, {String? before, String? after}) async {
     if (!covers(word, target)) return (_) => null;
     if (_hangul.hasMatch(word)) {
       final d = await ko();
-      return (c) => d.card(word, translation: c, before: before);
+      return (c) => d.card(word, translation: c, before: before, after: after);
     }
     final d = await en();
-    return (c) => d.card(word, translation: c);
+    return (c) => d.card(word, translation: c, before: after == null ? null : before, after: after);
   }
 
   /// A word's level, Lv.1 (easy) to Lv.30 (hard): Korean words by their dictionary form

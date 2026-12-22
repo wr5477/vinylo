@@ -9,6 +9,7 @@ import 'package:lyrics_translator/core/collection.dart';
 import 'package:lyrics_translator/core/models.dart';
 import 'package:lyrics_translator/core/quiz.dart';
 import 'package:lyrics_translator/ui/quiz_session.dart';
+import 'package:lyrics_translator/ui/quiz_mini_player.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // Original lines written for these tests.
@@ -588,6 +589,42 @@ void main() {
     expect(model.quiz.level(song.id), 1);
     expect(model.quiz.scores[song.id]![1], lessThan(100));
     await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('the mini player (실험중) takes the top of a quiz only when it is on', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    for (final on in [false, true]) {
+      SharedPreferences.setMockInitialValues({});
+      final song = Song(title: 'Paper Boats', artist: 'Test', lyricsType: LyricsType.plain, sourceProvider: 'manual');
+      final snap = CollectionSnapshot()
+        ..songs.add(song)
+        ..lines.addAll([for (final (i, s) in _text.indexed) LyricLine(songID: song.id, index: i, text: s)]);
+      final model = AppModel.test(
+        collection: snap,
+        settings: AppSettings()
+          ..hasOnboarded = true
+          ..quizMiniPlayer = on,
+        prefs: await SharedPreferences.getInstance(),
+        baseDir: Directory.systemTemp.createTempSync(),
+      );
+      await tester.pumpWidget(AppScope(
+        key: ValueKey(on),
+        model: model,
+        child: MaterialApp(home: QuizSessionView(songID: song.id, level: 1, words: (_, _) async => _lookup, rng: Random(3))),
+      ));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(QuizMiniPlayer), on ? findsOneWidget : findsNothing);
+      expect(find.byType(AppBar), on ? findsNothing : findsOneWidget);
+      expect(find.text('Test · 1단계'), on ? findsOneWidget : findsNothing);
+      expect(find.byTooltip('닫기'), findsOneWidget);
+      // Not playing: only the play button; plain lyrics have no lines to step through.
+      if (on) expect(find.descendant(of: find.byType(QuizMiniPlayer), matching: find.byIcon(Icons.play_arrow_rounded)), findsOneWidget);
+    }
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 30));
   });
 
   testWidgets('placed words change places by dragging, and every word of the line opens a card', (tester) async {

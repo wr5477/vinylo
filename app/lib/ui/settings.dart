@@ -252,6 +252,7 @@ class _TrialGroupState extends State<_TrialGroup> {
               ..quizRecord = v || x.quizRecord)),
         _choice(tr('유형별 보기'), s.quizByKind, const {false: 'Off', true: 'On'}, (v) => model.updateSettings((x) => x.quizByKind = v)),
         _choice(tr('에너지 모양'), s.energyRing, {true: tr('링'), false: tr('배터리')}, (v) => model.updateSettings((x) => x.energyRing = v)),
+        _choice(tr('퀴즈 미니 플레이어'), s.quizMiniPlayer, const {false: 'Off', true: 'On'}, (v) => model.updateSettings((x) => x.quizMiniPlayer = v)),
       ],
     );
   }

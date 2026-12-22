@@ -219,6 +219,9 @@ class AppSettings {
 
   /// The energy chip: a charging ring (B7), or a battery (B2) on trial (마이 → 실험중).
   bool energyRing = true;
+
+  /// 퀴즈 미니 플레이어 D안 along the top of a quiz (마이 → 실험중), off at first.
+  bool quizMiniPlayer = false;
   bool quizByKind = false; // the tab asks for a kind of question first (for trying them out)
 
   // Onboarding answers. Only on this phone.
@@ -272,6 +275,7 @@ class AppSettings {
         'quizRing': quizRing,
         'homeGoldRim': homeGoldRim,
         'energyRing': energyRing,
+        'quizMiniPlayer': quizMiniPlayer,
         'quizByKind': quizByKind,
         'certificateName': certificateName,
         'studiesKorean': studiesKorean,
@@ -327,6 +331,7 @@ class AppSettings {
     s.quizRing = j['quizRing'] != false;
     s.homeGoldRim = j['homeGoldRim'] != false;
     s.energyRing = j['energyRing'] != false;
+    s.quizMiniPlayer = j['quizMiniPlayer'] == true;
     s.quizByKind = j['quizByKind'] == true;
     return s;
   }

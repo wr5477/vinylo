@@ -56,17 +56,15 @@ class _QuizHomeViewState extends State<QuizHomeView> {
           children: [
             // The home's top bar: the study streak and LP coins, with "Quiz" in place of the name.
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 8, 0),
+              padding: const EdgeInsets.fromLTRB(20, 8, 14, 0),
               child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Quiz', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -0.2, color: t.textPrimary)),
-                  const Spacer(),
+                  // Shrinks before it overflows (large text).
+                  Flexible(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text('Quiz', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -0.2, color: t.textPrimary)))),
                   const StreakChip(),
-                  const SizedBox(width: 30),
                   const CoinChip(),
-                  const SizedBox(width: 30),
                   const EnergyChip(),
-                  const SizedBox(width: 12),
                 ],
               ),
             ),

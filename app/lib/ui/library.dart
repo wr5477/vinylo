@@ -44,23 +44,16 @@ class _LibraryViewState extends State<LibraryView> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           // Figma top bar: brand + settings.
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 8, 0),
-            child: Row(children: [
+            padding: const EdgeInsets.fromLTRB(20, 8, 14, 0),
+            // The wordmark and the three chips evenly spaced across the bar, like Duolingo's.
+            child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
               // The wordmark alone; the record mark next to it went with the LP coins (QA #108).
-              Expanded(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text('Vinylo', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -0.2, color: t.textPrimary)),
-                ),
-              ),
+              // Shrinks before it overflows (large text).
+              Flexible(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text('Vinylo', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -0.2, color: t.textPrimary)))),
               // The study streak, then LP coins (QA #108). Sharing and settings live on My page.
               const StreakChip(),
-              const SizedBox(width: 30),
               const CoinChip(),
-              const SizedBox(width: 30),
               const EnergyChip(),
-              const SizedBox(width: 12),
             ]),
           ),
           // Figma "head": title + count.

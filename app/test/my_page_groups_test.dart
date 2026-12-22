@@ -92,10 +92,16 @@ void main() {
     await tester.tap(find.text('LP 둘레'));
     await tester.pumpAndSettle();
     expect((m.settings.quizRing, m.settings.quizRecord), (true, true));
-    await tester.tap(find.text('On'));
+    // 유형별 보기's On; the last On is the quiz mini player's.
+    await tester.tap(find.text('On').first);
     await tester.tap(find.text('3개'));
     await tester.pumpAndSettle();
     expect(now(AppSettings.fromJson(m.settings.toJson())), (false, true, true, true));
+    expect(m.settings.quizMiniPlayer, isFalse);
+    await tester.ensureVisible(find.text('On').last);
+    await tester.tap(find.text('On').last);
+    await tester.pumpAndSettle();
+    expect(AppSettings.fromJson(m.settings.toJson()).quizMiniPlayer, isTrue);
 
     // Saved while these were still new, with the old choices: moved once.
     m.settings = AppSettings.fromJson({'defaults': 3, 'quizTwoAcross': false, 'quizRecord': false, 'quizRing': false, 'quizByKind': true});

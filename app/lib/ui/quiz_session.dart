@@ -26,6 +26,7 @@ import 'conquer/conquer_celebration.dart';
 import 'gallery.dart';
 import 'gallery/gallery_styles.dart';
 import 'quiz_kinds.dart';
+import 'quiz_mini_player.dart';
 import 'recommend/recommend_widgets.dart';
 import 'share_image.dart';
 import 'line_detail.dart';
@@ -552,6 +553,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     final t = context.theme;
     final song = context.model.collection.song(widget.songID);
     final run = this.run;
+    final mini = context.model.settings.quizMiniPlayer && song != null;
     final Widget body;
     if (song == null || (run != null && !finished && run.done)) {
       body = Center(child: Text(tr('이 노래로는 퀴즈를 만들 수 없어요'), style: TextStyle(color: t.textSecondary)));
@@ -567,7 +569,26 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
       onPopInvokedWithResult: (popped, _) {
         if (!popped) _close();
       },
-      child: Scaffold(
+      child: mini
+          ? Scaffold(
+              body: SafeArea(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  QuizMiniPlayer(song: song, subtitle: '${song.artist} · ${widget.review ? tr('복습') : tr('{0}단계', [level])}'),
+                  // X, the bar and the energy under the player; 발음 보기 went beside the question.
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 14, 14, 4),
+                    child: Row(children: [
+                      IconButton(tooltip: tr('닫기'), icon: const Icon(Icons.close), onPressed: _close),
+                      Expanded(child: run != null && !finished ? _Progress(value: run.bar, combo: run.combo, inline: true) : const SizedBox()),
+                      const SizedBox(width: 10),
+                      const EnergyChip(),
+                    ]),
+                  ),
+                  Expanded(child: body),
+                ]),
+              ),
+            )
+          : Scaffold(
         appBar: AppBar(
           leading: IconButton(tooltip: tr('닫기'), icon: const Icon(Icons.close), onPressed: _close),
           title: Text(widget.review ? tr('복습') : widget.kind == null ? tr(QuizBuilder.levelTitles[level - 1]) : '${quizKindLabel(widget.kind!)} · ${quizBandLabel(level - 1)}', style: const TextStyle(fontSize: 15)),
@@ -610,7 +631,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     final ready = _answerGiven;
     final self = q.kind == QuizKind.pairs || speakingKinds.contains(q.kind) || q.kind == QuizKind.next; // answers itself, no check button
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _Progress(value: run.bar, combo: run.combo),
+      if (!context.model.settings.quizMiniPlayer) _Progress(value: run.bar, combo: run.combo),
       if (widget.kind != null) _placeRow(t, run),
       Expanded(
         child: Stack(children: [
@@ -664,7 +685,19 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
                   Text(tr('아까 틀린 문제예요'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: t.gold)),
                 ]),
               ),
-            Text(_title(q.kind), style: TextStyle(fontSize: 20, height: 28 / 20, fontWeight: FontWeight.w700, color: t.textPrimary)),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(child: Text(_title(q.kind), style: TextStyle(fontSize: 20, height: 28 / 20, fontWeight: FontWeight.w700, color: t.textPrimary))),
+              // With the mini player the top bar is gone: the sound and 발음 switches come here.
+              if (context.model.settings.quizMiniPlayer) ...[
+                IconButton(
+                  tooltip: sound ? tr('효과음 끄기') : tr('효과음 켜기'),
+                  visualDensity: VisualDensity.compact,
+                  icon: Icon(sound ? Icons.volume_up_rounded : Icons.volume_off_rounded, size: 20, color: sound ? t.textSecondary : t.textTertiary),
+                  onPressed: () => _setSound(!sound),
+                ),
+                if (readings.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: _ReadingSwitch(on: showReading, onChanged: _setReading)),
+              ],
+            ]),
             const SizedBox(height: 20),
             if (q.translation != null && q.translationFirst && !_hidden) ...[
               _TranslationCard(_translation(t, q, TextStyle(fontSize: 16, height: 23 / 16, color: t.textPrimary))),
@@ -1444,38 +1477,46 @@ typedef _Shown = ({QuizQuestion? q, List<int> placed, String? option, bool? righ
 class _Progress extends StatelessWidget {
   final double value;
   final int combo;
-  const _Progress({required this.value, required this.combo});
+
+  /// In a row (X, bar, energy) under the mini player: the run of right answers floats above.
+  final bool inline;
+  const _Progress({required this.value, required this.combo, this.inline = false});
 
   @override
   Widget build(BuildContext context) {
     final t = context.theme;
     final hot = combo >= 3;
+    final label = hot
+        // Each new one pops.
+        ? TweenAnimationBuilder<double>(
+            key: ValueKey(combo),
+            tween: Tween(begin: 1.5, end: 1),
+            duration: const Duration(milliseconds: 360),
+            curve: Curves.easeOutBack,
+            builder: (_, v, child) => Transform.scale(scale: v, child: child),
+            child: Text(tr('{0}번 연속 정답', [combo]), style: TextStyle(fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w700, color: t.gold)),
+          )
+        : null;
+    final bar = ClipRRect(
+      borderRadius: BorderRadius.circular(99),
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(end: value),
+        duration: const Duration(milliseconds: 260),
+        curve: Curves.easeOutCubic,
+        builder: (_, v, _) => LinearProgressIndicator(value: v, minHeight: 10, color: hot ? t.gold : t.brand, backgroundColor: t.surfaceRaised),
+      ),
+    );
+    if (inline) {
+      return Stack(clipBehavior: Clip.none, children: [
+        bar,
+        if (label != null) Positioned(left: 0, right: 0, bottom: 14, child: Center(child: label)),
+      ]);
+    }
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
       child: Column(children: [
-        SizedBox(
-          height: 20,
-          child: hot
-              // Each new one pops.
-              ? TweenAnimationBuilder<double>(
-                  key: ValueKey(combo),
-                  tween: Tween(begin: 1.5, end: 1),
-                  duration: const Duration(milliseconds: 360),
-                  curve: Curves.easeOutBack,
-                  builder: (_, v, child) => Transform.scale(scale: v, child: child),
-                  child: Text(tr('{0}번 연속 정답', [combo]), style: TextStyle(fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w700, color: t.gold)),
-                )
-              : null,
-        ),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(99),
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(end: value),
-            duration: const Duration(milliseconds: 260),
-            curve: Curves.easeOutCubic,
-            builder: (_, v, _) => LinearProgressIndicator(value: v, minHeight: 10, color: hot ? t.gold : t.brand, backgroundColor: t.surfaceRaised),
-          ),
-        ),
+        SizedBox(height: 20, child: label),
+        bar,
       ]),
     );
   }

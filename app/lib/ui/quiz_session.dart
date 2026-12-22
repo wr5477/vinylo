@@ -104,6 +104,10 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   bool _halfCheered = false;
   Timer? _cheerTimer;
   Map<String, String> wordReadings = {};
+
+  /// 발음 of a whole line by its text, for lines shown as text (J's lines and choices).
+  Map<String, String> lineReadings = {};
+  String? _readingOfLine(String text) => showReading ? lineReadings[QuizBuilder.clean(text)] : null;
   List<String> _hints = const []; // the song's lines, which the microphone then expects
 
   @override
@@ -125,6 +129,10 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
       }
     }
     _hints = {for (final l in lines) if (l.text.trim().isNotEmpty) l.text.trim()}.toList();
+    lineReadings = {
+      for (final l in lines)
+        QuizBuilder.clean(l.text): ?readings[l.index],
+    };
     setState(() => run = null);
     lookup ??= await widget.words(lines, target);
     if (!mounted) return;
@@ -760,7 +768,10 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    for (final b in q.before) Text(b, style: TextStyle(fontSize: 17, height: 25 / 17, color: t.textSecondary)),
+                    for (final b in q.before) ...[
+                      Text(b, style: TextStyle(fontSize: 17, height: 25 / 17, color: t.textSecondary)),
+                      if (_readingOfLine(b) case final r?) Text(r, style: TextStyle(fontSize: 12, height: 16 / 12, color: t.textTertiary)),
+                    ],
                   ]),
                 ),
                 SayButton(q.before.join('\n'), voice: _voice, size: 22, color: t.textPrimary),
@@ -775,6 +786,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
                 child: _Chip(
                   o,
                   wide: true,
+                  reading: _readingOfLine(o),
                   look: option == null
                       ? _ChipLook.idle
                       : (o == q.answer ? (option == o ? _ChipLook.picked : (answered ? _ChipLook.right : _ChipLook.dim)) : (option == o ? _ChipLook.wrong : _ChipLook.dim)),
@@ -893,8 +905,9 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
           if (sounds != null) Text(q.slots.contains(i) ? _blankReading(q, q.slots.indexOf(i), sounds[i].reading) : sounds[i].reading, style: small),
         ]),
     ]);
-    // A 발음 that doesn't pair word by word goes under the whole line, unless it would tell a blank.
-    final whole = showReading && sounds == null && q.slots.isEmpty ? readings[q.lineIndex] : null;
+    // A 발음 that doesn't pair word by word goes under the whole line, unless it would tell a blank:
+    // then once the line is all there.
+    final whole = showReading && sounds == null && (q.slots.isEmpty || answered) ? readings[q.lineIndex] : null;
     if (whole == null) return words;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [words, const SizedBox(height: 2), Text(whole, style: small)]);
   }
@@ -1221,6 +1234,11 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
                   child: _translation(t, q, TextStyle(fontSize: 15, height: 22 / 15, color: t.textSecondary)),
                 ),
               for (final i in _explained) ...[const SizedBox(height: 10), card(q.tokens[i].word, _info(i)!)],
+              // an idiom asked (M, or its meaning in F) has its card like a word (QA, 2026-12-22)
+              if (q.idiomMeanings.isNotEmpty && q.prompt.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                card(q.prompt, QuizWord(headword: q.prompt, pos: '숙어', meanings: q.idiomMeanings)),
+              ],
               if (picks.isNotEmpty) ...[
                 const SizedBox(height: 10),
                 Text(tr('내가 고른 답'), style: TextStyle(fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w600, color: t.textTertiary)),

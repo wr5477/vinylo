@@ -11,6 +11,7 @@ import '../core/models.dart';
 import '../core/quiz.dart';
 import 'components.dart';
 import 'covers.dart';
+import 'player.dart';
 import 'quiz_kinds.dart';
 import 'coin_sheet.dart';
 import 'quiz_session.dart';
@@ -394,43 +395,38 @@ class _SongQuizCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AspectRatio(
-                aspectRatio: 1,
-                child: Stack(children: [
-                  Positioned.fill(child: QuizCover(song, stages: level)),
-                  // The song before its quiz: play it, or read its lyrics (QA, 2026-12-22).
-                  Positioned(
-                    right: 0,
-                    bottom: 0,
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      _CoverButton(
-                        key: ValueKey('quiz-play-${song.id}'),
-                        icon: Icons.play_arrow_rounded,
-                        tooltip: tr('재생'),
-                        onTap: () {
-                          final model = context.readModel;
-                          if (!model.isNowPlaying(song)) model.playSong(song);
-                        },
-                      ),
-                      const SizedBox(width: 6),
-                      _CoverButton(
-                        key: ValueKey('quiz-lyrics-${song.id}'),
-                        icon: Icons.lyrics_outlined,
-                        tooltip: tr('가사'),
-                        onTap: () => context.readModel.push(PlayerRoute(song.id)),
-                      ),
-                    ]),
-                  ),
-                ]),
-              ),
+              AspectRatio(aspectRatio: 1, child: QuizCover(song, stages: level)),
               const SizedBox(height: 8),
-              Text(
-                song.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.textPrimary),
-              ),
-              Text(tr('{0}단계', [level + 1]), style: TextStyle(fontSize: 12, color: t.textTertiary)),
+              Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(
+                      song.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.textPrimary),
+                    ),
+                    Text(tr('{0}단계', [level + 1]), style: TextStyle(fontSize: 12, color: t.textTertiary)),
+                  ]),
+                ),
+                // The song before its quiz: play it, or read its lyrics (QA, 2026-12-22).
+                _CoverButton(
+                  key: ValueKey('quiz-play-${song.id}'),
+                  icon: Icons.play_arrow_rounded,
+                  tooltip: tr('재생'),
+                  onTap: () {
+                    final model = context.readModel;
+                    if (!model.isNowPlaying(song)) model.playSong(song);
+                  },
+                ),
+                const SizedBox(width: 6),
+                _CoverButton(
+                  key: ValueKey('quiz-lyrics-${song.id}'),
+                  icon: Icons.lyrics_outlined,
+                  tooltip: tr('가사'),
+                  onTap: () => openLyrics(context, song.id),
+                ),
+              ]),
               if (!context.model.settings.quizRing) ...[const SizedBox(height: 8), _Stages(level)],
             ],
           ),
@@ -440,7 +436,7 @@ class _SongQuizCard extends StatelessWidget {
   }
 }
 
-/// A small round button on a song's record in the quiz tab.
+/// A small round button under a song's record in the quiz tab.
 class _CoverButton extends StatelessWidget {
   final IconData icon;
   final String tooltip;
@@ -568,6 +564,14 @@ class _ConqueredCard extends StatelessWidget {
     );
   }
 }
+
+/// A song's lyrics page over the quiz tab: back comes to the quiz again (QA, 2026-12-22).
+void openLyrics(BuildContext context, String songID) => Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        settings: ScreenTracker.named('quiz_lyrics'),
+        builder: (c) => PlayerView(songID: songID, onClose: () => Navigator.of(c).pop()),
+      ),
+    );
 
 /// A review of a conquered song: stage 1, 2 and 3 questions in order, changing no record.
 void openReview(BuildContext context, String songID) => Navigator.of(context).push(

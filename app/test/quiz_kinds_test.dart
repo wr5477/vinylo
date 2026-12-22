@@ -7,6 +7,7 @@ import 'package:lyrics_translator/app/app_model.dart';
 import 'package:lyrics_translator/core/collection.dart';
 import 'package:lyrics_translator/core/models.dart';
 import 'package:lyrics_translator/core/quiz.dart';
+import 'package:lyrics_translator/ui/player.dart';
 import 'package:lyrics_translator/ui/quiz.dart';
 import 'package:lyrics_translator/ui/quiz_kinds.dart';
 import 'package:lyrics_translator/ui/quiz_session.dart';
@@ -110,7 +111,7 @@ void main() {
     final lines = {
       for (var seed = 0; seed < 40; seed++)
         for (final q in QuizBuilder.build(lines: _lines(), translations: _tr(), lookup: _lookup, canSpeak: true, level: 1, rng: Random(seed)))
-          if (q.kind == QuizKind.speak) q.lineIndex,
+          if (speakingKinds.contains(q.kind)) q.lineIndex,
     };
     expect(lines.length, greaterThan(3));
   });
@@ -247,10 +248,21 @@ void main() {
     final (model, song) = await pump(tester, (_) => const QuizHomeView());
     await tester.pumpAndSettle();
     expect(find.byKey(ValueKey('quiz-play-${song.id}')), findsOneWidget);
+    // under the record, by its name
+    expect(tester.getTopLeft(find.byKey(ValueKey('quiz-lyrics-${song.id}'))).dy, greaterThan(tester.getBottomLeft(find.byType(QuizCover).first).dy));
+    // the lyrics open over the quiz tab, and back is the quiz tab again
     await tester.tap(find.byKey(ValueKey('quiz-lyrics-${song.id}')));
     await tester.pump();
-    expect(model.libraryPath.last, isA<PlayerRoute>());
-    expect((model.libraryPath.last as PlayerRoute).songID, song.id);
+    await tester.pump(const Duration(seconds: 1));
+    tester.takeException(); // the player's own controls are wider than the test font allows // the player's own controls are wider than the test font allows
+    expect(find.byType(PlayerView), findsOneWidget);
+    expect(model.libraryPath, isEmpty);
+    await tester.tap(find.byTooltip('닫기').first);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    tester.takeException();
+    expect(find.byType(PlayerView), findsNothing);
+    expect(find.byType(QuizHomeView), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
   });
 

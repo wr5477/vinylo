@@ -509,25 +509,31 @@ class QuizBuilder {
       _Maker(lines, const {}, const {}, const {}, const {}, lookup, target, 1, Random(0)).traits;
 
   /// How many of each kind a stage asks, by the song's tier (하, 중, 상) and stage (기획안 v1,
-  /// 2026-12-22). Stage 1 is mostly whole lines heard and said, gently: a beginner knows the song
-  /// before its words. Each stage has kinds it leans on and mixes in others.
+  /// 2026-12-22, then Jun's 12/22 feedback). Each stage has kinds it leans on and mixes in others.
+  /// Stage 1 hears a line now and then, but mostly fills it in: the reading voice is a voice, not
+  /// the song. At most three questions of a stage have to be said aloud ([spokenKinds]): the user
+  /// may be where they can't speak.
   static const _table = <int, Map<int, Map<QuizKind, int>>>{
     0: {
-      1: {QuizKind.echo: 3, QuizKind.listen: 2, QuizKind.blank: 2, QuizKind.speak: 1, QuizKind.meaning: 1, QuizKind.pairs: 1},
-      2: {QuizKind.build: 3, QuizKind.listen: 2, QuizKind.echo: 2, QuizKind.blanks: 1, QuizKind.blank: 1, QuizKind.meaning: 1},
-      3: {QuizKind.next: 3, QuizKind.build: 3, QuizKind.speak: 2, QuizKind.blanks: 1, QuizKind.pairs: 1},
+      1: {QuizKind.blank: 3, QuizKind.listen: 2, QuizKind.echo: 1, QuizKind.idiom: 1, QuizKind.half: 1, QuizKind.meaning: 1, QuizKind.pairs: 1},
+      2: {QuizKind.build: 3, QuizKind.blanks: 2, QuizKind.listen: 1, QuizKind.echo: 1, QuizKind.blank: 1, QuizKind.meaning: 1, QuizKind.idiom: 1},
+      3: {QuizKind.next: 2, QuizKind.build: 3, QuizKind.blanks: 2, QuizKind.speak: 1, QuizKind.idiom: 1, QuizKind.pairs: 1},
     },
     1: {
-      1: {QuizKind.echo: 3, QuizKind.blank: 3, QuizKind.listen: 2, QuizKind.meaning: 2, QuizKind.speak: 1, QuizKind.pairs: 1},
-      2: {QuizKind.build: 3, QuizKind.blanks: 2, QuizKind.listen: 2, QuizKind.meaning: 2, QuizKind.idiom: 1, QuizKind.echo: 1, QuizKind.blank: 1},
-      3: {QuizKind.next: 3, QuizKind.build: 2, QuizKind.half: 2, QuizKind.speak: 2, QuizKind.blanks: 1, QuizKind.idiom: 1, QuizKind.pairs: 1},
+      1: {QuizKind.blank: 4, QuizKind.listen: 2, QuizKind.meaning: 2, QuizKind.echo: 1, QuizKind.idiom: 1, QuizKind.half: 1, QuizKind.pairs: 1},
+      2: {QuizKind.build: 3, QuizKind.blanks: 2, QuizKind.meaning: 2, QuizKind.listen: 1, QuizKind.echo: 1, QuizKind.idiom: 1, QuizKind.blank: 1, QuizKind.half: 1},
+      3: {QuizKind.next: 2, QuizKind.build: 2, QuizKind.half: 2, QuizKind.blanks: 2, QuizKind.speak: 1, QuizKind.idiom: 1, QuizKind.meaning: 1, QuizKind.pairs: 1},
     },
     2: {
-      1: {QuizKind.blank: 4, QuizKind.echo: 2, QuizKind.listen: 2, QuizKind.meaning: 2, QuizKind.pairs: 1, QuizKind.speak: 1},
+      1: {QuizKind.blank: 4, QuizKind.half: 2, QuizKind.meaning: 2, QuizKind.listen: 1, QuizKind.echo: 1, QuizKind.idiom: 1, QuizKind.pairs: 1},
       2: {QuizKind.blanks: 3, QuizKind.half: 3, QuizKind.blank: 2, QuizKind.meaning: 2, QuizKind.idiom: 1, QuizKind.listen: 1},
-      3: {QuizKind.next: 3, QuizKind.half: 3, QuizKind.blanks: 2, QuizKind.speak: 2, QuizKind.idiom: 1, QuizKind.meaning: 1},
+      3: {QuizKind.next: 2, QuizKind.half: 3, QuizKind.blanks: 2, QuizKind.meaning: 2, QuizKind.speak: 1, QuizKind.idiom: 1, QuizKind.pairs: 1},
     },
   };
+
+  /// The kinds that are answered aloud: no more than [maxSpoken] of them in a stage.
+  static const spokenKinds = {QuizKind.speak, QuizKind.echo, QuizKind.next};
+  static const maxSpoken = 3;
 
   /// The stage's mix for a song like this. Without a microphone the spoken kinds give way to ones
   /// heard or tapped.
@@ -951,6 +957,7 @@ class _Maker {
         _ => const <QuizKind>[],
       };
       for (final kind in {k, ...near, QuizKind.blank, QuizKind.half, QuizKind.blanks, if (level > 1) QuizKind.build, QuizKind.meaning}) {
+        if (QuizBuilder.spokenKinds.contains(kind) && out.where((q) => QuizBuilder.spokenKinds.contains(q.kind)).length >= QuizBuilder.maxSpoken) continue;
         final q = _one(kind);
         if (q != null) {
           if (lines.any((l) => l.src.index == q.lineIndex && _savedStage.containsKey(l.src.index))) _savedAsked++;

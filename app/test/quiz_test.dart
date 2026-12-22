@@ -173,6 +173,7 @@ void main() {
       final qs = _build(1, seed);
       expect(qs.map((q) => q.kind), isNot(contains(QuizKind.build)));
       expect(qs.first.kind, isIn([QuizKind.echo, QuizKind.listen, QuizKind.blank]));
+      expect(qs.where((q) => QuizBuilder.spokenKinds.contains(q.kind)).length, lessThanOrEqualTo(QuizBuilder.maxSpoken));
       // a meaning comes once the stage is under way, after its word may have come up
       expect(qs.indexWhere((q) => q.kind == QuizKind.meaning) * 2, greaterThanOrEqualTo(qs.length - 1));
       expect(qs.last.kind, QuizKind.pairs);
@@ -407,13 +408,15 @@ void main() {
           expect(QuizBuilder.mix(level, s, canSpeak: false)[k], 0);
         }
         expect(QuizBuilder.mix(1, s)[QuizKind.build], 0);
-        expect(QuizBuilder.mix(level, s)[QuizKind.next], level == 3 ? 3 : 0); // J only in stage 3
+        expect(QuizBuilder.mix(level, s)[QuizKind.next], level == 3 ? 2 : 0); // J only in stage 3
+        // at most three to say aloud; stage 1 hears a line now and then, and fills in more
+        expect([for (final k in QuizBuilder.spokenKinds) QuizBuilder.mix(level, s)[k]!].reduce((a, b) => a + b), lessThanOrEqualTo(QuizBuilder.maxSpoken));
+        expect(QuizBuilder.mix(level, s)[QuizKind.idiom], 1);
+        expect(QuizBuilder.mix(1, s)[QuizKind.blank]!, greaterThan(QuizBuilder.mix(1, s)[QuizKind.echo]! + 1));
+        expect(QuizBuilder.mix(1, s)[QuizKind.half], greaterThan(0));
       }
       expect(QuizBuilder.mix(level, many)[QuizKind.build], 0); // long lines: their halves only
-      expect(QuizBuilder.mix(level, few)[QuizKind.half], 0);
     }
-    expect(QuizBuilder.mix(1, few)[QuizKind.echo], 3);
-    expect(QuizBuilder.mix(2, some)[QuizKind.idiom], 1);
   });
 
   test('a spoken line is judged loosely', () {
@@ -766,7 +769,7 @@ void main() {
 
     testWidgets('a speaking question listens from the start, and a word of the line is enough', (tester) async {
       final state = await open(tester, level: 1);
-      final q = await goTo(tester, state, QuizKind.speak);
+      final q = await goTo(tester, state, QuizKind.speak, orAny: {QuizKind.echo});
       await tester.pump();
       expect(ear.listening, isTrue);
       expect(find.byTooltip('말하기'), findsNothing);
@@ -784,7 +787,7 @@ void main() {
 
     testWidgets('"지금은 말할 수 없어요" ends them for this quiz only', (tester) async {
       final state = await open(tester, level: 1);
-      await goTo(tester, state, QuizKind.speak);
+      await goTo(tester, state, QuizKind.speak, orAny: {QuizKind.echo});
       await tester.pump();
       await tester.tap(find.text('지금은 말할 수 없어요'));
       await tester.pump();
@@ -793,13 +796,13 @@ void main() {
       expect((state.run as QuizRun).counted, (state.run as QuizRun).step);
       await tester.tap(find.text('계속하기'));
       await tester.pump();
-      expect([for (final q in state.run.left as List<QuizQuestion>) q.kind], isNot(contains(QuizKind.speak)));
+      expect([for (final q in state.run.left as List<QuizQuestion>) q.kind].where(speakingKinds.contains), isEmpty);
       expect(ear.on, isFalse);
       await tester.pump(const Duration(seconds: 5));
       // The next quiz asks them again.
       await tester.pumpWidget(const SizedBox());
       final next = await open(tester, level: 1);
-      expect([for (final q in next.run.left as List<QuizQuestion>) q.kind], contains(QuizKind.speak));
+      expect([for (final q in next.run.left as List<QuizQuestion>) q.kind].where(speakingKinds.contains), isNotEmpty);
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 5));
     });

@@ -28,7 +28,11 @@ class PlayerView extends StatefulWidget {
 
   /// Opened from the home's album: the song starts (see [AppModel.startFromHome]).
   final bool play;
-  const PlayerView({super.key, required this.songID, this.openTiming = false, this.play = false});
+
+  /// Opened over another tab (the quiz tab's lyrics button): back closes it there, not the Home
+  /// tab's page.
+  final VoidCallback? onClose;
+  const PlayerView({super.key, required this.songID, this.openTiming = false, this.play = false, this.onClose});
   @override
   State<PlayerView> createState() => _PlayerViewState();
 }
@@ -217,8 +221,8 @@ class _PlayerViewState extends State<PlayerView> with TickerProviderStateMixin {
       height: 72,
       child: Row(children: [
         IconButton(
-          tooltip: tr('홈으로 돌아가기'),
-          onPressed: () => model.pop(),
+          tooltip: widget.onClose == null ? tr('홈으로 돌아가기') : tr('닫기'),
+          onPressed: () => widget.onClose != null ? widget.onClose!() : model.pop(),
           icon: const Icon(Icons.chevron_left_rounded, size: 30, color: PlayerPalette.fg),
         ),
         Container(
@@ -797,7 +801,7 @@ class _PlayerViewState extends State<PlayerView> with TickerProviderStateMixin {
       case 'quiz':
         openSongQuiz(context, song);
       case 'delete':
-        if (await askDelete(context, song) != null) model.pop();
+        if (await askDelete(context, song) != null) widget.onClose != null ? widget.onClose!() : model.pop();
       case 'retranslate':
         model.retranslate(id);
     }

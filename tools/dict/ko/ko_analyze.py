@@ -27,6 +27,7 @@ class KoDict:
         self.sp = d.get('sp', {})
         self.co, self.skip, self.prefer = d.get('co', {}), set(d.get('cs', ())), set(d.get('pf', ()))
         self.roles = {r: set(ps) for r, ps in d.get('cr', {}).items()}
+        self.idioms = d.get('ki', {})  # 기대를 걸다 -> meanings
 
     def _pred(self, j, aux_only=False):
         """Every way j is a predicate base + ending: (lemma, base_len, label)."""
@@ -47,15 +48,50 @@ class KoDict:
         return k == len(j) or not ('\u1161' <= j[k] <= '\u1175')
 
     def context(self, before):
-        """What the words before say the next verb is: 기대 -> {걸다: [put hope in, expect]}."""
-        ws = re.findall('[\uac00-\ud7a3]+', before or '')
+        """What the words before say the next verb is: 기대 -> {걸다: {m: put hope in, ...}}.
+        m is the sense's meaning on the card, en the pair's own English ('' when the same), show
+        whether the pair is an idiom (기대를 걸다), noun and role how it is written, back how many
+        words of the line (split at spaces) the noun is before the verb."""
+        spans = [(m.group(), m.start()) for m in re.finditer('[가-힣]+', before or '')]
+        ws = [w for w, _ in spans]
         for i in range(len(ws) - 1, max(len(ws) - 4, -1), -1):
-            out = self._noun(ws[i]) or (self._noun(ws[i - 1] + ws[i]) if i else {})  # 모든 걸 = 모든걸
+            at = i
+            out = self._noun(ws[i])
+            if not out and i:
+                out, at = self._noun(ws[i - 1] + ws[i]), i - 1  # 모든 걸 = 모든걸
             if out:
-                return out
+                back = len(before[spans[at][1]:].split())
+                return {k: dict(v, back=back) for k, v in out.items()}
             if ws[i] not in self.skip:
                 break
         return {}
+
+    def idiom(self, word, before='', after=''):
+        """The idiom the tapped word is part of, from either of its words: (기대를 걸다, word places
+        counted from the tapped one, as the line splits at spaces), or None. The verb is found by
+        the noun before it; the noun by the verb after it, with at most two words between."""
+        ctx = self.context(before)
+        cands = in_context(self.analyze(word), ctx, '')
+        r = ctx.get(cands[0]['lemma']) if cands else None
+        if r and r['show']:
+            key = pair_text(r['noun'], r['role'], cands[0]['lemma'])
+            if key in self.idioms:
+                return key, [-r['back'], 0]
+        w = re.sub('[^가-힣]', '', word)
+        rows = self._noun(w)
+        if not rows:
+            return None
+        for t, tok in enumerate((after or '').split()[:3]):
+            nxt = re.sub('[^가-힣]', '', tok)
+            for c in self.analyze(nxt)[:3]:
+                r = rows.get(c['lemma'])
+                if r and r['show'] and not (r['role'] == 'b' and c['lemma'] in ('것', '거')):
+                    key = pair_text(r['noun'], r['role'], c['lemma'])
+                    if key in self.idioms:
+                        return key, [0, t + 1]
+            if nxt not in self.skip:
+                break
+        return None
 
     def _noun(self, w):
         if w:
@@ -63,9 +99,9 @@ class KoDict:
             for k in range(len(j), 0, -1):
                 rows = self.co.get(compose(j[:k]), ()) if self._syllable_end(j, k) else ()
                 out = {}
-                for role, lemma, ms in rows:
+                for role, lemma, m, en, show in rows:
                     if j[k:] in self.roles[role]:
-                        out.setdefault(lemma, (ms, role))
+                        out.setdefault(lemma, {'m': m, 'en': en, 'show': show, 'noun': compose(j[:k]), 'role': role})
                 if out:
                     return out
         return {}
@@ -208,31 +244,50 @@ def hitter(translation):
     return hits
 
 
+def josa(noun, role):
+    """The particle a pair is written with: 기대를, 잠이, 맘에 (role as in collocations.py)."""
+    c = ord(noun[-1]) - 0xAC00
+    b = 0 <= c < 11172 and c % 28 != 0
+    if role == 's':
+        return '이' if b else '가'
+    if role == 'e':
+        return '에'
+    return '을' if b else '를'
+
+
+def pair_text(noun, role, verb):
+    return f'{noun}{josa(noun, role)} {verb}'
+
+
 def in_context(cands, ctx, translation):
-    """Put the reading the word before calls for first, unless a longer verb fits better (들어올리다)."""
+    """Put the reading the word before calls for first, unless a longer verb fits better (들어올리다),
+    and mark the sense the pair uses. The senses keep their order: the card marks, never moves."""
     for i, c in enumerate(cands):
         if c['lemma'] not in ctx:
             continue
-        ms, role = ctx[c['lemma']]
-        if role == 'b' and cands[0]['lemma'] in ('것', '거'):
+        r = ctx[c['lemma']]
+        if r['role'] == 'b' and cands[0]['lemma'] in ('것', '거'):
             continue
         if any(len(x['lemma']) > len(c['lemma']) and x['score'] > c['score'] for x in cands):
             continue
-        hits = hitter(translation)
-        first = next((m for m in ms if hits(m)), None)
-        ms = ([first] if first else []) + [m for m in ms if m != first]
         hs = list(c['entries'])
-        hi = next((k for k, h in enumerate(hs) if ms[0] in h[2]), None)
+        hi = next((k for k, h in enumerate(hs) if r['m'] in h[2]), None)
         if hi is None:
             hi = next((k for k, h in enumerate(hs) if h[0] == 'v'), 0)
+            # a sense the card leaves out (정이 들다 'grow fond'): on this line only, at the end,
+            # which the card shows in the fourth place
+            if r['m'] and not r['show'] and hs:
+                hs[hi] = [hs[hi][0], hs[hi][1], hs[hi][2] + [r['m']]]
+        line = hs[hi][2].index(r['m']) if hs and r['m'] in hs[hi][2] else None
         h = hs.pop(hi)
-        c = dict(c, entries=[[h[0], h[1], ms]] + hs, matched=first is not None)
+        c = dict(c, entries=[h] + hs, matched=line is not None, line=line)
         return [c] + cands[:i] + cands[i + 1:]
     return cands
 
 
 def pick(cands, translation):
-    """Move the candidate and meaning that appear in the line's English translation to the top."""
+    """Move the candidate that the line's English translation uses to the top, its sense group
+    first, and mark the meaning it uses (line: its index; the meanings keep their order)."""
     if not translation:
         return cands
     hits = hitter(translation)
@@ -254,18 +309,19 @@ def pick(cands, translation):
         c = dict(c)
         if best:
             hi, mi = best
-            hs = [list(h) for h in c['entries']]
+            hs = list(c['entries'])
             h = hs.pop(hi)
-            h[2] = [h[2][mi]] + [m for k, m in enumerate(h[2]) if k != mi]
             c['entries'] = [h] + hs
             c['matched'] = True
+            c['line'] = mi
         res.append(c)
     return res
 
 
 def show(c, n=2):
-    hs = '; '.join(f"{h[0]} {'/'.join(h[2])}" for h in c['entries'][:n])
-    return f"{' + '.join(c['parts'])}  [{hs}]" + ('  ✓번역' if c.get('matched') else '')
+    hs = '; '.join(f"{h[0]} {'/'.join(('*' + m + '*') if k == 0 and i == c.get('line') else m for i, m in enumerate(h[2][:6]))}"
+                   for k, h in enumerate(c['entries'][:n]))
+    return f"{' + '.join(c['parts'])}  [{hs}]" + ('  ✓' if c.get('matched') else '')
 
 
 if __name__ == '__main__':

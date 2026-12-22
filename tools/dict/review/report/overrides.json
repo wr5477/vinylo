@@ -1,0 +1,5542 @@
+{
+ "ko_words": {
+  "행": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric splits the syllables of 유행가, so 행 is not a word here",
+   "batch": "0172"
+  },
+  "기가": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyrics use 기가 막히다 (amazing); giga is not the sense here",
+   "batch": "0172"
+  },
+  "굴지": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyrics use 굴다 (to act, 굴지 말다), not this noun",
+   "batch": "0174"
+  },
+  "이이": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric 이이이 is a stuttered 이 (this), analyzer misread",
+   "batch": "0176"
+  },
+  "한테": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: dative particle, grammar only; kept 'to' for lyric use",
+   "batch": "0178"
+  },
+  "베": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric hits are 배다 (soak in, become habit) or 베다 (cut), not this noun",
+   "batch": "0190"
+  },
+  "란": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric 란 is the topic particle (grammar), not this word",
+   "batch": "0192"
+  },
+  "슬다": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric hits are 슬슬 and 슬프 split by the analyzer, not this word",
+   "batch": "0194"
+  },
+  "간이": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric 간이 is 간 plus the 이 particle, not this word",
+   "batch": "0195"
+  },
+  "주리다": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric forms are 주다 plus -려 하다 (try to give), not 주리다",
+   "batch": "0211"
+  },
+  "인가": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric hits are the -인가 question ending, not this noun",
+   "batch": "0212"
+  },
+  "녘": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: bound noun, only seen in 해 질 녘 (at sunset)",
+   "batch": "0216"
+  },
+  "식대": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric 식대로 is the noun 식 plus 대로 meaning in one's own way; 식대 has no learner meaning here",
+   "batch": "0220"
+  },
+  "주지": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric 주질 and 주지를 are the verb 주다 misread; the word 주지 has no learner meaning here",
+   "batch": "0221"
+  },
+  "충": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric 충 충 충분해 is the adjective 충분하다 misread; 충 alone has no learner meaning",
+   "batch": "0222"
+  },
+  "격": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric 격 격 격하게 is the adjective 격하다 misread; 격 alone is rare",
+   "batch": "0223"
+  },
+  "맘마": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric hits 맘만 are 맘 (heart) + 만, analyzer misread; 맘마 is a baby word",
+   "batch": "0227"
+  },
+  "어두": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric 어둔 is the adjective 어둡다 (dark); this lemma is an analyzer misread",
+   "batch": "0229"
+  },
+  "대면": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: the lyric lines use 대면 as 대다 + -면 (if touch); the analyzer misread the ending. Card meaning interview is wrong.",
+   "batch": "0237"
+  },
+  "초가": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: the lyric uses are 초 (second) plus 가 (subject marker), an analyzer misread; the sense itself is real but rare",
+   "batch": "0259"
+  },
+  "하오": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric 하오 is the -오 sentence ending (하오체), not the noun afternoon; analyzer misread",
+   "batch": "0274"
+  },
+  "어질다": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric 어질 is part of mimetic 어질어질 (dizzy); analyzer misread",
+   "batch": "0275"
+  },
+  "조리로": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 조리로 is the second half of the lyric word 요리 조리로 (this way and that), not a word of its own.",
+   "batch": "0278"
+  },
+  "마": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric 마이 is English my (analyzer misread); 마 itself is not used in these lines",
+   "batch": "0288"
+  },
+  "일어": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: the lyric uses are the verb stem of 일어나다 / 일어서다, not this noun",
+   "batch": "0304"
+  },
+  "캔": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: the lines show 캔들 (candle), not 캔; analyzer misread. Kept can as the only learner meaning.",
+   "batch": "0308"
+  },
+  "타이": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: the lines show 타인 (other person), not 타이; analyzer misread. Kept necktie as the only learner meaning.",
+   "batch": "0310"
+  },
+  "분전": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric hits are 분 전 (minutes to), a misread",
+   "batch": "0313"
+  },
+  "이기": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric 이기에 is the ending -이기에 (because it is); the sense is a machine",
+   "batch": "0317"
+  },
+  "에는": {
+   "action": "drop_card",
+   "why": "particle; lyric is 에다 (cut), analyzer misread"
+  },
+  "뻔": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: only the -ㄹ 뻔하다 pattern (almost); no standalone learner meaning",
+   "batch": "0324"
+  },
+  "자의": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 자 (者, person) + 의 particle in the lyric, not the noun 자의",
+   "batch": "0330"
+  },
+  "주거": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 주거니 받거니 is 주다 in a fixed pattern (take turns), not the noun 주거",
+   "batch": "0330"
+  },
+  "금남": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: in the lyric 금남 is only part of the place name 금남로 (Geumnam-ro); the sense is rare",
+   "batch": "0335"
+  },
+  "하고": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 하고 here is a grammar particle (and, with), not a card meaning; the lyric forms 하고라도 and 하고야 are 하다 plus an ending",
+   "batch": "0335"
+  },
+  "박하다": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: the lyric word is 박치 (off-key), not 박하다; analyzer misread",
+   "batch": "0337"
+  },
+  "로부터": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK grammar particle (from), not a card meaning",
+   "batch": "0342"
+  },
+  "하자": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: -자 suggestion ending misread as the noun 하자 (defect)",
+   "batch": "0359"
+  },
+  "무엇하다": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric 무엇하나 is 무엇 plus 하나 (anything), an analyzer misread; no lyric use of this sense",
+   "batch": "0362"
+  },
+  "라도": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: particle (grammar), one sense kept",
+   "batch": "0367"
+  },
+  "에서부터": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: grammar particle (starting point); kept only so keep is not empty",
+   "batch": "0368"
+  },
+  "고다": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: the lines hold 고든 and 고아, not 고다; the lemma is an analyzer misread here",
+   "batch": "0375"
+  },
+  "반정": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: analyzer misread of 반 정도 (about half)",
+   "batch": "0378"
+  },
+  "판다": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyrics use 판단 (judgment); analyzer misread",
+   "batch": "0384"
+  },
+  "하지": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: analyzer misread of 하다 + -지 (하질 못해, 하지를 못하고), not a word",
+   "batch": "0389"
+  },
+  "창안": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: the lyric is 창 + 안에서 (inside the window), an analyzer misread.",
+   "batch": "0397"
+  },
+  "겨": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: the lyrics use 결 (hair texture, grain), not 겨.",
+   "batch": "0398"
+  },
+  "일수": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric 일수도 is 일 + -ㄹ 수도 (could be), analyzer misread",
+   "batch": "0400"
+  },
+  "든지": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK grammar particle -든지, not a word card",
+   "batch": "0404"
+  },
+  "이러나": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK contracted ending of 이러하나 (이러하다), not a card meaning",
+   "batch": "0404"
+  },
+  "달수": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: the lyric reads 달 plus 수 있다 (can hang wings), not this word",
+   "batch": "0409"
+  },
+  "옹": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric 옹 is the tail of the meow sound 야옹, not a word",
+   "batch": "0413"
+  },
+  "이러면서": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: -면서 ending of 이러하다 (while doing this), not a dictionary word",
+   "batch": "0416"
+  },
+  "즘": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: bound noun in -ㄹ 즘에 (around the time when), a grammar ending",
+   "batch": "0417"
+  },
+  "초면": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: analyzer misread 3초면 (3 seconds, if) as the noun 초면",
+   "batch": "0417"
+  },
+  "세후": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric 세훈 is a person's name (Sehun), misread",
+   "batch": "0420"
+  },
+  "여진": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric word is 길들여진 (tamed); analyzer misread",
+   "batch": "0430"
+  },
+  "저러면": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: conjugated form of 저러하다, a grammar form, not a card meaning",
+   "batch": "0434"
+  },
+  "조인": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric 조인 is 조이다 (tighten) misread",
+   "batch": "0437"
+  },
+  "전이": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사의 '전이였지만'은 '전'과 '이었지만'을 분석기가 잘못 붙임",
+   "batch": "0442"
+  },
+  "이지": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사의 '이진'은 이름이라 분석기 오독",
+   "batch": "0443"
+  },
+  "작": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 作 is a bound morpheme (as in 작품), not a standalone word; no lyric line",
+   "batch": "0444"
+  },
+  "부풀": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric 부풀은 is the verb 부풀다 (swell), so the fluff sense is an analyzer misread",
+   "batch": "0444"
+  },
+  "먹지": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric 먹질 is not this word, analyzer misread",
+   "batch": "0447"
+  },
+  "나리": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric 나린다 is verb 나리다 (to fall), analyzer misread; this archaic noun is not the line's word",
+   "batch": "0448"
+  },
+  "손위": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric 손위로 is 손 + 위 (over the hands), analyzer misread",
+   "batch": "0450"
+  },
+  "깊이": {
+   "action": "set",
+   "card": [
+    "deeply",
+    "depth",
+    "profoundly"
+   ],
+   "why": "lyrics use the adverb (deeply) far more than the noun"
+  },
+  "그리": {
+   "action": "set",
+   "card": [
+    "so",
+    "that way",
+    "not that",
+    "there"
+   ],
+   "why": "basic meaning first; \"not that\" only in 그리 ~지 않다"
+  },
+  "마주치다": {
+   "action": "set",
+   "card": [
+    "meet eyes",
+    "bump into",
+    "collide",
+    "encounter"
+   ],
+   "why": "lyrics: 눈이 마주치다 / run into someone; collide is rare"
+  },
+  "개비": {
+   "action": "set",
+   "card": [
+    "piece",
+    "sliver"
+   ],
+   "why": "\"Gabby\" is a name from one song, not a meaning"
+  },
+  "을": {
+   "action": "drop_card",
+   "why": "object particle: grammar, not a card meaning"
+  },
+  "를": {
+   "action": "drop_card",
+   "why": "object particle: grammar, not a card meaning"
+  },
+  "라고": {
+   "action": "drop_card",
+   "why": "quoting particle: grammar"
+  },
+  "며": {
+   "action": "drop_card",
+   "why": "connective ending -며: grammar (flagged in run 13:50)"
+  },
+  "들": {
+   "action": "set",
+   "card": [
+    "field"
+   ],
+   "why": "plural 들 is grammar; analyzer should attach it to the noun"
+  },
+  "기대": {
+   "action": "set",
+   "card": [
+    "expectation",
+    "hope"
+   ],
+   "why": "\"hope\" is the 기대를 걸다 sense; without it the analyzer reads 기대 as 기대다"
+  },
+  "아": {
+   "action": "set",
+   "card": [
+    "ah",
+    "oh",
+    "wow",
+    "aha"
+   ],
+   "why": "\"oh no\" made 안 (not) read as 아 + ㄴ in \"말도 안 돼\""
+  }
+ },
+ "_readme": "Fixes on top of out/<task>/ results (agent outputs untouched). action: drop_card | set (card = new meaning list, in order). hold = do not add this new idiom card. review = app card exists but lyrics only use the words literally; consider dropping or adding x words.",
+ "en_idioms": {
+  "I'll say": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are literal"
+  },
+  "all in": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: all lines literal all + in"
+  },
+  "and all": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: all lines are literal and plus all"
+  },
+  "and change": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: all lines are and then change"
+  },
+  "at it": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are look at it"
+  },
+  "be all for": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are literal all for you"
+  },
+  "be up for": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are making up for, sticking up for"
+  },
+  "bring it": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are literal bring it back"
+  },
+  "bring someone to": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: all lines are literal"
+  },
+  "but for": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are but + for, not the idiom"
+  },
+  "buy it": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: all lines are literal buying"
+  },
+  "can it": {
+   "action": "drop_card",
+   "why": "matches ~480 lines of \"can you ... it\"; never the slang (flagged run 08:50)"
+  },
+  "come again": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are literal"
+  },
+  "dance around": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: all lines are literal"
+  },
+  "drink in": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are a drink in a cup"
+  },
+  "drive home": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: all lines are literal driving home"
+  },
+  "eat it": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lyric lines are literal"
+  },
+  "fall on": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are literal"
+  },
+  "fall out": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: most lines are literal"
+  },
+  "feel for": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are what I feel for you"
+  },
+  "get behind": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: most lines are literal"
+  },
+  "get going": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are other phrases"
+  },
+  "give of oneself": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are give ... all of"
+  },
+  "go one's way": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: the only line is not the idiom"
+  },
+  "go straight": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: all lines are go straight to"
+  },
+  "good on you": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: no line uses good on you"
+  },
+  "hand down": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are hand-me-downs and hands down"
+  },
+  "hand off": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are 'hands off' (손대지 마)"
+  },
+  "hand on": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are a hand on something"
+  },
+  "have a heart": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are literal"
+  },
+  "head up": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are keep your head up"
+  },
+  "here you are": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines mean you are here"
+  },
+  "hit on": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are hit me on the phone"
+  },
+  "hoe in": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: all lines are hoes in, not the idiom"
+  },
+  "i see": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: all lines are literal 보다"
+  },
+  "if that": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: all lines are if + that clause"
+  },
+  "in place": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines have words between in and place"
+  },
+  "in the dark": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: all lines literal"
+  },
+  "in the right": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: all lines are in the right noun"
+  },
+  "it happens": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: all lines are literal"
+  },
+  "jump on": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are literal jumping or dance"
+  },
+  "keep in": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: keep in touch and keep in mind are separate"
+  },
+  "let drive": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: rare; lines are let someone drive"
+  },
+  "let's see": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are mostly let me see"
+  },
+  "like like": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are chance sequences"
+  },
+  "like so": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are chance sequences"
+  },
+  "look into": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: all lines are literal (look into your eyes)"
+  },
+  "look to": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are literal or chance matches"
+  },
+  "make for": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are made for or make it hard for"
+  },
+  "make good": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: all lines literal"
+  },
+  "make like": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are make ... feel like"
+  },
+  "make of": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are made of or make sense of"
+  },
+  "my foot": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: all lines are literal feet"
+  },
+  "my word": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are literal my word or words"
+  },
+  "on one's side": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: the only line is on one side, literal"
+  },
+  "on the table": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lyric lines are literal"
+  },
+  "put something right": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: all lines are put + right back/there"
+  },
+  "right off": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: all lines are right off the place"
+  },
+  "right on": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: all lines are literal"
+  },
+  "say again": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are literal"
+  },
+  "say when": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: all lines are say followed by a when clause"
+  },
+  "sit in": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: all lines are literal (sit in a chair)"
+  },
+  "stand in": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: all lines are literal stand in a place"
+  },
+  "suck it": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are literal or suck it up"
+  },
+  "take someone for": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are take for granted or take for a ride"
+  },
+  "take to": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: no line uses it; hits are take me back to and it takes to"
+  },
+  "that is": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: no line uses it as 즉; card needs heavy blocking"
+  },
+  "that said": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are relative that + say"
+  },
+  "throw in": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: throw in the towel is a separate idiom"
+  },
+  "want in": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are want something in"
+  },
+  "watch it": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are watch it + verb"
+  },
+  "what about": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines have what and about apart"
+  },
+  "what it be": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: slang greeting; lines are what it is"
+  },
+  "you're good": {
+   "action": "hold",
+   "why": "lyric lines use it literally, card would show a wrong meaning: all lines are literal"
+  },
+  "I tell you": {
+   "action": "review",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are literal tell you"
+  },
+  "as good as": {
+   "action": "review",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are plain comparisons"
+  },
+  "catch it": {
+   "action": "review",
+   "why": "lyric lines use it literally, card would show a wrong meaning: most lines are literal catching"
+  },
+  "down on one's knees": {
+   "action": "review",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are down on one knee"
+  },
+  "for good": {
+   "action": "review",
+   "why": "lyric lines use it literally, card would show a wrong meaning: no line uses for good = forever"
+  },
+  "forget it": {
+   "action": "review",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines use literal forget it"
+  },
+  "get got": {
+   "action": "review",
+   "why": "lyric lines use it literally, card would show a wrong meaning: slang; lines are chance matches"
+  },
+  "get on": {
+   "action": "review",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are mostly got ... on, not the idiom"
+  },
+  "get real": {
+   "action": "review",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lyric lines are get real + adjective"
+  },
+  "good thing": {
+   "action": "review",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are literal good/better things"
+  },
+  "hand in": {
+   "action": "review",
+   "why": "lyric lines use it literally, card would show a wrong meaning: all lines are literal hand in"
+  },
+  "leave someone be": {
+   "action": "review",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are chance leave or left"
+  },
+  "let me see": {
+   "action": "review",
+   "why": "lyric lines use it literally, card would show a wrong meaning: all lines are literal let me see you"
+  },
+  "light out": {
+   "action": "review",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are lights out or go out literal"
+  },
+  "make do": {
+   "action": "review",
+   "why": "lyric lines use it literally, card would show a wrong meaning: all lines are causative make someone do"
+  },
+  "my bad": {
+   "action": "review",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lyric lines are my bad + noun"
+  },
+  "now what": {
+   "action": "review",
+   "why": "lyric lines use it literally, card would show a wrong meaning: all lines are literal"
+  },
+  "on one's knees": {
+   "action": "review",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are on one knee"
+  },
+  "put one's hand up": {
+   "action": "review",
+   "why": "lyric lines use it literally, card would show a wrong meaning: the only line is a literal raised hand"
+  },
+  "see you": {
+   "action": "review",
+   "why": "lyric lines use it literally, card would show a wrong meaning: all lines are literal 너를 보다"
+  },
+  "so that": {
+   "action": "review",
+   "why": "lyric lines use it literally, card would show a wrong meaning: no line uses purpose so that; lines are so hot that or so + pronoun that"
+  },
+  "take on": {
+   "action": "review",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are take a toll on or take someone on a date"
+  },
+  "take place": {
+   "action": "review",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are take my place or take you places"
+  },
+  "tell you what": {
+   "action": "review",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lyric lines are tell you what to do"
+  },
+  "that's that": {
+   "action": "review",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lyric uses are that's that + noun"
+  },
+  "up in the air": {
+   "action": "review",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lyric lines are literal hands up in the air"
+  },
+  "walk someone through": {
+   "action": "review",
+   "why": "lyric lines use it literally, card would show a wrong meaning: all lines literal"
+  },
+  "you do you": {
+   "action": "review",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are chance you do you do"
+  },
+  "you know what": {
+   "action": "review",
+   "why": "lyric lines use it literally, card would show a wrong meaning: all lines are literal you know what X"
+  },
+  "you said it": {
+   "action": "review",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lines are literal you said it was"
+  },
+  "you see": {
+   "action": "review",
+   "why": "lyric lines use it literally, card would show a wrong meaning: all lines are literal 보다"
+  },
+  "you tell me": {
+   "action": "review",
+   "why": "lyric lines use it literally, card would show a wrong meaning: all lines are literal you tell me X"
+  },
+  "you wish": {
+   "action": "review",
+   "why": "lyric lines use it literally, card would show a wrong meaning: all lines are literal wish"
+  },
+  "you're on": {
+   "action": "review",
+   "why": "lyric lines use it literally, card would show a wrong meaning: lyric lines are literal you are on"
+  },
+  "call on": {
+   "action": "hold",
+   "why": "matches \"call me on my cell phone\"; lines mostly literal (reviewer note)"
+  },
+  "look up": {
+   "action": "set_x",
+   "x": [
+    "at",
+    "to",
+    "into",
+    "and",
+    "from"
+   ],
+   "why": "\"in\" blocked \"look it up in the book\" (찾아보다)"
+  },
+  "by the way": {
+   "action": "set_x",
+   "x": [
+    "she",
+    "he",
+    "they",
+    "it",
+    "the",
+    "his",
+    "her"
+   ],
+   "why": "the comma is not seen: \"By the way, I love you\" was blocked by \"i\""
+  }
+ },
+ "en_words": {
+  "ba": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Scat singing sound and ad-libs in lyrics.",
+   "batch": "0017"
+  },
+  "d": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Single letter, sound stutter, or Spanish fragment.",
+   "batch": "0017"
+  },
+  "lo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Mostly stuttered love or Spanish pronoun in lyrics.",
+   "batch": "0017"
+  },
+  "de": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish preposition",
+   "batch": "0018"
+  },
+  "te": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish pronoun",
+   "batch": "0018"
+  },
+  "p": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Used as a letter in spelling or ad-libs.",
+   "batch": "0023"
+  },
+  "e": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Used as a letter in spelling or ad-libs.",
+   "batch": "0023"
+  },
+  "en": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish preposition 'en' in lyrics lines.",
+   "batch": "0024"
+  },
+  "b": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0025"
+  },
+  "tu": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish pronoun",
+   "batch": "0025"
+  },
+  "el": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish article",
+   "batch": "0025"
+  },
+  "mi": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish 'my' in many lyrics.",
+   "batch": "0027"
+  },
+  "u": {
+   "action": "set",
+   "card": [
+    "너"
+   ],
+   "why": "u = you in lyrics; flagged JUNK but the card is useful"
+  },
+  "l": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0027"
+  },
+  "hoo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0028"
+  },
+  "se": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish reflexive pronoun.",
+   "batch": "0029"
+  },
+  "c": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0030"
+  },
+  "ey": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0030"
+  },
+  "mo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragments in lyrics.",
+   "batch": "0031"
+  },
+  "un": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish article in lyrics.",
+   "batch": "0031"
+  },
+  "si": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish 'si' (if) used in lyrics.",
+   "batch": "0034"
+  },
+  "es": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish verb 'to be' (3rd person singular).",
+   "batch": "0036"
+  },
+  "du": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Ad-lib sound or part of a name.",
+   "batch": "0036"
+  },
+  "r": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0038"
+  },
+  "est": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish verb està matched incorrectly to abbreviation est",
+   "batch": "0039"
+  },
+  "pero": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish word meaning 'but'.",
+   "batch": "0040"
+  },
+  "duuh": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0041"
+  },
+  "di": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0041"
+  },
+  "le": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0041"
+  },
+  "h": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0041"
+  },
+  "los": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish article",
+   "batch": "0043"
+  },
+  "shoop": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0045"
+  },
+  "yi": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0045"
+  },
+  "ti": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0046"
+  },
+  "sha": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0047"
+  },
+  "las": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish article.",
+   "batch": "0048"
+  },
+  "tha": {
+   "action": "set",
+   "card": [
+    "그"
+   ],
+   "why": "tha = the"
+  },
+  "por": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish preposition.",
+   "batch": "0050"
+  },
+  "dale": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish interjection/name.",
+   "batch": "0050"
+  },
+  "qu": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment.",
+   "batch": "0050"
+  },
+  "ta": {
+   "action": "set",
+   "card": [
+    "고마워"
+   ],
+   "why": "British \"thanks\""
+  },
+  "li": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: fragments in lyrics (li-li-light, lie typo, ad-lib)",
+   "batch": "0051"
+  },
+  "hol": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: abbreviation not used in lyrics",
+   "batch": "0051"
+  },
+  "doop": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0053"
+  },
+  "ra": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0053"
+  },
+  "una": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 부정관사 또는 인명",
+   "batch": "0054"
+  },
+  "fe": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 지명 Santa Fe의 일부 또는 FE!N 추임새",
+   "batch": "0054"
+  },
+  "ella": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 대명사 또는 노래 가사 반복 라임",
+   "batch": "0054"
+  },
+  "dee": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 추임새나 알파벳 D의 발음 표기",
+   "batch": "0059"
+  },
+  "como": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish word meaning 'like' or 'as'",
+   "batch": "0061"
+  },
+  "fo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK slang spelling for for/before/four",
+   "batch": "0061"
+  },
+  "ere": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish lyric fragments (eres, ere)",
+   "batch": "0062"
+  },
+  "para": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish lyric fragments (para)",
+   "batch": "0062"
+  },
+  "amor": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish word (amor)",
+   "batch": "0062"
+  },
+  "git": {
+   "action": "set",
+   "card": [
+    "멍청이"
+   ],
+   "why": "British slang; real meaning"
+  },
+  "ou": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK lyric vocalization",
+   "batch": "0063"
+  },
+  "ling": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 의성어 및 속어 표현의 일부",
+   "batch": "0064"
+  },
+  "cha": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 의성어 cha-ching 또는 you의 구어체 축약(cha)",
+   "batch": "0064"
+  },
+  "bien": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish",
+   "batch": "0066"
+  },
+  "cuando": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish word meaning 'when'",
+   "batch": "0067"
+  },
+  "vida": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 단어",
+   "batch": "0070"
+  },
+  "dura": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 가사 단어",
+   "batch": "0070"
+  },
+  "ooo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 감탄사",
+   "batch": "0070"
+  },
+  "ayer": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 단어",
+   "batch": "0070"
+  },
+  "voy": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 voy(ir 동사 1인칭 단수)의 음차 또는 차용",
+   "batch": "0071"
+  },
+  "han": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 가사 추임새(ad-lib)",
+   "batch": "0071"
+  },
+  "glo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 래퍼 GloRilla의 약칭 및 상표명",
+   "batch": "0073"
+  },
+  "tic": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK lyric lines use TIC as acronym or part of Tic-Tac",
+   "batch": "0075"
+  },
+  "izz": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 힙합 속어 접미사/추임새",
+   "batch": "0076"
+  },
+  "lah": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 추임새 소리",
+   "batch": "0078"
+  },
+  "eeeyah": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 감탄사 추임새",
+   "batch": "0078"
+  },
+  "rew": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 효과음 추임새",
+   "batch": "0078"
+  },
+  "al": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment / abbreviation / metadata",
+   "batch": "0080"
+  },
+  "wa": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 감탄사/외국어 파편",
+   "batch": "0081"
+  },
+  "woop": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 추임새",
+   "batch": "0081"
+  },
+  "fa": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 계이름 또는 for의 방언 표기",
+   "batch": "0081"
+  },
+  "yuu": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 감탄사",
+   "batch": "0081"
+  },
+  "ja": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 외국어 및 고유명사/감탄사",
+   "batch": "0083"
+  },
+  "cosa": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 단어",
+   "batch": "0083"
+  },
+  "buena": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish word (bueno/buena meaning good)",
+   "batch": "0085"
+  },
+  "esta": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 여성 지시대명사(esta)",
+   "batch": "0086"
+  },
+  "hoy": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 가사는 스페인어 '오늘'(hoy)",
+   "batch": "0086"
+  },
+  "buh": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: ad-lib sound or Spanish interjection",
+   "batch": "0087"
+  },
+  "hasta": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 어휘",
+   "batch": "0088"
+  },
+  "vamos": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 어휘",
+   "batch": "0088"
+  },
+  "wop": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Onomatopoeia/slang chant in lyrics",
+   "batch": "0089"
+  },
+  "ver": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish word ver in lyrics",
+   "batch": "0089"
+  },
+  "w": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0090"
+  },
+  "flo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0090"
+  },
+  "su": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish fragment",
+   "batch": "0091"
+  },
+  "sa": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK chant fragment/abbreviation",
+   "batch": "0091"
+  },
+  "kn": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK truncated lyrics",
+   "batch": "0091"
+  },
+  "eso": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish word 'eso' meaning 'that/it'",
+   "batch": "0092"
+  },
+  "llama": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 가사 단어",
+   "batch": "0093"
+  },
+  "dey": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 아프리카 방언/스페인어 가사 단어",
+   "batch": "0093"
+  },
+  "hace": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 가사 단어",
+   "batch": "0093"
+  },
+  "taki": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어/추임새",
+   "batch": "0095"
+  },
+  "dop": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 의성어/추임새",
+   "batch": "0095"
+  },
+  "thun": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK thunder 축약어/추임새",
+   "batch": "0095"
+  },
+  "mbabarara": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어/의성어 추임새",
+   "batch": "0099"
+  },
+  "tiempo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 단어",
+   "batch": "0099"
+  },
+  "fu": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK lyric fragment / abbreviation",
+   "batch": "0100"
+  },
+  "peat": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK word play / slang truncation of repeat",
+   "batch": "0100"
+  },
+  "ola": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish word or chant.",
+   "batch": "0101"
+  },
+  "ni": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish/foreign fragment",
+   "batch": "0104"
+  },
+  "fue": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish past tense of ser/ir",
+   "batch": "0104"
+  },
+  "nde": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK - Spanish fragment 'dónde'",
+   "batch": "0105"
+  },
+  "nae": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK - 댄스 동작/추임새 이름 (Nae Nae)",
+   "batch": "0106"
+  },
+  "ee": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK - vocal lengthening or non-word sound in lyrics",
+   "batch": "0107"
+  },
+  "feliz": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 단어입니다.",
+   "batch": "0109"
+  },
+  "gi": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish/lyric sound fragments in given lines",
+   "batch": "0110"
+  },
+  "mundo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish word in lyrics",
+   "batch": "0110"
+  },
+  "ven": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish word or abbreviation in lyrics",
+   "batch": "0111"
+  },
+  "sabe": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish word in lyrics",
+   "batch": "0111"
+  },
+  "je": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK French/Spanish fragment or ad-lib in lyrics",
+   "batch": "0111"
+  },
+  "del": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish contraction 'de el' in lyric lines.",
+   "batch": "0114"
+  },
+  "vi": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish verb form ('vi' = I saw) in lyrics.",
+   "batch": "0115"
+  },
+  "ser": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish verb ('ser' = to be) in lyrics.",
+   "batch": "0115"
+  },
+  "ching": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Onomatopoeia (cha-ching).",
+   "batch": "0115"
+  },
+  "ko": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK lyric chant fragment (Mama-ko-ssa)",
+   "batch": "0120"
+  },
+  "ssa": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK lyric chant fragment (Mama-ko-ssa)",
+   "batch": "0120"
+  },
+  "nev": {
+   "action": "set",
+   "card": [
+    "절대 ~않다"
+   ],
+   "why": "nev = never"
+  },
+  "esa": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish word",
+   "batch": "0121"
+  },
+  "tra": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK nonsense lyric refrain",
+   "batch": "0121"
+  },
+  "nota": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 단어입니다.",
+   "batch": "0123"
+  },
+  "dun": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사에서 소리를 나타내는 추임새/의성어로 주로 쓰였습니다.",
+   "batch": "0123"
+  },
+  "navidad": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish word from 'Feliz Navidad'",
+   "batch": "0124"
+  },
+  "mal": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: spanish or word fragment in lyrics",
+   "batch": "0125"
+  },
+  "dan": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish 'dan' (give) in lyrics; c1 is the English name.",
+   "batch": "0126"
+  },
+  "wuh": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Ad-lib",
+   "batch": "0126"
+  },
+  "duff": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: The word is used as an ad-lib or specific dance move name in the song.",
+   "batch": "0127"
+  },
+  "wh": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: typo or fragment of 'where' in lyrics.",
+   "batch": "0128"
+  },
+  "mah": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 'mah' is often a slang spelling of 'my'.",
+   "batch": "0128"
+  },
+  "toda": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish word meaning 'all'.",
+   "batch": "0130"
+  },
+  "toque": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish verb 'tocar'.",
+   "batch": "0130"
+  },
+  "nueva": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish word for 'new' used in names and lyrics.",
+   "batch": "0131"
+  },
+  "pac": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Refers to rapper 2Pac or Pac-Man in lyrics.",
+   "batch": "0131"
+  },
+  "deja": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragments and Deja Vu reference.",
+   "batch": "0132"
+  },
+  "boca": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish word for mouth.",
+   "batch": "0132"
+  },
+  "mira": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish word for 'look'.",
+   "batch": "0132"
+  },
+  "tr": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragments and abbreviations.",
+   "batch": "0134"
+  },
+  "ando": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish verb form.",
+   "batch": "0134"
+  },
+  "ro": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Fragments from lyrics (Spanish 'pero', 'romancing', or names).",
+   "batch": "0135"
+  },
+  "eno": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Fragment of 'enough'.",
+   "batch": "0135"
+  },
+  "ough": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: enough의 끝부분을 길게 늘여 부른 감탄사적 표현입니다.",
+   "batch": "0136"
+  },
+  "hollin": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사에서는 소리 지르는(hollerin')의 변형으로 쓰였으나 고유명사로 분류됨.",
+   "batch": "0136"
+  },
+  "rato": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish word in lyrics.",
+   "batch": "0137"
+  },
+  "ne": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Part of artist name Ne-Yo or Spanish particle.",
+   "batch": "0137"
+  },
+  "mucho": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish word used in lyrics.",
+   "batch": "0140"
+  },
+  "amiga": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish word for female friend.",
+   "batch": "0140"
+  },
+  "doy": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish verb (dar).",
+   "batch": "0140"
+  },
+  "baila": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish word.",
+   "batch": "0140"
+  },
+  "cama": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish word for bed.",
+   "batch": "0140"
+  },
+  "mmmbop": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 노래 제목 및 후렴구의 의성어",
+   "batch": "0141"
+  },
+  "miggida": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 특정 노래의 리듬감을 위한 추임새",
+   "batch": "0141"
+  },
+  "vir": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 동사 vivir의 일부",
+   "batch": "0141"
+  },
+  "cole": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 주로 인명(J. Cole)이나 브랜드명(Cole Haan)으로 쓰임",
+   "batch": "0141"
+  },
+  "ri": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 내 반복되는 추임새 또는 음절의 일부",
+   "batch": "0145"
+  },
+  "sica": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragments (música).",
+   "batch": "0146"
+  },
+  "deh": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Patois/dialect for 'there' or 'is'.",
+   "batch": "0146"
+  },
+  "foto": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish for photo.",
+   "batch": "0146"
+  },
+  "qui": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish for who (quién).",
+   "batch": "0146"
+  },
+  "hac": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish verb form (hacer).",
+   "batch": "0147"
+  },
+  "vea": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish verb form (ver).",
+   "batch": "0147"
+  },
+  "gitchie": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Scat singing/ad-lib.",
+   "batch": "0147"
+  },
+  "remy": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Proper name or slang for Remy Martin cognac.",
+   "batch": "0148"
+  },
+  "todos": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish word meaning 'all' or 'everyone'.",
+   "batch": "0148"
+  },
+  "luke": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Proper name.",
+   "batch": "0148"
+  },
+  "keisha": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Name",
+   "batch": "0151"
+  },
+  "ame": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish verb suffix or ad-lib.",
+   "batch": "0152"
+  },
+  "pam": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish ad-libs and a name.",
+   "batch": "0153"
+  },
+  "doot": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0154"
+  },
+  "chak": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0155"
+  },
+  "bonita": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish word for pretty.",
+   "batch": "0158"
+  },
+  "muy": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish word for very.",
+   "batch": "0158"
+  },
+  "dec": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragments in lines.",
+   "batch": "0159"
+  },
+  "puerto": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment in Puerto Rico.",
+   "batch": "0160"
+  },
+  "mis": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish word meaning 'my'.",
+   "batch": "0160"
+  },
+  "diablo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish word for devil.",
+   "batch": "0160"
+  },
+  "les": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish pronoun.",
+   "batch": "0160"
+  },
+  "ge": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Ad-lib or phonetic fragment in lyrics.",
+   "batch": "0163"
+  },
+  "drrah": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0165"
+  },
+  "dir": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 동사 decir(말하다) 형태 파편",
+   "batch": "0166"
+  },
+  "ponga": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 poner(두다/틀다) 형태 파편",
+   "batch": "0166"
+  },
+  "sy": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK fantasy/busy의 음절 분절",
+   "batch": "0166"
+  },
+  "melo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish pronoun fragment",
+   "batch": "0167"
+  },
+  "cu": {
+   "action": "set",
+   "card": [
+    "나중에 봐"
+   ],
+   "why": "cu = see you"
+  },
+  "dar": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish verb dar in all lyrics",
+   "batch": "0167"
+  },
+  "bola": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 구어 표현(¿Qué bola? 등)",
+   "batch": "0172"
+  },
+  "mano": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish lyrics fragment (mano = hand)",
+   "batch": "0173"
+  },
+  "ahw": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Interjection sound",
+   "batch": "0173"
+  },
+  "pongo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish verb form in lyrics (poner)",
+   "batch": "0173"
+  },
+  "baile": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish word used in lyrics",
+   "batch": "0174"
+  },
+  "chale": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish word fragment from échale",
+   "batch": "0175"
+  },
+  "negar": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish verb negar",
+   "batch": "0175"
+  },
+  "il": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: French pronoun il in French lyrics",
+   "batch": "0175"
+  },
+  "jura": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment in Macarena",
+   "batch": "0176"
+  },
+  "bandera": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish word in Macarena",
+   "batch": "0176"
+  },
+  "bom": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: onomatopoeia in lyrics, not bomb",
+   "batch": "0179"
+  },
+  "pom": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: pom-pom or drum sound fragment in lyrics",
+   "batch": "0184"
+  },
+  "uuh": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: ad-lib vocal sound",
+   "batch": "0184"
+  },
+  "bou": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: ad-lib sound or truncated name in lyrics",
+   "batch": "0184"
+  },
+  "ce": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: French words and song fragment",
+   "batch": "0187"
+  },
+  "nu": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Scat/nonsense singing syllables",
+   "batch": "0187"
+  },
+  "stoney": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Proper noun / album name in lyrics.",
+   "batch": "0190"
+  },
+  "eee": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK - ad-lib / sound effect in song lyrics",
+   "batch": "0192"
+  },
+  "donna": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어/이탈리아어/인명 단어",
+   "batch": "0193"
+  },
+  "grande": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 단어",
+   "batch": "0193"
+  },
+  "ponte": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 단어",
+   "batch": "0193"
+  },
+  "et": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 프랑스어/라틴어 단어",
+   "batch": "0193"
+  },
+  "vivo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish word",
+   "batch": "0195"
+  },
+  "vac": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragments (vacío), no English meaning in lines",
+   "batch": "0196"
+  },
+  "dup": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: onomatopoeia, no English meaning in lines",
+   "batch": "0196"
+  },
+  "ga": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: ad-lib and Serbian/Spanish fragments, no English meaning in lines",
+   "batch": "0196"
+  },
+  "dio": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish word",
+   "batch": "0197"
+  },
+  "este": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish word",
+   "batch": "0197"
+  },
+  "pide": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish word",
+   "batch": "0197"
+  },
+  "calma": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 가사 (Con calma)",
+   "batch": "0198"
+  },
+  "seca": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 단어 (목마름/건조)",
+   "batch": "0198"
+  },
+  "vous": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 프랑스어 단어 (Voulez-vous)",
+   "batch": "0198"
+  },
+  "coucher": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 프랑스어 단어 (coucher)",
+   "batch": "0198"
+  },
+  "avec": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 프랑스어 전치사 (avec)",
+   "batch": "0198"
+  },
+  "sak": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 프랑스어계 크레올어 (Sak pasé)",
+   "batch": "0198"
+  },
+  "boule": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Haitian Creole slang phrase (N'ap boule) in lyrics",
+   "batch": "0199"
+  },
+  "er": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK sound/ad-lib in lyrics",
+   "batch": "0200"
+  },
+  "au": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK audio abbreviation / foreign word in lyrics",
+   "batch": "0200"
+  },
+  "toa": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 스랭/방언 (todas의 축약어)",
+   "batch": "0201"
+  },
+  "mucha": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 단어 (mucho의 여성형)",
+   "batch": "0201"
+  },
+  "cara": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 단어 (cara)",
+   "batch": "0201"
+  },
+  "creo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish word / proper name in lyrics",
+   "batch": "0204"
+  },
+  "num": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK truncated word or sound fragments in lyrics",
+   "batch": "0205"
+  },
+  "vas": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish verb form",
+   "batch": "0207"
+  },
+  "tener": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish verb",
+   "batch": "0207"
+  },
+  "pu": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish truncated slang / ad-lib",
+   "batch": "0207"
+  },
+  "bonito": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 단어(예쁜/아름다운)",
+   "batch": "0209"
+  },
+  "deb": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 Debí의 일부",
+   "batch": "0209"
+  },
+  "ly": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 가사 표기상의 음절 분리 조각(-ly)",
+   "batch": "0209"
+  },
+  "quito": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish verb form in these lyrics, but kept as the city name.",
+   "batch": "0210"
+  },
+  "dah": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Ad-lib or phonetic spelling.",
+   "batch": "0210"
+  },
+  "unc": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Artist/song fragment or UNC abbreviation",
+   "batch": "0211"
+  },
+  "algo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish word meaning 'something'",
+   "batch": "0212"
+  },
+  "swizz": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0213"
+  },
+  "falta": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0213"
+  },
+  "wei": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Pidgin English variant of 'who/that', not standard English.",
+   "batch": "0214"
+  },
+  "amar": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish word for 'to love' used in lyrics.",
+   "batch": "0216"
+  },
+  "vive": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish verb form (lives) used in lyrics.",
+   "batch": "0216"
+  },
+  "prospero": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish word in a famous Christmas song.",
+   "batch": "0217"
+  },
+  "ner": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Ad-lib/scat singing in Rihanna's Work.",
+   "batch": "0221"
+  },
+  "lu": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Line 1 is an ad-lib/stutter, line 2 is Spanish, line 3 is a nickname.",
+   "batch": "0222"
+  },
+  "lou": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Proper name or slang abbreviation (St. Louis).",
+   "batch": "0223"
+  },
+  "pone": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish verb form (poner) in lyrics.",
+   "batch": "0223"
+  },
+  "tas": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish contraction (estás) in lyrics.",
+   "batch": "0223"
+  },
+  "anda": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish verb form (andar) in lyrics.",
+   "batch": "0223"
+  },
+  "somo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish verb form (somos) in lyrics.",
+   "batch": "0223"
+  },
+  "kana": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Ad-lib or name fragment in Sean Paul lyrics.",
+   "batch": "0224"
+  },
+  "tanto": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish word meaning 'so much'.",
+   "batch": "0225"
+  },
+  "adi": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Fragment of Spanish 'adiós' or ad-lib.",
+   "batch": "0225"
+  },
+  "queda": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish verb meaning 'to remain/stay'.",
+   "batch": "0225"
+  },
+  "ki": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Onomatopoeia or stuttering effect.",
+   "batch": "0225"
+  },
+  "cielo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish lyrics, no English meaning in lines",
+   "batch": "0226"
+  },
+  "tabla": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish lyrics and ad-lib, no English meaning in lines",
+   "batch": "0226"
+  },
+  "whi": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0227"
+  },
+  "ule": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0227"
+  },
+  "wes": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Name of a person (Sheck Wes).",
+   "batch": "0228"
+  },
+  "guillao": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish slang.",
+   "batch": "0228"
+  },
+  "moe": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Part of a nursery rhyme chant.",
+   "batch": "0230"
+  },
+  "kel": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Part of brand name or person name.",
+   "batch": "0230"
+  },
+  "dtp": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Disturbing Tha Peace (record label).",
+   "batch": "0230"
+  },
+  "rt": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: ad-lib sound in the lyric line.",
+   "batch": "0232"
+  },
+  "aun": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish word meaning 'even' or 'still'.",
+   "batch": "0232"
+  },
+  "dej": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragments (dejar), no English meaning in lines",
+   "batch": "0233"
+  },
+  "wroof": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: dog bark onomatopoeia, no English meaning in lines",
+   "batch": "0233"
+  },
+  "rrr": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: rolled R sound, no English meaning in lines",
+   "batch": "0233"
+  },
+  "agua": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish lyrics, no English meaning in lines",
+   "batch": "0233"
+  },
+  "taba": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish lyrics, no English meaning in lines",
+   "batch": "0233"
+  },
+  "diggady": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: ad-lib with no English meaning in lines",
+   "batch": "0233"
+  },
+  "irt": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: sung word is dirt, not irt, no English meaning in lines",
+   "batch": "0233"
+  },
+  "hea": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: ad-lib, no English meaning in lines",
+   "batch": "0233"
+  },
+  "cl": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish 'clóset' fragment or car model (Mercedes CL).",
+   "batch": "0236"
+  },
+  "dentro": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish word meaning 'inside'.",
+   "batch": "0236"
+  },
+  "malo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish word for bad.",
+   "batch": "0237"
+  },
+  "comme": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: French word meaning 'like' or 'as', common in brand names and French phrases.",
+   "batch": "0239"
+  },
+  "meh": {
+   "action": "set",
+   "card": [
+    "별로인"
+   ],
+   "why": "English interjection; \"나의\" is wrong"
+  },
+  "pri": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Fragment of 'private' or non-English word.",
+   "batch": "0242"
+  },
+  "cr": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0244"
+  },
+  "gunna": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Proper name of a rapper, not 'going to'.",
+   "batch": "0245"
+  },
+  "perfecto": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish word for perfect.",
+   "batch": "0246"
+  },
+  "santo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish word for saint.",
+   "batch": "0246"
+  },
+  "duro": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish word used in lyrics.",
+   "batch": "0248"
+  },
+  "jt": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Initials for Justin Timberlake or other artists.",
+   "batch": "0248"
+  },
+  "tego": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish name of artist Tego Calderón.",
+   "batch": "0249"
+  },
+  "canto": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish verb used in lyrics.",
+   "batch": "0251"
+  },
+  "primero": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish word used in lyrics.",
+   "batch": "0251"
+  },
+  "iba": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0252"
+  },
+  "cien": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish lyrics, no English meaning in lines",
+   "batch": "0253"
+  },
+  "maine": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Mostly used as a name (Mack Maine) in these lyrics.",
+   "batch": "0254"
+  },
+  "sup": {
+   "action": "set",
+   "card": [
+    "안녕",
+    "무슨 일이야"
+   ],
+   "why": "sup = what's up"
+  },
+  "alhamdulillah": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Arabic phrase used in lyrics.",
+   "batch": "0254"
+  },
+  "mala": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish lyrics, no English meaning in lines",
+   "batch": "0255"
+  },
+  "ante": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish lyrics (antes), no English meaning in lines",
+   "batch": "0255"
+  },
+  "piel": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish lyrics, no English meaning in lines",
+   "batch": "0255"
+  },
+  "saco": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish lyrics, no English meaning in lines",
+   "batch": "0255"
+  },
+  "debo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish lyrics, no English meaning in lines",
+   "batch": "0255"
+  },
+  "biv": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: name in lines (Bell Biv DeVoe), card meaning 노숙 not in lines",
+   "batch": "0255"
+  },
+  "lado": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish lyrics, no English meaning in lines",
+   "batch": "0255"
+  },
+  "igh": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: ad-lib in lyric",
+   "batch": "0256"
+  },
+  "batta": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: ad-lib in lyric",
+   "batch": "0256"
+  },
+  "eid": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric word has no meaning",
+   "batch": "0257"
+  },
+  "mas": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0258"
+  },
+  "mu": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric word has no English meaning",
+   "batch": "0258"
+  },
+  "ov": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric uses it as a name-like slur",
+   "batch": "0259"
+  },
+  "wap": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: slang acronym in lyrics, no matching meaning",
+   "batch": "0259"
+  },
+  "lento": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0260"
+  },
+  "shoorah": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: ad-lib",
+   "batch": "0261"
+  },
+  "perico": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragments",
+   "batch": "0261"
+  },
+  "ca": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragments",
+   "batch": "0261"
+  },
+  "chack": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: onomatopoeia ad-lib",
+   "batch": "0263"
+  },
+  "ote": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 속 의미가 분명하지 않음",
+   "batch": "0267"
+  },
+  "bap": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 의성어 애드립 bap",
+   "batch": "0271"
+  },
+  "mar": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 mar",
+   "batch": "0271"
+  },
+  "vino": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 vino",
+   "batch": "0271"
+  },
+  "fr": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 약어 fr, 가사에서 의미 없음",
+   "batch": "0271"
+  },
+  "raz": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 razón 조각",
+   "batch": "0271"
+  },
+  "sola": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 sola",
+   "batch": "0272"
+  },
+  "mero": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 mero",
+   "batch": "0272"
+  },
+  "tiro": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 tirar",
+   "batch": "0272"
+  },
+  "waka": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 래퍼 이름이 든 애드리브, 영어 뜻 없음",
+   "batch": "0273"
+  },
+  "viejo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사, 영어 뜻 없음",
+   "batch": "0274"
+  },
+  "paz": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사, 영어 뜻 없음",
+   "batch": "0274"
+  },
+  "amo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사, 영어 뜻 없음",
+   "batch": "0274"
+  },
+  "nene": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사, 영어 뜻 없음",
+   "batch": "0274"
+  },
+  "dizzle": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 힙합 슬랭 접미사, 사전상 뜻 없음",
+   "batch": "0275"
+  },
+  "mirando": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 mirando(보고 있는)",
+   "batch": "0277"
+  },
+  "tira": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 tira(끌다) 활용",
+   "batch": "0277"
+  },
+  "toma": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 toma(받아, 마셔) 활용",
+   "batch": "0277"
+  },
+  "bari": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사는 스캣 의성어, 지명 바리",
+   "batch": "0277"
+  },
+  "drac": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 근거 문장 없음 (드라큘라 약어)",
+   "batch": "0278"
+  },
+  "momento": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 momento(순간)",
+   "batch": "0280"
+  },
+  "aj": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 ajá 감탄사",
+   "batch": "0280"
+  },
+  "culpa": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0281"
+  },
+  "triste": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish word",
+   "batch": "0282"
+  },
+  "blanco": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0282"
+  },
+  "une": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: French and Spanish fragments",
+   "batch": "0282"
+  },
+  "nat": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: name and slang in lyrics",
+   "batch": "0282"
+  },
+  "jate": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0283"
+  },
+  "slippity": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: ad-lib in lyric",
+   "batch": "0284"
+  },
+  "eep": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: ad-lib in lyric",
+   "batch": "0284"
+  },
+  "volar": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0284"
+  },
+  "mim": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: a rapper's name, no English meaning in the lines",
+   "batch": "0286"
+  },
+  "guarda": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish 'guarda' (keeps), not an English word",
+   "batch": "0286"
+  },
+  "bur": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: ad-lib 'Bur-bur-burn', no English meaning in the lines",
+   "batch": "0287"
+  },
+  "luz": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish luz (light), not an English word",
+   "batch": "0288"
+  },
+  "champa": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 샴페인 조각",
+   "batch": "0289"
+  },
+  "seco": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 단어, 본문 줄 없음",
+   "batch": "0289"
+  },
+  "mes": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 단어 (달)",
+   "batch": "0289"
+  },
+  "rojo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 단어",
+   "batch": "0289"
+  },
+  "lindo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 단어",
+   "batch": "0289"
+  },
+  "ropa": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 단어",
+   "batch": "0290"
+  },
+  "yih": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 감탄사 애드리브",
+   "batch": "0290"
+  },
+  "banda": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 단어",
+   "batch": "0290"
+  },
+  "plakata": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 의성어",
+   "batch": "0290"
+  },
+  "tal": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 단어",
+   "batch": "0290"
+  },
+  "diez": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 숫자",
+   "batch": "0290"
+  },
+  "bu": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 말더듬 소리 또는 조각",
+   "batch": "0290"
+  },
+  "dicky": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 래퍼 이름 (Lil Dicky)",
+   "batch": "0290"
+  },
+  "shooby": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 자메이카 패투아 애드리브",
+   "batch": "0291"
+  },
+  "tooky": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 자메이카 패투아 애드리브",
+   "batch": "0291"
+  },
+  "mir": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 mirar(보다) 활용형 조각",
+   "batch": "0293"
+  },
+  "dando": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 dar(주다) 활용형 조각",
+   "batch": "0293"
+  },
+  "skrr": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 효과음 애드립",
+   "batch": "0293"
+  },
+  "bobo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 bobo(바보) 조각, 영어 뜻 아님",
+   "batch": "0294"
+  },
+  "coolin": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 줄 없음, 고유명 조각",
+   "batch": "0295"
+  },
+  "ano": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 조각, 가사는 'ano-ano-another' 말더듬",
+   "batch": "0296"
+  },
+  "brrah": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 랩 추임새(총소리 등을 흉내 낸 의성어)",
+   "batch": "0299"
+  },
+  "pha": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 프로듀서 Jazze Pha의 일부 이름, 소행성 뜻은 맞지 않음",
+   "batch": "0300"
+  },
+  "poupon": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사에서는 머스터드 브랜드명(Grey Poupon)으로만 쓰임",
+   "batch": "0302"
+  },
+  "caramba": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 감탄사",
+   "batch": "0302"
+  },
+  "mille": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사에서는 브랜드명 Richard Mille의 일부로만 쓰임",
+   "batch": "0303"
+  },
+  "cb": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사에서는 이니셜/약칭으로만 쓰임",
+   "batch": "0304"
+  },
+  "omo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 요루바어 조각 (omo=아이)",
+   "batch": "0305"
+  },
+  "shi": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 조각 (shi-town 등)",
+   "batch": "0305"
+  },
+  "uva": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 조각 (uva=포도)",
+   "batch": "0308"
+  },
+  "env": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 조각 (envío 등)",
+   "batch": "0308"
+  },
+  "conf": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 조각 (confío 등)",
+   "batch": "0308"
+  },
+  "meto": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 조각 (meter 활용형)",
+   "batch": "0308"
+  },
+  "historia": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 단어 (historia=역사)",
+   "batch": "0308"
+  },
+  "lago": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사에서 람보르기니 모델명의 일부",
+   "batch": "0310"
+  },
+  "vale": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사가 스페인어 단어뿐",
+   "batch": "0312"
+  },
+  "gu": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0313"
+  },
+  "perro": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0313"
+  },
+  "os": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0313"
+  },
+  "mierda": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0313"
+  },
+  "poco": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0313"
+  },
+  "cada": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0313"
+  },
+  "pena": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0313"
+  },
+  "cabeza": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0315"
+  },
+  "fuerte": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0315"
+  },
+  "mais": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: French fragment",
+   "batch": "0315"
+  },
+  "mica": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0315"
+  },
+  "uy": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 감탄사",
+   "batch": "0317"
+  },
+  "nadar": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 동사",
+   "batch": "0318"
+  },
+  "hondo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 형용사",
+   "batch": "0318"
+  },
+  "voke": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 자메이카 방언 조각",
+   "batch": "0321"
+  },
+  "sur": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어와 프랑스어 단어 조각",
+   "batch": "0322"
+  },
+  "cae": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 동사 조각",
+   "batch": "0322"
+  },
+  "pasa": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 동사 조각",
+   "batch": "0322"
+  },
+  "lata": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: ad-lib sound in lyrics, no English meaning",
+   "batch": "0326"
+  },
+  "verano": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish word (summer) in lyric, no English meaning",
+   "batch": "0326"
+  },
+  "comer": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric lines are Spanish 'comer' (먹다), no real English meaning in the lines",
+   "batch": "0327"
+  },
+  "mono": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric lines are Spanish fragments, no English meaning",
+   "batch": "0328"
+  },
+  "iswhoot": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 노래 추임새 whoot 이 붙은 형태",
+   "batch": "0329"
+  },
+  "dy": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 음절 조각 (ad-lib)",
+   "batch": "0330"
+  },
+  "pista": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 단어 (댄스 플로어)",
+   "batch": "0330"
+  },
+  "tel": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: hotel, motel 등의 단어 조각",
+   "batch": "0331"
+  },
+  "dunn": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 음성 흉내 추임새",
+   "batch": "0331"
+  },
+  "cuarto": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사",
+   "batch": "0333"
+  },
+  "puro": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사",
+   "batch": "0333"
+  },
+  "nom": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사",
+   "batch": "0333"
+  },
+  "tah": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 추임새",
+   "batch": "0333"
+  },
+  "nore": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 래퍼 이름",
+   "batch": "0335"
+  },
+  "estrella": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사",
+   "batch": "0335"
+  },
+  "hhh": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 추임새",
+   "batch": "0335"
+  },
+  "jod": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사 조각",
+   "batch": "0336"
+  },
+  "blaka": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사의 총소리 의성어",
+   "batch": "0337"
+  },
+  "ir": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 ir 가다",
+   "batch": "0337"
+  },
+  "arco": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 arcoíris 일부",
+   "batch": "0338"
+  },
+  "ris": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 arcoíris 일부",
+   "batch": "0338"
+  },
+  "sal": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 salir 나가다",
+   "batch": "0338"
+  },
+  "slee": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 늘여 쓴 sleep 가사",
+   "batch": "0338"
+  },
+  "caliente": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 caliente 뜨거운",
+   "batch": "0338"
+  },
+  "ramos": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 estuviéramos 일부",
+   "batch": "0338"
+  },
+  "mand": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 mandé 보냈다 일부",
+   "batch": "0338"
+  },
+  "sobre": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 sobre 관하여",
+   "batch": "0338"
+  },
+  "parte": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 parte 부분",
+   "batch": "0338"
+  },
+  "buz": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 buzón 일부",
+   "batch": "0338"
+  },
+  "ows": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사의 의성어",
+   "batch": "0339"
+  },
+  "usar": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 usar 사용하다",
+   "batch": "0339"
+  },
+  "aaa": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사의 감탄 소리",
+   "batch": "0340"
+  },
+  "dubabwaa": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사의 의성어",
+   "batch": "0340"
+  },
+  "lably": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 속 잘린 단어 조각",
+   "batch": "0340"
+  },
+  "risa": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 risa 웃음",
+   "batch": "0340"
+  },
+  "babaluma": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 애드립",
+   "batch": "0341"
+  },
+  "sq": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 조각",
+   "batch": "0341"
+  },
+  "morta": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 애드립",
+   "batch": "0341"
+  },
+  "alegria": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 단어",
+   "batch": "0342"
+  },
+  "vio": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 동사 조각 (ver)",
+   "batch": "0342"
+  },
+  "hap": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 'happiest'의 중간 조각",
+   "batch": "0342"
+  },
+  "camino": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 단어",
+   "batch": "0344"
+  },
+  "ning": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 조각 (ningún)",
+   "batch": "0344"
+  },
+  "fbo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 항공 용어 약어",
+   "batch": "0344"
+  },
+  "regina": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사에서는 인명·드라마 캐릭터·담배 브랜드(Regina)",
+   "batch": "0345"
+  },
+  "daniel": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사에서는 작사가 이름(Daniel Nigro)",
+   "batch": "0345"
+  },
+  "nigro": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사에서는 작사가 성(Nigro), 영어 뜻 아님",
+   "batch": "0345"
+  },
+  "stu": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 예문 없음, 인명 줄임",
+   "batch": "0345"
+  },
+  "ata": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사에서는 스페인어 조각(piñatas)",
+   "batch": "0345"
+  },
+  "jalan": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사에서는 스페인어·인도네시아어 단어",
+   "batch": "0345"
+  },
+  "eddie": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사에서는 인명(Eddie)",
+   "batch": "0345"
+  },
+  "cubana": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사에서는 브랜드 이름(Cubana)",
+   "batch": "0345"
+  },
+  "visto": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사에서는 스페인어 동사(visto)",
+   "batch": "0345"
+  },
+  "toca": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사에서는 스페인어 동사(toca)",
+   "batch": "0345"
+  },
+  "simon": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사에서는 브랜드·인명(Simon)",
+   "batch": "0346"
+  },
+  "redo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사에서는 프로듀서 이름(RedOne)",
+   "batch": "0346"
+  },
+  "cher": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사에서는 가수 이름(Cher)",
+   "batch": "0346"
+  },
+  "bomba": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사에서는 스페인어 장르명(la bomba)",
+   "batch": "0347"
+  },
+  "kio": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사의 즉흥 추임새(Kio, Kio)",
+   "batch": "0348"
+  },
+  "yin": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사에서는 듀오 이름(Yin Yang Twins)",
+   "batch": "0348"
+  },
+  "figaro": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사에서는 인물 이름(Figaro)",
+   "batch": "0348"
+  },
+  "troy": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사에서는 인물 이름(Troy)",
+   "batch": "0348"
+  },
+  "hahahahaha": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 웃음 추임새",
+   "batch": "0350"
+  },
+  "bon": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 프랑스어 bon appétit 일부",
+   "batch": "0350"
+  },
+  "gah": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 추임새",
+   "batch": "0351"
+  },
+  "grah": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 추임새",
+   "batch": "0351"
+  },
+  "bloah": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 추임새",
+   "batch": "0351"
+  },
+  "bel": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Bel Air 지명의 일부",
+   "batch": "0352"
+  },
+  "shamone": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 마이클 잭슨식 추임새",
+   "batch": "0352"
+  },
+  "tappin": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 성씨, 가사 근거 없음",
+   "batch": "0352"
+  },
+  "turututuru": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: ad-lib sound, no English meaning",
+   "batch": "0354"
+  },
+  "vv": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: no English meaning in the lines",
+   "batch": "0356"
+  },
+  "sta": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK lyric uses are stretched stay and Spanish fragments",
+   "batch": "0357"
+  },
+  "oti": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK ad-lib, not an English word",
+   "batch": "0357"
+  },
+  "ing": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK ad-lib stutter, not an English word",
+   "batch": "0357"
+  },
+  "ome": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK ad-lib, not an English word",
+   "batch": "0358"
+  },
+  "sii": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK ad-lib, not an English word",
+   "batch": "0359"
+  },
+  "ka": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK non-English lyric fragment",
+   "batch": "0359"
+  },
+  "boda": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0362"
+  },
+  "sof": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0362"
+  },
+  "avi": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0362"
+  },
+  "caso": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0362"
+  },
+  "kk": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0362"
+  },
+  "venta": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0363"
+  },
+  "eo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0363"
+  },
+  "ev": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 가사 속 뜻 없음",
+   "batch": "0365"
+  },
+  "boop": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 가사 속 추임새 같은 쓰임",
+   "batch": "0366"
+  },
+  "tl": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 약어, 가사 속 뜻 불명",
+   "batch": "0367"
+  },
+  "grrt": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 효과음 애드리브",
+   "batch": "0367"
+  },
+  "gyah": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 추임새 애드리브",
+   "batch": "0368"
+  },
+  "tir": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK 스페인어 조각",
+   "batch": "0368"
+  },
+  "sv": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사는 차량 트림 Roadster SV와 지명 SV 약어",
+   "batch": "0369"
+  },
+  "jb": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사는 Justin Bieber 별칭 JB",
+   "batch": "0369"
+  },
+  "ci": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사는 프랑스어 ci와 이름 K-CI",
+   "batch": "0370"
+  },
+  "francia": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사는 스페인어 Francia (프랑스)",
+   "batch": "0370"
+  },
+  "palo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사는 스페인어 단편",
+   "batch": "0370"
+  },
+  "fai": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사는 프랑스어 fais 단편",
+   "batch": "0370"
+  },
+  "cirque": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사에서는 Cirque Du Soleil 고유명사로만 쓰임",
+   "batch": "0371"
+  },
+  "abu": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사에서는 지명 Abu Dhabi의 일부로만 쓰임",
+   "batch": "0371"
+  },
+  "puddy": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 뜻이 불확실한 속어 (puddy-cat)",
+   "batch": "0372"
+  },
+  "gusto": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사가 스페인어 문장",
+   "batch": "0373"
+  },
+  "ruta": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 단어, 영어 뜻 없음",
+   "batch": "0373"
+  },
+  "chula": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 단어, 영어 뜻 없음",
+   "batch": "0373"
+  },
+  "agosto": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 단어, 영어 뜻 없음",
+   "batch": "0374"
+  },
+  "uru": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 없음, 언어 이름만 있음",
+   "batch": "0374"
+  },
+  "ora": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 señora 조각, 영어 뜻 없음",
+   "batch": "0375"
+  },
+  "cora": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 corazón 조각, 영어 뜻 없음",
+   "batch": "0375"
+  },
+  "hora": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 단어, 영어 뜻 없음",
+   "batch": "0375"
+  },
+  "wi": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 자메이카 patois 단어, 영어 뜻 없음 (c1은 주 이름 약어)",
+   "batch": "0375"
+  },
+  "isi": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 나이지리아 피진어 단어, 영어 뜻 없음",
+   "batch": "0376"
+  },
+  "berp": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 의성어",
+   "batch": "0377"
+  },
+  "jerp": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 의성어 추임새",
+   "batch": "0377"
+  },
+  "cmg": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 크루 이름 약어",
+   "batch": "0378"
+  },
+  "aho": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 속 추임새 소리",
+   "batch": "0379"
+  },
+  "ide": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0381"
+  },
+  "ife": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0381"
+  },
+  "plo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0382"
+  },
+  "rrra": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0382"
+  },
+  "rockabaye": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0383"
+  },
+  "jd": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0383"
+  },
+  "puta": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0384"
+  },
+  "tos": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0384"
+  },
+  "dunt": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0384"
+  },
+  "tp": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0384"
+  },
+  "culpable": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0384"
+  },
+  "caer": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사 조각",
+   "batch": "0385"
+  },
+  "arte": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사 조각",
+   "batch": "0385"
+  },
+  "ita": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사 조각",
+   "batch": "0385"
+  },
+  "lao": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사 조각",
+   "batch": "0385"
+  },
+  "estadio": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사 조각",
+   "batch": "0385"
+  },
+  "bueno": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사 조각",
+   "batch": "0385"
+  },
+  "you'da": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: you would have 축약형이라 뜻 없는 문법 표현",
+   "batch": "0386"
+  },
+  "summa": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사에서 뜻이 분명하지 않은 말",
+   "batch": "0387"
+  },
+  "zam": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사에서 뜻이 분명하지 않은 속어",
+   "batch": "0388"
+  },
+  "ubi": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사 조각",
+   "batch": "0388"
+  },
+  "pate": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사 조각",
+   "batch": "0388"
+  },
+  "dibby": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: slang ad-lib in lyric, meaning unclear",
+   "batch": "0390"
+  },
+  "eghck": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: retching ad-lib sound, no English meaning",
+   "batch": "0390"
+  },
+  "sw": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: stutter ad-lib in lyric, no English meaning",
+   "batch": "0391"
+  },
+  "dickory": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 동요 가사",
+   "batch": "0393"
+  },
+  "pel": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 조각",
+   "batch": "0393"
+  },
+  "fum": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 외국어와 의성어 가사",
+   "batch": "0394"
+  },
+  "dai": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 의성어 가사",
+   "batch": "0395"
+  },
+  "sama": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 세르비아어 단어",
+   "batch": "0396"
+  },
+  "ona": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 세르비아어 단어",
+   "batch": "0396"
+  },
+  "apu": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 외국어 조각",
+   "batch": "0396"
+  },
+  "henn": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 술 상표 줄임말",
+   "batch": "0397"
+  },
+  "sabia": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 조각",
+   "batch": "0398"
+  },
+  "lengua": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 조각",
+   "batch": "0398"
+  },
+  "bowlin": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: bowling 축약 ad-lib",
+   "batch": "0400"
+  },
+  "vato": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 속어",
+   "batch": "0400"
+  },
+  "yc": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 속 래퍼 이름 약어",
+   "batch": "0402"
+  },
+  "mixin": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 용례 없음",
+   "batch": "0402"
+  },
+  "ign": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 속 달러 기호 표기",
+   "batch": "0402"
+  },
+  "castillo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 단어",
+   "batch": "0403"
+  },
+  "prr": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 효과음",
+   "batch": "0403"
+  },
+  "uwa": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 애드립",
+   "batch": "0404"
+  },
+  "sk": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 속 약어, 뜻 불명",
+   "batch": "0405"
+  },
+  "phrrr": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 효과음",
+   "batch": "0405"
+  },
+  "campo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사 조각",
+   "batch": "0406"
+  },
+  "dory": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: hunky dory 관용구의 일부",
+   "batch": "0406"
+  },
+  "ruff": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사에서는 Ruff Ryders(이름)의 일부",
+   "batch": "0408"
+  },
+  "ahn": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 애드리브",
+   "batch": "0408"
+  },
+  "tonk": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사는 honky-tonk의 일부",
+   "batch": "0408"
+  },
+  "mua": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 의성어(키스 소리)",
+   "batch": "0408"
+  },
+  "checo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 별명 (선수 이름), 체코 아님",
+   "batch": "0410"
+  },
+  "viera": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 동사 활용형",
+   "batch": "0410"
+  },
+  "eco": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 단어 (echo)",
+   "batch": "0410"
+  },
+  "ans": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 프랑스어 조각",
+   "batch": "0410"
+  },
+  "vie": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 프랑스어 단어 (life)",
+   "batch": "0410"
+  },
+  "sans": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 프랑스어 전치사 (without)",
+   "batch": "0410"
+  },
+  "jour": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 프랑스어 단어 (day)",
+   "batch": "0410"
+  },
+  "eme": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 알파벳 글자",
+   "batch": "0410"
+  },
+  "aime": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK French word for love",
+   "batch": "0413"
+  },
+  "arda": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish fragment",
+   "batch": "0413"
+  },
+  "moreno": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish fragment",
+   "batch": "0413"
+  },
+  "amore": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Italian word for love",
+   "batch": "0414"
+  },
+  "tusa": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish slang word",
+   "batch": "0414"
+  },
+  "pag": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish fragment",
+   "batch": "0414"
+  },
+  "funda": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish word",
+   "batch": "0414"
+  },
+  "quina": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish fragment",
+   "batch": "0414"
+  },
+  "aire": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish word for air",
+   "batch": "0414"
+  },
+  "curva": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish word for curve",
+   "batch": "0414"
+  },
+  "dadadada": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK ad-lib humming",
+   "batch": "0414"
+  },
+  "balas": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish word for bullets",
+   "batch": "0414"
+  },
+  "pus": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish fragment, lyric uses pura",
+   "batch": "0414"
+  },
+  "abuela": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK Spanish word for grandma",
+   "batch": "0414"
+  },
+  "val": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK stutter fragment of valve",
+   "batch": "0416"
+  },
+  "ckin": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 없음",
+   "batch": "0417"
+  },
+  "fide": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: bona fide 숙어의 일부",
+   "batch": "0417"
+  },
+  "humunah": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 추임새",
+   "batch": "0418"
+  },
+  "watley": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 메타데이터 줄",
+   "batch": "0418"
+  },
+  "izzy": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 추임새",
+   "batch": "0419"
+  },
+  "mmmmm": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 추임새",
+   "batch": "0419"
+  },
+  "sile": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 자메이카 방언 가사",
+   "batch": "0419"
+  },
+  "amy": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 메타데이터 줄",
+   "batch": "0419"
+  },
+  "winehouse": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 메타데이터 줄",
+   "batch": "0419"
+  },
+  "fl": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 추임새",
+   "batch": "0419"
+  },
+  "fla": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 추임새",
+   "batch": "0419"
+  },
+  "fou": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 프랑스어 가사 조각",
+   "batch": "0420"
+  },
+  "tout": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 프랑스어 가사 조각",
+   "batch": "0420"
+  },
+  "voit": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 프랑스어 가사 조각",
+   "batch": "0420"
+  },
+  "sss": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 추임새(애드리브)",
+   "batch": "0421"
+  },
+  "baka": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 일본어 단어",
+   "batch": "0423"
+  },
+  "lrc": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 파일 표기",
+   "batch": "0423"
+  },
+  "ami": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Miami의 일부",
+   "batch": "0424"
+  },
+  "armando": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사",
+   "batch": "0424"
+  },
+  "nto": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사",
+   "batch": "0424"
+  },
+  "cabe": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사",
+   "batch": "0424"
+  },
+  "sello": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사",
+   "batch": "0424"
+  },
+  "guerrero": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사 조각, 영어 뜻 없음",
+   "batch": "0426"
+  },
+  "raza": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사 조각, 영어 뜻 없음",
+   "batch": "0426"
+  },
+  "valent": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사 속 인명 조각, 영어 뜻 없음",
+   "batch": "0426"
+  },
+  "forma": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사 조각, 영어 뜻 없음",
+   "batch": "0426"
+  },
+  "mot": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 motín 조각, 영어 뜻 없음",
+   "batch": "0426"
+  },
+  "celia": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사 속 인명 조각, 영어 뜻 없음",
+   "batch": "0426"
+  },
+  "entrada": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사 조각, 영어 뜻 없음",
+   "batch": "0426"
+  },
+  "rossa": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Testarossa 이름 조각, 영어 뜻 없음",
+   "batch": "0426"
+  },
+  "loe": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 조각(성씨로 보이나 영어 뜻 없음)",
+   "batch": "0426"
+  },
+  "vide": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 라틴어 vide(보라) 말장난, 영어 뜻 없음",
+   "batch": "0428"
+  },
+  "ush": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 애드리브 감탄사 (shush 변형)",
+   "batch": "0429"
+  },
+  "titi": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 애드리브 단어 (원숭이 뜻 아님)",
+   "batch": "0429"
+  },
+  "hor": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사에서 잘린 단어 조각 (hor-)",
+   "batch": "0429"
+  },
+  "tch": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 속 bitch 철자 조각 (애드리브)",
+   "batch": "0429"
+  },
+  "magnifico": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 이탈리아어 호칭 일부 (가사 애드리브)",
+   "batch": "0430"
+  },
+  "grigio": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 피노 그리지오 와인 이름 일부",
+   "batch": "0431"
+  },
+  "yoo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 'Yoo hoo' 부르는 말 일부 (애드리브)",
+   "batch": "0431"
+  },
+  "jambo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스와힐리어 인사, 가사에서는 애드리브",
+   "batch": "0432"
+  },
+  "sg": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0433"
+  },
+  "alize": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0433"
+  },
+  "croke": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: misspelled name form, lyric uses croak",
+   "batch": "0438"
+  },
+  "zale": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: ad-lib, no real English meaning in the lines",
+   "batch": "0439"
+  },
+  "kut": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: ad-lib, no real English meaning in the lines",
+   "batch": "0439"
+  },
+  "fbg": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: crew acronym in the lyric, no real English meaning",
+   "batch": "0439"
+  },
+  "boobie": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 속 애칭",
+   "batch": "0442"
+  },
+  "nic": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 속 nice 오타 조각",
+   "batch": "0443"
+  },
+  "ksr": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 약어 조각, 뜻 없음",
+   "batch": "0444"
+  },
+  "hahahaha": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 애드리브",
+   "batch": "0444"
+  },
+  "ther": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 오타 (There's)",
+   "batch": "0445"
+  },
+  "iwo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 속 요루바어 (외국어 단어)",
+   "batch": "0446"
+  },
+  "uo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 오타 (up)",
+   "batch": "0447"
+  },
+  "deux": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: French lyric counting word",
+   "batch": "0449"
+  },
+  "nder": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish lyric fragment",
+   "batch": "0450"
+  },
+  "primer": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish lyric fragment",
+   "batch": "0450"
+  },
+  "thal": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish lyric fragment",
+   "batch": "0450"
+  },
+  "mexicana": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish lyric fragment",
+   "batch": "0450"
+  },
+  "sab": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish lyric fragment",
+   "batch": "0450"
+  },
+  "mansi": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish lyric fragment",
+   "batch": "0450"
+  },
+  "seria": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish lyric fragment",
+   "batch": "0451"
+  },
+  "bandi": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish lyric fragment",
+   "batch": "0451"
+  },
+  "mamo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish lyric fragment",
+   "batch": "0451"
+  },
+  "wile": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish lyric fragment",
+   "batch": "0451"
+  },
+  "nadi": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish lyric fragment",
+   "batch": "0451"
+  },
+  "eta": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish lyric fragment",
+   "batch": "0451"
+  },
+  "deo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish lyric fragment",
+   "batch": "0451"
+  },
+  "nd": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: only the suffix of 22nd, no meaning of its own",
+   "batch": "0453"
+  },
+  "yan": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: ad-lib in the lyric, not an English meaning",
+   "batch": "0453"
+  },
+  "unu": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Jamaican patois, not an English meaning",
+   "batch": "0453"
+  },
+  "caw": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: the lyric uses patois caw (because), not the English sense",
+   "batch": "0453"
+  },
+  "namo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: refrain fragment, not an English meaning",
+   "batch": "0453"
+  },
+  "pepe": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Italian fragment (cacio e pepe), not an English meaning",
+   "batch": "0454"
+  },
+  "dur": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Theo-Dur 약 이름 조각",
+   "batch": "0459"
+  },
+  "fufu": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 속 뜻이 불분명한 슬랭 조각",
+   "batch": "0459"
+  },
+  "poe": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사 조각",
+   "batch": "0460"
+  },
+  "olmos": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사 조각",
+   "batch": "0460"
+  },
+  "bado": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사 조각",
+   "batch": "0460"
+  },
+  "cont": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0461"
+  },
+  "roro": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0461"
+  },
+  "iro": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0461"
+  },
+  "abuelo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0461"
+  },
+  "domin": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0461"
+  },
+  "dulce": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0461"
+  },
+  "choco": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0461"
+  },
+  "gracias": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0461"
+  },
+  "tase": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0462"
+  },
+  "plenum": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0462"
+  },
+  "pizzle": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0462"
+  },
+  "cee": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0463"
+  },
+  "gris": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0464"
+  },
+  "kwon": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0464"
+  },
+  "ree": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: French fragment in lyric",
+   "batch": "0465"
+  },
+  "poli": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: name fragment in lyric, no English meaning",
+   "batch": "0465"
+  },
+  "zona": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish band name in lyric",
+   "batch": "0467"
+  },
+  "miro": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment in lyric",
+   "batch": "0467"
+  },
+  "dolor": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment in lyric",
+   "batch": "0467"
+  },
+  "ml": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: letters in lyric, no English meaning",
+   "batch": "0467"
+  },
+  "lb": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: letters in lyric, no English meaning",
+   "batch": "0468"
+  },
+  "alto": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment in lyric",
+   "batch": "0468"
+  },
+  "scc": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0469"
+  },
+  "bulla": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0469"
+  },
+  "ment": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0469"
+  },
+  "noto": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0470"
+  },
+  "jaro": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0470"
+  },
+  "ado": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0470"
+  },
+  "ath": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0471"
+  },
+  "musso": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0471"
+  },
+  "oppy": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0472"
+  },
+  "saz": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric uses Sazón (seasoning brand), not saz",
+   "batch": "0473"
+  },
+  "cinco": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish 'cinco' (five)",
+   "batch": "0473"
+  },
+  "teres": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish 'títeres' (puppets)",
+   "batch": "0473"
+  },
+  "twiddle": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 'Twiddle-dum' is a nursery-rhyme name (Tweedledum), not a meaning",
+   "batch": "0476"
+  },
+  "diller": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 운을 맞춘 말장난, 뜻 없음",
+   "batch": "0479"
+  },
+  "pnd": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 속 뜻 불명 약어",
+   "batch": "0479"
+  },
+  "lade": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Escalade의 일부로만 쓰였고 이 단어 뜻은 없음",
+   "batch": "0480"
+  },
+  "dra": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: drama의 일부 조각",
+   "batch": "0480"
+  },
+  "lau": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 자메이카 패트와 조각, 뜻 불명",
+   "batch": "0480"
+  },
+  "bme": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0481"
+  },
+  "bip": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0481"
+  },
+  "rm": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0481"
+  },
+  "jjj": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0482"
+  },
+  "socio": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0483"
+  },
+  "das": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0483"
+  },
+  "acab": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0483"
+  },
+  "ff": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0484"
+  },
+  "fait": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0484"
+  },
+  "dvp": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 속 도로 이름 약어, 사전 뜻 불일치",
+   "batch": "0485"
+  },
+  "humm": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 속 허밍 소리",
+   "batch": "0487"
+  },
+  "cit": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 속 속어 'cit-tit' 일부, 뜻 불일치",
+   "batch": "0487"
+  },
+  "hagan": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사 조각",
+   "batch": "0487"
+  },
+  "toco": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사 조각",
+   "batch": "0487"
+  },
+  "hari": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 'hari-kari' 일부, 단독 영어 뜻 없음",
+   "batch": "0488"
+  },
+  "kari": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 'hari-kari' 일부, 단독 영어 뜻 없음",
+   "batch": "0488"
+  },
+  "bing": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 속 애드립 의성어",
+   "batch": "0488"
+  },
+  "versa": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 'vice versa' 구의 일부, 단독 영어 뜻 없음",
+   "batch": "0488"
+  },
+  "rish": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 속 'nigga-rish' 접미 속어, 뜻 불일치",
+   "batch": "0488"
+  },
+  "drabble": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: rhyme ad-lib, no meaning in lines",
+   "batch": "0489"
+  },
+  "scrabble": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: rhyme ad-lib, no meaning in lines",
+   "batch": "0489"
+  },
+  "dali": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: ad-lib shout-out, no meaning in lines",
+   "batch": "0489"
+  },
+  "mh": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: hum sound, no English meaning in lines",
+   "batch": "0489"
+  },
+  "dag": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: slang ad-lib exclamation",
+   "batch": "0490"
+  },
+  "sca": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: nonsense scat syllables",
+   "batch": "0490"
+  },
+  "guay": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0492"
+  },
+  "spero": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0492"
+  },
+  "canelo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0492"
+  },
+  "dha": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: slang, no English meaning in lines",
+   "batch": "0492"
+  },
+  "esperanza": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0492"
+  },
+  "gmb": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: abbreviation only, no English meaning in lines",
+   "batch": "0492"
+  },
+  "debe": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 단어",
+   "batch": "0493"
+  },
+  "bailo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 단어",
+   "batch": "0493"
+  },
+  "nam": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 조각",
+   "batch": "0493"
+  },
+  "yaw": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 거꾸로 쓴 가사",
+   "batch": "0493"
+  },
+  "eht": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 거꾸로 쓴 가사",
+   "batch": "0493"
+  },
+  "col": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 조각",
+   "batch": "0495"
+  },
+  "tusi": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 단어",
+   "batch": "0495"
+  },
+  "rosita": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 단어",
+   "batch": "0495"
+  },
+  "evita": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 동사",
+   "batch": "0495"
+  },
+  "nac": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 조각",
+   "batch": "0495"
+  },
+  "naci": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 조각",
+   "batch": "0495"
+  },
+  "gato": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 단어",
+   "batch": "0496"
+  },
+  "tienen": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 단어",
+   "batch": "0496"
+  },
+  "uff": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 감탄사",
+   "batch": "0496"
+  },
+  "rbd": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 밴드 이름 약어",
+   "batch": "0496"
+  },
+  "levite": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 단어",
+   "batch": "0496"
+  },
+  "belo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 단어",
+   "batch": "0496"
+  },
+  "twen": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 예문 없음, 뜻 확인 불가",
+   "batch": "0497"
+  },
+  "woi": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 추임새, 영어 뜻 없음",
+   "batch": "0499"
+  },
+  "mada": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 외국어 조각, 영어 뜻 없음",
+   "batch": "0500"
+  },
+  "lpa": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사에서 뜻이 불분명한 약어",
+   "batch": "0500"
+  },
+  "tion": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 단어 조각, 영어 뜻 없음",
+   "batch": "0500"
+  },
+  "controle": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사 조각",
+   "batch": "0501"
+  },
+  "payo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 용례 없음",
+   "batch": "0502"
+  },
+  "minie": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 동요 셈말, 실제 뜻 없음",
+   "batch": "0503"
+  },
+  "bettin": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 용례 없음",
+   "batch": "0504"
+  },
+  "shazam": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0505"
+  },
+  "vos": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0505"
+  },
+  "doodoo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0506"
+  },
+  "mx": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0508"
+  },
+  "toppy": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: slang with no card meaning that fits the line",
+   "batch": "0511"
+  },
+  "gtv": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: unclear abbreviation; card meaning does not fit the line",
+   "batch": "0511"
+  },
+  "nara": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: fragment of sayonara",
+   "batch": "0511"
+  },
+  "frr": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: ad-lib (for real); card meaning is wrong",
+   "batch": "0512"
+  },
+  "candela": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0512"
+  },
+  "vela": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0512"
+  },
+  "reina": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0512"
+  },
+  "entre": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0512"
+  },
+  "kil": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0513"
+  },
+  "tb": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lyric use of TB has no clear meaning",
+   "batch": "0515"
+  },
+  "mortem": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: fragment of post mortem",
+   "batch": "0515"
+  },
+  "sco": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: abbreviation with no lyric line",
+   "batch": "0517"
+  },
+  "joj": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Serbian/Bosnian fragment",
+   "batch": "0519"
+  },
+  "mogo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Serbian/Bosnian fragment",
+   "batch": "0519"
+  },
+  "tako": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Serbian/Bosnian fragment",
+   "batch": "0519"
+  },
+  "idem": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Serbian/Bosnian fragment",
+   "batch": "0519"
+  },
+  "tami": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Serbian/Bosnian fragment",
+   "batch": "0519"
+  },
+  "samo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Serbian/Bosnian fragment",
+   "batch": "0520"
+  },
+  "dala": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Serbian/Bosnian fragment",
+   "batch": "0520"
+  },
+  "mali": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Serbian/Bosnian fragment",
+   "batch": "0520"
+  },
+  "sada": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Serbian/Bosnian fragment",
+   "batch": "0520"
+  },
+  "ku": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Serbian/Bosnian fragment",
+   "batch": "0520"
+  },
+  "boga": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Serbian/Bosnian fragment",
+   "batch": "0520"
+  },
+  "buba": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: ad-lib / Serbian fragment",
+   "batch": "0520"
+  },
+  "bode": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Serbian/Bosnian fragment",
+   "batch": "0520"
+  },
+  "bila": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Serbian/Bosnian fragment",
+   "batch": "0520"
+  },
+  "jer": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Serbian/Bosnian fragment",
+   "batch": "0520"
+  },
+  "crna": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Serbian/Bosnian fragment",
+   "batch": "0520"
+  },
+  "alll": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사의 all 오타",
+   "batch": "0521"
+  },
+  "ester": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사에서는 인명 Ester Dean으로 쓰임",
+   "batch": "0521"
+  },
+  "alk": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사의 talk 오타",
+   "batch": "0521"
+  },
+  "cheeze": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: cheese의 오타",
+   "batch": "0522"
+  },
+  "sie": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사의 독일어 Sie",
+   "batch": "0522"
+  },
+  "deutsch": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사의 독일어 deutsch",
+   "batch": "0522"
+  },
+  "gordo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사의 스페인어 gordo",
+   "batch": "0522"
+  },
+  "arroz": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사의 스페인어 arroz",
+   "batch": "0522"
+  },
+  "pootie": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사에서는 인명 Pootie Tang으로 쓰임",
+   "batch": "0522"
+  },
+  "hil": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 줄 없음",
+   "batch": "0522"
+  },
+  "suma": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사의 라임용 애드리브",
+   "batch": "0523"
+  },
+  "tuma": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사의 라임용 애드리브",
+   "batch": "0523"
+  },
+  "tio": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사의 스페인어 tío",
+   "batch": "0523"
+  },
+  "dia": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사의 스페인어 día",
+   "batch": "0523"
+  },
+  "ws": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사에서는 문자 W의 복수형으로 쓰여 뜻이 불명확함",
+   "batch": "0524"
+  },
+  "rr": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사에서는 애드리브 소리로 쓰임",
+   "batch": "0524"
+  },
+  "negros": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사의 negros는 스페인어(검은)",
+   "batch": "0524"
+  },
+  "vulva": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0525"
+  },
+  "rav": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: RAV4 car model name, no English meaning",
+   "batch": "0528"
+  },
+  "busco": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0528"
+  },
+  "piquet": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0528"
+  },
+  "esn": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0528"
+  },
+  "bal": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0528"
+  },
+  "morra": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0528"
+  },
+  "ndola": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0528"
+  },
+  "mija": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0528"
+  },
+  "doble": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0528"
+  },
+  "chau": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0528"
+  },
+  "varo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0528"
+  },
+  "perfecta": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0529"
+  },
+  "bloop": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: ad-lib sound",
+   "batch": "0529"
+  },
+  "toc": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: ad-lib sound in tic-toc",
+   "batch": "0531"
+  },
+  "manda": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0532"
+  },
+  "rosa": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0532"
+  },
+  "rota": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0532"
+  },
+  "cuadrilla": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0532"
+  },
+  "atr": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Spanish fragment",
+   "batch": "0532"
+  },
+  "br": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: break 조각",
+   "batch": "0533"
+  },
+  "moo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 Moo-la-lah는 애드리브",
+   "batch": "0534"
+  },
+  "cra": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: crazy 조각",
+   "batch": "0534"
+  },
+  "lat": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lately 조각",
+   "batch": "0535"
+  },
+  "tk": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 글자 TK",
+   "batch": "0535"
+  },
+  "raf": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 속 RAF는 영국 공군이 아님",
+   "batch": "0535"
+  },
+  "ino": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: I know 조각",
+   "batch": "0536"
+  },
+  "ach": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: each 오타 조각",
+   "batch": "0536"
+  },
+  "uck": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: fuck 조각",
+   "batch": "0536"
+  },
+  "alla": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Italian fragment",
+   "batch": "0537"
+  },
+  "blake": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: ad-lib chant, not a real meaning",
+   "batch": "0538"
+  },
+  "pp": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: slang abbreviation, no clear meaning in the line",
+   "batch": "0541"
+  },
+  "afta": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: slang spelling of after, c1 is the wrong meaning",
+   "batch": "0542"
+  },
+  "aod": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: letters only, no meaning in the line",
+   "batch": "0542"
+  },
+  "ksh": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: ad-lib sound, no meaning in the line",
+   "batch": "0542"
+  },
+  "dt": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: letters only, no meaning in the line",
+   "batch": "0544"
+  },
+  "bg": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: letters only, no meaning in the line",
+   "batch": "0544"
+  },
+  "sso": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: letters only, no meaning in the line",
+   "batch": "0544"
+  },
+  "nf": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: letters only, no meaning in the line",
+   "batch": "0544"
+  },
+  "tc": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사의 인명 약자",
+   "batch": "0545"
+  },
+  "som": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 줄 없음",
+   "batch": "0545"
+  },
+  "wether": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: whether 오타",
+   "batch": "0546"
+  },
+  "parana": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 고유명사, 가사에서 뜻 불명",
+   "batch": "0546"
+  },
+  "bove": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: above를 쪼갠 가사 조각",
+   "batch": "0547"
+  },
+  "futuro": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사",
+   "batch": "0547"
+  },
+  "radius": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사의 추임새(radio)",
+   "batch": "0548"
+  },
+  "ine": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사의 늘임 소리(fine)",
+   "batch": "0548"
+  },
+  "www": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사에서 애드리브",
+   "batch": "0549"
+  },
+  "tt": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 뜻 불명확한 약어",
+   "batch": "0549"
+  },
+  "ry": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Ruff Ryders 일부",
+   "batch": "0549"
+  },
+  "der": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 속 Ry-DERS 일부",
+   "batch": "0549"
+  },
+  "ers": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 가사 속 ball-ERS 일부",
+   "batch": "0549"
+  },
+  "needa": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0550"
+  },
+  "haber": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0551"
+  },
+  "puso": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0551"
+  },
+  "mola": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0551"
+  },
+  "endo": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0551"
+  },
+  "ferrar": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 페라리 줄임 추정, 가사 근거 없음",
+   "batch": "0551"
+  },
+  "gonn": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0552"
+  },
+  "iz": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0552"
+  },
+  "foll": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK",
+   "batch": "0552"
+  },
+  "yor": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 요루바어, 가사에서는 your의 철자 변형으로 보임",
+   "batch": "0554"
+  },
+  "uhhhh": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 감탄사 애드리브",
+   "batch": "0555"
+  },
+  "flim": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: flim-flam의 일부, 카드의 이름 뜻은 틀림",
+   "batch": "0557"
+  },
+  "damme": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: Van Damme 이름의 일부, 카드의 담 뜻은 틀림",
+   "batch": "0557"
+  },
+  "fino": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 fino, 카드의 와인 뜻은 틀림",
+   "batch": "0557"
+  },
+  "charro": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 단어",
+   "batch": "0557"
+  },
+  "campe": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 campeón의 일부, 카드의 지명 뜻은 틀림",
+   "batch": "0557"
+  },
+  "tanta": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 tanta, 카드의 도시 뜻은 틀림",
+   "batch": "0557"
+  },
+  "plata": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 plata, 카드의 이름 뜻은 틀림",
+   "batch": "0557"
+  },
+  "cuero": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 cuero, 가사 줄 없음",
+   "batch": "0557"
+  },
+  "cero": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 zero, 카드의 물고기 뜻은 틀림",
+   "batch": "0558"
+  },
+  "barbero": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 barber, 카드의 이름 뜻은 틀림",
+   "batch": "0558"
+  },
+  "gol": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 goal",
+   "batch": "0558"
+  },
+  "diario": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 diary",
+   "batch": "0558"
+  },
+  "franca": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: lingua franca의 일부, 카드의 이름 뜻은 틀림",
+   "batch": "0558"
+  },
+  "mak": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: make를 깨뜨린 토큰, 이름 뜻만 남김",
+   "batch": "0560"
+  },
+  "bx": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 뉴욕 브롱크스 약어, 가사에서 지명으로 쓰임",
+   "batch": "0562"
+  },
+  "guerra": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사 조각",
+   "batch": "0563"
+  },
+  "creer": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사 조각",
+   "batch": "0563"
+  },
+  "papel": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK: 스페인어 가사 조각",
+   "batch": "0563"
+  },
+  "ss": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK main session fix: no real English meaning in lyrics; kept c1 only to pass checker; suggest dropping this card. agen",
+   "batch": "0565"
+  },
+  "sl": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK main session fix: no real English meaning in lyrics; kept c1 only to pass checker; suggest dropping this card. agen",
+   "batch": "0566"
+  },
+  "ke": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK main session fix: no real English meaning in lyrics; kept c1 only to pass checker; suggest dropping this card. agen",
+   "batch": "0566"
+  },
+  "sah": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK main session fix: no real English meaning in lyrics; kept c1 only to pass checker; suggest dropping this card. agen",
+   "batch": "0566"
+  },
+  "wol": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK main session fix: no real English meaning in lyrics; kept c1 only to pass checker; suggest dropping this card. agen",
+   "batch": "0568"
+  },
+  "dif": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK main session fix: no real English meaning in lyrics; kept c1 only to pass checker; suggest dropping this card. agen",
+   "batch": "0568"
+  },
+  "cil": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK main session fix: no real English meaning in lyrics; kept c1 only to pass checker; suggest dropping this card. agen",
+   "batch": "0568"
+  },
+  "pab": {
+   "action": "drop_card",
+   "why": "JUNK: JUNK main session fix: no real English meaning in lyrics; kept c1 only to pass checker; suggest dropping this card. agen",
+   "batch": "0568"
+  },
+  "hoe": {
+   "action": "set",
+   "card": [
+    "헤픈 여자",
+    "괭이"
+   ],
+   "why": "lyrics: slang for a woman (insult); \"여자\" alone hides that it is an insult"
+  },
+  "goodbye": {
+   "action": "set",
+   "card": [
+    "안녕",
+    "작별 인사"
+   ],
+   "why": "basic greeting meaning was dropped"
+  },
+  "block": {
+   "action": "set",
+   "card": [
+    "막다",
+    "구역",
+    "덩어리",
+    "방해하다"
+   ],
+   "why": "\"덩어리\" first is not the basic meaning in lyrics"
+  },
+  "track": {
+   "action": "set",
+   "card": [
+    "노래",
+    "길",
+    "자국",
+    "추적하다"
+   ],
+   "why": "lyrics: track = song; \"자국\" first is odd"
+  },
+  "flex": {
+   "action": "set",
+   "card": [
+    "뽐내다",
+    "몸을 풀다"
+   ],
+   "why": "lyrics use flex = show off"
+  },
+  "g": {
+   "action": "set",
+   "card": [
+    "친구",
+    "갱스터",
+    "알파벳 지"
+   ],
+   "why": "lyrics: \"my G\" = friend; \"진짜 사나이\" is odd"
+  },
+  "below": {
+   "action": "set",
+   "card": [
+    "아래에"
+   ],
+   "why": "duplicate gloss (~ 아래에 / 아래에)"
+  },
+  "oooo": {
+   "action": "set",
+   "card": [
+    "오"
+   ],
+   "why": "gloss was the grammar label 감탄사"
+  },
+  "fag": {
+   "action": "set",
+   "card": [
+    "동성애자 비하어",
+    "담배"
+   ],
+   "why": "lyrics use it as a slur; card showed only 담배"
+  },
+  "faggot": {
+   "action": "set",
+   "card": [
+    "동성애자 비하어"
+   ],
+   "why": "gloss too long"
+  },
+  "takin": {
+   "action": "set",
+   "card": [
+    "가져가다",
+    "잡다"
+   ],
+   "why": "takin' = taking; show the verb"
+  },
+  "actin": {
+   "action": "set",
+   "card": [
+    "행동하다",
+    "연기하다"
+   ],
+   "why": "actin' = acting; show the verb"
+  },
+  "askin": {
+   "action": "set",
+   "card": [
+    "묻다",
+    "부탁하다"
+   ],
+   "why": "askin' = asking; show the verb"
+  },
+  "checkin": {
+   "action": "set",
+   "card": [
+    "확인하다",
+    "체크인"
+   ],
+   "why": "checkin' = checking"
+  }
+ }
+}

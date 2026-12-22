@@ -7,10 +7,11 @@ No AI: meanings are the dictionary's own English equivalents.
 The English card dictionary only tells loanwords (피아노 = piano) from romanizations.
 
 The file holds what the app needs to find a lyric word's base form and show it:
-  e: lemma -> [[pos, level, [meaning, ...]], ...]   homonyms, easiest first
+  e: lemma -> [[pos, level, [meaning, ...]], ...]   homonyms, easiest first; one meaning a sense,
+                                                   the commonest first (sense_order.json) where known
   b: base (jamo) -> [[lemma, class], ...]          how predicates look before an ending
   r: class -> {rest (jamo): label}                 endings / particles that may follow
-  co, cr, cs: the word before decides (collocations.py); pf: lemmas that win a tie
+  co, cr, cs: the word before decides (collocations.py, pairs.json); pf: lemmas that win a tie
 The analyzer (ko_analyze.py here, lib/core/ko_dict.dart in the app) splits a word
 into base + rest and keeps the splits found in both tables.
 """
@@ -27,6 +28,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hangul import (jamo, compose, parts, make, is_syllable, A, AE, YAE, EO, E,
                     YEO, O, WA, WAE, OE, U, WO, EU, I, T_L, L_IEUNG)
 import collocations
+from ko_analyze import pair_text
 
 POS = {'명사': 'n', '대명사': 'pn', '수사': 'nu', '의존 명사': 'bn', '동사': 'v',
        '형용사': 'adj', '보조 동사': 'av', '보조 형용사': 'aa', '부사': 'adv',
@@ -133,7 +135,13 @@ def looks_romanized(en, ko):
     return e[:2] == r[:2] and abs(len(e) - len(r)) <= 3 and len(set(e) ^ set(r)) <= 3
 
 
-def meanings(senses, lemma, limit=3):
+MAX_MEANINGS = 10  # of one sense group from 한국어기초사전, before the card's limit
+CARD_MEANINGS = 6  # a card: four numbered, at most two more under "more"
+
+
+def meanings(senses, lemma, limit=MAX_MEANINGS):
+    """One English meaning a sense, in the dictionary's order: its first English equivalent that
+    reads as English."""
     out, seen, defs = [], set(), []
     head = lemma.strip('-')
     for s in L(senses):
@@ -154,8 +162,9 @@ def meanings(senses, lemma, limit=3):
                 if k not in seen:
                     seen.add(k)
                     out.append(m)
-                if len(out) >= limit:
-                    return out
+                    break  # the next sense
+            if len(out) >= limit:
+                return out
     if not out and defs:
         d = defs[0]
         head_gloss = d.split(':', 1)[0].strip()
@@ -393,6 +402,15 @@ def form_bases(stem, forms):
     return out
 
 
+def load_order(here):
+    """sense_order.json (ko_order.py), pairs.json (ko_pairs.py) and sense_major.json (ko_major.py),
+    or empty when not made."""
+    def read(name, env):
+        p = os.environ.get(env) or os.path.join(here, name)
+        return json.load(open(p, encoding='utf-8')) if os.path.exists(p) and not os.environ.get('NO_SENSE_ORDER') else {}
+    return read('sense_order.json', 'SENSE_ORDER'), read('pairs.json', 'SENSE_PAIRS'), read('sense_major.json', 'SENSE_MAJOR')
+
+
 # ---- main -----------------------------------------------------------------------
 
 def main(src, dst, en_card=None):
@@ -429,11 +447,57 @@ def main(src, dst, en_card=None):
                 if wf.get('type', [''])[0] == '활용' and wf.get('writtenForm'):
                     forms[lemma].append(wf['writtenForm'][0])
 
+    here = os.path.dirname(os.path.abspath(__file__))
     out_e = {}
     for lemma, hs in entries.items():
         hs.sort(key=lambda h: (h[0], h[1]))
         out_e[lemma] = [[h[2], h[0] if h[0] != 9 else 0, h[3]] for h in hs]
+    # the words lyrics use most: senses in the order lyrics and Gemini found (ko_order.py), rare
+    # homonyms left out, and the English of the pairs that decide them (ko_pairs.py)
+    order, pairs, major = load_order(here)
+    for lemma, o in order.items():
+        if lemma not in out_e:
+            continue
+        fix = pairs.get('gloss', {}).get(lemma, {})
+        m = major.get(lemma)
+        if m:
+            # Gemini's major senses in its order; each part of speech keeps one sense at least
+            keep = list(m['keep'])
+            for pos, lv, gls, xs in o['groups']:
+                if not any(x in keep for x in xs):
+                    keep.append(xs[0])
+        else:
+            keep = [x for grp in o['groups'] for x in grp[3]][:CARD_MEANINGS]
+        rank = {x: i for i, x in enumerate(keep)}
+        glosses = {x: g for grp in o['groups'] for g, x in zip(grp[2], grp[3])}
+        groups, used = [], set()
+        for pos, lv, gls, xs in sorted(o['groups'], key=lambda grp: min(rank.get(x, 99) for x in grp[3])):
+            ms = []
+            for x in sorted((x for x in xs if x in rank), key=rank.get):
+                g = (m or {}).get('gloss', {}).get(x) or fix.get(x) or glosses[x]
+                if g.lower() not in {y.lower() for y in ms} | used:
+                    ms.append(g)
+                elif not ms and g.lower() not in {y.lower() for y in ms}:
+                    ms.append(g)  # a part of speech keeps one meaning, though another has it (않다 not)
+                    continue
+                if pos in PRED and any(y.lower() == g.lower() for y in ms):
+                    collocations.SENSE_IDS.setdefault(lemma, {})[x] = next(y for y in ms if y.lower() == g.lower())
+            if (lemma, pos) in OVERRIDE_POS:
+                ms = OVERRIDE_POS[(lemma, pos)] + [y for y in ms if y not in OVERRIDE_POS[(lemma, pos)]]
+            if ms:
+                groups.append([pos, lv, ms[:MAX_MEANINGS]])
+                used |= {y.lower() for y in ms}
+        out_e[lemma] = groups
+        # a sense left off the card still has its gloss: a pair that uses it (정이 들다 'grow fond')
+        # puts it on the card of that line only
+        for pos, lv, gls, xs in o['groups']:
+            if pos in PRED:
+                for x in xs:
+                    collocations.SENSE_IDS.setdefault(lemma, {}).setdefault(
+                        x, (m or {}).get('gloss', {}).get(x) or fix.get(x) or glosses[x])
     for (lemma, pos), (lv, ms) in LYRIC_SENSE.items():
+        if lemma in order:
+            continue
         i = next(i for i, h in enumerate(out_e[lemma]) if h[0] == pos)
         hs = [h for h in out_e[lemma] if h[0] != pos]
         hs.insert(i, [pos, lv, ms])
@@ -452,7 +516,6 @@ def main(src, dst, en_card=None):
             out_e[alias] = [list(h) for h in out_e[word]]
     # words lyrics use that 한국어기초사전 lacks, meanings from Wiktionary (lyrics_words.py)
     # then the AI-written ones (ai_fill.py, ai_merge.py) for what no free dictionary explains
-    here = os.path.dirname(os.path.abspath(__file__))
     extra = {}
     if not os.environ.get('NO_LYRICS_WORDS'):  # set when making lyrics_words.json
         for p in (os.path.join(here, 'lyrics_words.json'), os.environ.get('LYRICS_WORDS_AI') or os.path.join(here, 'lyrics_words_ai.json'),
@@ -506,9 +569,29 @@ def main(src, dst, en_card=None):
     # copula is the particle 이다 in the dictionary: handled by the noun tables
     out_b = {b: sorted([list(x) for x in v]) for b, v in bases.items()}
 
+    # a card lists CARD_MEANINGS at most (the ordered words are trimmed above, keeping the senses
+    # shown pairs use); each part of speech keeps its first meaning
+    for lemma, hs in out_e.items():
+        if lemma in order:
+            continue  # trimmed above
+        left = CARD_MEANINGS
+        for h in hs:
+            n = max(1, min(len(h[2]), left))
+            h[2] = h[2][:n]
+            left -= n
     rest = build_rest()
-    co, roles = collocations.table(jamo)
-    data = {'v': 1, 'e': out_e, 'b': out_b, 'r': rest, 'aux': sorted(AUX), 'sp': SPECIAL,
+    co, roles = collocations.table(jamo, out_e, pairs.get('pairs', []))
+    # idioms: the pairs a learner reads as a unit (기대를 걸다), each a card of its own
+    idioms = {}
+    for noun, rows in co.items():
+        for role, verb, meaning, english, show in rows:
+            if show:
+                key = pair_text(noun, role, verb)
+                ms = idioms.setdefault(key, [])
+                for g in (english or meaning,):
+                    if g and g not in ms:
+                        ms.append(g)
+    data = {'v': 1, 'e': out_e, 'b': out_b, 'r': rest, 'aux': sorted(AUX), 'sp': SPECIAL, 'ki': idioms,
             'co': co, 'cr': roles, 'cs': collocations.SKIP, 'pf': PREFER}
     raw = json.dumps(data, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
     with gzip.open(dst, 'wb', compresslevel=9) as fh:

@@ -17,7 +17,9 @@ for line in open(os.path.join(here, 'test_lines.txt'), encoding='utf-8'):
     ko, en = line.rstrip('\n').split('\t')
     for i, w in enumerate(ko.split()):
         c = kd.read(w, en, ' '.join(ko.split()[:i]))
-        rows.append({'word': w, 'before': ' '.join(ko.split()[:i]), 'translation': en,
+        ki = kd.idiom(w, ' '.join(ko.split()[:i]), ' '.join(ko.split()[i + 1:]))
+        rows.append({'word': w, 'before': ' '.join(ko.split()[:i]), 'after': ' '.join(ko.split()[i + 1:]), 'translation': en,
+                     'idiom': ki and [ki[0], ki[1]],
                      'readings': [{'lemma': x['lemma'], 'parts': x['parts'], 'meaning': x['entries'][0][2][0],
                                    'matched': bool(x.get('matched'))} for x in c[:3]]})
 json.dump(rows, open(sys.argv[2], 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

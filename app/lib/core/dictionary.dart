@@ -21,15 +21,27 @@ class DictCard {
   /// English inflection of the tapped word, in Korean: 과거·과거분사 for held.
   final String? form;
 
-  /// Part of speech code (Korean dictionary) or label (English dictionary).
+  /// Part of speech code (Korean dictionary) or label (English dictionary; 숙어 for a phrase).
   final String pos;
+
+  /// The meanings, commonest first. Their order is the dictionary's: the line's own is marked
+  /// ([lineIndex]), not moved.
   final List<String> meanings;
 
-  /// The first meaning is one the line's translation uses.
-  final bool matchedTranslation;
+  /// The index in [meanings] of the one this line uses, when the line's translation or the word
+  /// before tells; null when it cannot be told.
+  final int? lineIndex;
 
-  /// Other readings of the same word: (headword, first meaning).
+  /// For an idiom's card (give up, 기대를 걸다), the tapped word's own entry: (give, 주다).
+  final (String, String)? own;
+
+  /// Words the tapped one could be mistaken for: (headword, first meaning). A Korean form two
+  /// verbs share (걸어: 걷다 · walk), or another part of speech of it (부르다 · full).
   final List<(String, String)> others;
+
+  /// For a phrase (give up), the tapped word's place among the line's words and the places of
+  /// all the phrase's words, counted in the text split at spaces.
+  final List<int> span;
 
   const DictCard({
     required this.word,
@@ -38,9 +50,31 @@ class DictCard {
     this.form,
     required this.pos,
     required this.meanings,
-    this.matchedTranslation = false,
+    bool matchedTranslation = false,
+    int? lineIndex,
+    this.own,
     this.others = const [],
-  });
+    this.span = const [],
+  }) : lineIndex = lineIndex ?? (matchedTranslation ? 0 : null);
+
+  /// Whether the card knows the meaning this line uses.
+  bool get matchedTranslation => lineIndex != null;
+
+  /// The meanings the card lists, as indexes into [meanings]: the first [max], with the line's
+  /// own in the last place when it is further down (5th → 4th place).
+  List<int> shown({int max = 4}) {
+    final n = meanings.length < max ? meanings.length : max;
+    final out = [for (var i = 0; i < n; i++) i];
+    final l = lineIndex;
+    if (l != null && l >= n && n > 0) out[n - 1] = l;
+    return out;
+  }
+
+  /// The meanings left for "more", in order.
+  List<String> more({int max = 4}) {
+    final s = shown(max: max).toSet();
+    return [for (final (i, m) in meanings.indexed) if (!s.contains(i)) m];
+  }
 }
 
 /// Decodes a gzip JSON dictionary asset. Run it off the main isolate: the files are a few MB.
@@ -119,8 +153,16 @@ class KoCandidate {
   final List<KoSense> senses;
   final int score;
   final bool matched;
-  const KoCandidate(this.lemma, this.parts, this.senses, this.score, {this.matched = false});
+
+  /// The index, in the first sense group, of the meaning the line uses (see [DictCard.lineIndex]).
+  final int? line;
+  const KoCandidate(this.lemma, this.parts, this.senses, this.score, {this.matched = false, this.line});
 }
+
+/// A noun + verb pair that decides a verb's sense (collocations.py, ko_pairs.py): the sense by its
+/// meaning, the pair's own English ('' when the same), whether it is an idiom with a card of its
+/// own (show: 기대를 걸다).
+typedef KoPair = ({String role, String lemma, String meaning, String english, bool show});
 
 class KoDict {
   static const _nounish = {'n', 'pn', 'nu', 'bn'};
@@ -135,9 +177,9 @@ class KoDict {
   final Set<String> aux;
   final Map<String, (String, String)> special;
 
-  /// Verbs the word before decides: 기대 -> 걸다. Rows are (role, lemma, meanings); a role lists the
-  /// particles the noun may carry. Written by tools/dict/ko/collocations.py.
-  final Map<String, List<(String, String, List<String>)>> collocations;
+  /// Verbs the word before decides: 기대 -> 걸다 'put one's hopes on'. A role lists the particles
+  /// the noun may carry. Written by tools/dict/ko/collocations.py.
+  final Map<String, List<KoPair>> collocations;
   final Map<String, Set<String>> _roles;
 
   /// Words that may stand between the two: 전화를 다시 걸어.
@@ -146,7 +188,10 @@ class KoDict {
   /// Of verbs that share a form and tie, the ones lyrics mean: 사는 is 살다, seldom 사다.
   final Set<String> _prefer;
 
-  KoDict._(this.entries, this.bases, this.rests, this.aux, this.special, this.collocations, this._roles, this._skip, this._prefer);
+  /// Idioms, each a card of its own: 기대를 걸다 -> [put hope in].
+  final Map<String, List<String>> idioms;
+
+  KoDict._(this.entries, this.bases, this.rests, this.aux, this.special, this.collocations, this._roles, this._skip, this._prefer, this.idioms);
 
   factory KoDict.fromJson(Map<String, dynamic> d) {
     final e = <String, List<KoSense>>{};
@@ -167,12 +212,19 @@ class KoDict {
     Set<String> strings(Object? l) => {for (final x in (l ?? const []) as List) x as String};
     final co = {
       for (final MapEntry(:key, :value) in ((d['co'] ?? const <String, dynamic>{}) as Map<String, dynamic>).entries)
-        key: [for (final x in value as List) (x[0] as String, x[1] as String, [for (final m in x[2] as List) m as String])],
+        key: [
+          for (final x in value as List)
+            (role: x[0] as String, lemma: x[1] as String, meaning: x[2] as String, english: x[3] as String, show: x[4] as bool)
+        ],
     };
     final roles = {
       for (final MapEntry(:key, :value) in ((d['cr'] ?? const <String, dynamic>{}) as Map<String, dynamic>).entries) key: strings(value),
     };
-    return KoDict._(e, b, r, strings(d['aux']), sp, co, roles, strings(d['cs']), strings(d['pf']));
+    final ki = {
+      for (final MapEntry(:key, :value) in ((d['ki'] ?? const <String, dynamic>{}) as Map<String, dynamic>).entries)
+        key: [for (final m in value as List) m as String],
+    };
+    return KoDict._(e, b, r, strings(d['aux']), sp, co, roles, strings(d['cs']), strings(d['pf']), ki);
   }
 
   static final _nonHangul = RegExp(r'[^가-힣]');
@@ -192,27 +244,40 @@ class KoDict {
 
   static final _hangulWord = RegExp(r'[가-힣]+');
 
-  /// What the words [before] say the next verb is: 기대 -> {걸다: [put hope in, expect]}.
-  Map<String, (List<String>, String)> _context(String? before) {
+  static final _spaces = RegExp(r'\s+');
+
+  /// What the words [before] say the next verb is: 기대 -> {걸다: (the pair, 기대, 1)}, the last
+  /// being how many words of the line (split at spaces) the noun is before the verb.
+  Map<String, (KoPair, String, int)> _context(String? before) {
     if (before == null || collocations.isEmpty) return const {};
-    final ws = [for (final m in _hangulWord.allMatches(before)) m[0]!];
+    final ms = _hangulWord.allMatches(before).toList();
+    final ws = [for (final m in ms) m[0]!];
     for (var i = ws.length - 1; i >= 0 && i >= ws.length - 3; i--) {
+      var at = i;
       var out = _nounContext(ws[i]);
-      if (out.isEmpty && i > 0) out = _nounContext(ws[i - 1] + ws[i]); // 모든 걸 = 모든걸
-      if (out.isNotEmpty) return out;
+      if (out.isEmpty && i > 0) {
+        out = _nounContext(ws[i - 1] + ws[i]); // 모든 걸 = 모든걸
+        at = i - 1;
+      }
+      if (out.isNotEmpty) {
+        final back = before.substring(ms[at].start).trim().split(_spaces).length;
+        return {for (final MapEntry(:key, :value) in out.entries) key: (value.$1, value.$2, back)};
+      }
       if (!_skip.contains(ws[i])) break;
     }
     return const {};
   }
 
-  Map<String, (List<String>, String)> _nounContext(String w) {
+  Map<String, (KoPair, String)> _nounContext(String w) {
+    if (w.isEmpty) return const {};
     final j = Jamo.decompose(w);
     for (var k = j.length; k > 0; k--) {
       final last = j.codeUnitAt(k - 1);
       if (!(Jamo.isVowel(last) || Jamo.isFinal(last)) || (k < j.length && Jamo.isVowel(j.codeUnitAt(k)))) continue;
-      final out = <String, (List<String>, String)>{};
-      for (final (role, lemma, ms) in collocations[Jamo.compose(j.substring(0, k))] ?? const <(String, String, List<String>)>[]) {
-        if (_roles[role]?.contains(j.substring(k)) ?? false) out.putIfAbsent(lemma, () => (ms, role));
+      final out = <String, (KoPair, String)>{};
+      final noun = Jamo.compose(j.substring(0, k));
+      for (final p in collocations[noun] ?? const <KoPair>[]) {
+        if (_roles[p.role]?.contains(j.substring(k)) ?? false) out.putIfAbsent(p.lemma, () => (p, noun));
       }
       if (out.isNotEmpty) return out;
     }
@@ -221,6 +286,7 @@ class KoDict {
 
   /// Readings of a word in its line, best first: the form, then the line's [translation], then the
   /// words [before] it. 걸어 is both 걷다 and 걸다, and only 길을 or 기대 before it can tell.
+  /// The meanings keep their order; the one the line uses is marked ([KoCandidate.line]).
   List<KoCandidate> read(String word, {String? translation, String? before}) {
     final cands = pick(analyze(word), translation);
     final ctx = _context(before);
@@ -228,23 +294,39 @@ class KoDict {
     for (final (i, c) in cands.indexed) {
       final found = ctx[c.lemma];
       if (found == null) continue;
+      final (p, _, _) = found;
       // 하지 말 걸 is 것, 말 걸어 is 걸다
-      if (found.$2 == 'b' && (cands.first.lemma == '것' || cands.first.lemma == '거')) continue;
+      if (p.role == 'b' && (cands.first.lemma == '것' || cands.first.lemma == '거')) continue;
       // a longer verb fits better: 고개를 들어올려
       if (cands.any((x) => x.lemma.length > c.lemma.length && x.score > c.score)) continue;
-      final hits = _hitter(translation ?? '');
-      final first = found.$1.where(hits).firstOrNull;
-      final ms = [?first, for (final m in found.$1) if (m != first) m];
       final hs = [...c.senses];
-      var hi = hs.indexWhere((h) => h.meanings.contains(ms.first));
-      if (hi < 0) hi = hs.indexWhere((h) => h.pos == 'v');
-      final h = hs.removeAt(hi < 0 ? 0 : hi);
+      var hi = hs.indexWhere((h) => h.meanings.contains(p.meaning));
+      if (hi < 0) {
+        hi = hs.indexWhere((h) => h.pos == 'v');
+        if (hi < 0) hi = 0;
+        // a sense the card leaves out (정이 들다 'grow fond'): on this line only, at the end,
+        // which the card shows in the fourth place
+        if (p.meaning.isNotEmpty && !p.show && hs.isNotEmpty) {
+          final o = hs[hi];
+          hs[hi] = (pos: o.pos, level: o.level, meanings: [...o.meanings, p.meaning]);
+        }
+      }
+      final h = hs.isEmpty ? null : hs.removeAt(hi);
+      final at = h?.meanings.indexOf(p.meaning) ?? -1;
       return [
-        KoCandidate(c.lemma, c.parts, [(pos: h.pos, level: h.level, meanings: ms), ...hs], c.score, matched: first != null),
+        KoCandidate(c.lemma, c.parts, [?h, ...hs], c.score, matched: at >= 0, line: at >= 0 ? at : null),
         for (final (k, x) in cands.indexed) if (k != i) x,
       ];
     }
     return cands;
+  }
+
+  /// How a pair is written: 기대를 걸다, 잠이 들다, 맘에 들다.
+  static String pairText(String noun, String role, String verb) {
+    final c = noun.runes.last - 0xAC00;
+    final batchim = c >= 0 && c < 11172 && c % 28 != 0;
+    final josa = switch (role) { 's' => batchim ? '이' : '가', 'e' => '에', _ => batchim ? '을' : '를' };
+    return '$noun$josa $verb';
   }
 
   /// Readings of a lyric word on its own, best first.
@@ -378,7 +460,8 @@ class KoDict {
     };
   }
 
-  /// Puts the reading and meaning that the line's English translation uses first.
+  /// Puts the reading that the line's English translation uses first, its sense group first, and
+  /// marks the meaning (the meanings keep their order).
   static List<KoCandidate> pick(List<KoCandidate> cands, String? translation) {
     if (translation == null || translation.isEmpty) return cands;
     final hits = _hitter(translation);
@@ -391,8 +474,7 @@ class KoDict {
         for (final (mi, m) in h.meanings.indexed) {
           if (!hits(m)) continue;
           final hs = [...c.senses]..removeAt(hi);
-          final ms = [m, for (final (k, x) in h.meanings.indexed) if (k != mi) x];
-          out = KoCandidate(c.lemma, c.parts, [(pos: h.pos, level: h.level, meanings: ms), ...hs], c.score, matched: true);
+          out = KoCandidate(c.lemma, c.parts, [h, ...hs], c.score, matched: true, line: mi);
           hit = true;
           break search;
         }
@@ -406,8 +488,57 @@ class KoDict {
 
   /// The card for a tapped word, or null when the dictionary has no reading of it. [before] is the
   /// line's text up to the word.
-  DictCard? card(String word, {String? translation, String? before}) {
+  /// The idiom the tapped word is part of, from either of its words: (기대를 걸다, the word places
+  /// counted from the tapped one, as the line splits at spaces), or null. The verb is told by the
+  /// noun before it; the noun by the verb after it, with at most two words between.
+  /// (tools/dict/ko/ko_analyze.py, KoDict.idiom: keep the two in step.)
+  (String, List<int>)? idiom(String word, {String? before, String? after}) {
+    if (idioms.isEmpty) return null;
+    final ctx = _context(before);
+    final cands = read(word, before: before);
+    final r = cands.isEmpty ? null : ctx[cands.first.lemma];
+    if (r != null && r.$1.show) {
+      final key = pairText(r.$2, r.$1.role, cands.first.lemma);
+      if (idioms.containsKey(key)) return (key, [-r.$3, 0]);
+    }
+    final rows = _nounContext(word.replaceAll(_nonHangul, ''));
+    if (rows.isEmpty) return null;
+    final toks = (after ?? '').trim().isEmpty ? const <String>[] : after!.trim().split(_spaces);
+    for (final (t, tok) in toks.take(3).indexed) {
+      final next = tok.replaceAll(_nonHangul, '');
+      for (final c in analyze(next).take(3)) {
+        final found = rows[c.lemma];
+        if (found == null || !found.$1.show) continue;
+        if (found.$1.role == 'b' && (c.lemma == '것' || c.lemma == '거')) continue;
+        final key = pairText(found.$2, found.$1.role, c.lemma);
+        if (idioms.containsKey(key)) return (key, [0, t + 1]);
+      }
+      if (!_skip.contains(next)) break;
+    }
+    return null;
+  }
+
+  /// The card for a tapped word. An idiom it is part of (기대 걸어봐도) gets the idiom's card, with
+  /// the word's own entry under "more".
+  DictCard? card(String word, {String? translation, String? before, String? after}) {
     final cands = read(word, translation: translation, before: before);
+    final ki = idiom(word, before: before, after: after);
+    if (ki != null) {
+      final (key, span) = ki;
+      final meanings = idioms[key]!;
+      final c = cands.isEmpty ? null : cands.first;
+      return DictCard(
+        word: word.replaceAll(_nonHangul, ''),
+        headword: key,
+        parts: const [],
+        pos: '숙어',
+        meanings: meanings,
+        lineIndex: _englishIndex(meanings, translation),
+        own: c == null ? null : (c.lemma, c.senses.first.meanings[c.line ?? 0]),
+        others: c == null ? const [] : _others(c, cands),
+        span: span,
+      );
+    }
     if (cands.isEmpty) return null;
     final c = cands.first;
     return DictCard(
@@ -416,12 +547,23 @@ class KoDict {
       parts: c.parts,
       pos: c.senses.first.pos,
       meanings: c.senses.first.meanings,
-      matchedTranslation: c.matched,
-      others: [
+      lineIndex: c.line,
+      others: _others(c, cands),
+    );
+  }
+
+  /// Another part of speech of the word (부르다 · full), then other words of its form (걷다 · walk).
+  static List<(String, String)> _others(KoCandidate c, List<KoCandidate> cands) => [
         for (final h in c.senses.skip(1).take(1)) (c.lemma, h.meanings.first),
         for (final o in cands.skip(1).take(2)) (o.lemma, o.senses.first.meanings.first),
-      ],
-    );
+      ];
+
+  /// The idiom meaning the line's English translation uses, if any.
+  static int? _englishIndex(List<String> meanings, String? translation) {
+    if (translation == null || translation.isEmpty) return null;
+    final t = translation.toLowerCase();
+    final i = meanings.indexWhere((m) => t.contains(m.toLowerCase()));
+    return i < 0 ? null : i;
   }
 }
 
@@ -460,7 +602,9 @@ String stemEnglish(String t) {
 // ───────────────────────────── English -> Korean ─────────────────────────────
 
 class EnDict {
-  /// word -> {b: base form, f: inflection name, p: part of speech, m: meanings}
+  /// word -> {b: base form, f: inflection name, p: part of speech, m: meanings}; a phrase (give up)
+  /// is a key with a space: {p: 숙어, m: meanings, h: how it is written when not as the key
+  /// (used to), x: words that may not follow it (look up | at)}.
   final Map<String, dynamic> entries;
   EnDict(this.entries);
 
@@ -483,8 +627,139 @@ class EnDict {
     return null;
   }
 
-  /// The card for a tapped word; the meaning the line's Korean translation uses goes first.
-  DictCard? card(String word, {String? translation}) {
+  // ── Phrases ── (tools/dict/en_phrases.py, Matcher: keep the two in step)
+
+  /// Short words that may stand inside a phrase: give it up, let me go.
+  static const _gap = {
+    'it', 'you', 'me', 'him', 'her', 'them', 'us', 'this', 'that', 'em', "'em", 'yourself', 'myself', 'himself', 'herself',
+    'ourselves', 'themselves', 'one', 'everything', 'something', 'nothing', 'all', 'ya', 'u', "y'all", 'somebody', 'someone',
+    'anybody', 'anyone', 'everybody',
+  };
+  static const _maxGap = 2;
+  static const _possessive = {'my', 'your', 'his', 'her', 'our', 'their', 'its', 'ya'};
+  static const _reflexive = {'myself', 'yourself', 'himself', 'herself', 'ourselves', 'themselves', 'itself', 'yourselves'};
+
+  /// A word of the line as phrases are matched: lowercased letters and apostrophes, no quotes around.
+  static String token(String w) => w.toLowerCase().replaceAll('’', "'").replaceAll(_letters, '').replaceAll(RegExp(r"^'+|'+$"), '');
+
+  late final Map<String, List<List<String>>> _byFirst = () {
+    final out = <String, List<List<String>>>{};
+    for (final k in entries.keys) {
+      if (!k.contains(' ')) continue;
+      final ws = k.split(' ');
+      (out[ws.first] ??= []).add(ws);
+    }
+    for (final v in out.values) {
+      v.sort((a, b) => b.length.compareTo(a.length));
+    }
+    return out;
+  }();
+
+  String _base(String t) {
+    final e = entries[t];
+    return e is Map && !t.contains(' ') ? (e['b'] as String? ?? t) : t;
+  }
+
+  bool _wordOk(String want, String tok, String base) => switch (want) {
+        "one's" || "someone's" => _possessive.contains(tok),
+        'oneself' => _reflexive.contains(tok),
+        _ => tok == want || base == want,
+      };
+
+  (String, List<int>)? _matchAt(List<String> toks, List<String> bases, int i) {
+    var cands = _byFirst[bases[i]] ?? const <List<String>>[];
+    if (toks[i] != bases[i] && _byFirst.containsKey(toks[i])) {
+      cands = [...cands, ..._byFirst[toks[i]]!]..sort((a, b) => b.length.compareTo(a.length));
+    }
+    (String, List<int>)? best;
+    for (final ws in cands) {
+      if (best != null && ws.length <= best.$1.split(' ').length) break;
+      var at = i;
+      final idx = [i];
+      var ok = true;
+      for (final want in ws.skip(1)) {
+        int? found;
+        for (var j = at + 1; j < toks.length && j <= at + 1 + _maxGap; j++) {
+          if (_wordOk(want, toks[j], bases[j])) {
+            found = j;
+            break;
+          }
+          if (!_gap.contains(toks[j])) break;
+        }
+        if (found == null) {
+          ok = false;
+          break;
+        }
+        idx.add(found);
+        at = found;
+      }
+      if (!ok) continue;
+      // a phrase read literally: look up | at the sky
+      final notBefore = (entries[ws.join(' ')] as Map?)?['x'] as List?;
+      if (notBefore != null && at + 1 < toks.length && notBefore.contains(toks[at + 1])) continue;
+      best = (ws.join(' '), idx);
+    }
+    return best;
+  }
+
+  /// The phrases of a line split at spaces, not overlapping, the longer first: (key, word places).
+  List<(String, List<int>)> phrases(List<String> words) {
+    final toks = [for (final w in words) token(w)];
+    final bases = [for (final t in toks) _base(t)];
+    final cands = <(String, List<int>)>[];
+    for (var i = 0; i < toks.length; i++) {
+      if (toks[i].isEmpty) continue;
+      if (_matchAt(toks, bases, i) case final m?) cands.add(m);
+    }
+    cands.sort((a, b) => a.$2.length != b.$2.length ? b.$2.length.compareTo(a.$2.length) : a.$2.first.compareTo(b.$2.first));
+    final used = <int>{};
+    final out = <(String, List<int>)>[];
+    for (final m in cands) {
+      final range = {for (var k = m.$2.first; k <= m.$2.last; k++) k};
+      if (range.any(used.contains)) continue;
+      used.addAll(range);
+      out.add(m);
+    }
+    return out..sort((a, b) => a.$2.first.compareTo(b.$2.first));
+  }
+
+  /// The phrase the word at [index] of [words] is part of.
+  (String, List<int>)? phraseAt(List<String> words, int index) {
+    for (final m in phrases(words)) {
+      if (m.$2.contains(index)) return m;
+    }
+    return null;
+  }
+
+  static final _spaces = RegExp(r'\s+');
+
+  /// The card for a tapped word. With the line around it ([before], [after]), a phrase the word
+  /// is part of (give you up) gets the phrase's card. The meaning the line's Korean translation
+  /// uses is marked, not moved.
+  DictCard? card(String word, {String? translation, String? before, String? after}) {
+    if (before != null || after != null) {
+      final pre = (before ?? '').trim().isEmpty ? <String>[] : (before ?? '').trim().split(_spaces);
+      final post = (after ?? '').trim().isEmpty ? <String>[] : (after ?? '').trim().split(_spaces);
+      final words = [...pre, word.trim(), ...post];
+      if (phraseAt(words, pre.length) case (final k, final idx)) {
+        final e = entries[k] as Map<String, dynamic>;
+        final meanings = [for (final m in (e['m'] as List? ?? const [])) m as String];
+        if (meanings.isNotEmpty) {
+          final own = card(word, translation: translation);
+          return DictCard(
+            word: word.replaceAll(RegExp(r"[^\p{L}'’]", unicode: true), ''),
+            headword: (e['h'] as String?) ?? k,
+            parts: const [],
+            pos: (e['p'] as String?) ?? '숙어',
+            meanings: meanings,
+            lineIndex: _lineIndex(meanings, translation),
+            // the tapped word's own meaning, under "more": give · 주다
+            own: own == null ? null : (own.headword, own.meanings.first),
+            span: [for (final i in idx) i - pre.length],
+          );
+        }
+      }
+    }
     final k = key(word);
     if (k == null) return null;
     final e = entries[k] as Map<String, dynamic>;
@@ -495,14 +770,6 @@ class EnDict {
       meanings = [for (final m in (be?['m'] as List? ?? const [])) m as String];
     }
     if (meanings.isEmpty) return null;
-    var matched = false;
-    if (translation != null && translation.isNotEmpty) {
-      final i = meanings.indexWhere((m) => koreanMeaningIn(m, translation));
-      if (i >= 0) {
-        meanings = [meanings[i], for (final (j, m) in meanings.indexed) if (j != i) m];
-        matched = true;
-      }
-    }
     final base = e['b'] as String?;
     return DictCard(
       word: word.replaceAll(RegExp(r"[^\p{L}'’]", unicode: true), ''),
@@ -511,8 +778,14 @@ class EnDict {
       form: base == null ? null : e['f'] as String?,
       pos: (e['p'] as String?) ?? '',
       meanings: meanings,
-      matchedTranslation: matched,
+      lineIndex: _lineIndex(meanings, translation),
     );
+  }
+
+  static int? _lineIndex(List<String> meanings, String? translation) {
+    if (translation == null || translation.isEmpty) return null;
+    final i = meanings.indexWhere((m) => koreanMeaningIn(m, translation));
+    return i < 0 ? null : i;
   }
 }
 

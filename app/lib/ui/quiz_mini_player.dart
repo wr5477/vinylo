@@ -101,7 +101,7 @@ class _QuizMiniPlayerState extends State<QuizMiniPlayer> with TickerProviderStat
               height: 120,
               child: ExcludeSemantics(
                 child: Stack(children: [
-                  RotationTransition(turns: _spin, child: _Record(song: song)),
+                  Positioned.fill(child: RotationTransition(turns: _spin, child: _Record(song: song))),
                   // The light stays where it is while the record turns.
                   const Positioned.fill(child: CustomPaint(painter: _ShinePainter())),
                 ]),

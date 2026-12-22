@@ -56,9 +56,9 @@ class _LibraryViewState extends State<LibraryView> {
               ),
               // The study streak, then LP coins (QA #108). Sharing and settings live on My page.
               const StreakChip(),
-              const SizedBox(width: 6),
+              const SizedBox(width: 20),
               const CoinChip(),
-              const SizedBox(width: 6),
+              const SizedBox(width: 20),
               const EnergyChip(),
               const SizedBox(width: 12),
             ]),

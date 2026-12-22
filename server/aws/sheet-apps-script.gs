@@ -31,8 +31,11 @@ const lines = (b) => {
   }
 };
 
-const ITEMS = { premium: 'Premium', coins_3: 'LP 3개 충전', ad: '광고 보고 LP 받기' };
-const SOURCES = { coin_chip: '홈 LP 칩', out_of_lp: 'LP 부족' };
+const ITEMS = {
+  premium: 'Premium', coins_3: 'LP 3개 충전', ad: '광고 보고 LP 받기',
+  coins_5: 'LP +5장', energy_full: '에너지 충전하기', energy_ad: '광고 보고 에너지 +5',
+};
+const SOURCES = { coin_chip: 'LP 칩', out_of_lp: 'LP 부족', energy_chip: '에너지 칩', out_of_energy: '에너지 부족' };
 
 // Handling: every tab ends with these two; new rows start as 새로 옴.
 const STATUS = ['새로 옴', '확인함', '반영함', '무시'];

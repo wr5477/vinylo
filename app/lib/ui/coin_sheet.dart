@@ -188,23 +188,20 @@ class TopBarChip extends StatelessWidget {
       button: true,
       label: label,
       excludeSemantics: true,
-      child: Material(
-        color: t.surface,
-        shape: StadiumBorder(side: BorderSide(color: t.stroke)),
-        child: InkWell(
-          customBorder: const StadiumBorder(),
-          onTap: onTap,
-          child: Container(
-            height: 34,
-            padding: const EdgeInsets.symmetric(horizontal: 11),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              icon,
-              const SizedBox(width: 7),
-              Text(value,
-                  style: TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.w700, fontFeatures: const [FontFeature.tabularFigures()], color: dim ? t.textTertiary : t.textPrimary)),
-            ]),
-          ),
+      // No pill around it, as 🔥 beside it: icon and number only, apart (Duolingo's top bar).
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: onTap,
+        child: Container(
+          height: 34,
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            icon,
+            const SizedBox(width: 5),
+            Text(value,
+                style: TextStyle(
+                    fontSize: 17, fontWeight: FontWeight.w800, fontFeatures: const [FontFeature.tabularFigures()], color: dim ? t.textTertiary : t.textPrimary)),
+          ]),
         ),
       ),
     );

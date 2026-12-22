@@ -409,7 +409,7 @@ class _SongQuizCard extends StatelessWidget {
               Row(children: [
                 Expanded(child: Text(tr('{0}단계', [level + 1]), style: TextStyle(fontSize: 12, color: t.textTertiary))),
                 // The song before its quiz: read its lyrics, the song starting as from the home, or
-                // only play it (QA, 2026-12-22).
+                // only play it (QA, 2026-12-22). Play stands out, in the text colour, not the theme's yellow..
                 _CoverButton(
                   key: ValueKey('quiz-lyrics-${song.id}'),
                   icon: Icons.lyrics_outlined,
@@ -443,7 +443,7 @@ class _CoverButton extends StatelessWidget {
   final String tooltip;
   final VoidCallback onTap;
 
-  /// In the theme's colour, as the mini player's play button.
+  /// Filled with the text colour: white on dark, black on light (QA, 2026-12-22).
   final bool accent;
   const _CoverButton({super.key, required this.icon, required this.tooltip, required this.onTap, this.accent = false});
 
@@ -453,7 +453,7 @@ class _CoverButton extends StatelessWidget {
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: accent ? t.brand : t.surfaceRaised,
+        color: accent ? t.textPrimary : t.surfaceRaised,
         shape: CircleBorder(side: accent ? BorderSide.none : BorderSide(color: t.stroke)),
         elevation: 2,
         child: InkWell(
@@ -462,7 +462,7 @@ class _CoverButton extends StatelessWidget {
             Haptics.light();
             onTap();
           },
-          child: SizedBox(width: 34, height: 34, child: Icon(icon, size: 20, color: accent ? const Color(0xFF16171B) : t.textPrimary)),
+          child: SizedBox(width: 34, height: 34, child: Icon(icon, size: 20, color: accent ? t.background : t.textPrimary)),
         ),
       ),
     );

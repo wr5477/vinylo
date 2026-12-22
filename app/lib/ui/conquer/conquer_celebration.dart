@@ -7,7 +7,7 @@ import '../../app/theme.dart';
 import '../components.dart';
 import '../gallery/gallery_styles.dart';
 
-/// The one screen for a conquered song: its gold LP, 랙에 꽂기 and 자랑하기, then what is next.
+/// The one screen for a conquered song: its gold LP, 갤러리에 걸기 and 자랑하기, then what is next.
 /// Shown after a song's last quiz stage, and after onboarding's demo song ([first]: already hung).
 class ConquerCelebration extends StatelessWidget {
   final GalleryEntry entry;
@@ -91,16 +91,16 @@ class ConquerCelebration extends StatelessWidget {
               gap(1),
               if (isHung || first)
                 Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
-                  if (isHung) chip(Icons.album_outlined, tr('랙에 꽂았어요'), t.brandInk),
+                  if (isHung) chip(Icons.photo_library_outlined, tr('갤러리에 걸었어요'), t.brandInk),
                 ]),
               const SizedBox(height: 14),
               Row(children: [
-                if (!isHung) ...[action(Icons.album_outlined, tr('랙에 꽂기'), onHang), const SizedBox(width: 10)],
+                if (!isHung) ...[action(Icons.photo_library_outlined, tr('갤러리에 걸기'), onHang), const SizedBox(width: 10)],
                 action(Icons.ios_share_rounded, tr('자랑하기'), onShare, filled: true),
               ]),
               const SizedBox(height: 16),
               if (nextUp != null) nextUp! else PrimaryButton(continueLabel ?? tr('계속하기'), onPressed: onContinue ?? () {}),
-              if (nextUp != null) TextButton(onPressed: onContinue ?? () {}, child: Text(continueLabel ?? tr('나중에 할게요 · 랙에 자동으로 꽂아둘게요'), style: TextStyle(color: t.textTertiary))),
+              if (nextUp != null) TextButton(onPressed: onContinue ?? () {}, child: Text(continueLabel ?? tr('나중에 할게요'), style: TextStyle(color: t.textTertiary))),
             ]),
           );
             return short ? SingleChildScrollView(child: page) : page;

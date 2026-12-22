@@ -276,8 +276,5 @@ void _addDictionaryLicenses() {
         'Copyright (c) 2026 Supertone Inc. Its weights were changed (stored in 8 bits). The model may be used only '
         'under the license below, including the use restrictions in its Attachment A.\n\n'
         '${await rootBundle.loadString('assets/licenses/supertonic_openrail_m.txt')}');
-    for (final font in const ['Nanum Gothic', 'Nanum Pen Script', 'Gowun Batang', 'Courier Prime']) {
-      yield LicenseEntryWithLineBreaks(['$font (font)'], await rootBundle.loadString('assets/licenses/OFL-${font.replaceAll(' ', '')}.txt'));
-    }
   });
 }

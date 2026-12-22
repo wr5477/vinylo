@@ -21,20 +21,6 @@ class Recommender {
 
   static String _title(String s) => TrackNormalizer.normalize(s).replaceAll(' ', '');
 
-  /// A Korean title for people who cannot read Hangul: the official English one where the shelves
-  /// know the song, else how it sounds. Null for a title without Hangul.
-  static String? latinTitle(String title, String artist, Iterable<CuratedShelf> shelves) {
-    final sounds = ShelfEntry.romanizedTitle(title);
-    if (sounds == null) return null;
-    final name = _title(title), artists = _artists(artist);
-    for (final s in shelves) {
-      for (final e in s.songs) {
-        if (e.aka != null && _title(e.title) == name && _artists(e.artist).any(artists.contains)) return e.aka;
-      }
-    }
-    return sounds;
-  }
-
   /// In the collection already, however it is written there (QA #89): "APT." and "APT", another
   /// version, the Korean or the English title, any of the artists.
   static bool owned(ShelfEntry e, Iterable<Song> songs) {

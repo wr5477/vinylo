@@ -511,16 +511,9 @@ class ShelfEntry {
   const ShelfEntry(this.title, this.artist, this.duration, {this.artworkUrl, this.aka, this.rank});
 
   /// The title for people who cannot read Hangul: the English one, or how it sounds.
-  String? get latinTitle => aka != null && _hangul.hasMatch(title) ? aka : romanizedTitle(title);
+  String? get latinTitle => RegExp('[가-힣]').hasMatch(title) ? aka ?? _capital(Romanize.hangul(title)) : null;
 
-  static final _hangul = RegExp('[가-힣]');
-
-  /// How a Korean title sounds; null for one without Hangul.
-  static String? romanizedTitle(String title) {
-    if (!_hangul.hasMatch(title)) return null;
-    final s = Romanize.hangul(title);
-    return s.isEmpty ? null : s[0].toUpperCase() + s.substring(1);
-  }
+  static String _capital(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 
   factory ShelfEntry.fromJson(Map j) => ShelfEntry(
         j['title'] as String,

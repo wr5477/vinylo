@@ -85,7 +85,7 @@ class MyPageView extends StatelessWidget {
             onWords: () => model.openPhrases(words: true),
           ),
           // Conquered songs not looked at for two weeks (dusty in the gallery), the oldest first.
-          if (conquered.where((e) => e.dusty && model.canQuiz(e.songID)).toList() case final dusty when dusty.isNotEmpty) ...[
+          if (conquered.where((e) => e.faded && model.canQuiz(e.songID)).toList() case final dusty when dusty.isNotEmpty) ...[
             const SizedBox(height: 8),
             ReviewTile(count: dusty.length, onTap: () => openReview(context, dusty.reduce((a, b) => a.restedDays >= b.restedDays ? a : b).songID)),
           ],
@@ -145,17 +145,15 @@ Future<void> signInWith(BuildContext context, {required bool apple}) async {
   if (failure != null && context.mounted) showMessage(context, failure);
 }
 
-/// The name on certificates.
-String? certificateHolder(AppModel m) => m.settings.certificateName ?? (m.account == null ? null : accountName(m.account!));
-
 /// 정복 증서 of a conquered song, to keep or share, with the name on it.
 Future<void> showCertificate(BuildContext context, GalleryEntry entry) {
+  String? holder(AppModel m) => m.settings.certificateName ?? (m.account == null ? null : accountName(m.account!));
   return showStoryShare(
     context,
-    Builder(builder: (context) => CertificatePoster(entry, holder: certificateHolder(context.model))),
+    Builder(builder: (context) => CertificatePoster(entry, holder: holder(context.model))),
     extra: Builder(builder: (context) {
       final model = context.model;
-      final name = certificateHolder(model);
+      final name = holder(model);
       return TextButton.icon(
         icon: const Icon(Icons.edit_outlined, size: 18),
         label: Text((name ?? '').isEmpty ? tr('내 이름 넣기') : tr('이름 바꾸기')),

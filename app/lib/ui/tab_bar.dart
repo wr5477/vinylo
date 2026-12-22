@@ -65,12 +65,6 @@ class FloatingTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The phrase box is a dark cinema in any theme, and its bar with it.
-    final dark = context.model.selectedTab == AppTab.phrases;
-    return AppThemeScope(theme: dark ? AppTheme.dark : context.theme, child: _bar());
-  }
-
-  Widget _bar() {
     return SafeArea(
       top: false,
       minimum: const EdgeInsets.only(bottom: 10),

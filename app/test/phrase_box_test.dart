@@ -12,7 +12,6 @@ import 'package:lyrics_translator/main.dart';
 import 'package:lyrics_translator/ui/player.dart';
 import 'package:lyrics_translator/ui/components.dart';
 import 'package:lyrics_translator/ui/phrase/caption_widgets.dart';
-import 'package:lyrics_translator/ui/phrase/cinema_widgets.dart';
 import 'package:lyrics_translator/ui/phrase/phrase_share_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -20,8 +19,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   tearDown(() => I18n.lang = 'ko');
 
-  Future<AppModel> open(WidgetTester tester, {List<int> saved = const [], String lang = 'ko', double text = 1, double width = 360}) async {
-    tester.view.physicalSize = Size(width, 2400);
+  Future<AppModel> open(WidgetTester tester, {List<int> saved = const [], String lang = 'ko', double text = 1}) async {
+    tester.view.physicalSize = const Size(360, 1400);
     tester.view.devicePixelRatio = 1;
     tester.platformDispatcher.textScaleFactorTestValue = text;
     addTearDown(tester.view.reset);
@@ -50,13 +49,11 @@ void main() {
     return m;
   }
 
-  Finder cut(String text) => find.descendant(of: find.byType(CinemaRow), matching: find.text(keepWords(text)));
-
-  testWidgets('empty: one subtitle on black, and the button opens a song', (tester) async {
+  testWidgets('empty: the example has no dead buttons, and the button opens a song', (tester) async {
     final m = await open(tester);
-    expect(find.text('NOW SHOWING · 0 lines from 0 songs'), findsOneWidget);
-    expect(find.byTooltip('검색'), findsNothing);
-    await tester.tap(find.text('노래 열고 ☆ 누르기'));
+    expect(find.byType(FilmStillCard), findsOneWidget);
+    expect(find.descendant(of: find.byType(FilmStillCard), matching: find.byType(InkWell)), findsNothing);
+    await tester.tap(find.text('노래 열고 ☆ 눌러보기'));
     await tester.pump(const Duration(seconds: 1));
     expect(m.selectedTab, AppTab.library);
     expect(find.byType(PlayerView), findsOneWidget);
@@ -64,88 +61,49 @@ void main() {
     await tester.pump(const Duration(seconds: 6));
   });
 
-  testWidgets('lines fold under their chapter, and a search finds them by translation', (tester) async {
+  testWidgets('lines fold under their song, and a search finds them by translation', (tester) async {
     await open(tester, saved: [1, 2, 3, 4]);
-    expect(find.byType(TodayScenes), findsOneWidget);
-    expect(find.text('NOW SHOWING · 4 lines from 1 song'), findsOneWidget);
-    expect(find.byType(CinemaRow), findsNWidgets(4));
-    await tester.tap(find.byType(ChapterHeader));
+    expect(find.byType(TodayLinesStrip), findsOneWidget);
+    expect(find.byType(CaptionLine), findsNWidgets(4));
+    await tester.tap(find.byType(SongGroupHeader));
     await tester.pumpAndSettle();
-    expect(find.byType(CinemaRow), findsNothing);
+    expect(find.byType(CaptionLine), findsNothing);
     await tester.tap(find.byTooltip('검색'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '해석 3');
     await tester.pumpAndSettle();
-    expect(find.byType(CinemaRow), findsOneWidget);
+    expect(find.byType(CaptionLine), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'zzz');
     await tester.pumpAndSettle();
-    expect(find.text(keepWords('찾는 내용이 없어요')), findsWidgets);
-  });
-
-  testWidgets('a cut says when its line is sung, and the star takes it away until undone', (tester) async {
-    final m = await open(tester, saved: [1]);
-    final p = m.collection.phrases.single;
-    final at = lineTimecode(m.collection.line(p.songID, p.index)!.start)!;
-    expect(find.descendant(of: find.byType(CinemaRow), matching: find.text(at)), findsOneWidget);
-    await tester.tap(find.byTooltip('저장 취소'));
-    await tester.pumpAndSettle();
-    expect(find.byType(CinemaRow), findsNothing);
-    await tester.tap(find.text('실행 취소'));
-    await tester.pumpAndSettle();
-    expect(find.byType(CinemaRow), findsOneWidget);
-  });
-
-  test('the timecode is the real one, or none', () {
-    expect(lineTimecode(84.7), '00:01:24');
-    expect(lineTimecode(3725), '01:02:05');
-    expect(lineTimecode(null), isNull);
-    expect(lineTimecode(0.92), isNull);
+    expect(find.text(keepWords('찾는 내용이 없어요')), findsOneWidget);
   });
 
   testWidgets('holding a line opens its menu, and from there the picture', (tester) async {
     await open(tester, saved: [1]);
-    await tester.longPress(cut('해석 1').last);
+    await tester.longPress(find.byType(CaptionLine));
     await tester.pumpAndSettle();
     await tester.tap(find.text('이미지로 공유'));
     await tester.pumpAndSettle();
     final card = find.byType(PhraseShareCard);
     expect(card, findsOneWidget);
-    expect(tester.widget<PhraseShareCard>(card).style, ShareCardStyle.caption);
     for (final s in ShareCardStyle.values) {
       await tester.tap(find.text(s.label));
       await tester.pumpAndSettle();
       expect(tester.widget<PhraseShareCard>(card).style, s);
-      expect(find.descendant(of: card, matching: find.text(keepWords('해석 1'))), findsWidgets);
+      expect(find.descendant(of: card, matching: find.text(keepWords('해석 1'))), findsOneWidget);
     }
     await tester.tap(find.text('해석'));
     await tester.pumpAndSettle();
     expect(find.descendant(of: card, matching: find.text(keepWords('해석 1'))), findsNothing);
   });
 
-  testWidgets('a saved word goes to the line it came from, and can be taken away', (tester) async {
-    final m = await open(tester, saved: [1]);
-    final p = m.collection.phrases.single;
-    m.toggleWord('train', '기차', kind: WordKind.word, songID: p.songID, index: p.index);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('단어·표현'));
-    await tester.pumpAndSettle();
-    expect(find.byType(WordCut), findsOneWidget);
-    expect(find.textContaining('FROM · DAY-OFF 00:00:'), findsOneWidget);
-    await tester.tap(find.byTooltip('저장 취소'));
-    await tester.pumpAndSettle();
-    expect(m.collection.words, isEmpty);
-  });
-
   // An overflow fails the test by itself.
   testWidgets('fits a narrow phone in English with large text', (tester) async {
-    await open(tester, saved: [1, 2, 3], lang: 'en', text: 1.5, width: 320);
+    await open(tester, saved: [1, 2, 3], lang: 'en', text: 1.5);
     expect(find.text('Today\'s lines'), findsOneWidget);
     await tester.tap(find.text('Newest'));
     await tester.pumpAndSettle();
-    expect(find.byType(SceneDateDivider), findsOneWidget);
-    await tester.tap(find.byTooltip('Share as image').first);
-    await tester.pumpAndSettle();
-    expect(find.byType(SubtitleStillCard), findsOneWidget);
+    expect(find.text('Today'), findsOneWidget);
   });
 
   test('the lines of the day stay the same all day, and need three to choose from', () {

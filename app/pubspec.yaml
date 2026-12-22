@@ -105,27 +105,6 @@ flutter:
           weight: 600
         - asset: assets/fonts/SUIT-Bold.ttf
           weight: 700
-    # The vintage screens (phrase box, gallery). Korean faces hold KS X 1001's 2,350 syllables and
-    # Latin; rarer syllables fall back to SUIT. All OFL, see assets/licenses.
-    - family: GowunBatang
-      fonts:
-        - asset: assets/fonts/GowunBatang-Bold.ttf
-          weight: 700
-    - family: NanumGothic
-      fonts:
-        - asset: assets/fonts/NanumGothic-Regular.ttf
-          weight: 400
-        - asset: assets/fonts/NanumGothic-ExtraBold.ttf
-          weight: 800
-    - family: CourierPrime
-      fonts:
-        - asset: assets/fonts/CourierPrime-Regular.ttf
-          weight: 400
-        - asset: assets/fonts/CourierPrime-Bold.ttf
-          weight: 700
-    - family: NanumPenScript
-      fonts:
-        - asset: assets/fonts/NanumPenScript-Regular.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

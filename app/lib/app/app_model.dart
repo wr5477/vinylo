@@ -21,7 +21,6 @@ import '../core/models.dart';
 import '../core/music_service.dart';
 import '../core/playback.dart';
 import '../core/quiz.dart';
-import '../core/racks.dart';
 import '../core/recommend.dart';
 import '../core/song_search.dart';
 import '../core/wallet.dart';
@@ -233,8 +232,8 @@ class AppSettings {
   /// The name on the certificates, when it isn't the account's.
   String? certificateName;
 
-  /// The gallery's racks.
-  Racks racks = Racks();
+  /// The gallery as a stage map; else as LP shelves.
+  bool galleryMap = false;
 
   EngineConfig get engineConfig => EngineConfig(
       vinyloURL: vinyloURL, vinyloModel: vinyloModel, gatewayURL: gatewayURL, gatewayModel: gatewayModel, claudeModel: claudeModel);
@@ -267,7 +266,7 @@ class AppSettings {
         'quizRecord': quizRecord,
         'quizRing': quizRing,
         'quizByKind': quizByKind,
-        'racks': racks.toJson(),
+        'galleryMap': galleryMap,
         'certificateName': certificateName,
         'studiesKorean': studiesKorean,
         'readingLevel': readingLevel,
@@ -309,7 +308,7 @@ class AppSettings {
     s.accent = AccentColor.values.firstWhere((e) => e.name == j['accent'], orElse: () => AccentColor.mint);
     s.libraryLayout = LibraryLayout.values.firstWhere((e) => e.name == j['libraryLayout'], orElse: () => LibraryLayout.stack);
     s.musicService = MusicService.byId(j['musicService'] as String?)?.id;
-    s.racks = Racks.fromJson(j['racks']);
+    s.galleryMap = j['galleryMap'] == true;
     s.certificateName = j['certificateName'] as String?;
     s.studiesKorean = j['studiesKorean'] == true;
     s.readingLevel = (j['readingLevel'] as num?)?.toInt();
@@ -370,11 +369,6 @@ class AppModel extends ChangeNotifier {
   SourceID? activeSourceID;
   AppBanner? banner;
   final List<CuratedShelf> shelves;
-
-  final _latinTitles = <(String, String), String?>{};
-
-  /// A song's title for people who cannot read Hangul (Recommender.latinTitle).
-  String? latinTitle(String title, String artist) => _latinTitles.putIfAbsent((title, artist), () => Recommender.latinTitle(title, artist, shelves));
 
   // ── Dependencies ──
   final CollectionRepository repository;
@@ -3098,7 +3092,7 @@ class AppModel extends ChangeNotifier {
   /// The song just hung in the gallery; its LP drops into place there once, then it is null again.
   String? galleryArrival;
 
-  /// "랙에 꽂기" on the conquered screen.
+  /// "갤러리에 걸기" on the conquered screen.
   void hangInGallery(String songID) {
     galleryArrival = songID;
     selectTab(AppTab.gallery);

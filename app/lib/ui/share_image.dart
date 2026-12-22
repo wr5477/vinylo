@@ -160,14 +160,14 @@ class _ShareImageBarState extends State<ShareImageBar> {
 
 /// A sheet with one picture and the ways to share it.
 /// [extra] goes between the picture and the buttons.
-Future<void> showStoryShare(BuildContext context, Widget picture, {Widget? extra, AppTheme? theme}) => showModalBottomSheet<void>(
+Future<void> showStoryShare(BuildContext context, Widget picture, {Widget? extra}) => showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: (theme ?? context.theme).background,
+      backgroundColor: context.theme.background,
       showDragHandle: true,
-      builder: (_) => AppThemeScope(theme: theme ?? context.theme, child: _StorySheet(picture, extra)),
+      builder: (_) => _StorySheet(picture, extra),
     );
 
 class _StorySheet extends StatefulWidget {

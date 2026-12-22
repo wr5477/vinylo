@@ -1,4 +1,4 @@
-import 'dart:math';
+
 
 import 'package:flutter/material.dart';
 
@@ -295,64 +295,6 @@ class ViewToggle extends StatelessWidget {
 }
 
 // ─────────────── 오늘의 문장 (Readwise-style daily review) ───────────────
-
-/// The five lines of the day: the same all day and after a restart, another five tomorrow. A line
-/// saved or removed meanwhile leaves the others where they are.
-List<CaptionData> pickTodayLines(List<CaptionData> all, DateTime now, {int count = 5}) {
-  if (all.length < 3) return const [];
-  final day = '${now.year}-${now.month}-${now.day}';
-  // Random mixes the sum: without it, ids that differ in the last digit keep the same order every day.
-  int rank(CaptionData c) => Random('$day${c.id}'.codeUnits.fold<int>(7, (h, x) => (h * 31 + x) & 0x3fffffff)).nextInt(1 << 30);
-  final ranked = [for (final c in all) (c, rank(c))]..sort((a, b) => a.$2.compareTo(b.$2));
-  return [for (final r in ranked.take(count)) r.$1];
-}
-
-/// Horizontal strip of film-still cards. Shown above the list when there are 3+ saved lines.
-class TodayLinesStrip extends StatelessWidget {
-  final List<CaptionData> lines;
-  final Color Function(CaptionData) toneOf;
-  final void Function(CaptionData)? onTap;
-
-  /// Null for a line that cannot be started from here (no timing, or an app Vinylo can't start).
-  final VoidCallback? Function(CaptionData)? playOf;
-  final void Function(CaptionData)? onShare;
-
-  const TodayLinesStrip({super.key, required this.lines, required this.toneOf, this.onTap, this.playOf, this.onShare});
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.theme;
-    if (lines.isEmpty) return const SizedBox.shrink();
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: Text(tr('오늘의 문장'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: -0.24, color: t.textPrimary)),
-      ),
-      const SizedBox(height: 10),
-      SizedBox(
-        height: 188,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          itemCount: lines.length,
-          separatorBuilder: (_, _) => const SizedBox(width: 10),
-          itemBuilder: (_, i) => SizedBox(
-            width: 300,
-            child: FilmStillCard(
-              data: lines[i],
-              tone: toneOf(lines[i]),
-              index: i + 1,
-              total: lines.length,
-              onTap: onTap == null ? null : () => onTap!(lines[i]),
-              onPlay: playOf?.call(lines[i]),
-              onShare: onShare == null ? null : () => onShare!(lines[i]),
-            ),
-          ),
-        ),
-      ),
-    ]);
-  }
-}
 
 /// A film still: the cover blurred into a dark frame, letterbox bars, and the line as a
 /// two-language subtitle at the bottom (white line, yellow translation). Always dark.

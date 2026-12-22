@@ -63,7 +63,7 @@ void main() {
 
   testWidgets('lines fold under their song, and a search finds them by translation', (tester) async {
     await open(tester, saved: [1, 2, 3, 4]);
-    expect(find.byType(TodayLinesStrip), findsOneWidget);
+    expect(find.text('오늘의 문장'), findsNothing);
     expect(find.byType(CaptionLine), findsNWidgets(4));
     await tester.tap(find.byType(SongGroupHeader));
     await tester.pumpAndSettle();
@@ -100,21 +100,10 @@ void main() {
   // An overflow fails the test by itself.
   testWidgets('fits a narrow phone in English with large text', (tester) async {
     await open(tester, saved: [1, 2, 3], lang: 'en', text: 1.5);
-    expect(find.text('Today\'s lines'), findsOneWidget);
+    expect(find.text('Today\'s lines'), findsNothing);
     await tester.tap(find.text('Newest'));
     await tester.pumpAndSettle();
     expect(find.text('Today'), findsOneWidget);
   });
 
-  test('the lines of the day stay the same all day, and need three to choose from', () {
-    final all = [
-      for (var i = 0; i < 12; i++)
-        CaptionData(id: 'S#$i', songID: 'S', text: '$i', songTitle: 'S', artist: 'A', savedAt: DateTime(2026)),
-    ];
-    final ids = [for (final c in pickTodayLines(all, DateTime(2026, 12, 20, 8))) c.id];
-    expect(ids, hasLength(5));
-    expect([for (final c in pickTodayLines(all.reversed.toList(), DateTime(2026, 12, 20, 23))) c.id], ids);
-    expect([for (final c in pickTodayLines(all, DateTime(2026, 12, 21))) c.id], isNot(ids));
-    expect(pickTodayLines(all.take(2).toList(), DateTime(2026, 12, 20)), isEmpty);
-  });
 }

@@ -232,8 +232,6 @@ class AppSettings {
   /// The name on the certificates, when it isn't the account's.
   String? certificateName;
 
-  /// The gallery as a stage map; else as LP shelves.
-  bool galleryMap = false;
 
   EngineConfig get engineConfig => EngineConfig(
       vinyloURL: vinyloURL, vinyloModel: vinyloModel, gatewayURL: gatewayURL, gatewayModel: gatewayModel, claudeModel: claudeModel);
@@ -266,7 +264,6 @@ class AppSettings {
         'quizRecord': quizRecord,
         'quizRing': quizRing,
         'quizByKind': quizByKind,
-        'galleryMap': galleryMap,
         'certificateName': certificateName,
         'studiesKorean': studiesKorean,
         'readingLevel': readingLevel,
@@ -308,7 +305,6 @@ class AppSettings {
     s.accent = AccentColor.values.firstWhere((e) => e.name == j['accent'], orElse: () => AccentColor.mint);
     s.libraryLayout = LibraryLayout.values.firstWhere((e) => e.name == j['libraryLayout'], orElse: () => LibraryLayout.stack);
     s.musicService = MusicService.byId(j['musicService'] as String?)?.id;
-    s.galleryMap = j['galleryMap'] == true;
     s.certificateName = j['certificateName'] as String?;
     s.studiesKorean = j['studiesKorean'] == true;
     s.readingLevel = (j['readingLevel'] as num?)?.toInt();

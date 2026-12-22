@@ -9,7 +9,6 @@ import 'covers.dart';
 import 'film_scene.dart';
 import 'line_detail.dart';
 import 'phrase/caption_widgets.dart';
-import 'phrase/phrase_share_card.dart' show seedTone;
 import 'phrase_share.dart';
 import 'song_actions.dart';
 import 'word_card.dart';
@@ -78,7 +77,6 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
     final words = model.collection.words;
     final sentences = tab == _Tab.sentences;
     final searching = _query != null;
-    final today = sentences && !searching ? pickTodayLines([for (final c in lines) if (c.text.isNotEmpty) c], DateTime.now()) : const <CaptionData>[];
     final shown = [for (final c in lines) if (_matches([c.text, c.translation, c.reading, c.songTitle, c.artist])) c];
     final shownWords = [for (final w in words) if (_matches([w.text, w.meaning, w.line, w.songTitle, w.artist])) w];
     final empty = sentences ? lines.isEmpty : words.isEmpty;
@@ -107,16 +105,6 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: EdgeInsets.only(top: 8, bottom: 20 + MediaQuery.paddingOf(context).bottom),
         children: [
-          if (today.isNotEmpty) ...[
-            TodayLinesStrip(
-              lines: today,
-              toneOf: (c) => seedTone(c.songID),
-              onTap: (c) => _open(phrases[c.id]!),
-              playOf: (c) => _playOf(model, phrases[c.id]!),
-              onShare: (c) => _share(phrases[c.id]!),
-            ),
-            const SizedBox(height: 22),
-          ],
           _inset(Wrap(
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,

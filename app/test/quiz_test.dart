@@ -693,12 +693,14 @@ void main() {
     expect(find.text('자랑하기'), findsOneWidget);
     expect(find.text('닫기'), findsOneWidget);
     expect(tester.takeException(), isNull);
-    await tester.tap(find.text('갤러리에 걸기'));
+    // Conquered is in the gallery already: no button for it (B안, 2026-12-22).
+    expect(find.text('갤러리에 걸기'), findsNothing);
+    await tester.pump(const Duration(seconds: 3));
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('닫기'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(QuizSessionView), findsNothing);
-    expect(model.selectedTab, AppTab.gallery);
-    expect(model.galleryArrival, song.id);
     await tester.pump(const Duration(seconds: 5));
   });
 

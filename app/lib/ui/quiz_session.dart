@@ -1331,12 +1331,6 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
         ConquerCelebration(
           entry: lp,
           subtitle: tr('첫 시도 정답 {0}% · 최고 연속 {1}개 · {2}', [run.score, run.bestCombo, time]),
-          onHang: () {
-            final model = context.readModel;
-            Navigator.pop(context);
-            Haptics.win();
-            model.hangInGallery(lp.songID);
-          },
           onShare: () => showStoryShare(context, ConqueredPoster(lp)),
           nextUp: next.isEmpty
               ? null

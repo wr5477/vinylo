@@ -103,7 +103,10 @@ void main() {
       for (var i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
-      expect(find.text('갤러리에 걸기'), findsOneWidget);
+      expect(find.text('갤러리에 걸기'), findsNothing);
+      expect(find.text('자랑하기'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 3));
+      expect(tester.takeException(), isNull);
       await tester.ensureVisible(find.text('이 곡 시작하기'));
       await tester.pump();
       await tester.tap(find.text('이 곡 시작하기'));

@@ -84,7 +84,7 @@ class MyPageView extends StatelessWidget {
             onPhrases: () => model.openPhrases(words: false),
             onWords: () => model.openPhrases(words: true),
           ),
-          // Conquered songs not looked at for two weeks (dusty in the gallery), the oldest first.
+          // Conquered songs not looked at for two weeks, the oldest first.
           if (conquered.where((e) => e.faded && model.canQuiz(e.songID)).toList() case final dusty when dusty.isNotEmpty) ...[
             const SizedBox(height: 8),
             ReviewTile(count: dusty.length, onTap: () => openReview(context, dusty.reduce((a, b) => a.restedDays >= b.restedDays ? a : b).songID)),
@@ -93,28 +93,9 @@ class MyPageView extends StatelessWidget {
           Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 8), child: SectionLabel(tr('내 컬렉션 달력'))),
           const CollectionCalendar(),
           const SizedBox(height: 20),
-          if (conquered.isNotEmpty) ...[
-            Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 8), child: SectionLabel(tr('정복 진열장'))),
-            ConquerShowcase(entries: conquered, onTap: (e) => showCertificate(context, e)),
-            const SizedBox(height: 16),
-          ],
           SecondaryButton(tr('쿠폰 입력'), icon: Icons.confirmation_number_outlined, onPressed: () => showCouponDialog(context)),
           const SizedBox(height: 16),
-          const SizedBox(height: 4),
-          Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 8), child: SectionLabel(tr('정보'))),
-          InfoSection([
-            for (final (icon, label, url) in [
-              (Icons.support_agent_rounded, tr('고객지원'), VinyloLinks.support),
-              (Icons.description_outlined, tr('이용약관'), VinyloLinks.terms),
-              (Icons.privacy_tip_outlined, tr('개인정보처리방침'), VinyloLinks.privacy),
-              (Icons.copyright_rounded, tr('저작권 문의'), VinyloLinks.copyright),
-              (Icons.person_remove_outlined, tr('계정 삭제 안내'), VinyloLinks.accountDeletion),
-            ])
-              InfoRow(icon, label, () => openPage(context, url), web: true),
-            InfoRow(Icons.code_rounded, tr('오픈소스 라이선스'),
-                () => showLicensePage(context: context, applicationName: 'Vinylo', applicationVersion: appVersion),
-                trailing: appVersion),
-          ]),
+          const _TrialGroup(),
         ],
       ),
     );
@@ -655,8 +636,6 @@ class _SettingsViewState extends State<SettingsView> {
               }),
             _destructive(tr('전체 삭제'), _deleteAll),
           ]),
-          // The team's own switches, kept out of My page.
-          const Padding(padding: EdgeInsets.fromLTRB(16, 8, 16, 0), child: _TrialGroup()),
           if (_spotifyRow && SpotifyAuth.available)
             _section('Spotify', [
               ListTile(
@@ -738,16 +717,30 @@ class _SettingsViewState extends State<SettingsView> {
           _section(null, [
             _nav(tr('피드백 보내기'), () => showFeedback(context)),
           ]),
+          // Vinylo's public pages (QA #131) and the licenses. The dictionaries ask to be credited; the
+          // voice model's terms have to come with the app, and that the voice is AI.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            child: InfoSection([
+              for (final (icon, label, url) in [
+                (Icons.support_agent_rounded, tr('고객지원'), VinyloLinks.support),
+                (Icons.description_outlined, tr('이용약관'), VinyloLinks.terms),
+                (Icons.privacy_tip_outlined, tr('개인정보처리방침'), VinyloLinks.privacy),
+                (Icons.copyright_rounded, tr('저작권 문의'), VinyloLinks.copyright),
+                (Icons.person_remove_outlined, tr('계정 삭제 안내'), VinyloLinks.accountDeletion),
+              ])
+                InfoRow(icon, label, () => openPage(context, url), web: true),
+              InfoRow(Icons.code_rounded, tr('오픈소스 라이선스'),
+                  () => showLicensePage(context: context, applicationName: 'Vinylo', applicationVersion: appVersion)),
+            ]),
+          ),
           _section(null, [
-            // The licenses open from here. The dictionaries ask to be credited; the voice model's terms
-            // have to come with the app, and that the voice is AI.
             ListTile(
               title: Text(tr('버전'), style: TextStyle(color: t.textPrimary)),
               trailing: Text(
                 '$appVersion (${Platform.isIOS ? 'iOS' : 'Android'})',
                 style: TextStyle(color: t.textSecondary, fontSize: 14),
               ),
-              onTap: () => showLicensePage(context: context, applicationName: 'Vinylo', applicationVersion: appVersion),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),

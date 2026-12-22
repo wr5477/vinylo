@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart' hide Route;
@@ -12,8 +13,8 @@ import 'package:lyrics_translator/core/llm.dart';
 import 'package:lyrics_translator/core/lyrics.dart';
 import 'package:lyrics_translator/core/models.dart';
 import 'package:lyrics_translator/main.dart';
-import 'package:lyrics_translator/ui/gallery/gallery_styles.dart';
-import 'package:lyrics_translator/ui/my/my_page_widgets.dart';
+import 'package:lyrics_translator/ui/gallery.dart';
+import 'package:lyrics_translator/ui/settings.dart';
 import 'package:lyrics_translator/ui/onboarding/key_flow.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -92,7 +93,8 @@ void main() {
 
   testWidgets('the certificate has the name of the account, or the one given', (tester) async {
     final m = await open(tester, account: const AccountInfo(provider: 'google', id: '1', email: 'sample@example.com', name: '홍길동'));
-    await tester.tap(find.descendant(of: find.byType(ConquerShowcase), matching: find.byType(GoldLp)));
+    // The certificate no longer opens from My page; it is opened here as the app would.
+    unawaited(showCertificate(tester.element(find.byType(MyPageView)), galleryEntries(m).first));
     await settle(tester);
     expect(find.text('홍길동 님'), findsOneWidget);
     await tester.tap(find.text('이름 바꾸기'));
@@ -127,7 +129,9 @@ void main() {
       return null;
     });
     addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
-    await open(tester);
+    final m = await open(tester);
+    m.openSettings();
+    await settle(tester);
     for (final label in ['고객지원', '이용약관', '개인정보처리방침', '저작권 문의', '계정 삭제 안내']) {
       await tester.ensureVisible(find.text(label));
       await tester.pump();
@@ -142,7 +146,8 @@ void main() {
   // An overflow fails the test by itself.
   testWidgets('fits a narrow phone in English with large text, the engines and the certificate too', (tester) async {
     final m = await open(tester, lang: 'en', text: 1.5, width: 320, account: const AccountInfo(provider: 'apple', id: '2', email: 'a.very.long.address@example.com'));
-    await tester.tap(find.descendant(of: find.byType(ConquerShowcase), matching: find.byType(GoldLp)));
+    // The certificate no longer opens from My page; it is opened here as the app would.
+    unawaited(showCertificate(tester.element(find.byType(MyPageView)), galleryEntries(m).first));
     await settle(tester);
     expect(find.text('byeolbit sanchaek'), findsOneWidget, reason: 'a Korean title is also written in Latin letters');
     await tester.tapAt(const Offset(10, 10));

@@ -220,41 +220,6 @@ class ReviewTile extends StatelessWidget {
 
 // ─────────────── Conquered songs and the certificate (#82) ───────────────
 
-/// Gold records in a row, the newest first. Gold records are only here, on the conquered screen and
-/// in the certificate, so the home stays calm.
-class ConquerShowcase extends StatelessWidget {
-  final List<GalleryEntry> entries;
-  final void Function(GalleryEntry) onTap;
-  const ConquerShowcase({super.key, required this.entries, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.theme;
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        for (final e in entries.reversed)
-          Semantics(
-            button: true,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(12),
-              onTap: () => onTap(e),
-              child: SizedBox(
-                width: 108,
-                child: Column(children: [
-                  GoldLp(entry: e, size: 88),
-                  Text(e.title,
-                      maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: t.textPrimary)),
-                  const SizedBox(height: 4),
-                ]),
-              ),
-            ),
-          ),
-      ]),
-    );
-  }
-}
-
 /// 정복 증서, as a story (9:16): cream paper in a double gold frame.
 class CertificatePoster extends StatelessWidget {
   final GalleryEntry entry;

@@ -1212,8 +1212,8 @@ class _EmptyHome extends StatelessWidget {
           }
 
           return Stack(clipBehavior: Clip.none, children: [
-            side(-1, 'mix-easy', tr('쉬운\n노래')),
-            side(1, 'mix-pop', tr('인기\n노래')),
+            side(-1, 'mix-easy', 'Easy\nMix'),
+            side(1, 'mix-pop', 'Pop\nMix'),
             Positioned(
               left: cx - 100,
               top: 16,
@@ -1228,7 +1228,7 @@ class _EmptyHome extends StatelessWidget {
                   child: Container(
                     decoration: const BoxDecoration(boxShadow: [BoxShadow(color: Color(0x40000000), offset: Offset(0, 20), blurRadius: 30, spreadRadius: -14)]),
                     child: Stack(children: [
-                      GeneratedCover(seed: 'put-your-song', label: tr('좋아하는\n노래'), color: const Color(0xFF38D9A9)),
+                      const GeneratedCover(seed: 'put-your-song', label: 'Put your\nsong', color: Color(0xFF38D9A9)),
                       Positioned(
                         right: 14,
                         top: 14,

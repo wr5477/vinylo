@@ -11,7 +11,7 @@
   "lines": [
     { "text": "오늘 밤도 창문을 열어 둘게", "r": "oneul bamdo changmuneul yeoreo dulge", "t": "I'll leave the window open again tonight" },
     { "text": "별일 없지? 네가 물어보면", "r": "byeollil eopjji? nega mureobomyeon", "t": "When you ask me, \"Anything new?\"" },
-    { "text": "별일 없어, 별 하나 늘었어", "r": "byeollil eopsseo, byeol hana neureosseo", "t": "Nothing new, just one more star in the sky" },
+    { "text": "별일 없어, 별 하나 늘었어", "r": "byeollil eopseo, byeol hana neureosseo", "t": "Nothing new, just one more star in the sky" },
     { "text": "너랑 걷던 길 위에", "r": "neorang geotteon gil wie", "t": "On the road we used to walk" },
     { "text": "우리 노래가 아직 흘러", "r": "uri noraega ajik heulleo", "t": "Our song is still playing" },
     { "text": "같이 듣자, 오늘은", "r": "gachi deutjja, oneureun", "t": "Let's listen together, just for tonight" }
@@ -22,10 +22,8 @@
     { "kind": "pronunciation", "label": "Pronunciation", "body": "별일 is sung \"byeol-lil\", not \"byeol-il\": the ㄹ doubles before 일. Same trick in 같이, sung \"ga-chi\", not \"gat-i\"." }
   ],
   "quiz": [
-    { "kind": "blank", "line": 1, "prompt": "별일 ___? 네가 물어보면", "answer": "없지", "choices": ["없지", "갔지", "먹지", "봤지"],
-      "r": { "없지": "eopjji", "갔지": "gatjji", "먹지": "meokjji", "봤지": "bwatjji" } },
+    { "kind": "blank", "line": 1, "prompt": "별일 ___? 네가 물어보면", "answer": "없지", "choices": ["없지", "갔지", "먹지", "봤지"] },
     { "kind": "meaning", "line": 5, "prompt": "같이 듣자", "answer": "Let's listen together", "choices": ["Let's listen together", "Let's sing alone", "Let's go home", "Let's stay up late"] },
-    { "kind": "pairs", "pairs": [["별", "star"], ["길", "road"], ["노래", "song"], ["창문", "window"]],
-      "r": { "별": "byeol", "길": "gil", "노래": "norae", "창문": "changmun" } }
+    { "kind": "pairs", "pairs": [["별", "star"], ["길", "road"], ["노래", "song"], ["창문", "window"]] }
   ]
 }

@@ -49,7 +49,7 @@ void main() {
     await tester.tap(bookmark('다음에 배울 곡에 담기'));
     await tester.pumpAndSettle();
     expect(m.queue.single.title, 'Fix You');
-    expect(find.text('다음에 배울 곡에 담았어요 (1/10)'), findsOneWidget);
+    expect(find.text('다음에 배울 곡에 담았어요 (1/10) · Fix You'), findsOneWidget);
     expect(find.byType(NextUpCard, skipOffstage: false), findsOneWidget);
     await tester.tap(find.text('되돌리기'));
     await tester.pumpAndSettle();

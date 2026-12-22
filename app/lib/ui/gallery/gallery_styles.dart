@@ -777,10 +777,7 @@ class GoldLp extends StatelessWidget {
                 decoration: BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [Color(0x73E3B341), Color(0x00E3B341)]))),
           ),
           SizedBox(width: size, height: size, child: const CustomPaint(painter: _GoldRecord())),
-          SizedBox(width: size * 0.36, height: size * 0.36, child: ClipOval(
-              // A drawn cover's title would be cut by the circle.
-              child: entry.cover == null ? GeneratedCover(seed: entry.songID, radius: 0) : entry.coverWidget(radius: 0, plain: true),
-            )),
+          SizedBox(width: size * 0.36, height: size * 0.36, child: ClipOval(child: entry.coverWidget(radius: 0, plain: true))),
         ]),
       );
 }

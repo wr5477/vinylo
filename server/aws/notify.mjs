@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const region = process.env.AWS_REGION ?? 'ap-northeast-2';
 const table = process.env.TABLE ?? 'vinylo-data';
-const ITEMS = ['coins_3', 'premium', 'ad', 'vinylo_ai'];
+const ITEMS = ['coins_3', 'premium', 'ad', 'vinylo_ai', 'coins_5', 'energy_full', 'energy_ad'];
 
 function aws(...args) {
   const out = execFileSync('aws', ['dynamodb', ...args, '--region', region, '--output', 'json'], { encoding: 'utf8', env: { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' } });

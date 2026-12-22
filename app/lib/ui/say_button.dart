@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../app/i18n.dart';
@@ -74,7 +76,81 @@ class _SayButtonState extends State<SayButton> {
                 dimension: widget.size,
                 child: Padding(padding: const EdgeInsets.all(3), child: CircularProgressIndicator(strokeWidth: 2, color: widget.color)),
               )
-            : Icon(Icons.volume_up_rounded, size: widget.size, color: widget.color),
+            // While its sound plays, wherever it was started from, the icon moves (QA, 2026-12-22).
+            : ValueListenableBuilder(
+                valueListenable: Speech.instance.sounding,
+                builder: (_, now, _) => now != null && now == widget.text.trim()
+                    ? SoundWave(color: widget.color, height: widget.size, bars: 4, playing: true)
+                    : Icon(Icons.volume_up_rounded, size: widget.size, color: widget.color),
+              ),
         onPressed: _say,
       );
+}
+
+/// A sound's wave: bars that move while it plays and rest when it doesn't.
+class SoundWave extends StatefulWidget {
+  final Color color;
+  final double height;
+  final int bars;
+  final bool playing;
+  const SoundWave({super.key, required this.color, required this.height, this.bars = 5, required this.playing});
+
+  @override
+  State<SoundWave> createState() => _SoundWaveState();
+}
+
+class _SoundWaveState extends State<SoundWave> with SingleTickerProviderStateMixin {
+  late final _clock = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _run();
+  }
+
+  @override
+  void didUpdateWidget(SoundWave old) {
+    super.didUpdateWidget(old);
+    if (old.playing != widget.playing) _run();
+  }
+
+  void _run() {
+    if (widget.playing && !MediaQuery.of(context).disableAnimations) {
+      if (!_clock.isAnimating) _clock.repeat();
+    } else {
+      _clock.stop();
+    }
+  }
+
+  @override
+  void dispose() {
+    _clock.dispose();
+    super.dispose();
+  }
+
+  /// A still wave, high in the middle, so it reads as sound when nothing plays.
+  double _rest(int i) => 0.3 + 0.5 * sin(pi * (i + 0.5) / widget.bars) * (i.isEven ? 1 : 0.6);
+
+  @override
+  Widget build(BuildContext context) {
+    final n = widget.bars;
+    // Bars and gaps share the width of a square as tall as the wave, or more for many bars.
+    final width = n <= 5 ? widget.height / (n * 1.7) : widget.height / 7;
+    return AnimatedBuilder(
+      animation: _clock,
+      builder: (_, _) => SizedBox(
+        height: widget.height,
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          for (var i = 0; i < n; i++)
+            Container(
+              width: width,
+              height: widget.height *
+                  (widget.playing ? 0.25 + 0.75 * (0.5 + 0.5 * sin(_clock.value * 2 * pi * (1 + i % 3 * 0.5) - i * 1.3)).abs() : _rest(i)),
+              margin: EdgeInsets.only(left: i == 0 ? 0 : width * 0.7),
+              decoration: BoxDecoration(color: widget.color, borderRadius: BorderRadius.circular(99)),
+            ),
+        ]),
+      ),
+    );
+  }
 }

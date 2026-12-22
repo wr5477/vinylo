@@ -260,10 +260,12 @@ class QuizQuestion {
   }
 
   /// What [said] makes of a fill question. [right]: the answer is in there somewhere, alone or inside
-  /// the whole line, after a slip or not. [near]: a word of it is, which is enough once the voice
-  /// pauses; singing along is the point, not the recognizer's ear. [chips] are what to show until
-  /// then: the last try. [kept] chips were placed by hand: speech goes on from them, and a full set of
-  /// them only gives way to another full set.
+  /// the whole line, after a slip or not. [near]: most of it is (see [QuizBuilder.mostOf]), which is
+  /// enough once the voice pauses. One word alone is not: here the voice fills blanks, it doesn't
+  /// answer for them (QA, 2026-12-22). [chips] are what to show until then: the last try, and a word
+  /// said again starts a new one, as when the line is sung again from its start. [kept] chips were
+  /// placed by hand: speech goes on from them, and a full set of them only gives way to another full
+  /// set.
   ({List<int> chips, bool right, bool near}) hear(String said, {List<int> kept = const []}) {
     final words = said.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
     final begun = kept.isNotEmpty && kept.length < slots.length;
@@ -277,13 +279,22 @@ class QuizQuestion {
       final want = all.where((w) => !QuizBuilder.adLib(w)).toList();
       final heard = QuizBuilder.heardIn(want, said, others: chips);
       right |= heard.length == want.length;
-      near |= QuizBuilder.someOf(want, heard);
+      near |= QuizBuilder.mostOf(want, heard);
     }
 
     List<int> pick(int from, int to) => chipsFrom(words.sublist(from, to).join(' '), used: base);
     var last = const <int>[];
     for (var from = 0, to = 1; to <= words.length; to++) {
+      final before = last;
       last = pick(from, to).take(room).toList();
+      // A word that is a chip of this try already: said again from there, a new try.
+      if (last.length == before.length && to - 1 > from) {
+        final again = chipsFrom(words[to - 1]);
+        if (again.isNotEmpty && before.contains(again.first)) {
+          from = to - 1;
+          last = pick(from, to).take(room).toList();
+        }
+      }
       if (last.length < room) continue;
       if (pick(to, words.length).isEmpty) break;
       from = to; // all filled and still talking: a new try
@@ -517,17 +528,17 @@ class QuizBuilder {
     0: {
       1: {QuizKind.blank: 3, QuizKind.listen: 2, QuizKind.echo: 1, QuizKind.idiom: 1, QuizKind.half: 1, QuizKind.meaning: 1, QuizKind.pairs: 1},
       2: {QuizKind.build: 3, QuizKind.blanks: 2, QuizKind.listen: 1, QuizKind.echo: 1, QuizKind.blank: 1, QuizKind.meaning: 1, QuizKind.idiom: 1},
-      3: {QuizKind.next: 2, QuizKind.build: 3, QuizKind.blanks: 2, QuizKind.speak: 1, QuizKind.idiom: 1, QuizKind.pairs: 1},
+      3: {QuizKind.next: 2, QuizKind.build: 3, QuizKind.blanks: 2, QuizKind.blank: 1, QuizKind.idiom: 1, QuizKind.pairs: 1},
     },
     1: {
       1: {QuizKind.blank: 4, QuizKind.listen: 2, QuizKind.meaning: 2, QuizKind.echo: 1, QuizKind.idiom: 1, QuizKind.half: 1, QuizKind.pairs: 1},
       2: {QuizKind.build: 3, QuizKind.blanks: 2, QuizKind.meaning: 2, QuizKind.listen: 1, QuizKind.echo: 1, QuizKind.idiom: 1, QuizKind.blank: 1, QuizKind.half: 1},
-      3: {QuizKind.next: 2, QuizKind.build: 2, QuizKind.half: 2, QuizKind.blanks: 2, QuizKind.speak: 1, QuizKind.idiom: 1, QuizKind.meaning: 1, QuizKind.pairs: 1},
+      3: {QuizKind.next: 2, QuizKind.build: 2, QuizKind.half: 2, QuizKind.blanks: 2, QuizKind.blank: 1, QuizKind.idiom: 1, QuizKind.meaning: 1, QuizKind.pairs: 1},
     },
     2: {
       1: {QuizKind.blank: 4, QuizKind.half: 2, QuizKind.meaning: 2, QuizKind.listen: 1, QuizKind.echo: 1, QuizKind.idiom: 1, QuizKind.pairs: 1},
       2: {QuizKind.blanks: 3, QuizKind.half: 3, QuizKind.blank: 2, QuizKind.meaning: 2, QuizKind.idiom: 1, QuizKind.listen: 1},
-      3: {QuizKind.next: 2, QuizKind.half: 3, QuizKind.blanks: 2, QuizKind.meaning: 2, QuizKind.speak: 1, QuizKind.idiom: 1, QuizKind.pairs: 1},
+      3: {QuizKind.next: 2, QuizKind.half: 3, QuizKind.blanks: 2, QuizKind.meaning: 2, QuizKind.blank: 1, QuizKind.idiom: 1, QuizKind.pairs: 1},
     },
   };
 
@@ -586,6 +597,14 @@ class QuizBuilder {
     if (heard.isEmpty) return false;
     bool real(String w) => _long(w) && !_stop.contains(fold(w)) && !adLib(w);
     return !want.any(real) || heard.any((n) => real(want[n]));
+  }
+
+  /// Most of the [want]ed words, for blanks filled by voice: three in five, and all of one or two.
+  /// [heard] are places in [want].
+  static bool mostOf(List<String> want, Iterable<int> heard) {
+    final n = heard.toSet().length;
+    if (want.isEmpty) return n > 0;
+    return want.length <= 2 ? n >= want.length : n * 5 >= want.length * 3;
   }
 
   /// Which of the [want]ed words can be heard in [said], in their order, as places in [want]. Loose
@@ -948,7 +967,8 @@ class _Maker {
     void add(QuizKind k) {
       // When the song has no more of one kind, the nearest other kind takes its place.
       final near = switch (k) {
-        QuizKind.echo => [QuizKind.speak, QuizKind.listen],
+        // H (보고 말하기) is no longer asked in a stage (QA, 2026-12-22): L is the line to say.
+        QuizKind.echo => [QuizKind.listen],
         QuizKind.speak => [QuizKind.echo],
         QuizKind.listen => [QuizKind.build, QuizKind.half],
         QuizKind.next => [QuizKind.half, QuizKind.build],

@@ -23,6 +23,9 @@ class Speech {
 
   /// True while a word sounds, so that the quiz's microphone doesn't take it for the user's.
   final speaking = ValueNotifier(false);
+
+  /// What is sounding now, trimmed, so that its button can show it plays (QA, 2026-12-22).
+  final sounding = ValueNotifier<String?>(null);
   int _turn = 0;
 
   FlutterTts get _engine => _tts ??= FlutterTts();
@@ -60,12 +63,14 @@ class Speech {
       if (NaturalVoice.instance.ready) {
         if (speaking.value) {
           speaking.value = false;
+          sounding.value = null;
           await _hush();
         }
         final wav = await NaturalVoice.instance.make(w, voice, wanted: true).timeout(_patience, onTimeout: () => null);
         if (turn != _turn) return;
         if (wav != null) {
           speaking.value = true;
+          sounding.value = w;
           onSound?.call();
           try {
             await _player.invokeMethod('play', wav);
@@ -77,6 +82,7 @@ class Speech {
         }
       }
       speaking.value = true;
+      sounding.value = w;
       onSound?.call();
       await _setUp();
       await _hush();
@@ -85,7 +91,10 @@ class Speech {
     } catch (e) {
       debugPrint('speech: $e');
     } finally {
-      if (turn == _turn) speaking.value = false;
+      if (turn == _turn) {
+        speaking.value = false;
+        sounding.value = null;
+      }
     }
   }
 

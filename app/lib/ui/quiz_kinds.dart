@@ -24,7 +24,6 @@ const quizKindsInOrder = [
   QuizKind.build,
   QuizKind.idiom,
   QuizKind.listen,
-  QuizKind.speak,
   QuizKind.echo,
   QuizKind.next,
 ];

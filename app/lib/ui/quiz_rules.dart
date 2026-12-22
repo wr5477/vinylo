@@ -18,6 +18,7 @@ class QuizRulesView extends StatelessWidget {
     ('Lv를 모를 때', 'Lv가 없는 단어는 문제로 안 내요. 단어장이 없는 언어는 단어 길이로 난이도를 나눠요.'),
     ('문제 고르기', '난이도 범위 안에서 최대 10개를 무작위로 골라요. 되도록 여러 줄에서 골고루 뽑아요.'),
     ('틀렸을 때', '끝에 다시 나와요. 한 문제는 최대 두 번까지 다시 나와요. 점수는 첫 시도만 세요.'),
+    ('말해서 채우기', '왼쪽 아래 마이크(빈칸·조립·숙어)는 알아들은 단어만 칩으로 채워요. 처음부터 다시 말하면 다시 채워요. 빈칸 단어의 60% 이상(1~2개면 전부)을 알아들어야 자동으로 채점해요.'),
   ];
 
   static const _kinds = {
@@ -69,8 +70,8 @@ class QuizRulesView extends StatelessWidget {
       ('쓰는 줄', '문장 전체 완성과 같아요. 7단어가 넘는 줄은 앞 절반을 채워 줘요.'),
     ],
     QuizKind.echo: [
-      ('문제', '문제가 나오면 줄을 읽어줘요(TTS). 듣고 따라 말해요.'),
-      ('채점', '소리 내어 말하기와 같아요.'),
+      ('문제', '문제가 나오면 줄을 읽어줘요(TTS). 처음엔 가사와 번역을 가리고 소리 파형만 보여줘요. "가사 보기"를 누르면 보여요. 듣고 따라 말해요.'),
+      ('채점', '기능어(the, I)와 추임새를 뺀 단어 하나만 알아들어도 맞아요. 말하는 중에 버튼을 다시 누르면 바로 채점해요.'),
     ],
     QuizKind.next: [
       ('문제', '앞의 두 줄(추임새만 있는 줄 제외)을 읽어주고, 다음 줄을 2개 중에 골라요. 맞으면 그 줄을 소리 내어 말해요.'),
@@ -129,8 +130,8 @@ class QuizFeedbackView extends StatelessWidget {
 
   static final _types = [
     ('반복 많음', '고유 줄 60% 미만', [
-      ('후렴형', 'Espresso', '짧은 줄', [quizKindNumbered(QuizKind.build), _nextLine, quizKindNumbered(QuizKind.speak)]),
-      ('훅 랩형', null, '긴 줄', [quizKindNumbered(QuizKind.half), _nextLine, quizKindNumbered(QuizKind.speak)]),
+      ('후렴형', 'Espresso', '짧은 줄', [quizKindNumbered(QuizKind.build), _nextLine, quizKindNumbered(QuizKind.echo)]),
+      ('훅 랩형', null, '긴 줄', [quizKindNumbered(QuizKind.half), _nextLine, quizKindNumbered(QuizKind.echo)]),
     ]),
     ('반복 적음', '고유 줄 60% 이상', [
       ('서사형', 'Perfect', '짧은 줄', [for (final k in const [QuizKind.build, QuizKind.blank, QuizKind.meaning, QuizKind.pairs]) quizKindNumbered(k)]),

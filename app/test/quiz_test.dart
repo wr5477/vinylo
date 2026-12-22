@@ -145,7 +145,8 @@ void main() {
 
     test('speaking only when the phone can; no meanings without a dictionary', () {
       for (var level = 1; level <= 3; level++) {
-        expect(_build(level, 1).map((q) => q.kind).toSet().intersection(speakingKinds), isNotEmpty);
+        // Stage 3 says only J's line, which can be left unsaid (no H since 2026-12-22).
+        expect(_build(level, 1).map((q) => q.kind).toSet().intersection({...speakingKinds, QuizKind.next}), isNotEmpty);
         expect(_build(level, 1, canSpeak: false).map((q) => q.kind).toSet().intersection(speakingKinds), isEmpty);
         final plain = _build(level, 1, lookup: null).map((q) => q.kind).toSet();
         expect(plain.intersection({QuizKind.pairs, QuizKind.meaning}), isEmpty);
@@ -288,7 +289,8 @@ void main() {
       final q = fill(QuizKind.half, 'Turn it down left right', [2, 3, 4], ['right', 'down', 'left']);
       expect(q.hear('left right').near, isTrue);
       expect(q.hear('town left write').right, isTrue);
-      expect(q.hear('left').near, isTrue); // one word is enough (QA #33)
+      // One word alone doesn't fill the blanks: most of them must be said (QA, 2026-12-22).
+      expect(q.hear('left').near, isFalse);
       expect(q.hear('the').near, isFalse);
       // But a choice said plainly is that choice.
       final blank = fill(QuizKind.blank, 'All through the night', [3], ['night', 'light', 'fight']);
@@ -297,6 +299,20 @@ void main() {
       final ko = fill(QuizKind.build, '새벽 바람만 불어와', [0, 1, 2], ['불어와', '새벽', '구름', '바람만']);
       expect(ko.hear('새벽바람은 불어 와').right, isTrue);
       expect(ko.hear('구름 구름 구름').near, isFalse);
+    });
+
+    test('takes most of the blanks, and a line sung again from its start', () {
+      expect(QuizBuilder.mostOf(['a'], []), isFalse);
+      expect(QuizBuilder.mostOf(['a', 'b'], [0]), isFalse);
+      expect(QuizBuilder.mostOf(['a', 'b'], [0, 1]), isTrue);
+      expect(QuizBuilder.mostOf(['a', 'b', 'c', 'd', 'e'], [0, 2]), isFalse);
+      expect(QuizBuilder.mostOf(['a', 'b', 'c', 'd', 'e'], [0, 2, 4]), isTrue);
+      final q = fill(QuizKind.build, 'Sing my name again', [0, 1, 2, 3], ['name', 'again', 'sing', 'my', 'moon']);
+      expect(q.hear('sing').near, isFalse);
+      expect(q.hear('sing').chips, [2]);
+      final again = q.hear('sing moon sing my name again');
+      expect([for (final i in again.chips) q.chips[i]], ['sing', 'my', 'name', 'again']);
+      expect(q.hear('sing moon sing my').chips, [2, 3]);
     });
 
     test('goes on from the words placed by hand', () {

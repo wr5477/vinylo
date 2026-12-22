@@ -223,6 +223,8 @@ void main() {
       expect(find.text(quizKindNumbered(k)), findsOneWidget);
     }
     await tester.scrollUntilVisible(find.text('문제 규칙 보기'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.text('문제 규칙 보기'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('문제 규칙 보기'));
     await tester.pumpAndSettle();
     expect(find.text('모든 유형 공통'), findsOneWidget);

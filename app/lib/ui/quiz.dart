@@ -397,18 +397,17 @@ class _SongQuizCard extends StatelessWidget {
             children: [
               AspectRatio(aspectRatio: 1, child: QuizCover(song, stages: level)),
               const SizedBox(height: 8),
+              // The title has the card's whole width, so cards of long and short titles look alike;
+              // the stage and the buttons go under it (QA, 2026-12-22).
+              Text(
+                song.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.textPrimary),
+              ),
+              const SizedBox(height: 4),
               Row(children: [
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(
-                      song.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.textPrimary),
-                    ),
-                    Text(tr('{0}단계', [level + 1]), style: TextStyle(fontSize: 12, color: t.textTertiary)),
-                  ]),
-                ),
+                Expanded(child: Text(tr('{0}단계', [level + 1]), style: TextStyle(fontSize: 12, color: t.textTertiary))),
                 // The song before its quiz: play it, or read its lyrics (QA, 2026-12-22).
                 _CoverButton(
                   key: ValueKey('quiz-play-${song.id}'),

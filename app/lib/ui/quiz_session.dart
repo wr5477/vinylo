@@ -89,6 +89,10 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   bool _dragging = false;
   Timer? _pause;
 
+  /// L shows its line and translation only when asked to: it is heard first (QA, 2026-12-22).
+  bool _peek = false;
+  bool get _hidden => q.kind == QuizKind.echo && !_peek && !answered;
+
   /// A pause this long ends an answer that is mostly there.
   static const _breath = Duration(milliseconds: 900);
 
@@ -198,6 +202,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     _meanwhile = null;
     _dragging = false;
     speakOff = false;
+    _peek = false;
     _pause?.cancel();
   }
 
@@ -636,7 +641,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
               ),
             Text(_title(q.kind), style: TextStyle(fontSize: 20, height: 28 / 20, fontWeight: FontWeight.w700, color: t.textPrimary)),
             const SizedBox(height: 20),
-            if (q.translation != null && q.translationFirst) ...[
+            if (q.translation != null && q.translationFirst && !_hidden) ...[
               _TranslationCard(_translation(t, q, TextStyle(fontSize: 16, height: 23 / 16, color: t.textPrimary))),
               const SizedBox(height: 24),
             ],
@@ -827,6 +832,19 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
             const SizedBox(height: 28),
             ..._options(q),
           ],
+        QuizKind.echo when _hidden => [
+            _heard(t, q.line),
+            const SizedBox(height: 8),
+            Center(
+              child: TextButton.icon(
+                onPressed: () => setState(() => _peek = true),
+                icon: const Icon(Icons.visibility_outlined, size: 18),
+                label: Text(tr('가사 보기')),
+              ),
+            ),
+            const SizedBox(height: 24),
+            _speakPanel(t),
+          ],
         QuizKind.speak || QuizKind.echo => [
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(child: _sentence(t, q)),
@@ -837,6 +855,39 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
             if (!answered) _speakPanel(t),
           ],
       };
+
+  /// The line as a sound only (L, before 가사 보기): its wave moves while it plays, a tap plays it again.
+  Widget _heard(AppTheme t, String text) => Semantics(
+        button: true,
+        label: tr('다시 듣기'),
+        excludeSemantics: true,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => Speech.instance.say(text, voice: _voice),
+          child: Container(
+            height: 88,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            decoration: BoxDecoration(
+              color: t.brand.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: t.brand.withValues(alpha: 0.5), width: 1.5),
+            ),
+            child: ValueListenableBuilder(
+              valueListenable: Speech.instance.sounding,
+              builder: (_, now, _) => Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Icon(Icons.volume_up_rounded, size: 30, color: t.brandInk),
+                const SizedBox(width: 14),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: SoundWave(color: t.brandInk, height: 40, bars: 15, playing: now != null && now == text.trim()),
+                  ),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      );
 
   /// The line read aloud again (K).
   Widget _again(AppTheme t, String text) => Align(

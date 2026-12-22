@@ -55,16 +55,35 @@ void main() {
 
   test('Korean cards: the word before tells verbs that share a form apart', () {
     String head(String word, String before, {String? translation}) => ko.card(word, before: before, translation: translation)!.headword;
-    // 기대를 걸다 is an idiom: its own card from either word, the verb's own meaning under more
-    final hope = ko.card('걸어봐도', before: '기대 ')!;
+    // 기대를 걸다 is an idiom: its own card from either word when the translation shows it, the
+    // verb's own meaning under more
+    const tr = "I'm putting my hope in you";
+    final hope = ko.card('걸어봐도', before: '기대 ', translation: tr)!;
     expect(hope.headword, '기대를 걸다');
     expect(hope.meanings.first, 'put hope in');
     expect(hope.span, [-1, 0]);
     expect(hope.own?.$1, '걸다');
     expect(hope.others.map((o) => o.$1), contains('걷다'));
-    final noun = ko.card('기대', after: '걸어봐도')!;
+    final noun = ko.card('기대', after: '걸어봐도', translation: 'I count on you')!;
     expect(noun.headword, '기대를 걸다');
     expect(noun.span, [0, 1]);
+    // when the translation does not show it (or is not here yet), the word's card, the idiom under more
+    for (final t in [null, 'Even if I walk']) {
+      final word = ko.card('걸어봐도', before: '기대 ', translation: t)!;
+      expect(word.headword, '걸다');
+      expect(word.idiom, ('기대를 걸다', 'put hope in'));
+    }
+    // an idiom that keeps its form, found by its text: 낮이나 밤이나, 그저 그렇다 → 그저 그렇던
+    final night = ko.card('밤이나', before: '낮이나 ', translation: 'day and night I think of you')!;
+    expect(night.headword, '낮이나 밤이나');
+    expect(night.span, [-1, 0]);
+    expect(ko.literalIdiom('그저', after: '그렇던 날들')?.$1, '그저 그렇다');
+    expect(ko.literalIdiom('그래', after: '봤자')?.$1, '그래 봤자');
+    expect(ko.literalIdiom('그래', after: '봐'), isNull);
+    // the idiom itself, as opened from there
+    final whole = ko.card('기대를 걸다')!;
+    expect(whole.headword, '기대를 걸다');
+    expect(whole.pos, '숙어');
     final call = ko.card('걸어', before: '전화를 ')!;
     expect(call.headword, '걸다');
     expect(call.meanings[call.lineIndex!], 'call');

@@ -89,7 +89,7 @@ void main() {
 
   testWidgets('기대 걸어봐도: the idiom 기대를 걸다; 걸다, then 걷다 under 헷갈리는 단어, each opening its card', (t) async {
     await app(t);
-    await open(t, '걸어봐도', before: '기대 ');
+    await open(t, '걸어봐도', before: '기대 ', translation: 'I put my hope in you');
     expect(find.text('기대를 걸다'), findsOneWidget);
     expect(containing('put hope in'), findsOneWidget);
     expect(containing('rich'), findsNothing);
@@ -111,13 +111,27 @@ void main() {
     expect(find.text('기대를 걸다'), findsOneWidget);
     await close(t);
     // from the noun too
-    await open(t, '기대', after: '걸어봐도');
+    await open(t, '기대', after: '걸어봐도', translation: 'I count on you');
     expect(find.text('기대를 걸다'), findsOneWidget);
+  });
+
+  testWidgets('기대 걸어봐도 with no hope in the translation: 걸다 first, the idiom under more, opening its card', (t) async {
+    await app(t);
+    await open(t, '걸어봐도', before: '기대 ', translation: 'Even if I try');
+    expect(find.text('걸다'), findsOneWidget);
+    expect(find.text('기대를 걸다'), findsNothing);
+    await t.tap(find.byKey(const ValueKey('word-card-more')));
+    await t.pumpAndSettle();
+    expect(find.text('이 단어가 든 숙어'), findsOneWidget);
+    await t.tap(word('기대를 걸다'));
+    await t.pumpAndSettle();
+    expect(find.text('기대를 걸다'), findsOneWidget);
+    expect(containing('put hope in'), findsOneWidget);
   });
 
   testWidgets('정이 들어: the idiom card; 멍이 들어: a rare sense in the fourth place, on this line only', (t) async {
     await app(t);
-    await open(t, '들어', before: '정이 ');
+    await open(t, '들어', before: '정이 ', translation: "I've grown fond of you");
     expect(find.text('정이 들다'), findsOneWidget);
     await close(t);
     await open(t, '들어', before: '멍이 ');
@@ -175,7 +189,7 @@ void main() {
     expect(find.byIcon(Icons.star_rounded), findsOneWidget);
     await close(t);
     // an idiom is saved as itself
-    await open(t, '걸어봐도', before: '기대 ', song: 'b');
+    await open(t, '걸어봐도', before: '기대 ', translation: 'I put hope in it', song: 'b');
     await t.tap(find.byIcon(Icons.star_outline_rounded).last);
     await t.pumpAndSettle();
     expect(m.collection.isWordSaved('기대를 걸다'), isTrue);

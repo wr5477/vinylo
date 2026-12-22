@@ -50,7 +50,8 @@ class Dictionaries {
 
   /// A word's level, Lv.1 (easy) to Lv.30 (hard): Korean words by their dictionary form
   /// (사랑하다), English words as written, lowercased (held has the level of hold). Null for a
-  /// phrase or a word no level file has. From assets/dict/*_levels.json.gz (tools/dict/levels.py).
+  /// word no level file has. An idiom has its own level (see [levelIn]). From
+  /// assets/dict/*_levels.json.gz (tools/dict/levels.py, idioms by tools/dict/idiom_levels.py).
   Future<int?> level(String word) async {
     final ko = _hangul.hasMatch(word);
     final map = await (ko ? (_koLevels ??= _loadLevels('ko')) : (_enLevels ??= _loadLevels('en')));
@@ -66,7 +67,13 @@ class Dictionaries {
 
   static int? levelIn(Map<String, int> map, String word, {required bool korean}) {
     final w = word.trim();
-    if (w.isEmpty || w.contains(RegExp(r'\s'))) return null;
+    if (w.isEmpty) return null;
+    // An idiom (give up, 기대를 걸다) has its own level under its words with spaces; only that
+    // exact key is looked up, never its words one by one.
+    if (w.contains(RegExp(r'\s'))) {
+      final k = w.split(RegExp(r'\s+')).join(' ');
+      return map[korean ? k : k.toLowerCase().replaceAll('’', "'")];
+    }
     if (korean) return map[w];
     final k = w.toLowerCase().replaceAll('’', "'").replaceAll(RegExp(r"[^a-z']"), '');
     return map[k] ?? map[k.replaceAll(RegExp(r"^'+|'+$"), '')] ?? (k.endsWith("in'") ? map['${k.substring(0, k.length - 1)}g'] : null);

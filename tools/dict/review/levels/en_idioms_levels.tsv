@@ -1,1012 +1,1012 @@
-idiom	band	words:new_level	idiom_level	meanings	used_in_lines	override
-a little	초급	a:1 little:1	3	조금/약간	yes	
-all day	초급	all:1 day:1	3	하루 종일	yes	
-all good	초급	all:1 good:1	3	괜찮아/다 좋아	yes	
-all right	초급	all:1 right:1	3	괜찮은/좋아/알았어	yes	
-all the time	초급	all:1 the:1 time:1	3	항상/내내/언제나	yes	
-at all	초급	at:1 all:1	3	전혀/조금도	yes	
-back then	초급	back:1 then:1	3	그때는/그 시절에	yes	
-be going to	초급	be:1 going:1 to:1	3	할 것이다/할 예정이다	yes	
-be right back	초급	be:1 right:1 back:1	3	곧 돌아오다/금방 오다	yes	
-be there	초급	be:1 there:1	3	곁에 있다/힘이 되어주다	yes	
-come back	초급	come:1 back:1	3	돌아오다	yes	
-come from	초급	come:1 from:1	3	출신이다/비롯되다/에서 오다	yes	
-come on	초급	come:1 on:1	3	어서/힘내/말도 안 돼	yes	
-come on over	초급	come:1 on:1 over:1	3	이리 오다/놀러 오다	yes	
-come out	초급	come:1 out:1	3	나오다/밝혀지다/출시되다	yes	
-come over	초급	come:1 over:1	3	놀러 오다/들르다	yes	
-day and night	초급	day:1 and:1 night:1	3	밤낮으로/늘	yes	
-do one's best	초급	do:1 best:1	3	최선을 다하다	none	
-feel like	초급	feel:1 like:1	3	~인 것 같다/~하고 싶다	yes	
-find out	초급	find:1 out:1	3	알아내다/알게 되다	yes	
-for now	초급	for:1 now:1	3	당분간/우선은	yes	
-get back	초급	get:1 back:1	3	돌아가다/되찾다/다시 만나다	yes	
-get out	초급	get:1 out:1	3	나가다/벗어나다/꺼져	yes	
-get out of here	초급	get:1 out:1 of:1 here:1	3	여기서 나가다/설마/말도 안 돼	yes	
-get to know	초급	get:1 to:1 know:1	3	알아가다/친해지다	yes	
-get up	초급	get:1 up:1	3	일어나다/일어서다	yes	
-give back	초급	give:1 back:1	3	돌려주다/환원하다	yes	
-give up	초급	give:1 up:1	3	포기하다/그만두다/단념하다	yes	
-go away	초급	go:1 away:1	3	사라지다/떠나다	yes	
-go back	초급	go:1 back:1	3	돌아가다/되돌아가다	yes	
-go on	초급	go:1 on:1	3	계속하다/일어나다/어서 하다	yes	
-go out	초급	go:1 out:1	3	외출하다/사귀다/꺼지다	yes	
-go up	초급	go:1 up:1	3	올라가다/오르다/달아오르다	yes	
-good for you	초급	good:1 for:1 you:1	3	잘됐네/좋겠다	yes	
-have a good time	초급	have:1 a:1 good:1 time:1	3	즐거운 시간을 보내다/재미있게 놀다	yes	
-have to	초급	have:1 to:1	3	~해야 한다	yes	
-here we go	초급	here:1 we:1 go:1	3	자 시작한다/또 시작이네	yes	
-here you are	초급	here:1 you:1 are:1	3	여기 있어/자 받아	no	hold
-how about	초급	how:1 about:1	3	어때/어떨까	yes	
-how come	초급	how:1 come:1	3	어째서/왜/어쩌다	yes	
-i see	초급	i:1 see:1	3	알겠어/그렇구나	no	hold
-in love	초급	in:1 love:1	3	사랑에 빠진/사랑하는	yes	
-in love with	초급	in:1 love:1 with:1	3	~와 사랑에 빠진/~에 반한	yes	
-keep on	초급	keep:1 on:1	3	계속하다/계속 ~하다	yes	
-let me see	초급	let:1 me:1 see:1	3	어디 보자/글쎄	no	review
-let someone go	초급	let:1 go:1	3	놓아주다/잊어버리다/놓다	yes	
-let someone know	초급	let:1 know:1	3	알려주다	yes	
-let's see	초급	let's:1 see:1	3	어디 보자/글쎄	no	hold
-look around	초급	look:1 around:1	3	둘러보다/주위를 보다	yes	
-look back	초급	look:1 back:1	3	되돌아보다/회상하다/뒤돌아보다	yes	
-look for	초급	look:1 for:1	3	~을 찾다	yes	
-look like	초급	look:1 like:1	3	~처럼 보이다/~인 것 같다/~을 닮다	yes	
-look out	초급	look:1 out:1	3	조심하다/챙겨 주다/내다보다	yes	
-more and more	초급	more:1 and:1 more:1	3	점점 더	yes	
-night night	초급	night:1 night:1	3	잘 자	yes	
-no more	초급	no:1 more:1	3	더 이상 ~않는/이제 그만/더는 없는	yes	
-no need	초급	no:1 need:1	3	필요 없다/그럴 필요 없다	yes	
-no way	초급	no:1 way:1	3	말도 안 돼/절대 안 돼/설마	yes	
-not really	초급	not:1 really:1	3	별로/그다지	yes	
-now and then	초급	now:1 and:1 then:1	3	가끔/때때로	yes	
-oh my	초급	oh:1 my:1	3	세상에/어머나	yes	
-oh no	초급	oh:1 no:1	3	이런/아 안 돼	yes	
-on one's way	초급	on:1 way:1	3	가는 중이다/오는 중이다	none	
-on the way	초급	on:1 the:1 way:1	3	가는 중/오는 중/가는 길에	yes	
-on time	초급	on:1 time:1	3	제시간에/시간 맞춰	yes	
-one day	초급	one:1 day:1	3	언젠가/어느 날	yes	
-put on	초급	put:1 on:1	3	입다/틀다/~인 척하다	yes	
-right away	초급	right:1 away:1	3	즉시/바로	yes	
-see you	초급	see:1 you:1	3	또 봐/잘 가/나중에 봐	no	review
-show up	초급	show:1 up:1	3	나타나다/모습을 보이다/참석하다	yes	
-some day	초급	some:1 day:1	3	언젠가	yes	
-take a look	초급	take:1 a:1 look:1	3	한번 보다/살펴보다	yes	
-take out	초급	take:1 out:1	3	데리고 나가다/꺼내다/없애다	yes	
-take time	초급	take:1 time:1	3	시간이 걸리다/시간을 내다	yes	
-there you go	초급	there:1 you:1 go:1	3	그렇지/바로 그거야/또 시작이네	yes	
-this and that	초급	this:1 and:1 that:1	3	이것저것	yes	
-what about	초급	what:1 about:1	3	어때/어쩌고	no	hold
-what if	초급	what:1 if:1	3	하면 어쩌지/라면 어떨까	yes	
-where you at	초급	where:1 you:1 at:1	3	어디야/어디 있어	yes	
-who knows	초급	who:1 knows:1	3	누가 알겠어/알 수 없다	yes	
-would like	초급	would:1 like:1	3	하고 싶다/원하다	yes	
-you got it	초급	you:1 got:1 it:1	3	알았어/바로 그거야	yes	
-you know	초급	you:1 know:1	3	있잖아/알잖아	yes	
-you know what	초급	you:1 know:1 what:1	3	있잖아/그거 알아	no	review
-a lot	초급	a:1 lot:2	4	많이/많은	yes	
-again and again	초급	again:2 and:1 again:2	4	몇 번이고/자꾸자꾸	yes	
-all alone	초급	all:1 alone:2	4	완전히 혼자서/외로이	yes	
-at first	초급	at:1 first:2	4	처음에는/처음에	yes	
-at the same time	초급	at:1 the:1 same:2 time:1	4	동시에/한편으로는	yes	
-because of	초급	because:2 of:1	4	때문에/덕분에	yes	
-believe me	초급	believe:2 me:1	4	정말이야/내 말 믿어	yes	
-break up	초급	break:2 up:1	4	헤어지다/부서지다/해산하다	yes	
-broken heart	초급	broken:2 heart:2	4	상처받은 마음/실연/비탄	yes	
-by the way	초급	by:2 the:1 way:1	4	그런데/그나저나	yes	set_x
-call back	초급	call:2 back:1	4	다시 전화하다/다시 부르다	yes	
-can't wait	초급	can't:1 wait:2	4	너무 기대되다/몹시 기다리다	yes	
-change one's mind	초급	change:2 mind:2	4	마음을 바꾸다/생각을 바꾸다	none	
-face to face	초급	face:2 to:1 face:2	4	얼굴을 맞대고/직접 만나서/마주 보고	yes	
-feel bad	초급	feel:1 bad:2	4	미안하다/마음이 안 좋다	yes	
-for free	초급	for:1 free:2	4	공짜로/무료로	yes	
-for real	초급	for:1 real:2	4	진짜로/진심으로	yes	
-for sure	초급	for:1 sure:2	4	확실히/틀림없이	yes	
-from the heart	초급	from:1 the:1 heart:2	4	진심으로/진심에서	yes	
-from the start	초급	from:1 the:1 start:2	4	처음부터	yes	
-get started	초급	get:1 started:2	4	시작하다	yes	
-help out	초급	help:2 out:1	4	도와주다	yes	
-here we go again	초급	here:1 we:1 go:1 again:2	4	또 시작이네/또 이러네	yes	
-hold on	초급	hold:2 on:1	4	견디다/붙잡다/기다리다	yes	
-in the end	초급	in:1 the:1 end:2	4	결국/마침내	yes	
-leave me alone	초급	leave:2 me:1 alone:2	4	내버려 두다/혼자 있게 하다	yes	
-leave someone alone	초급	leave:2 alone:2	4	내버려두다/간섭하지 않다	yes	
-make money	초급	make:1 money:2	4	돈을 벌다	yes	
-make sure	초급	make:1 sure:2	4	확실히 하다/꼭 챙기다	yes	
-never mind	초급	never:1 mind:2	4	됐어/신경 쓰지 마/괜찮아	yes	
-oh boy	초급	oh:1 boy:2	4	이런/세상에/와	yes	
-run away	초급	run:2 away:1	4	도망치다/달아나다/가출하다	yes	
-start over	초급	start:2 over:1	4	다시 시작하다/새 출발하다	yes	
-stay away	초급	stay:2 away:1	4	멀리하다/가까이 하지 않다	yes	
-stay up	초급	stay:2 up:1	4	안 자다/깨어 있다	yes	
-take a break	초급	take:1 a:1 break:2	4	쉬다/휴식을 취하다	yes	
-take a walk	초급	take:1 a:1 walk:2	4	산책하다/꺼지다	yes	
-take care of	초급	take:1 care:2 of:1	4	돌보다/챙기다/처리하다	yes	
-these days	초급	these:2 days:1	4	요즘/최근에	yes	
-too bad	초급	too:1 bad:2	4	안됐다/유감이다/아쉽다	yes	
-turn around	초급	turn:2 around:1	4	돌아서다/뒤돌아보다/바꿔 놓다	yes	
-turn into	초급	turn:2 into:2	4	변하다/바뀌다	yes	
-turn off	초급	turn:2 off:1	4	끄다/흥미를 떨어뜨리다	yes	
-turn on	초급	turn:2 on:1	4	켜다/흥분시키다/틀다	yes	
-used to	초급	used:2 to:1	4	~하곤 했다/예전에는 ~이었다	yes	
-walk away	초급	walk:2 away:1	4	떠나 버리다/외면하다/등지다	yes	
-watch out	초급	watch:2 out:1	4	조심하다/주의하다	yes	
-who cares	초급	who:1 cares:2	4	알 게 뭐야/상관없어	yes	
-any more	초급	any:3 more:1	5	더 이상	yes	
-ask for	초급	ask:3 for:1	5	요청하다/바라다/자초하다	yes	
-come true	초급	come:1 true:3	5	이루어지다/실현되다	yes	
-each other	초급	each:3 other:2	5	서로	yes	
-for fun	초급	for:1 fun:3	5	재미로/장난삼아	yes	
-get along	초급	get:1 along:3	5	잘 지내다/사이좋게 지내다	yes	
-get ready	초급	get:1 ready:3	5	준비하다/채비하다	yes	
-guess what	초급	guess:3 what:1	5	있잖아/맞춰봐	yes	
-have fun	초급	have:1 fun:3	5	재미있게 놀다/즐기다	yes	
-in the middle of	초급	in:1 the:1 middle:3 of:1	5	한가운데에/도중에	yes	
-it doesn't matter	초급	it:1 doesn't:1 matter:3	5	상관없다/괜찮다/문제없다	yes	
-it's all good	초급	it's:3 all:1 good:1	5	괜찮아/문제없어	yes	
-kind of	초급	kind:3 of:1	5	좀/일종의/어느 정도	yes	
-never ever	초급	never:1 ever:3	5	절대로/결코	yes	
-no problem	초급	no:1 problem:3	5	문제없어/괜찮아/천만에요	yes	
-number one	초급	number:3 one:1	5	최고/일등/가장 소중한 사람	yes	
-slow down	초급	slow:3 down:1	5	속도를 줄이다/천천히 하다/진정하다	yes	
-stand up	초급	stand:3 up:1	5	일어서다/맞서다/지지하다	yes	
-take it easy	초급	take:1 it:1 easy:3	5	진정하다/살살 하다/쉬엄쉬엄 하다	yes	
-throw away	초급	throw:3 away:1	5	버리다/낭비하다	yes	
-I can't lie	초급	i:1 can't:1 lie:4	6	솔직히 말해/진짜로	yes	
-as soon as	초급	as:1 soon:4 as:1	6	하자마자/하는 대로	yes	
-fall in love	초급	fall:4 in:1 love:1	6	사랑에 빠지다	yes	
-for a minute	초급	for:1 a:1 minute:4	6	잠깐/꽤 오랫동안	yes	
-for a while	초급	for:1 a:1 while:4	6	한동안/잠시	yes	
-forget it	초급	forget:4 it:1	6	됐어/잊어버려/신경 쓰지 마	no	review
-get lost	초급	get:1 lost:4	6	길을 잃다/빠져들다/꺼져	yes	
-go crazy	초급	go:1 crazy:4	6	미치다/열광하다	yes	
-grow up	초급	grow:4 up:1	6	자라다/어른이 되다/철이 들다	yes	
-listen up	초급	listen:4 up:1	6	잘 들어/귀 기울이다	yes	
-next to	초급	next:4 to:1	6	~ 옆에/거의	yes	
-pick up	초급	pick:4 up:1	6	집어 들다/데리러 가다/전화를 받다	yes	
-rock and roll	초급	rock:4 and:1 roll:4	6	로큰롤/신나게 놀다	yes	
-round and round	초급	round:4 and:1 round:4	6	빙글빙글/계속 맴도는	yes	
-shake it	초급	shake:4 it:1	6	춤추다/흔들다	yes	
-sing along	초급	sing:4 along:3	6	따라 부르다/함께 노래하다	yes	
-wait a minute	초급	wait:2 a:1 minute:4	6	잠깐만/잠시만요	yes	
-wake up	초급	wake:4 up:1	6	깨어나다/일어나다/정신 차리다	yes	
-a bit	초급	a:1 bit:5	7	조금/약간	yes	
-a little bit	초급	a:1 little:1 bit:5	7	조금/약간	yes	
-clean up	초급	clean:5 up:1	7	치우다/정리하다/말끔해지다	yes	
-dress up	초급	dress:5 up:1	7	차려입다/꾸미다/분장하다	yes	
-later on	초급	later:5 on:1	7	나중에/이따가	yes	
-laugh at	초급	laugh:5 at:1	7	비웃다/웃어넘기다	yes	
-of course	초급	of:1 course:5	7	물론/당연하지	yes	
-see you later	초급	see:1 you:1 later:5	7	나중에 봐/또 보자	yes	
-so far	초급	so:1 far:5	7	지금까지/여태	yes	
-every single	초급	every:1 single:6	8	하나하나 모든/빠짐없이	yes	
-excuse me	초급	excuse:6 me:1	8	실례합니다/저기요/죄송합니다	yes	
-go ahead	초급	go:1 ahead:6	8	어서 하다/계속하다/먼저 가다	yes	
-hang out	초급	hang:6 out:1	8	어울리다/놀다/시간을 보내다	yes	
-in fact	초급	in:1 fact:6	8	사실은/실제로	yes	
-no doubt	초급	no:1 doubt:6	8	틀림없이/확실히	yes	
-at least	초급	at:1 least:7	9	적어도/최소한	yes	
-brand new	초급	brand:7 new:2	9	완전히 새로운/갓 나온	yes	
-from head to toe	초급	from:1 head:2 to:1 toe:7	9	머리부터 발끝까지	yes	
-hurry up	초급	hurry:7 up:1	9	서두르다/빨리 하다	yes	
-in trouble	초급	in:1 trouble:7	9	곤경에 처한/혼날 처지인	yes	
-instead of	초급	instead:7 of:1	9	대신에	yes	
-make sense	초급	make:1 sense:7	9	말이 되다/이해가 되다/이해하다	yes	
-once upon a time	초급	once:3 upon:7 a:1 time:1	9	옛날 옛적에/한때	yes	
-out loud	초급	out:1 loud:7	9	소리 내어/큰 소리로	yes	
-pay attention	초급	pay:3 attention:7	9	주의를 기울이다/주목하다	yes	
-say goodbye	초급	say:1 goodbye:7	9	작별 인사하다/이별하다	yes	
-shut up	초급	shut:7 up:1	9	닥치다/입 다물다/설마	yes	
-speed up	초급	speed:7 up:1	9	속도를 높이다/빨리하다	yes	
-that's all	초급	that's:7 all:1	9	그게 다야/그뿐이야	yes	
-that's enough	초급	that's:7 enough:4	9	그만해/그거면 돼	yes	
-that's it	초급	that's:7 it:1	9	바로 그거야/그게 다야/이제 끝이야	yes	
-that's right	초급	that's:7 right:1	9	맞아/그렇지	yes	
-worth it	초급	worth:7 it:1	9	그럴 가치가 있다/할 만하다	yes	
-I don't mind	초급	i:1 don't:8 mind:2	10	상관없다/괜찮다	yes	
-all of a sudden	초급	all:1 of:1 a:1 sudden:10	10	갑자기/느닷없이	yes	
-be able to	초급	be:1 able:12 to:1	10	할 수 있다	yes	
-calm down	초급	calm:10 down:1	10	진정하다/진정시키다	yes	
-fall asleep	초급	fall:4 asleep:8	10	잠들다	yes	
-get married	초급	get:1 married:8	10	결혼하다	yes	
-lift up	초급	lift:9 up:1	10	들어 올리다/기운을 북돋다	yes	
-oh my god	초급	oh:1 my:1 god:9	10	세상에/맙소사	yes	
-stress out	초급	stress:9 out:1	10	스트레스 받다/스트레스 주다	yes	
-swear to God	초급	swear:7 to:1 god:9	10	정말이다/신께 맹세하다	yes	
-take a deep breath	초급	take:1 a:1 deep:5 breath:8	10	심호흡하다/마음을 가라앉히다	yes	
-thank god	초급	thank:4 god:9	10	다행이다/정말 고맙다	yes	
-what a shame	초급	what:1 a:1 shame:8	10	정말 아쉽다/안됐다	yes	
-what's going on	초급	what's:11 going:1 on:1	10	무슨 일이야/어떻게 된 거야	yes	
-what's happening	초급	what's:11 happening:3	10	무슨 일이야/잘 지내니	yes	
-what's on your mind	초급	what's:11 on:1 your:1 mind:2	10	무슨 생각 해/무슨 고민 있어	yes	
-what's up	초급	what's:11 up:1	10	안녕/무슨 일이야	yes	
-what's up with	초급	what's:11 up:1 with:1	10	무슨 일이야/왜 그래	yes	
-God knows	중급	god:9 knows:1	11	누가 알겠어/정말로/하늘은 안다	yes	
-I feel you	중급	i:1 feel:1 you:1	11	무슨 말인지 알다/공감하다	yes	
-I tell you	중급	i:1 tell:1 you:1	11	정말이야/장담하는데	no	review
-I'm dying	중급	i'm:4 dying:4	11	죽겠다/몹시 하고 싶다	yes	
-I'm telling you	중급	i'm:4 telling:1 you:1	11	정말이야/내 말 믿어	yes	
-a better place	중급	a:1 better:1 place:2	11	천국/더 나은 곳	yes	
-a dream come true	중급	a:1 dream:3 come:1 true:3	11	꿈이 이뤄진 것/꿈같은 일	yes	
-a hell of a	중급	a:1 hell:9 of:1 a:1	11	엄청난/굉장한	yes	
-a matter of time	중급	a:1 matter:3 of:1 time:1	11	시간문제	yes	
-about to	중급	about:1 to:1	11	막 ~하려던 참이다/곧 ~하다	yes	
-act a fool	중급	act:5 a:1 fool:6	11	바보짓하다/난리 치다	yes	
-act up	중급	act:5 up:1	11	말썽을 부리다/난리 치다	yes	
-after all	중급	after:2 all:1	11	결국/어쨌든	yes	
-all along	중급	all:1 along:3	11	처음부터/내내	yes	
-all eyes	중급	all:1 eyes:2	11	모두의 주목/주목하는	yes	
-all in	중급	all:1 in:1	11	올인한/전력을 다하는	no	hold
-all over	중급	all:1 over:1	11	온통/끝난/곳곳에	yes	
-all over again	중급	all:1 over:1 again:2	11	처음부터 다시/또다시	yes	
-all the same	중급	all:1 the:1 same:2	11	다 똑같은/그래도	yes	
-all the way	중급	all:1 the:1 way:1	11	끝까지/내내/완전히	yes	
-all the while	중급	all:1 the:1 while:4	11	그동안 내내/줄곧	yes	
-and all that	중급	and:1 all:1 that:1	11	기타 등등/그런 것들	yes	
-as far as	중급	as:1 far:5 as:1	11	하는 한/까지	yes	
-as good as	중급	as:1 good:1 as:1	11	사실상/다름없는	no	review
-as hell	중급	as:1 hell:9	11	엄청/몹시/진짜	yes	
-as if	중급	as:1 if:1	11	마치 그런 듯이/말도 안 돼	yes	
-as long as	중급	as:1 long:2 as:1	11	~하는 한/~하기만 하면	yes	
-as well	중급	as:1 well:2	11	또한/역시/마찬가지로	yes	
-at a time	중급	at:1 a:1 time:1	11	한 번에/차례로	yes	
-back and forth	중급	back:1 and:1 forth:9	11	왔다 갔다/이리저리/옥신각신	yes	
-back down	중급	back:1 down:1	11	물러서다/꼬리를 내리다/굴복하다	yes	
-back in the day	중급	back:1 in:1 the:1 day:1	11	예전에/왕년에	yes	
-back to back	중급	back:1 to:1 back:1	11	연달아/등을 맞대고	yes	
-back up	중급	back:1 up:1	11	뒤로 물러나다/지지하다/백업하다	yes	
-be a man	중급	be:1 a:1 man:1	11	남자답게 굴다/책임을 지다	yes	
-be all about	중급	be:1 all:1 about:1	11	가장 중요하다/푹 빠져 있다	yes	
-be around	중급	be:1 around:1	11	곁에 있다/존재하다/경험이 많다	yes	
-be cool	중급	be:1 cool:3	11	진정하다/괜찮다	yes	
-be here for	중급	be:1 here:1 for:1	11	곁에 있어 주다/힘이 되어 주다	yes	
-be like	중급	be:1 like:1	11	~와 같다/~라고 하다	yes	
-be through with	중급	be:1 through:2 with:1	11	끝낸/질린	yes	
-be to blame	중급	be:1 to:1 blame:6	11	책임이 있다/탓이다	yes	
-be true to	중급	be:1 true:3 to:1	11	충실하다/신의를 지키다	yes	
-be up for	중급	be:1 up:1 for:1	11	할 마음이 있다/할 의향이 있다	no	hold
-be up to	중급	be:1 up:1 to:1	11	달려 있다/꾸미고 있다	yes	
-be with	중급	be:1 with:1	11	~와 함께 있다/~와 사귀다/~의 편이다	yes	
-beat down	중급	beat:6 down:1	11	짓누르다/내리쬐다/지친	yes	
-beat it	중급	beat:6 it:1	11	꺼져/도망가다	yes	
-beat up	중급	beat:6 up:1	11	두들겨 패다/괴롭히다/낡은	yes	
-bend over	중급	bend:7 over:1	11	몸을 숙이다/굴복하다	yes	
-black and white	중급	black:3 and:1 white:3	11	흑백/분명한	yes	
-black out	중급	black:3 out:1	11	의식을 잃다/필름이 끊기다/지워 버리다	yes	
-blow away	중급	blow:4 away:1	11	깜짝 놀라게 하다/날려버리다/매료시키다	yes	
-blow out	중급	blow:4 out:1	11	불어서 끄다/터지다	yes	
-blow someone's mind	중급	blow:4 someone's:2 mind:2	11	깜짝 놀라게 하다/매료시키다	none	
-blow up	중급	blow:4 up:1	11	유명해지다/폭발하다/화내다	yes	
-break down	중급	break:2 down:1	11	무너지다/고장 나다/설명하다	yes	
-break in	중급	break:2 in:1	11	침입하다/길들이다/끼어들다	yes	
-break it down	중급	break:2 it:1 down:1	11	춤을 추다/자세히 설명하다	yes	
-break off	중급	break:2 off:1	11	끊다/중단하다/떼어내다	yes	
-break someone's heart	중급	break:2 someone's:2 heart:2	11	마음을 아프게 하다/상처를 주다	none	
-bring back	중급	bring:2 back:1	11	다시 가져오다/되살리다/떠올리게 하다	yes	
-bring down	중급	bring:2 down:1	11	우울하게 하다/무너뜨리다/끌어내리다	yes	
-bring in	중급	bring:2 in:1	11	벌어들이다/들여오다/데려오다	yes	
-bring it	중급	bring:2 it:1	11	덤벼/제대로 해 보다	no	hold
-bring out	중급	bring:2 out:1	11	끌어내다/드러내다	yes	
-bring up	중급	bring:2 up:1	11	꺼내다/언급하다/기르다	yes	
-build up	중급	build:5 up:1	11	쌓다/키우다/북돋우다	yes	
-burn down	중급	burn:5 down:1	11	다 타버리다/불태우다	yes	
-burn out	중급	burn:5 out:1	11	다 타버리다/지쳐버리다	yes	
-burn up	중급	burn:5 up:1	11	불태우다/달아오르다/화나게 하다	yes	
-buy it	중급	buy:3 it:1	11	믿다/곧이듣다	no	hold
-by now	중급	by:2 now:1	11	지금쯤은/이제는	yes	
-by the time	중급	by:2 the:1 time:1	11	할 때쯤/할 무렵	yes	
-call for	중급	call:2 for:1	11	필요로 하다/요구하다/찾다	yes	
-call on	중급	call:2 on:1	11	의지하다/부탁하다/찾아가다	yes	hold
-call out	중급	call:2 out:1	11	소리쳐 부르다/이름을 부르다/지적하다	yes	
-call up	중급	call:2 up:1	11	전화하다/불러내다	yes	
-can't get enough	중급	can't:1 get:1 enough:4	11	질리지 않다/너무 좋다/한없이 원하다	yes	
-can't help	중급	can't:1 help:2	11	어쩔 수 없다/참을 수 없다	yes	
-can't seem to	중급	can't:1 seem:5 to:1	11	도저히 못하다/잘 안 되다	yes	
-can't stand	중급	can't:1 stand:3	11	참을 수 없다/너무 싫다	yes	
-care for	중급	care:2 for:1	11	돌보다/아끼다/좋아하다	yes	
-carry on	중급	carry:4 on:1	11	계속하다/버텨 내다/설치다	yes	
-catch on	중급	catch:3 on:1	11	유행하다/인기를 끌다/이해하다	yes	
-catch one's breath	중급	catch:3 breath:8	11	숨을 돌리다/잠시 쉬다	none	
-catch someone's eye	중급	catch:3 someone's:2 eye:2	11	눈길을 끌다/시선을 사로잡다	none	
-catch up	중급	catch:3 up:1	11	따라잡다/푹 빠지다/근황을 나누다	yes	
-check out	중급	check:3 out:1	11	확인하다/살펴보다/눈여겨보다	yes	
-close in	중급	close:2 in:1	11	조여 오다/다가오다	yes	
-come again	중급	come:1 again:2	11	뭐라고/다시 말해 줘	no	hold
-come alive	중급	come:1 alive:6	11	살아나다/생기가 돌다	yes	
-come along	중급	come:1 along:3	11	나타나다/함께 가다/따라오다	yes	
-come and go	중급	come:1 and:1 go:1	11	왔다 갔다 하다/나타났다 사라지다	yes	
-come around	중급	come:1 around:1	11	찾아오다/들르다/마음을 바꾸다	yes	
-come at	중급	come:1 at:1	11	덤벼들다/공격하다	yes	
-come between	중급	come:1 between:3	11	사이를 갈라놓다/끼어들다	yes	
-come down	중급	come:1 down:1	11	내려오다/무너지다/가라앉다	yes	
-come for	중급	come:1 for:1	11	노리다/데리러 오다	yes	
-come off	중급	come:1 off:1	11	처럼 보이다/벗겨지다	yes	
-come one's way	중급	come:1 way:1	11	찾아오다/생기다	none	
-come round	중급	come:1 round:4	11	들르다/찾아오다/마음을 바꾸다	yes	
-come running	중급	come:1 running:2	11	달려오다/한달음에 오다	yes	
-come through	중급	come:1 through:2	11	들르다/해내다/이겨 내다	yes	
-come to	중급	come:1 to:1	11	~하게 되다/정신을 차리다/~에 이르다	yes	
-come to an end	중급	come:1 to:1 an:2 end:2	11	끝나다/막을 내리다	yes	
-come up	중급	come:1 up:1	11	떠오르다/생기다/성공하다	yes	
-come up with	중급	come:1 up:1 with:1	11	생각해내다/마련하다	yes	
-could use	중급	could:1 use:2	11	필요하다/있으면 좋겠다	yes	
-count on	중급	count:7 on:1	11	의지하다/믿다	yes	
-cover up	중급	cover:5 up:1	11	숨기다/가리다/은폐하다	yes	
-cross someone's mind	중급	cross:6 someone's:2 mind:2	11	생각나다/문득 떠오르다	none	
-cross the line	중급	cross:6 the:1 line:3	11	선을 넘다/도를 넘다	yes	
-cry out	중급	cry:3 out:1	11	울부짖다/소리치다	yes	
-cut off	중급	cut:3 off:1	11	연을 끊다/끊다/차단하다	yes	
-day one	중급	day:1 one:1	11	오랜 친구/처음부터	yes	
-deal with	중급	deal:6 with:1	11	감당하다/다루다/상대하다	yes	
-deep down	중급	deep:5 down:1	11	마음속 깊이/사실은	yes	
-deep inside	중급	deep:5 inside:2	11	마음속 깊이/속으로는	yes	
-do good	중급	do:1 good:1	11	도움이 되다/선행을 베풀다	yes	
-do someone wrong	중급	do:1 wrong:2	11	부당하게 대하다/상처 주다	yes	
-do without	중급	do:1 without:4	11	없이 지내다/없어도 되다	yes	
-don't get me wrong	중급	don't:8 get:1 me:1 wrong:2	11	오해하지 마/그런 뜻 아니야	yes	
-don't tell me	중급	don't:8 tell:1 me:1	11	설마	yes	
-don't you know	중급	don't:8 you:1 know:1	11	모르겠니/알잖아	yes	
-down the road	중급	down:1 the:1 road:5	11	나중에/앞으로/장차	yes	
-down to	중급	down:1 to:1	11	할 생각인/기꺼이 하는	yes	
-drink to	중급	drink:3 to:1	11	위해 건배하다/축배를 들다	yes	
-drink up	중급	drink:3 up:1	11	다 마시다/쭉 들이켜다	yes	
-drive someone crazy	중급	drive:3 crazy:4	11	미치게 하다/짜증 나게 하다	yes	
-each and every	중급	each:3 and:1 every:1	11	모든/하나도 빠짐없이	yes	
-eat up	중급	eat:4 up:1	11	괴롭히다/다 먹어치우다	yes	
-either way	중급	either:5 way:1	11	어느 쪽이든/어쨌든	yes	
-end up	중급	end:2 up:1	11	결국 하게 되다/결국 가게 되다	yes	
-even if	중급	even:4 if:1	11	설령 ~라도/~하더라도	yes	
-even though	중급	even:4 though:5	11	비록 ~지만/~인데도	yes	
-ever since	중급	ever:3 since:5	11	그 이후로 계속/이후로 쭉	yes	
-every now and then	중급	every:1 now:1 and:1 then:1	11	가끔/때때로	yes	
-every other	중급	every:1 other:2	11	하나 걸러/다른 모든	yes	
-except for	중급	except:9 for:1	11	제외하고/말고는	yes	
-face down	중급	face:2 down:1	11	엎드려/얼굴을 묻고	yes	
-fade away	중급	fade:9 away:1	11	사라지다/희미해지다/약해지다	yes	
-fake it	중급	fake:8 it:1	11	그런 척하다/꾸며내다	yes	
-fall apart	중급	fall:4 apart:6	11	무너지다/산산조각 나다	yes	
-fall back	중급	fall:4 back:1	11	물러나다/손을 떼다	yes	
-fall for	중급	fall:4 for:1	11	반하다/속다	yes	
-fall into	중급	fall:4 into:2	11	빠지다/안기다	yes	
-fall off	중급	fall:4 off:1	11	한물가다/떨어지다/줄어들다	yes	
-fall out	중급	fall:4 out:1	11	사이가 틀어지다/다투다	no	hold
-far from	중급	far:5 from:1	11	전혀 아닌/거리가 먼	yes	
-fed up	중급	fed:6 up:1	11	질리다/지긋지긋하다	yes	
-feel for	중급	feel:1 for:1	11	동정하다/안타까워하다	no	hold
-feel the heat	중급	feel:1 the:1 heat:7	11	압박을 느끼다/열기를 느끼다	yes	
-figure out	중급	figure:6 out:1	11	알아내다/이해하다/해결하다	yes	
-find one's way	중급	find:1 way:1	11	길을 찾다/찾아오다	none	
-fire up	중급	fire:3 up:1	11	불을 붙이다/흥분시키다/시동을 걸다	yes	
-first class	중급	first:2 class:5	11	일등석/일류의	yes	
-first thing	중급	first:2 thing:1	11	맨 먼저/가장 먼저	yes	
-fit in	중급	fit:7 in:1	11	어울리다/적응하다	yes	
-fly high	중급	fly:3 high:2	11	높이 날다/잘나가다/들뜨다	yes	
-for good	중급	for:1 good:1	11	영원히/완전히	no	review
-for life	중급	for:1 life:1	11	평생/죽을 때까지	yes	
-for nothing	중급	for:1 nothing:2	11	헛되이/공짜로/이유 없이	yes	
-for once	중급	for:1 once:3	11	이번만은/모처럼	yes	
-for the best	중급	for:1 the:1 best:1	11	결국 잘된/최선인	yes	
-forget you	중급	forget:4 you:1	11	꺼져/엿이나 먹어	yes	
-from side to side	중급	from:1 side:2 to:1 side:2	11	좌우로/이리저리	yes	
-from the top	중급	from:1 the:1 top:2	11	처음부터	yes	
-fuck it	중급	fuck:2 it:1	11	될 대로 되라/에라 모르겠다	yes	
-get around	중급	get:1 around:1	11	돌아다니다/여기저기 놀다/피해 가다	yes	
-get away	중급	get:1 away:1	11	벗어나다/달아나다/떠나다	yes	
-get back to	중급	get:1 back:1 to:1	11	돌아가다/다시 하다/다시 연락하다	yes	
-get busy	중급	get:1 busy:6	11	본격적으로 하다/바빠지다	yes	
-get by	중급	get:1 by:2	11	그럭저럭 살아가다/버텨내다	yes	
-get down	중급	get:1 down:1	11	춤추다/내려가다/엎드리다	yes	
-get even	중급	get:1 even:4	11	복수하다/앙갚음하다	yes	
-get going	중급	get:1 going:1	11	출발하다/시작하다/서두르다	no	hold
-get high	중급	get:1 high:2	11	취하다/약에 취하다	yes	
-get in	중급	get:1 in:1	11	타다/들어가다/도착하다	yes	
-get in the way	중급	get:1 in:1 the:1 way:1	11	방해하다/가로막다	yes	
-get into	중급	get:1 into:2	11	빠지다/관심을 갖다/들어가다	yes	
-get it	중급	get:1 it:1	11	이해하다/알아듣다/혼나다	yes	
-get it right	중급	get:1 it:1 right:1	11	제대로 하다/바로잡다	yes	
-get it straight	중급	get:1 it:1 straight:4	11	확실히 하다/바로 본론으로 가다	yes	
-get it together	중급	get:1 it:1 together:3	11	정신 차리다/마음을 가다듬다	yes	
-get off	중급	get:1 off:1	11	내리다/벗어나다/떨어지다	yes	
-get on	중급	get:1 on:1	11	타다/지내다/계속하다	no	review
-get out of	중급	get:1 out:1 of:1	11	벗어나다/빠져나오다/피하다	yes	
-get over	중급	get:1 over:1	11	잊다/극복하다/회복하다	yes	
-get real	중급	get:1 real:2	11	정신 차려/현실을 직시하다	no	review
-get through	중급	get:1 through:2	11	견뎌내다/이겨내다/통하다	yes	
-get to	중급	get:1 to:1	11	~하게 되다/~에 이르다/괴롭히다	yes	
-get together	중급	get:1 together:3	11	모이다/만나다/사귀다	yes	
-get used to	중급	get:1 used:2 to:1	11	익숙해지다	yes	
-get with	중급	get:1 with:1	11	사귀다/어울리다	yes	
-give a damn	중급	give:1 a:1 damn:9	11	신경 쓰다/상관하다	yes	
-give away	중급	give:1 away:1	11	내주다/나눠주다/누설하다	yes	
-give in	중급	give:1 in:1	11	굴복하다/넘어가다/포기하다	yes	
-give it up	중급	give:1 it:1 up:1	11	포기하다/박수를 보내다/내주다	yes	
-give one's all	중급	give:1 all:1	11	최선을 다하다/전력을 다하다	none	
-give out	중급	give:1 out:1	11	멈추다/나눠주다/다하다	yes	
-go all the way	중급	go:1 all:1 the:1 way:1	11	끝까지 가다/갈 데까지 가다	yes	
-go around	중급	go:1 around:1	11	돌아다니다/돌다/퍼지다	yes	
-go bad	중급	go:1 bad:2	11	나빠지다/타락하다/상하다	yes	
-go by	중급	go:1 by:2	11	지나가다/라고 불리다/따르다	yes	
-go down	중급	go:1 down:1	11	지다/벌어지다/무너지다	yes	
-go for	중급	go:1 for:1	11	좋아하다/노리다/시도하다	yes	
-go hard	중급	go:1 hard:2	11	열심히 하다/최선을 다하다/화끈하게 놀다	yes	
-go nowhere	중급	go:1 nowhere:9	11	아무 데도 안 가다/진전이 없다	yes	
-go off	중급	go:1 off:1	11	폭발하다/화내다/떠나다	yes	
-go one's way	중급	go:1 way:1	11	제 갈 길을 가다/떠나다	no	hold
-go round	중급	go:1 round:4	11	돌다/돌아다니다	yes	
-go through	중급	go:1 through:2	11	겪다/뒤지다/통과하다	yes	
-go under	중급	go:1 under:3	11	무너지다/가라앉다/망하다	yes	
-go with	중급	go:1 with:1	11	따르다/어울리다/선택하다	yes	
-go wrong	중급	go:1 wrong:2	11	잘못되다/실수하다/실패하다	yes	
-good Lord	중급	good:1 lord:6	11	맙소사/세상에	yes	
-good thing	중급	good:1 thing:1	11	다행이다/좋은 일	no	review
-hand in	중급	hand:2 in:1	11	제출하다/내다	no	review
-hang around	중급	hang:6 around:1	11	어울리다/서성거리다/시간을 보내다	yes	
-hang on	중급	hang:6 on:1	11	버티다/잠깐 기다리다/꼭 잡다	yes	
-hang round	중급	hang:6 round:4	11	어슬렁거리다/서성이다/어울려 다니다	yes	
-hang up	중급	hang:6 up:1	11	전화를 끊다/걸어두다/집착하다	yes	
-hang with	중급	hang:6 with:1	11	어울리다/같이 놀다	yes	
-hate on	중급	hate:4 on:1	11	깎아내리다/시기하다	yes	
-have a heart	중급	have:1 a:1 heart:2	11	인정을 베풀다/봐주다	no	hold
-have got	중급	have:1 got:1	11	가지고 있다/해야 하다	yes	
-have it all	중급	have:1 it:1 all:1	11	모든 것을 가지다/성공적인 삶을 살다	yes	
-have to do with	중급	have:1 to:1 do:1 with:1	11	관련이 있다/필요하다	yes	
-have to do with	중급	have:1 to:1 do:1 with:1	11	관련이 있다	yes	
-hear from	중급	hear:2 from:1	11	소식을 듣다/연락을 받다	yes	
-hear of	중급	hear:2 of:1	11	들어 보다/소문을 듣다	yes	
-heat up	중급	heat:7 up:1	11	달아오르다/데우다	yes	
-hell yeah	중급	hell:9 yeah:3	11	당연하지/물론이지	yes	
-here and now	중급	here:1 and:1 now:1	11	지금 이 순간/당장	yes	
-here to stay	중급	here:1 to:1 stay:2	11	계속 머물다/자리 잡다	yes	
-hit on	중급	hit:4 on:1	11	작업 걸다/추근대다	no	hold
-hit someone up	중급	hit:4 up:1	11	연락하다/찾아가다	yes	
-hit the floor	중급	hit:4 the:1 floor:3	11	춤추러 나가다/바닥에 쓰러지다	yes	
-hit the road	중급	hit:4 the:1 road:5	11	길을 떠나다/떠나다	yes	
-hit the spot	중급	hit:4 the:1 spot:4	11	딱 좋다/만족스럽다	yes	
-hold back	중급	hold:2 back:1	11	참다/억누르다/발목을 잡다	yes	
-hold in	중급	hold:2 in:1	11	참다/억누르다	yes	
-hold it	중급	hold:2 it:1	11	잠깐만/멈춰	yes	
-hold one's breath	중급	hold:2 breath:8	11	숨을 죽이다/마음 졸이며 기다리다	none	
-hold out	중급	hold:2 out:1	11	버티다/내밀다/숨기다	yes	
-hold someone down	중급	hold:2 down:1	11	곁을 지켜주다/억누르다/유지하다	yes	
-hold tight	중급	hold:2 tight:4	11	꽉 잡다/버티다/기다리다	yes	
-hold up	중급	hold:2 up:1	11	잠깐만/기다리다/견디다	yes	
-hop in	중급	hop:8 in:1	11	올라타다	yes	
-hot damn	중급	hot:2 damn:9	11	우와/세상에	yes	
-i'm afraid	중급	i'm:4 afraid:5	11	유감이지만/안타깝지만	yes	
-i'm good	중급	i'm:4 good:1	11	괜찮아/됐어	yes	
-if only	중급	if:1 only:1	11	그랬더라면/좋을 텐데	yes	
-if so	중급	if:1 so:1	11	그렇다면	yes	
-if you ask me	중급	if:1 you:1 ask:3 me:1	11	내 생각엔/내가 보기엔	yes	
-if you like	중급	if:1 you:1 like:1	11	원한다면/괜찮다면	yes	
-in a minute	중급	in:1 a:1 minute:4	11	한동안/금방/잠시 후에	yes	
-in case	중급	in:1 case:4	11	혹시 모르니/할 경우에	yes	
-in control	중급	in:1 control:5	11	주도권을 쥔/통제하는	yes	
-in line	중급	in:1 line:3	11	줄을 서서/순서대로	yes	
-in need	중급	in:1 need:1	11	어려운 처지의/필요로 하는	yes	
-in one's feelings	중급	in:1 feelings:1	11	감정에 빠진/감상적인	none	
-in one's head	중급	in:1 head:2	11	머릿속에서/마음속으로/상상 속에서	none	
-in place	중급	in:1 place:2	11	제자리에/준비된	no	hold
-in sight	중급	in:1 sight:5	11	눈에 보이는/가까이 다가온	yes	
-in someone's eyes	중급	in:1 someone's:2 eyes:2	11	~가 보기에/~의 눈에는	none	
-in someone's way	중급	in:1 someone's:2 way:1	11	방해가 되는/길을 막는	none	
-in the air	중급	in:1 the:1 air:5	11	분위기가 감도는/공중에	yes	
-in the dark	중급	in:1 the:1 dark:4	11	어둠 속에서/모르는 채로	no	hold
-in the first place	중급	in:1 the:1 first:2 place:2	11	애초에/처음부터	yes	
-in the game	중급	in:1 the:1 game:2	11	판에 뛰어든/업계에 몸담은	yes	
-in the house	중급	in:1 the:1 house:2	11	여기 와 있다/등장하다	yes	
-in the mood	중급	in:1 the:1 mood:8	11	기분이 내키는/하고 싶은	yes	
-in the way	중급	in:1 the:1 way:1	11	방해가 되는/걸리적거리는	yes	
-in the world	중급	in:1 the:1 world:2	11	도대체/세상에서	yes	
-in the wrong	중급	in:1 the:1 wrong:2	11	잘못한/잘못을 저지른	yes	
-in the zone	중급	in:1 the:1 zone:7	11	몰입한/집중한	yes	
-in time	중급	in:1 time:1	11	제때에/늦지 않게/결국에는	yes	
-in too deep	중급	in:1 too:1 deep:5	11	너무 깊이 빠진/헤어날 수 없는	yes	
-in your dreams	중급	in:1 your:1 dreams:3	11	어림없다/꿈도 꾸지 마	none	
-in your face	중급	in:1 your:1 face:2	11	대놓고/눈앞에서	yes	
-inside out	중급	inside:2 out:1	11	뒤집어/속속들이	yes	
-it happens	중급	it:1 happens:3	11	그럴 수도 있지/흔히 있는 일이다	no	hold
-it's about time	중급	it's:3 about:1 time:1	11	이제 때가 되다/드디어	yes	
-it's nothing	중급	it's:3 nothing:2	11	별거 아니야/아무것도 아니야	yes	
-it's on	중급	it's:3 on:1	11	시작이다/한판 붙자	yes	
-jump in	중급	jump:4 in:1	11	뛰어들다/끼어들다/참여하다	yes	
-jump off	중급	jump:4 off:1	11	뛰어내리다/일이 터지다/시작되다	yes	
-jump on	중급	jump:4 on:1	11	덤벼들다/비난하다/재빨리 잡다	no	hold
-jump out	중급	jump:4 out:1	11	뛰쳐나오다/뛰어내리다/눈에 띄다	yes	
-just because	중급	just:1 because:2	11	단지 그 이유로/그냥	yes	
-just in case	중급	just:1 in:1 case:4	11	혹시 모르니/만약을 위해	yes	
-just like that	중급	just:1 like:1 that:1	11	순식간에/그렇게 갑자기	yes	
-just saying	중급	just:1 saying:1	11	그냥 하는 말이야/그냥 그렇다고	yes	
-just so	중급	just:1 so:1	11	단지 하려고/그저 위해서	yes	
-keep down	중급	keep:1 down:1	11	억누르다/조용히 하다	yes	
-keep from	중급	keep:1 from:1	11	못하게 막다/참다/숨기다	yes	
-keep in	중급	keep:1 in:1	11	참다/가둬 두다	no	hold
-keep it real	중급	keep:1 it:1 real:2	11	솔직하게 굴다/진솔하게 살다/초심을 잃지 않다	yes	
-keep it up	중급	keep:1 it:1 up:1	11	계속 해 나가다/계속 유지하다	yes	
-keep up	중급	keep:1 up:1	11	뒤처지지 않다/유지하다/계속하다	yes	
-kick back	중급	kick:4 back:1	11	느긋하게 쉬다/편히 쉬다	yes	
-kick it	중급	kick:4 it:1	11	어울려 놀다/즐기다	yes	
-kick out	중급	kick:4 out:1	11	내쫓다/해고하다/퇴학시키다	yes	
-kill it	중급	kill:4 it:1	11	끝내주게 해내다/제대로 찢다	yes	
-knock down	중급	knock:6 down:1	11	쓰러뜨리다/때려눕히다/허물다	yes	
-knock off	중급	knock:6 off:1	11	그만두다/해치우다	yes	
-knock out	중급	knock:6 out:1	11	기절시키다/때려눕히다/반하게 하다	yes	
-know better	중급	know:1 better:1	11	분별력이 있다/더 잘 알다	yes	
-lay back	중급	lay:7 back:1	11	편히 쉬다/뒤로 기대다/느긋한	yes	
-lay down	중급	lay:7 down:1	11	눕히다/내려놓다/눕다	yes	
-lay low	중급	lay:7 low:4	11	숨어 지내다/몸을 사리다	yes	
-lay one's head	중급	lay:7 head:2	11	잠자리에 들다/머리를 누이다	none	
-lead to	중급	lead:6 to:1	11	이어지다/초래하다	yes	
-lean in	중급	lean:8 in:1	11	몸을 기울이다/다가가다	yes	
-lean on	중급	lean:8 on:1	11	기대다/의지하다	yes	
-learn one's lesson	중급	learn:4 lesson:7	11	교훈을 얻다/정신 차리다	none	
-leave on	중급	leave:2 on:1	11	켜 두다/입은 채로 두다	yes	
-leave out	중급	leave:2 out:1	11	빼다/소외시키다	yes	
-leave someone be	중급	leave:2 be:1	11	내버려 두다	no	review
-leave someone behind	중급	leave:2 behind:4	11	두고 가다/뒤로하다/남기다	yes	
-let it be	중급	let:1 it:1 be:1	11	내버려두다/그냥 두다	yes	
-let it be	중급	let:1 it:1 be:1	11	그냥 두다/내버려 두다	yes	
-let it slide	중급	let:1 it:1 slide:7	11	봐주다/그냥 넘어가다	yes	
-let me tell you	중급	let:1 me:1 tell:1 you:1	11	내 말 좀 들어봐/솔직히 말해서	yes	
-let out	중급	let:1 out:1	11	내보내다/터뜨리다/내뱉다	yes	
-let slip	중급	let:1 slip:9	11	놓치다/무심코 말하다	yes	
-let someone down	중급	let:1 down:1	11	실망시키다	yes	
-let someone in	중급	let:1 in:1	11	들여보내다/받아들이다/마음을 열다	yes	
-life goes on	중급	life:1 goes:1 on:1	11	삶은 계속된다	yes	
-light up	중급	light:2 up:1	11	환하게 밝히다/빛나다/불을 붙이다	yes	
-like crazy	중급	like:1 crazy:4	11	미친 듯이/엄청나게	yes	
-like like	중급	like:1 like:1	11	이성으로 좋아하다	no	hold
-like no other	중급	like:1 no:1 other:2	11	누구보다/비할 데 없이	yes	
-like so	중급	like:1 so:1	11	이렇게/이런 식으로	no	hold
-like water	중급	like:1 water:3	11	물 쓰듯/아낌없이	yes	
-live a lie	중급	live:2 a:1 lie:4	11	거짓된 삶을 살다	yes	
-live it up	중급	live:2 it:1 up:1	11	신나게 놀다/인생을 즐기다	yes	
-live on	중급	live:2 on:1	11	계속 살아가다/먹고살다	yes	
-live with	중급	live:2 with:1	11	감수하다/견디다/함께 살다	yes	
-lock in	중급	lock:6 in:1	11	집중하다/가두다/확정하다	yes	
-lock up	중급	lock:6 up:1	11	가두다/감옥에 가다/잠그다	yes	
-long for	중급	long:2 for:1	11	갈망하다/그리워하다	yes	
-look at you	중급	look:1 at:1 you:1	11	너 좀 봐/꼴 좀 봐	yes	
-look into	중급	look:1 into:2	11	조사하다/검토하다	no	hold
-look to	중급	look:1 to:1	11	기대다/의지하다	no	hold
-look up	중급	look:1 up:1	11	나아지다/찾아보다	yes	set_x
-lose control	중급	lose:4 control:5	11	자제력을 잃다/통제를 잃다/정신을 놓다	yes	
-lose it	중급	lose:4 it:1	11	이성을 잃다/미치다/화내다	yes	
-lose one's head	중급	lose:4 head:2	11	이성을 잃다/흥분하다	none	
-lose one's mind	중급	lose:4 mind:2	11	미치다/이성을 잃다	none	
-love of one's life	중급	love:1 of:1 life:1	11	인생의 사랑/평생의 사랑	none	
-make a move	중급	make:1 a:1 move:2	11	행동에 나서다/작업을 걸다/움직이다	yes	
-make it	중급	make:1 it:1	11	해내다/성공하다/도착하다	yes	
-make love	중급	make:1 love:1	11	사랑을 나누다/성관계를 갖다	yes	
-make one's way	중급	make:1 way:1	11	나아가다/길을 가다/성공하다	none	
-make out	중급	make:1 out:1	11	키스하다/알아보다/척하다	yes	
-make something right	중급	make:1 right:1	11	바로잡다/잘못을 고치다	yes	
-make time	중급	make:1 time:1	11	시간을 내다	yes	
-make up	중급	make:1 up:1	11	화해하다/지어내다/만회하다	yes	
-make up one's mind	중급	make:1 up:1 mind:2	11	결심하다/마음을 정하다	none	
-mean to	중급	mean:2 to:1	11	~하려고 하다/~할 작정이다	yes	
-meant to be	중급	meant:2 to:1 be:1	11	운명이다/하기로 되어 있다	yes	
-mess around	중급	mess:7 around:1	11	장난치다/빈둥거리다/바람피우다	yes	
-mess up	중급	mess:7 up:1	11	망치다/엉망으로 만들다/실수하다	yes	
-mess with	중급	mess:7 with:1	11	건드리다/엮이다/장난치다	yes	
-might as well	중급	might:4 as:1 well:2	11	하는 편이 낫다/다름없다	yes	
-more like	중급	more:1 like:1	11	오히려/차라리	yes	
-move in	중급	move:2 in:1	11	이사 오다/들어와 살다	yes	
-move it	중급	move:2 it:1	11	서두르다/비키다	yes	
-move on	중급	move:2 on:1	11	잊고 나아가다/다음으로 넘어가다	yes	
-move out	중급	move:2 out:1	11	이사 나가다/떠나다	yes	
-my bad	중급	my:1 bad:2	11	내 잘못이야/미안	no	review
-my man	중급	my:1 man:1	11	내 친구/이봐	yes	
-my my	중급	my:1 my:1	11	세상에/어머나	yes	
-nice and	중급	nice:4 and:1	11	아주/기분 좋게	yes	
-nine to five	중급	nine:5 to:1 five:3	11	평범한 직장 생활/정규 근무	yes	
-no good	중급	no:1 good:1	11	나쁜/쓸모없는/서툰	yes	
-no longer	중급	no:1 longer:2	11	더 이상 아니다/이제는 아니다	yes	
-no matter	중급	no:1 matter:3	11	상관없이/무슨 일이 있어도	yes	
-no matter what	중급	no:1 matter:3 what:1	11	무슨 일이 있어도/무엇이든 간에	yes	
-no question	중급	no:1 question:4	11	틀림없이/당연하지	yes	
-not that	중급	not:1 that:1	11	그렇게까지는 아닌/그렇다는 건 아니다	yes	
-nothing but	중급	nothing:2 but:1	11	오직 ~뿐/~밖에 없는	yes	
-nothing like	중급	nothing:2 like:1	11	전혀 다른/비할 데 없는	yes	
-now that	중급	now:1 that:1	11	~이니까/~인 이상	yes	
-now what	중급	now:1 what:1	11	이제 어쩌지	no	review
-of one's own	중급	of:1 own:2	11	자기 자신의/독자적인	none	
-of someone's dreams	중급	of:1 someone's:2 dreams:3	11	꿈에 그리던/이상적인	none	
-oh so	중급	oh:1 so:1	11	정말/너무나	yes	
-oh well	중급	oh:1 well:2	11	할 수 없지/어쩔 수 없지	yes	
-old school	중급	old:2 school:3	11	구식의/옛날 방식/복고풍의	yes	
-on a roll	중급	on:1 a:1 roll:4	11	잘 나가는/승승장구하는	yes	
-on and on	중급	on:1 and:1 on:1	11	계속해서/끝없이	yes	
-on earth	중급	on:1 earth:7	11	도대체	yes	
-on fire	중급	on:1 fire:3	11	불타는/잘나가는/뜨거운	yes	
-on ice	중급	on:1 ice:4	11	얼음에 채운/보류 중인	yes	
-on it	중급	on:1 it:1	11	바로 처리하다/몰두하다	yes	
-on one's feet	중급	on:1 feet:6	11	일어서서/재기하여/회복하여	none	
-on one's knees	중급	on:1 knees:5	11	무릎을 꿇고/애원하며	no	review
-on one's own	중급	on:1 own:2	11	혼자서/스스로/혼자 힘으로	none	
-on one's side	중급	on:1 side:2	11	편인/편을 드는	no	hold
-on one's toes	중급	on:1 toes:7	11	바짝 긴장한/방심하지 않는	none	
-on someone's mind	중급	on:1 someone's:2 mind:2	11	계속 생각나는/마음에 걸리는/염두에 둔	none	
-on the block	중급	on:1 the:1 block:4	11	동네에서/거리에서	yes	
-on the edge	중급	on:1 the:1 edge:8	11	직전에/위태로운/아슬아슬한	yes	
-on the edge of	중급	on:1 the:1 edge:8 of:1	11	직전에/막 하려는 참에	yes	
-on the line	중급	on:1 the:1 line:3	11	걸려 있는/위태로운	yes	
-on the road	중급	on:1 the:1 road:5	11	투어 중인/길을 떠나 있는	yes	
-on the run	중급	on:1 the:1 run:2	11	도망 중인/쫓기는	yes	
-on the scene	중급	on:1 the:1 scene:7	11	무대에 등장한/현장에	yes	
-on the side	중급	on:1 the:1 side:2	11	몰래/곁들여/부업으로	yes	
-on top	중급	on:1 top:2	11	정상에/우위에/위에	yes	
-on top of	중급	on:1 top:2 of:1	11	게다가/잘 해내고 있는	yes	
-one and only	중급	one:1 and:1 only:1	11	유일한 사람/단 하나의	yes	
-one another	중급	one:1 another:2	11	서로	yes	
-one of a kind	중급	one:1 of:1 a:1 kind:3	11	유일무이한/특별한 존재	yes	
-open someone's eyes	중급	open:3 someone's:2 eyes:2	11	깨닫게 하다/눈을 뜨게 하다	none	
-open up	중급	open:3 up:1	11	마음을 열다/털어놓다/열다	yes	
-or what	중급	or:2 what:1	11	아니면 뭐야	yes	
-out of breath	중급	out:1 of:1 breath:8	11	숨이 찬/숨 가쁜	yes	
-out of control	중급	out:1 of:1 control:5	11	통제 불능/제어할 수 없는	yes	
-out of one's mind	중급	out:1 of:1 mind:2	11	제정신이 아닌/미친	none	
-out of sight	중급	out:1 of:1 sight:5	11	안 보이는/끝내주는	yes	
-out of the blue	중급	out:1 of:1 the:1 blue:3	11	갑자기/난데없이	yes	
-out of time	중급	out:1 of:1 time:1	11	시간이 다 된/박자가 틀린	yes	
-out of town	중급	out:1 of:1 town:3	11	타지에/외지의	yes	
-out the window	중급	out:1 the:1 window:5	11	물거품이 되다/사라지다	yes	
-out there	중급	out:1 there:1	11	세상 어딘가에/별난	yes	
-pack one's bags	중급	pack:7 bags:4	11	짐을 싸다/떠나다	none	
-pack up	중급	pack:7 up:1	11	짐을 싸다/정리하다/그만두다	yes	
-party on	중급	party:2 on:1	11	계속 놀다/신나게 즐기다	yes	
-pass out	중급	pass:5 out:1	11	기절하다/필름이 끊기다/나누어주다	yes	
-pass someone by	중급	pass:5 by:2	11	스쳐 지나가다/흘러가다/지나가다	yes	
-pay the price	중급	pay:3 the:1 price:5	11	대가를 치르다	yes	
-peace of mind	중급	peace:5 of:1 mind:2	11	마음의 평화/안심	yes	
-pick it up	중급	pick:4 it:1 up:1	11	속도를 내다/서두르다/다시 시작하다	yes	
-play around	중급	play:2 around:1	11	장난치다/바람피우다/빈둥거리다	yes	
-play games	중급	play:2 games:2	11	밀당하다/장난치다/속이다	yes	
-play it cool	중급	play:2 it:1 cool:3	11	태연한 척하다/침착하게 굴다	yes	
-play out	중급	play:2 out:1	11	전개되다/벌어지다	yes	
-pop out	중급	pop:3 out:1	11	나타나다/튀어나오다	yes	
-pop up	중급	pop:3 up:1	11	불쑥 나타나다/갑자기 찾아오다	yes	
-pour out	중급	pour:7 out:1	11	털어놓다/쏟아내다/따르다	yes	
-pull back	중급	pull:5 back:1	11	물러서다/발을 빼다	yes	
-pull in	중급	pull:5 in:1	11	끌어들이다/차를 대다/도착하다	yes	
-pull off	중급	pull:5 off:1	11	해내다/차 몰고 떠나다	yes	
-pull out	중급	pull:5 out:1	11	꺼내다/빼내다/손을 떼다	yes	
-pull over	중급	pull:5 over:1	11	차를 세우다/차를 세우게 하다	yes	
-pull up	중급	pull:5 up:1	11	차를 대다/나타나다/도착하다	yes	
-pump up	중급	pump:8 up:1	11	신나게 하다/북돋우다/부풀리다	yes	
-put down	중급	put:1 down:1	11	내려놓다/깎아내리다/적어두다	yes	
-put one's hand up	중급	put:1 hand:2 up:1	11	손을 들다/자원하다/인정하다	no	review
-put out	중급	put:1 out:1	11	끄다/내놓다/쫓아내다	yes	
-put someone through	중급	put:1 through:2	11	겪게 하다/전화를 연결하다	yes	
-put together	중급	put:1 together:3	11	추스르다/조립하다/만들다	yes	
-put up	중급	put:1 up:1	11	올리다/참다/걸다	yes	
-put up with	중급	put:1 up:1 with:1	11	참다/견디다	yes	
-rainy day	중급	rainy:8 day:1	11	만일의 경우/힘든 날/비 오는 날	yes	
-reach out	중급	reach:7 out:1	11	손을 내밀다/연락하다/도움을 청하다	yes	
-read someone's mind	중급	read:3 someone's:2 mind:2	11	마음을 읽다/생각을 알아채다	none	
-real quick	중급	real:2 quick:6	11	금방/잠깐/아주 빨리	yes	
-rest in peace	중급	rest:7 in:1 peace:5	11	편히 잠들다/명복을 빌다	yes	
-ride out	중급	ride:3 out:1	11	차 타고 나가다/견뎌내다	yes	
-ride with	중급	ride:3 with:1	11	함께하다/편에 서다	yes	
-right off	중급	right:1 off:1	11	곧바로/즉시	no	hold
-right on	중급	right:1 on:1	11	좋아/바로 그거야	no	hold
-rock on	중급	rock:4 on:1	11	신나게 즐기다/힘내	yes	
-rock someone's world	중급	rock:4 someone's:2 world:2	11	열광시키다/큰 충격을 주다	none	
-roll down	중급	roll:4 down:1	11	창문을 내리다/흘러내리다/굴러 내려가다	yes	
-roll in	중급	roll:4 in:1	11	도착하다/밀려들다/들이닥치다	yes	
-roll one's eyes	중급	roll:4 eyes:2	11	눈을 굴리다/못마땅해하다	none	
-roll out	중급	roll:4 out:1	11	출발하다/떠나다/펼쳐지다	yes	
-roll up	중급	roll:4 up:1	11	말다/걷어 올리다/나타나다	yes	
-run around	중급	run:2 around:1	11	바람피우다/돌아다니다/바쁘게 뛰어다니다	yes	
-run away with	중급	run:2 away:1 with:1	11	함께 도망치다/빼앗아 가다	yes	
-run back	중급	run:2 back:1	11	되돌아가다/다시 하다	yes	
-run into	중급	run:2 into:2	11	우연히 만나다/부딪히다/빠지다	yes	
-run off	중급	run:2 off:1	11	도망치다/달아나다	yes	
-run out	중급	run:2 out:1	11	다 떨어지다/바닥나다/다 쓰다	yes	
-run through	중급	run:2 through:2	11	훑어보다/맴돌다/연습하다	yes	
-run wild	중급	run:2 wild:6	11	날뛰다/제멋대로 굴다/통제가 안 되다	yes	
-run with	중급	run:2 with:1	11	어울려 다니다/가지고 튀다/밀고 나가다	yes	
-save it	중급	save:3 it:1	11	그만해/집어치워	yes	
-save someone's life	중급	save:3 someone's:2 life:1	11	목숨을 구하다/구원해 주다	none	
-say again	중급	say:1 again:2	11	뭐라고/다시 말해 줘	no	hold
-say the word	중급	say:1 the:1 word:3	11	말만 하다/한마디만 하다	yes	
-say what	중급	say:1 what:1	11	뭐라고	yes	
-see something coming	중급	see:1 coming:1	11	예상하다/눈치채다	yes	
-see the day	중급	see:1 the:1 day:1	11	그날을 맞다/그런 날이 오다	yes	
-see the light	중급	see:1 the:1 light:2	11	깨닫다/이해하게 되다/세상에 나오다	yes	
-see the world	중급	see:1 the:1 world:2	11	세상을 구경하다/여행하다	yes	
-see through	중급	see:1 through:2	11	꿰뚫어 보다/끝까지 해내다	yes	
-sell one's soul	중급	sell:5 soul:6	11	영혼을 팔다/양심을 팔다	none	
-sell out	중급	sell:5 out:1	11	매진되다/배신하다/변절하다	yes	
-set off	중급	set:3 off:1	11	분위기를 띄우다/시작하다/촉발하다	yes	
-set someone free	중급	set:3 free:2	11	자유롭게 하다/풀어주다/해방하다	yes	
-set up	중급	set:3 up:1	11	함정에 빠뜨리다/준비하다/설치하다	yes	
-shake off	중급	shake:4 off:1	11	떨쳐 버리다/털어 내다	yes	
-shake up	중급	shake:4 up:1	11	뒤흔들다/충격을 주다	yes	
-shout out	중급	shout:8 out:1	11	감사를 전하다/외치다	yes	
-show off	중급	show:1 off:1	11	자랑하다/뽐내다	yes	
-shut down	중급	shut:7 down:1	11	문을 닫다/멈추다/휘어잡다	yes	
-sick and tired	중급	sick:4 and:1 tired:8	11	지긋지긋한/진절머리가 나는	yes	
-sink in	중급	sink:9 in:1	11	실감되다/완전히 이해되다	yes	
-sit around	중급	sit:3 around:1	11	빈둥거리다/가만히 앉아 있다	yes	
-sit back	중급	sit:3 back:1	11	편히 쉬다/기대어 앉다/수수방관하다	yes	
-sit up	중급	sit:3 up:1	11	일어나 앉다/똑바로 앉다	yes	
-sleep in	중급	sleep:4 in:1	11	늦잠 자다	yes	
-sleep on	중급	sleep:4 on:1	11	과소평가하다/하룻밤 생각해 보다	yes	
-sleep with	중급	sleep:4 with:1	11	잠자리를 같이하다/동침하다	yes	
-slip away	중급	slip:9 away:1	11	사라지다/놓치다/몰래 빠져나가다	yes	
-so long	중급	so:1 long:2	11	잘 가/안녕	yes	
-so that	중급	so:1 that:1	11	하도록/그래서	no	review
-so what	중급	so:1 what:1	11	그래서 뭐/어쩌라고	yes	
-sooner or later	중급	sooner:4 or:2 later:5	11	조만간/머지않아/언젠가는	yes	
-stand by	중급	stand:3 by:2	11	곁을 지키다/지지하다/대기하다	yes	
-stand for	중급	stand:3 for:1	11	지지하다/상징하다/참다	yes	
-stand tall	중급	stand:3 tall:6	11	당당하게 서다/굴하지 않다	yes	
-start off	중급	start:2 off:1	11	시작하다/출발하다	yes	
-start out	중급	start:2 out:1	11	시작하다/출발하다	yes	
-stay in	중급	stay:2 in:1	11	집에 있다/외출하지 않다	yes	
-stay out	중급	stay:2 out:1	11	늦게까지 놀다/끼어들지 않다/밖에 있다	yes	
-steal someone's heart	중급	steal:7 someone's:2 heart:2	11	마음을 빼앗다/매료시키다	none	
-step back	중급	step:3 back:1	11	물러서다/한발 물러나다	yes	
-step in	중급	step:3 in:1	11	개입하다/나서다/대신하다	yes	
-step out	중급	step:3 out:1	11	외출하다/잠시 나가다/놀러 나가다	yes	
-step up	중급	step:3 up:1	11	나서다/한 단계 나아가다/책임을 지다	yes	
-stick around	중급	stick:7 around:1	11	곁에 있다/머물다/남다	yes	
-stick to	중급	stick:7 to:1	11	고수하다/붙어 있다/계속하다	yes	
-stick with	중급	stick:7 with:1	11	곁에 있다/계속하다/고수하다	yes	
-straight out	중급	straight:4 out:1	11	곧장/솔직히	yes	
-straight up	중급	straight:4 up:1	11	솔직히/진짜로/곧장	yes	
-switch up	중급	switch:8 up:1	11	바꾸다/변하다	yes	
-take a chance	중급	take:1 a:1 chance:5	11	모험하다/운에 맡기다	yes	
-take away	중급	take:1 away:1	11	빼앗아 가다/없애다	yes	
-take away from	중급	take:1 away:1 from:1	11	깎아내리다/빼앗아 가다	yes	
-take back	중급	take:1 back:1	11	취소하다/되돌리다/다시 받아 주다	yes	
-take control	중급	take:1 control:5	11	주도권을 잡다/장악하다	yes	
-take down	중급	take:1 down:1	11	무너뜨리다/끌어내리다/적어두다	yes	
-take in	중급	take:1 in:1	11	받아들이다/만끽하다/이해하다	yes	
-take off	중급	take:1 off:1	11	벗다/잘나가다/이륙하다	yes	
-take on	중급	take:1 on:1	11	맞서다/떠맡다/띠다	no	review
-take one's time	중급	take:1 time:1	11	천천히 하다/여유를 갖다	none	
-take over	중급	take:1 over:1	11	장악하다/사로잡다/이어받다	yes	
-take place	중급	take:1 place:2	11	일어나다/열리다	no	review
-take someone for	중급	take:1 for:1	11	여기다/착각하다	no	hold
-take someone's breath away	중급	take:1 someone's:2 breath:8 away:1	11	숨이 멎게 하다/넋을 잃게 하다	none	
-take someone's place	중급	take:1 someone's:2 place:2	11	대신하다/자리를 잡다	none	
-take the time	중급	take:1 the:1 time:1	11	시간을 내다/시간을 들이다	yes	
-take up	중급	take:1 up:1	11	차지하다/시작하다/받아들이다	yes	
-talk down	중급	talk:2 down:1	11	깔보며 말하다/진정시키다/헐뜯다	yes	
-tear down	중급	tear:5 down:1	11	무너뜨리다/허물다/깎아내리다	yes	
-tear someone apart	중급	tear:5 apart:6	11	갈가리 찢다/마음을 찢어 놓다	yes	
-tear up	중급	tear:5 up:1	11	찢다/망가뜨리다/눈물이 고이다	yes	
-tell you what	중급	tell:1 you:1 what:1	11	이렇게 하자/있잖아	no	review
-thanks to	중급	thanks:4 to:1	11	덕분에/때문에	yes	
-that is	중급	that:1 is:1	11	즉/다시 말해	no	hold
-that's that	중급	that's:7 that:1	11	그걸로 끝이다/어쩔 수 없다	no	review
-the finer things	중급	the:1 finer:3 things:1	11	고급스러운 것들/좋은 것들	yes	
-the fuck	중급	the:1 fuck:2	11	도대체/젠장	yes	
-the good life	중급	the:1 good:1 life:1	11	풍요로운 삶/멋진 인생	yes	
-the hard way	중급	the:1 hard:2 way:1	11	호되게/고생하며	yes	
-the hell	중급	the:1 hell:9	11	도대체	yes	
-the one	중급	the:1 one:1	11	운명의 사람/바로 그 사람	yes	
-the other day	중급	the:1 other:2 day:1	11	며칠 전에/일전에	yes	
-the other man	중급	the:1 other:2 man:1	11	내연남/다른 남자	yes	
-the time of one's life	중급	the:1 time:1 of:1 life:1	11	최고의 시간/인생 최고의 순간	none	
-the way	중급	the:1 way:1	11	~하는 방식/~대로/~하듯이	yes	
-there you are	중급	there:1 you:1 are:1	11	거기 있었구나/여기 있어	yes	
-think something through	중급	think:1 through:2	11	곰곰이 생각하다/숙고하다	yes	
-think twice	중급	think:1 twice:8	11	다시 생각하다/신중히 생각하다	yes	
-this is it	중급	this:1 is:1 it:1	11	바로 이거야/드디어 때가 왔어/이걸로 끝이야	yes	
-throw up	중급	throw:3 up:1	11	토하다/치켜들다	yes	
-tie down	중급	tie:7 down:1	11	얽매다/구속하다	yes	
-tie up	중급	tie:7 up:1	11	묶다/바쁘게 하다/마무리하다	yes	
-to death	중급	to:1 death:7	11	죽도록/몹시	yes	
-to someone's face	중급	to:1 someone's:2 face:2	11	면전에서/대놓고	none	
-try me	중급	try:2 me:1	11	어디 한번 해봐/덤벼 봐	yes	
-turn back	중급	turn:2 back:1	11	되돌리다/돌아가다/발길을 돌리다	yes	
-turn down	중급	turn:2 down:1	11	거절하다/낮추다/줄이다	yes	
-turn one's back	중급	turn:2 back:1	11	외면하다/등지다/버리다	none	
-turn out	중급	turn:2 out:1	11	드러나다/결국 되다/끄다	yes	
-turn over	중급	turn:2 over:1	11	뒤집다/넘기다/양도하다	yes	
-turn to	중급	turn:2 to:1	11	의지하다/변하다	yes	
-turn up	중급	turn:2 up:1	11	소리를 키우다/신나게 놀다/나타나다	yes	
-up and leave	중급	up:1 and:1 leave:2	11	훌쩍 떠나다/갑자기 떠나다	yes	
-wait on	중급	wait:2 on:1	11	기다리다/시중들다	yes	
-wait up	중급	wait:2 up:1	11	자지 않고 기다리다/잠깐 기다려	yes	
-walk on by	중급	walk:2 on:1 by:2	11	모른 척 지나치다/지나쳐 가다	yes	
-walk out	중급	walk:2 out:1	11	떠나 버리다/나가 버리다	yes	
-warm up	중급	warm:5 up:1	11	준비 운동하다/따뜻하게 하다/분위기를 띄우다	yes	
-wash away	중급	wash:6 away:1	11	씻어내다/씻겨 나가다/없애다	yes	
-watch it	중급	watch:2 it:1	11	조심하다/말조심하다	no	hold
-way back	중급	way:1 back:1	11	오래전에/한참 전에	yes	
-way out	중급	way:1 out:1	11	탈출구/해결책/멀리	yes	
-way too	중급	way:1 too:1	11	너무/지나치게	yes	
-wear out	중급	wear:4 out:1	11	지치게 하다/닳게 하다/닳은	yes	
-what it takes	중급	what:1 it:1 takes:1	11	필요한 것/필요한 자질	yes	
-what the fuck	중급	what:1 the:1 fuck:2	11	도대체/뭐야	yes	
-what the hell	중급	what:1 the:1 hell:9	11	도대체/젠장	yes	
-what the hell	중급	what:1 the:1 hell:9	11	도대체 뭐야/에라 모르겠다	yes	
-when all is said and done	중급	when:1 all:1 is:1 said:1 and:1 done:1	11	결국/모든 게 끝나고	yes	
-when it comes to	중급	when:1 it:1 comes:1 to:1	11	관해서라면/대해서라면	yes	
-who knew	중급	who:1 knew:1	11	누가 알았겠어/정말 몰랐네	yes	
-wind up	중급	wind:4 up:1	11	결국 하게 되다/마무리하다	yes	
-without a doubt	중급	without:4 a:1 doubt:6	11	틀림없이/확실히	yes	
-work at	중급	work:2 at:1	11	노력하다/애쓰다	yes	
-work it	중급	work:2 it:1	11	멋지게 해내다/뽐내다	yes	
-work on	중급	work:2 on:1	11	공들이다/노력하다/손보다	yes	
-work out	중급	work:2 out:1	11	해결하다/잘 풀리다/운동하다	yes	
-you do you	중급	you:1 do:1 you:1	11	너답게 해/하고 싶은 대로 해	no	review
-you hear me	중급	you:1 hear:2 me:1	11	내 말 알겠지/알았어	yes	
-you know it	중급	you:1 know:1 it:1	11	당연하지/그렇고말고	yes	
-you never know	중급	you:1 never:1 know:1	11	모르는 일이다/어떻게 될지 모른다	yes	
-you said it	중급	you:1 said:1 it:1	11	맞는 말이야/전적으로 동감해	no	review
-you see	중급	you:1 see:1	11	있잖아/알다시피/보다시피	no	review
-you tell me	중급	you:1 tell:1 me:1	11	내가 어떻게 알아/글쎄 말이야	no	review
-you wish	중급	you:1 wish:2	11	꿈도 꾸지 마/퍽이나 그렇겠다	no	review
-you would think	중급	you:1 would:1 think:1	11	누구나 그렇게 생각하겠다/누가 보면 알겠다	yes	
-you're good	중급	you're:6 good:1	11	괜찮아/문제없어	no	hold
-be bound to	중급	be:1 bound:10 to:1	12	하기 마련이다/꼭 하게 되다	yes	
-have a clue	중급	have:1 a:1 clue:10	12	감을 잡다/짐작이 가다	yes	
-hold onto	중급	hold:2 onto:10	12	꼭 붙잡다/놓지 않다/간직하다	yes	
-plain to see	중급	plain:10 to:1 see:1	12	뻔히 보이다/명백하다	yes	
-settle down	중급	settle:10 down:1	12	정착하다/진정하다	yes	
-settle for	중급	settle:10 for:1	12	감수하다/만족하다	yes	
-take for granted	중급	take:1 for:1 granted:10	12	당연하게 여기다/소중한 줄 모르다	yes	
-wrap up	중급	wrap:10 up:1	12	푹 빠지다/감싸다/끝내다	yes	
-dive in	중급	dive:11 in:1	13	뛰어들다/몰두하다	yes	
-on a mission	중급	on:1 a:1 mission:11	13	목표에 열중한/사명감에 불타는	yes	
-stack up	중급	stack:11 up:1	13	쌓이다/돈을 모으다/견주다	yes	
-what's good	중급	what's:11 good:1	13	요즘 어때/잘 지내지	yes	
-cheat on	중급	cheat:12 on:1	14	바람피우다/속이다	yes	
-hook up	중급	hook:12 up:1	14	이어 주다/만나다/챙겨 주다	yes	
-in vain	중급	in:1 vain:12	14	헛되이/보람 없이	yes	
-ought to	중급	ought:12 to:1	14	해야 한다/하는 게 마땅하다	yes	
-spit out	중급	spit:12 out:1	14	내뱉다/털어놓다	yes	
-the upper hand	중급	the:1 upper:12 hand:2	14	우위/주도권	yes	
-I'll be damned	중급	i'll:6 be:1 damned:13	15	세상에/절대 안 하다	yes	
-drift away	중급	drift:13 away:1	15	멀어지다/빠져들다/흘러가다	yes	
-get rid of	중급	get:1 rid:13 of:1	15	없애다/제거하다/치우다	yes	
-here's to	중급	here's:13 to:1	15	위하여/건배하자	yes	
-upside down	중급	upside:13 down:1	15	거꾸로/뒤죽박죽으로	yes	
-sweep away	중급	sweep:14 away:1	16	마음을 빼앗기다/휩쓸어 가다	yes	
-I'll say	고급	i'll:6 say:1	21	내 말이/정말 그래/맞아	no	hold
-all but	고급	all:1 but:1	21	거의/빼고 전부	yes	
-and all	고급	and:1 all:1	21	등등/~까지 다	no	hold
-and change	고급	and:1 change:2	21	남짓/조금 넘게	no	hold
-and how	고급	and:1 how:1	21	정말 그렇다/그렇고말고	yes	
-and shit	고급	and:1 shit:2	21	뭐 그런 거/등등	yes	
-anything but	고급	anything:2 but:1	21	결코 아닌/빼고 무엇이든	yes	
-around the way	고급	around:1 the:1 way:1	21	동네에/근처에	yes	
-at it	고급	at:1 it:1	21	열중하다/또 그러다	no	hold
-at someone's door	고급	at:1 someone's:2 door:3	21	탓인/책임인	none	
-at someone's feet	고급	at:1 someone's:2 feet:6	21	발밑에/굴복하여	none	
-be all for	고급	be:1 all:1 for:1	21	전적으로 찬성하다	no	hold
-be down with	고급	be:1 down:1 with:1	21	한편이 되다/찬성하다/함께하다	yes	
-bring someone to	고급	bring:2 to:1	21	정신이 들게 하다/의식을 되찾게 하다	no	hold
-bust down	고급	bust:8 down:1	21	보석으로 도배하다/부수다	yes	
-but for	고급	but:1 for:1	21	없었다면/제외하고	no	hold
-can it	고급	can:1 it:1	21	입 다물다/그만하다	no	drop_card
-cash in	고급	cash:6 in:1	21	현금으로 바꾸다/이득을 보다	yes	
-cash out	고급	cash:6 out:1	21	현금화하다/돈을 펑펑 쓰다	yes	
-catch a body	고급	catch:3 a:1 body:2	21	사람을 죽이다	yes	
-catch it	고급	catch:3 it:1	21	야단맞다/혼나다	no	review
-cut up	고급	cut:3 up:1	21	신나게 놀다/잘게 자르다	yes	
-dance around	고급	dance:3 around:1	21	얼버무리다/피하다	no	hold
-do in	고급	do:1 in:1	21	녹초로 만들다/끝장내다	yes	
-do or die	고급	do:1 or:2 die:4	21	죽기 아니면 살기/사생결단	yes	
-do tell	고급	do:1 tell:1	21	어디 말해 봐/말해 봐	yes	
-double up	고급	double:6 up:1	21	두 배로 늘리다/두 배로 하다	yes	
-down and out	고급	down:1 and:1 out:1	21	비참한 처지의/빈털터리의	yes	
-down on one's knees	고급	down:1 on:1 knees:5	21	무릎 꿇고 비는	no	review
-down with	고급	down:1 with:1	21	찬성하다/한편이다	yes	
-drink in	고급	drink:3 in:1	21	만끽하다/빠져들다	no	hold
-drive home	고급	drive:3 home:2	21	강조하다/확실히 이해시키다	no	hold
-eat it	고급	eat:4 it:1	21	넘어지다/실패하다	no	hold
-fall on	고급	fall:4 on:1	21	몫이 되다/닥치다	no	hold
-fall through	고급	fall:4 through:2	21	수포로 돌아가다/무산되다/들르다	yes	
-for all	고급	for:1 all:1	21	에도 불구하고	yes	
-for one's life	고급	for:1 life:1	21	필사적으로/목숨을 걸고	none	
-fuck up	고급	fuck:2 up:1	21	망치다/엉망이 되다/취하다	yes	
-fuck with	고급	fuck:2 with:1	21	~을 좋아하다/~와 어울리다/~을 건드리다	yes	
-fuck you	고급	fuck:2 you:1	21	엿 먹어/꺼져	yes	
-get at	고급	get:1 at:1	21	덤비다/연락하다/말하려고 하다	yes	
-get behind	고급	get:1 behind:4	21	지지하다/응원하다	no	hold
-get got	고급	get:1 got:1	21	당하다/함정에 빠지다	no	review
-get it in	고급	get:1 it:1 in:1	21	제대로 즐기다/열심히 하다/성관계하다	yes	
-get it on	고급	get:1 it:1 on:1	21	성관계하다/시작하다	yes	
-get it up	고급	get:1 it:1 up:1	21	발기하다/분위기를 띄우다	yes	
-give a fuck	고급	give:1 a:1 fuck:2	21	신경 쓰다/상관하다	yes	
-go straight	고급	go:1 straight:4	21	새사람이 되다/바르게 살다	no	hold
-good and	고급	good:1 and:1	21	완전히/아주	yes	
-good on you	고급	good:1 on:1 you:1	21	잘했어/장하다	no	hold
-hand down	고급	hand:2 down:1	21	물려주다/전하다	no	hold
-hand off	고급	hand:2 off:1	21	넘겨주다/인계하다	no	hold
-hand on	고급	hand:2 on:1	21	넘겨주다/물려주다	no	hold
-have one's way	고급	have:1 way:1	21	뜻대로 하다/제멋대로 하다	none	
-head up	고급	head:2 up:1	21	이끌다/책임지다	no	hold
-hit it	고급	hit:4 it:1	21	시작하다/잠자리를 하다	yes	
-hoe in	고급	hoe:13 in:1	21	허겁지겁 먹다/덤벼들다	no	hold
-holla at	고급	holla:18 at:1	21	연락하다/작업 걸다	yes	
-hop up	고급	hop:8 up:1	21	올라타다/뛰어오르다	yes	
-if that	고급	if:1 that:1	21	기껏해야/많아야	no	hold
-in one's bones	고급	in:1 bones:5	21	뼛속 깊이/직감적으로	none	
-in someone's blood	고급	in:1 someone's:2 blood:6	21	타고난/피에 흐르는	none	
-in someone's face	고급	in:1 someone's:2 face:2	21	면전에서/대놓고	none	
-in someone's pocket	고급	in:1 someone's:2 pocket:5	21	손아귀에 있는/마음대로 하는	none	
-in someone's teeth	고급	in:1 someone's:2 teeth:6	21	정면으로/맞서서	none	
-in the bag	고급	in:1 the:1 bag:4	21	따 놓은 당상/확실한	yes	
-in the fast lane	고급	in:1 the:1 fast:3 lane:8	21	화려하게 사는/정신없이 사는	yes	
-in the mix	고급	in:1 the:1 mix:8	21	끼어 있는/한가운데에	yes	
-in the right	고급	in:1 the:1 right:1	21	옳은/정당한	no	hold
-is all	고급	is:1 all:1	21	그뿐이다/그게 다다	yes	
-kick in	고급	kick:4 in:1	21	효과가 나타나다/시작되다/차서 부수다	yes	
-lay up	고급	lay:7 up:1	21	함께 뒹굴다/앓아눕다	yes	
-lead someone on	고급	lead:6 on:1	21	헛된 기대를 주다/속이다	yes	
-let drive	고급	let:1 drive:3	21	후려치다/공격하다	no	hold
-let it ride	고급	let:1 it:1 ride:3	21	그냥 내버려 두다/흘러가게 두다	yes	
-let one's hair down	고급	let:1 hair:4 down:1	21	긴장을 풀다/마음껏 즐기다	none	
-let up	고급	let:1 up:1	21	누그러지다/멈추다/느슨해지다	yes	
-light out	고급	light:2 out:1	21	서둘러 떠나다/줄행랑치다	no	review
-lock down	고급	lock:6 down:1	21	확실히 잡다/가두다/봉쇄하다	yes	
-love on	고급	love:1 on:1	21	애정을 쏟다/예뻐해 주다	yes	
-make believe	고급	make:1 believe:2	21	척하다/상상하다/가상	yes	
-make do	고급	make:1 do:1	21	그럭저럭 때우다/임시변통하다	no	review
-make for	고급	make:1 for:1	21	향하다/도움이 되다	no	hold
-make good	고급	make:1 good:1	21	성공하다/약속을 지키다/보상하다	no	hold
-make it rain	고급	make:1 it:1 rain:4	21	돈을 뿌리다	yes	
-make like	고급	make:1 like:1	21	흉내 내다/하는 척하다	no	hold
-make of	고급	make:1 of:1	21	어떻게 생각하다/이해하다	no	hold
-my foot	고급	my:1 foot:6	21	말도 안 돼/웃기지 마	no	hold
-my word	고급	my:1 word:3	21	세상에/맙소사	no	hold
-off the chain	고급	off:1 the:1 chain:6	21	끝내주는/미친 듯한	yes	
-on God	고급	on:1 god:9	21	진짜로/맹세코	yes	
-on deck	고급	on:1 deck:13	21	대기 중인/준비된	yes	
-on the down low	고급	on:1 the:1 down:1 low:4	21	몰래/비밀리에	yes	
-on the real	고급	on:1 the:1 real:2	21	진짜로/솔직히/진심으로	yes	
-on the shelf	고급	on:1 the:1 shelf:9	21	제쳐 둔/보류된	yes	
-on the table	고급	on:1 the:1 table:5	21	논의 중인/제시된	no	hold
-over someone's head	고급	over:1 someone's:2 head:2	21	이해가 안 되는/감당이 안 되는	none	
-play like	고급	play:2 like:1	21	하는 척하다/처럼 굴다	yes	
-play on	고급	play:2 on:1	21	계속 연주하다/계속하다/이용하다	yes	
-pop off	고급	pop:3 off:1	21	난리 나다/화내다/흥분하다	yes	
-post up	고급	post:5 up:1	21	자리 잡다/죽치다/올리다	yes	
-put it down	고급	put:1 it:1 down:1	21	제대로 해내다/실력을 보여주다/내려놓다	yes	
-put something right	고급	put:1 right:1	21	바로잡다/고치다	no	hold
-ride for	고급	ride:3 for:1	21	편들다/의리를 지키다	yes	
-ride on	고급	ride:3 on:1	21	달려 있다/덤벼들다	yes	
-roll with	고급	roll:4 with:1	21	어울려 다니다/받아들이다	yes	
-rolling stone	고급	rolling:4 stone:5	21	방랑자/떠돌이	yes	
-run down	고급	run:2 down:1	21	쫓아가 덮치다/낡은/지치게 하다	yes	
-run it up	고급	run:2 it:1 up:1	21	돈을 불리다/달려들다/늘리다	yes	
-run it up	고급	run:2 it:1 up:1	21	돈을 불리다/돈을 벌다	yes	
-run up on	고급	run:2 up:1 on:1	21	덤벼들다/들이닥치다	yes	
-say when	고급	say:1 when:1	21	됐으면 말해/그만할 때 말해	no	hold
-set on	고급	set:3 on:1	21	마음먹다/열망하다	yes	
-sit in	고급	sit:3 in:1	21	참관하다/잠깐 참여하다	no	hold
-sit on	고급	sit:3 on:1	21	깔고 앉아 있다/보류하다	yes	
-stand in	고급	stand:3 in:1	21	대신하다/대역을 하다	no	hold
-stand to	고급	stand:3 to:1	21	할 처지에 있다/견디다	yes	
-stare down	고급	stare:9 down:1	21	노려보다/정면으로 맞서다	yes	
-step off	고급	step:3 off:1	21	물러서다/꺼지다	yes	
-step to	고급	step:3 to:1	21	맞서다/시비 걸다	yes	
-stick up	고급	stick:7 up:1	21	편들다/강도질하다	yes	
-strung out	고급	strung:8 out:1	21	중독되다/녹초가 되다/질질 끌다	yes	
-suck it	고급	suck:10 it:1	21	엿 먹어/꺼져	no	hold
-swallow one's pride	고급	swallow:9 pride:8	21	자존심을 굽히다	none	
-take to	고급	take:1 to:1	21	~을 좋아하게 되다/~에 익숙해지다	no	hold
-talk shit	고급	talk:2 shit:2	21	험담하다/헛소리하다	yes	
-that said	고급	that:1 said:1	21	그렇긴 해도/그렇지만	no	hold
-the place to be	고급	the:1 place:2 to:1 be:1	21	핫한 곳/최고의 장소	yes	
-throw in	고급	throw:3 in:1	21	덤으로 주다/끼워 넣다	no	hold
-throw it back	고급	throw:3 it:1 back:1	21	엉덩이를 흔들다/트월킹하다	yes	
-turn someone's head	고급	turn:2 someone's:2 head:2	21	마음을 사로잡다/눈길을 끌다	none	
-up and go	고급	up:1 and:1 go:1	21	훌쩍 떠나다/당장 떠나다	yes	
-up in the air	고급	up:1 in:1 the:1 air:5	21	미정인/불확실한	no	review
-walk someone through	고급	walk:2 through:2	21	차근차근 설명하다/하나씩 알려주다	no	review
-want in	고급	want:1 in:1	21	끼고 싶다/참여하고 싶다	no	hold
-wash up	고급	wash:6 up:1	21	한물가다/떠밀려 오다/씻다	yes	
-what it be	고급	what:1 it:1 be:1	21	잘 지내/무슨 일이야	no	hold
-what it do	고급	what:1 it:1 do:1	21	잘 지냈어/요즘 어때	yes	
-with it	고급	with:1 it:1	21	찬성하는/함께할 마음인	yes	
-word up	고급	word:3 up:1	21	진짜야/맞아	yes	
-you're on	고급	you're:6 on:1	21	좋아 해보자/내기에 응하다	no	review
-your boy	고급	your:1 boy:2	21	나/이 몸	yes	
-give of oneself	고급	give:1 of:1 oneself:20	22	헌신하다/아낌없이 내주다	no	hold
-go astray	고급	go:1 astray:23	25	빗나가다/길을 잃다/타락하다	yes	
+idiom	band	words:new_level	idiom_level	spread_level	meanings	used_in_lines	override
+a little	초급	a:1 little:1	3	1	조금/약간	yes	
+all day	초급	all:1 day:1	3	1	하루 종일	yes	
+all good	초급	all:1 good:1	3	1	괜찮아/다 좋아	yes	
+all right	초급	all:1 right:1	3	1	괜찮은/좋아/알았어	yes	
+all the time	초급	all:1 the:1 time:1	3	3	항상/내내/언제나	yes	
+at all	초급	at:1 all:1	3	1	전혀/조금도	yes	
+back then	초급	back:1 then:1	3	1	그때는/그 시절에	yes	
+be going to	초급	be:1 going:1 to:1	3	3	할 것이다/할 예정이다	yes	
+be right back	초급	be:1 right:1 back:1	3	3	곧 돌아오다/금방 오다	yes	
+be there	초급	be:1 there:1	3	1	곁에 있다/힘이 되어주다	yes	
+come back	초급	come:1 back:1	3	1	돌아오다	yes	
+come from	초급	come:1 from:1	3	1	출신이다/비롯되다/에서 오다	yes	
+come on	초급	come:1 on:1	3	1	어서/힘내/말도 안 돼	yes	
+come on over	초급	come:1 on:1 over:1	3	3	이리 오다/놀러 오다	yes	
+come out	초급	come:1 out:1	3	1	나오다/밝혀지다/출시되다	yes	
+come over	초급	come:1 over:1	3	1	놀러 오다/들르다	yes	
+day and night	초급	day:1 and:1 night:1	3	3	밤낮으로/늘	yes	
+do one's best	초급	do:1 best:1	3	1	최선을 다하다	none	
+feel like	초급	feel:1 like:1	3	1	~인 것 같다/~하고 싶다	yes	
+find out	초급	find:1 out:1	3	1	알아내다/알게 되다	yes	
+for now	초급	for:1 now:1	3	1	당분간/우선은	yes	
+get back	초급	get:1 back:1	3	1	돌아가다/되찾다/다시 만나다	yes	
+get out	초급	get:1 out:1	3	1	나가다/벗어나다/꺼져	yes	
+get out of here	초급	get:1 out:1 of:1 here:1	3	4	여기서 나가다/설마/말도 안 돼	yes	
+get to know	초급	get:1 to:1 know:1	3	4	알아가다/친해지다	yes	
+get up	초급	get:1 up:1	3	1	일어나다/일어서다	yes	
+give back	초급	give:1 back:1	3	1	돌려주다/환원하다	yes	
+give up	초급	give:1 up:1	3	1	포기하다/그만두다/단념하다	yes	
+go away	초급	go:1 away:1	3	1	사라지다/떠나다	yes	
+go back	초급	go:1 back:1	3	1	돌아가다/되돌아가다	yes	
+go on	초급	go:1 on:1	3	2	계속하다/일어나다/어서 하다	yes	
+go out	초급	go:1 out:1	3	2	외출하다/사귀다/꺼지다	yes	
+go up	초급	go:1 up:1	3	2	올라가다/오르다/달아오르다	yes	
+good for you	초급	good:1 for:1 you:1	3	4	잘됐네/좋겠다	yes	
+have a good time	초급	have:1 a:1 good:1 time:1	3	4	즐거운 시간을 보내다/재미있게 놀다	yes	
+have to	초급	have:1 to:1	3	2	~해야 한다	yes	
+here we go	초급	here:1 we:1 go:1	3	4	자 시작한다/또 시작이네	yes	
+here you are	초급	here:1 you:1 are:1	3	4	여기 있어/자 받아	no	hold
+how about	초급	how:1 about:1	3	2	어때/어떨까	yes	
+how come	초급	how:1 come:1	3	2	어째서/왜/어쩌다	yes	
+i see	초급	i:1 see:1	3	2	알겠어/그렇구나	no	hold
+in love	초급	in:1 love:1	3	2	사랑에 빠진/사랑하는	yes	
+in love with	초급	in:1 love:1 with:1	3	4	~와 사랑에 빠진/~에 반한	yes	
+keep on	초급	keep:1 on:1	3	2	계속하다/계속 ~하다	yes	
+let me see	초급	let:1 me:1 see:1	3	4	어디 보자/글쎄	no	review
+let someone go	초급	let:1 go:1	3	2	놓아주다/잊어버리다/놓다	yes	
+let someone know	초급	let:1 know:1	3	2	알려주다	yes	
+let's see	초급	let's:1 see:1	3	2	어디 보자/글쎄	no	hold
+look around	초급	look:1 around:1	3	2	둘러보다/주위를 보다	yes	
+look back	초급	look:1 back:1	3	2	되돌아보다/회상하다/뒤돌아보다	yes	
+look for	초급	look:1 for:1	3	2	~을 찾다	yes	
+look like	초급	look:1 like:1	3	2	~처럼 보이다/~인 것 같다/~을 닮다	yes	
+look out	초급	look:1 out:1	3	2	조심하다/챙겨 주다/내다보다	yes	
+more and more	초급	more:1 and:1 more:1	3	4	점점 더	yes	
+night night	초급	night:1 night:1	3	2	잘 자	yes	
+no more	초급	no:1 more:1	3	2	더 이상 ~않는/이제 그만/더는 없는	yes	
+no need	초급	no:1 need:1	3	2	필요 없다/그럴 필요 없다	yes	
+no way	초급	no:1 way:1	3	2	말도 안 돼/절대 안 돼/설마	yes	
+not really	초급	not:1 really:1	3	2	별로/그다지	yes	
+now and then	초급	now:1 and:1 then:1	3	4	가끔/때때로	yes	
+oh my	초급	oh:1 my:1	3	3	세상에/어머나	yes	
+oh no	초급	oh:1 no:1	3	3	이런/아 안 돼	yes	
+on one's way	초급	on:1 way:1	3	3	가는 중이다/오는 중이다	none	
+on the way	초급	on:1 the:1 way:1	3	4	가는 중/오는 중/가는 길에	yes	
+on time	초급	on:1 time:1	3	3	제시간에/시간 맞춰	yes	
+one day	초급	one:1 day:1	3	3	언젠가/어느 날	yes	
+put on	초급	put:1 on:1	3	3	입다/틀다/~인 척하다	yes	
+right away	초급	right:1 away:1	3	3	즉시/바로	yes	
+see you	초급	see:1 you:1	3	3	또 봐/잘 가/나중에 봐	no	review
+show up	초급	show:1 up:1	3	3	나타나다/모습을 보이다/참석하다	yes	
+some day	초급	some:1 day:1	3	3	언젠가	yes	
+take a look	초급	take:1 a:1 look:1	3	4	한번 보다/살펴보다	yes	
+take out	초급	take:1 out:1	3	3	데리고 나가다/꺼내다/없애다	yes	
+take time	초급	take:1 time:1	3	3	시간이 걸리다/시간을 내다	yes	
+there you go	초급	there:1 you:1 go:1	3	4	그렇지/바로 그거야/또 시작이네	yes	
+this and that	초급	this:1 and:1 that:1	3	4	이것저것	yes	
+what about	초급	what:1 about:1	3	3	어때/어쩌고	no	hold
+what if	초급	what:1 if:1	3	3	하면 어쩌지/라면 어떨까	yes	
+where you at	초급	where:1 you:1 at:1	3	4	어디야/어디 있어	yes	
+who knows	초급	who:1 knows:1	3	3	누가 알겠어/알 수 없다	yes	
+would like	초급	would:1 like:1	3	3	하고 싶다/원하다	yes	
+you got it	초급	you:1 got:1 it:1	3	4	알았어/바로 그거야	yes	
+you know	초급	you:1 know:1	3	3	있잖아/알잖아	yes	
+you know what	초급	you:1 know:1 what:1	3	4	있잖아/그거 알아	no	review
+a lot	초급	a:1 lot:2	4	4	많이/많은	yes	
+again and again	초급	again:2 and:1 again:2	4	6	몇 번이고/자꾸자꾸	yes	
+all alone	초급	all:1 alone:2	4	4	완전히 혼자서/외로이	yes	
+at first	초급	at:1 first:2	4	4	처음에는/처음에	yes	
+at the same time	초급	at:1 the:1 same:2 time:1	4	6	동시에/한편으로는	yes	
+because of	초급	because:2 of:1	4	4	때문에/덕분에	yes	
+believe me	초급	believe:2 me:1	4	4	정말이야/내 말 믿어	yes	
+break up	초급	break:2 up:1	4	5	헤어지다/부서지다/해산하다	yes	
+broken heart	초급	broken:2 heart:2	4	6	상처받은 마음/실연/비탄	yes	
+by the way	초급	by:2 the:1 way:1	4	6	그런데/그나저나	yes	set_x
+call back	초급	call:2 back:1	4	5	다시 전화하다/다시 부르다	yes	
+can't wait	초급	can't:1 wait:2	4	5	너무 기대되다/몹시 기다리다	yes	
+change one's mind	초급	change:2 mind:2	4	6	마음을 바꾸다/생각을 바꾸다	none	
+face to face	초급	face:2 to:1 face:2	4	6	얼굴을 맞대고/직접 만나서/마주 보고	yes	
+feel bad	초급	feel:1 bad:2	4	5	미안하다/마음이 안 좋다	yes	
+for free	초급	for:1 free:2	4	5	공짜로/무료로	yes	
+for real	초급	for:1 real:2	4	5	진짜로/진심으로	yes	
+for sure	초급	for:1 sure:2	4	5	확실히/틀림없이	yes	
+from the heart	초급	from:1 the:1 heart:2	4	6	진심으로/진심에서	yes	
+from the start	초급	from:1 the:1 start:2	4	6	처음부터	yes	
+get started	초급	get:1 started:2	4	5	시작하다	yes	
+help out	초급	help:2 out:1	4	5	도와주다	yes	
+here we go again	초급	here:1 we:1 go:1 again:2	4	6	또 시작이네/또 이러네	yes	
+hold on	초급	hold:2 on:1	4	5	견디다/붙잡다/기다리다	yes	
+in the end	초급	in:1 the:1 end:2	4	6	결국/마침내	yes	
+leave me alone	초급	leave:2 me:1 alone:2	4	6	내버려 두다/혼자 있게 하다	yes	
+leave someone alone	초급	leave:2 alone:2	4	6	내버려두다/간섭하지 않다	yes	
+make money	초급	make:1 money:2	4	5	돈을 벌다	yes	
+make sure	초급	make:1 sure:2	4	5	확실히 하다/꼭 챙기다	yes	
+never mind	초급	never:1 mind:2	4	5	됐어/신경 쓰지 마/괜찮아	yes	
+oh boy	초급	oh:1 boy:2	4	5	이런/세상에/와	yes	
+run away	초급	run:2 away:1	4	5	도망치다/달아나다/가출하다	yes	
+start over	초급	start:2 over:1	4	5	다시 시작하다/새 출발하다	yes	
+stay away	초급	stay:2 away:1	4	5	멀리하다/가까이 하지 않다	yes	
+stay up	초급	stay:2 up:1	4	5	안 자다/깨어 있다	yes	
+take a break	초급	take:1 a:1 break:2	4	6	쉬다/휴식을 취하다	yes	
+take a walk	초급	take:1 a:1 walk:2	4	6	산책하다/꺼지다	yes	
+take care of	초급	take:1 care:2 of:1	4	6	돌보다/챙기다/처리하다	yes	
+these days	초급	these:2 days:1	4	5	요즘/최근에	yes	
+too bad	초급	too:1 bad:2	4	5	안됐다/유감이다/아쉽다	yes	
+turn around	초급	turn:2 around:1	4	5	돌아서다/뒤돌아보다/바꿔 놓다	yes	
+turn into	초급	turn:2 into:2	4	6	변하다/바뀌다	yes	
+turn off	초급	turn:2 off:1	4	5	끄다/흥미를 떨어뜨리다	yes	
+turn on	초급	turn:2 on:1	4	6	켜다/흥분시키다/틀다	yes	
+used to	초급	used:2 to:1	4	6	~하곤 했다/예전에는 ~이었다	yes	
+walk away	초급	walk:2 away:1	4	6	떠나 버리다/외면하다/등지다	yes	
+watch out	초급	watch:2 out:1	4	6	조심하다/주의하다	yes	
+who cares	초급	who:1 cares:2	4	6	알 게 뭐야/상관없어	yes	
+any more	초급	any:3 more:1	5	6	더 이상	yes	
+ask for	초급	ask:3 for:1	5	7	요청하다/바라다/자초하다	yes	
+come true	초급	come:1 true:3	5	7	이루어지다/실현되다	yes	
+each other	초급	each:3 other:2	5	7	서로	yes	
+for fun	초급	for:1 fun:3	5	7	재미로/장난삼아	yes	
+get along	초급	get:1 along:3	5	7	잘 지내다/사이좋게 지내다	yes	
+get ready	초급	get:1 ready:3	5	7	준비하다/채비하다	yes	
+guess what	초급	guess:3 what:1	5	7	있잖아/맞춰봐	yes	
+have fun	초급	have:1 fun:3	5	7	재미있게 놀다/즐기다	yes	
+in the middle of	초급	in:1 the:1 middle:3 of:1	5	7	한가운데에/도중에	yes	
+it doesn't matter	초급	it:1 doesn't:1 matter:3	5	7	상관없다/괜찮다/문제없다	yes	
+it's all good	초급	it's:3 all:1 good:1	5	7	괜찮아/문제없어	yes	
+kind of	초급	kind:3 of:1	5	7	좀/일종의/어느 정도	yes	
+never ever	초급	never:1 ever:3	5	7	절대로/결코	yes	
+no problem	초급	no:1 problem:3	5	7	문제없어/괜찮아/천만에요	yes	
+number one	초급	number:3 one:1	5	7	최고/일등/가장 소중한 사람	yes	
+slow down	초급	slow:3 down:1	5	7	속도를 줄이다/천천히 하다/진정하다	yes	
+stand up	초급	stand:3 up:1	5	7	일어서다/맞서다/지지하다	yes	
+take it easy	초급	take:1 it:1 easy:3	5	7	진정하다/살살 하다/쉬엄쉬엄 하다	yes	
+throw away	초급	throw:3 away:1	5	7	버리다/낭비하다	yes	
+I can't lie	초급	i:1 can't:1 lie:4	6	8	솔직히 말해/진짜로	yes	
+as soon as	초급	as:1 soon:4 as:1	6	8	하자마자/하는 대로	yes	
+fall in love	초급	fall:4 in:1 love:1	6	8	사랑에 빠지다	yes	
+for a minute	초급	for:1 a:1 minute:4	6	8	잠깐/꽤 오랫동안	yes	
+for a while	초급	for:1 a:1 while:4	6	8	한동안/잠시	yes	
+forget it	초급	forget:4 it:1	6	7	됐어/잊어버려/신경 쓰지 마	no	review
+get lost	초급	get:1 lost:4	6	7	길을 잃다/빠져들다/꺼져	yes	
+go crazy	초급	go:1 crazy:4	6	7	미치다/열광하다	yes	
+grow up	초급	grow:4 up:1	6	8	자라다/어른이 되다/철이 들다	yes	
+listen up	초급	listen:4 up:1	6	8	잘 들어/귀 기울이다	yes	
+next to	초급	next:4 to:1	6	8	~ 옆에/거의	yes	
+pick up	초급	pick:4 up:1	6	8	집어 들다/데리러 가다/전화를 받다	yes	
+rock and roll	초급	rock:4 and:1 roll:4	6	8	로큰롤/신나게 놀다	yes	
+round and round	초급	round:4 and:1 round:4	6	8	빙글빙글/계속 맴도는	yes	
+shake it	초급	shake:4 it:1	6	8	춤추다/흔들다	yes	
+sing along	초급	sing:4 along:3	6	8	따라 부르다/함께 노래하다	yes	
+wait a minute	초급	wait:2 a:1 minute:4	6	8	잠깐만/잠시만요	yes	
+wake up	초급	wake:4 up:1	6	8	깨어나다/일어나다/정신 차리다	yes	
+a bit	초급	a:1 bit:5	7	8	조금/약간	yes	
+a little bit	초급	a:1 little:1 bit:5	7	9	조금/약간	yes	
+clean up	초급	clean:5 up:1	7	8	치우다/정리하다/말끔해지다	yes	
+dress up	초급	dress:5 up:1	7	8	차려입다/꾸미다/분장하다	yes	
+later on	초급	later:5 on:1	7	8	나중에/이따가	yes	
+laugh at	초급	laugh:5 at:1	7	8	비웃다/웃어넘기다	yes	
+of course	초급	of:1 course:5	7	8	물론/당연하지	yes	
+see you later	초급	see:1 you:1 later:5	7	9	나중에 봐/또 보자	yes	
+so far	초급	so:1 far:5	7	8	지금까지/여태	yes	
+every single	초급	every:1 single:6	8	9	하나하나 모든/빠짐없이	yes	
+excuse me	초급	excuse:6 me:1	8	9	실례합니다/저기요/죄송합니다	yes	
+go ahead	초급	go:1 ahead:6	8	9	어서 하다/계속하다/먼저 가다	yes	
+hang out	초급	hang:6 out:1	8	9	어울리다/놀다/시간을 보내다	yes	
+in fact	초급	in:1 fact:6	8	9	사실은/실제로	yes	
+no doubt	초급	no:1 doubt:6	8	9	틀림없이/확실히	yes	
+at least	초급	at:1 least:7	9	9	적어도/최소한	yes	
+brand new	초급	brand:7 new:2	9	9	완전히 새로운/갓 나온	yes	
+from head to toe	초급	from:1 head:2 to:1 toe:7	9	10	머리부터 발끝까지	yes	
+hurry up	초급	hurry:7 up:1	9	9	서두르다/빨리 하다	yes	
+in trouble	초급	in:1 trouble:7	9	9	곤경에 처한/혼날 처지인	yes	
+instead of	초급	instead:7 of:1	9	9	대신에	yes	
+make sense	초급	make:1 sense:7	9	9	말이 되다/이해가 되다/이해하다	yes	
+once upon a time	초급	once:3 upon:7 a:1 time:1	9	10	옛날 옛적에/한때	yes	
+out loud	초급	out:1 loud:7	9	9	소리 내어/큰 소리로	yes	
+pay attention	초급	pay:3 attention:7	9	10	주의를 기울이다/주목하다	yes	
+say goodbye	초급	say:1 goodbye:7	9	9	작별 인사하다/이별하다	yes	
+shut up	초급	shut:7 up:1	9	9	닥치다/입 다물다/설마	yes	
+speed up	초급	speed:7 up:1	9	9	속도를 높이다/빨리하다	yes	
+that's all	초급	that's:7 all:1	9	9	그게 다야/그뿐이야	yes	
+that's enough	초급	that's:7 enough:4	9	10	그만해/그거면 돼	yes	
+that's it	초급	that's:7 it:1	9	9	바로 그거야/그게 다야/이제 끝이야	yes	
+that's right	초급	that's:7 right:1	9	9	맞아/그렇지	yes	
+worth it	초급	worth:7 it:1	9	9	그럴 가치가 있다/할 만하다	yes	
+I don't mind	초급	i:1 don't:8 mind:2	10	10	상관없다/괜찮다	yes	
+all of a sudden	초급	all:1 of:1 a:1 sudden:10	10	10	갑자기/느닷없이	yes	
+be able to	초급	be:1 able:12 to:1	10	10	할 수 있다	yes	
+calm down	초급	calm:10 down:1	10	10	진정하다/진정시키다	yes	
+fall asleep	초급	fall:4 asleep:8	10	10	잠들다	yes	
+get married	초급	get:1 married:8	10	10	결혼하다	yes	
+lift up	초급	lift:9 up:1	10	10	들어 올리다/기운을 북돋다	yes	
+oh my god	초급	oh:1 my:1 god:9	10	10	세상에/맙소사	yes	
+stress out	초급	stress:9 out:1	10	10	스트레스 받다/스트레스 주다	yes	
+swear to God	초급	swear:7 to:1 god:9	10	10	정말이다/신께 맹세하다	yes	
+take a deep breath	초급	take:1 a:1 deep:5 breath:8	10	10	심호흡하다/마음을 가라앉히다	yes	
+thank god	초급	thank:4 god:9	10	10	다행이다/정말 고맙다	yes	
+what a shame	초급	what:1 a:1 shame:8	10	10	정말 아쉽다/안됐다	yes	
+what's going on	초급	what's:11 going:1 on:1	10	10	무슨 일이야/어떻게 된 거야	yes	
+what's happening	초급	what's:11 happening:3	10	10	무슨 일이야/잘 지내니	yes	
+what's on your mind	초급	what's:11 on:1 your:1 mind:2	10	10	무슨 생각 해/무슨 고민 있어	yes	
+what's up	초급	what's:11 up:1	10	10	안녕/무슨 일이야	yes	
+what's up with	초급	what's:11 up:1 with:1	10	10	무슨 일이야/왜 그래	yes	
+God knows	중급	god:9 knows:1	11	19	누가 알겠어/정말로/하늘은 안다	yes	
+I feel you	중급	i:1 feel:1 you:1	11	12	무슨 말인지 알다/공감하다	yes	
+I tell you	중급	i:1 tell:1 you:1	11	12	정말이야/장담하는데	no	review
+I'm dying	중급	i'm:4 dying:4	11	19	죽겠다/몹시 하고 싶다	yes	
+I'm telling you	중급	i'm:4 telling:1 you:1	11	17	정말이야/내 말 믿어	yes	
+a better place	중급	a:1 better:1 place:2	11	15	천국/더 나은 곳	yes	
+a dream come true	중급	a:1 dream:3 come:1 true:3	11	19	꿈이 이뤄진 것/꿈같은 일	yes	
+a hell of a	중급	a:1 hell:9 of:1 a:1	11	20	엄청난/굉장한	yes	
+a matter of time	중급	a:1 matter:3 of:1 time:1	11	17	시간문제	yes	
+about to	중급	about:1 to:1	11	11	막 ~하려던 참이다/곧 ~하다	yes	
+act a fool	중급	act:5 a:1 fool:6	11	20	바보짓하다/난리 치다	yes	
+act up	중급	act:5 up:1	11	17	말썽을 부리다/난리 치다	yes	
+after all	중급	after:2 all:1	11	12	결국/어쨌든	yes	
+all along	중급	all:1 along:3	11	15	처음부터/내내	yes	
+all eyes	중급	all:1 eyes:2	11	12	모두의 주목/주목하는	yes	
+all in	중급	all:1 in:1	11	11	올인한/전력을 다하는	no	hold
+all over	중급	all:1 over:1	11	11	온통/끝난/곳곳에	yes	
+all over again	중급	all:1 over:1 again:2	11	15	처음부터 다시/또다시	yes	
+all the same	중급	all:1 the:1 same:2	11	15	다 똑같은/그래도	yes	
+all the way	중급	all:1 the:1 way:1	11	12	끝까지/내내/완전히	yes	
+all the while	중급	all:1 the:1 while:4	11	17	그동안 내내/줄곧	yes	
+and all that	중급	and:1 all:1 that:1	11	12	기타 등등/그런 것들	yes	
+as far as	중급	as:1 far:5 as:1	11	18	하는 한/까지	yes	
+as good as	중급	as:1 good:1 as:1	11	12	사실상/다름없는	no	review
+as hell	중급	as:1 hell:9	11	19	엄청/몹시/진짜	yes	
+as if	중급	as:1 if:1	11	11	마치 그런 듯이/말도 안 돼	yes	
+as long as	중급	as:1 long:2 as:1	11	15	~하는 한/~하기만 하면	yes	
+as well	중급	as:1 well:2	11	12	또한/역시/마찬가지로	yes	
+at a time	중급	at:1 a:1 time:1	11	12	한 번에/차례로	yes	
+back and forth	중급	back:1 and:1 forth:9	11	20	왔다 갔다/이리저리/옥신각신	yes	
+back down	중급	back:1 down:1	11	11	물러서다/꼬리를 내리다/굴복하다	yes	
+back in the day	중급	back:1 in:1 the:1 day:1	11	15	예전에/왕년에	yes	
+back to back	중급	back:1 to:1 back:1	11	12	연달아/등을 맞대고	yes	
+back up	중급	back:1 up:1	11	11	뒤로 물러나다/지지하다/백업하다	yes	
+be a man	중급	be:1 a:1 man:1	11	12	남자답게 굴다/책임을 지다	yes	
+be all about	중급	be:1 all:1 about:1	11	12	가장 중요하다/푹 빠져 있다	yes	
+be around	중급	be:1 around:1	11	11	곁에 있다/존재하다/경험이 많다	yes	
+be cool	중급	be:1 cool:3	11	15	진정하다/괜찮다	yes	
+be here for	중급	be:1 here:1 for:1	11	12	곁에 있어 주다/힘이 되어 주다	yes	
+be like	중급	be:1 like:1	11	11	~와 같다/~라고 하다	yes	
+be through with	중급	be:1 through:2 with:1	11	15	끝낸/질린	yes	
+be to blame	중급	be:1 to:1 blame:6	11	19	책임이 있다/탓이다	yes	
+be true to	중급	be:1 true:3 to:1	11	16	충실하다/신의를 지키다	yes	
+be up for	중급	be:1 up:1 for:1	11	12	할 마음이 있다/할 의향이 있다	no	hold
+be up to	중급	be:1 up:1 to:1	11	12	달려 있다/꾸미고 있다	yes	
+be with	중급	be:1 with:1	11	11	~와 함께 있다/~와 사귀다/~의 편이다	yes	
+beat down	중급	beat:6 down:1	11	18	짓누르다/내리쬐다/지친	yes	
+beat it	중급	beat:6 it:1	11	18	꺼져/도망가다	yes	
+beat up	중급	beat:6 up:1	11	18	두들겨 패다/괴롭히다/낡은	yes	
+bend over	중급	bend:7 over:1	11	19	몸을 숙이다/굴복하다	yes	
+black and white	중급	black:3 and:1 white:3	11	18	흑백/분명한	yes	
+black out	중급	black:3 out:1	11	15	의식을 잃다/필름이 끊기다/지워 버리다	yes	
+blow away	중급	blow:4 away:1	11	16	깜짝 놀라게 하다/날려버리다/매료시키다	yes	
+blow out	중급	blow:4 out:1	11	16	불어서 끄다/터지다	yes	
+blow someone's mind	중급	blow:4 someone's:2 mind:2	11	19	깜짝 놀라게 하다/매료시키다	none	
+blow up	중급	blow:4 up:1	11	16	유명해지다/폭발하다/화내다	yes	
+break down	중급	break:2 down:1	11	12	무너지다/고장 나다/설명하다	yes	
+break in	중급	break:2 in:1	11	12	침입하다/길들이다/끼어들다	yes	
+break it down	중급	break:2 it:1 down:1	11	15	춤을 추다/자세히 설명하다	yes	
+break off	중급	break:2 off:1	11	12	끊다/중단하다/떼어내다	yes	
+break someone's heart	중급	break:2 someone's:2 heart:2	11	17	마음을 아프게 하다/상처를 주다	none	
+bring back	중급	bring:2 back:1	11	12	다시 가져오다/되살리다/떠올리게 하다	yes	
+bring down	중급	bring:2 down:1	11	13	우울하게 하다/무너뜨리다/끌어내리다	yes	
+bring in	중급	bring:2 in:1	11	13	벌어들이다/들여오다/데려오다	yes	
+bring it	중급	bring:2 it:1	11	13	덤벼/제대로 해 보다	no	hold
+bring out	중급	bring:2 out:1	11	13	끌어내다/드러내다	yes	
+bring up	중급	bring:2 up:1	11	13	꺼내다/언급하다/기르다	yes	
+build up	중급	build:5 up:1	11	17	쌓다/키우다/북돋우다	yes	
+burn down	중급	burn:5 down:1	11	17	다 타버리다/불태우다	yes	
+burn out	중급	burn:5 out:1	11	17	다 타버리다/지쳐버리다	yes	
+burn up	중급	burn:5 up:1	11	17	불태우다/달아오르다/화나게 하다	yes	
+buy it	중급	buy:3 it:1	11	15	믿다/곧이듣다	no	hold
+by now	중급	by:2 now:1	11	13	지금쯤은/이제는	yes	
+by the time	중급	by:2 the:1 time:1	11	15	할 때쯤/할 무렵	yes	
+call for	중급	call:2 for:1	11	13	필요로 하다/요구하다/찾다	yes	
+call on	중급	call:2 on:1	11	13	의지하다/부탁하다/찾아가다	yes	hold
+call out	중급	call:2 out:1	11	13	소리쳐 부르다/이름을 부르다/지적하다	yes	
+call up	중급	call:2 up:1	11	13	전화하다/불러내다	yes	
+can't get enough	중급	can't:1 get:1 enough:4	11	17	질리지 않다/너무 좋다/한없이 원하다	yes	
+can't help	중급	can't:1 help:2	11	13	어쩔 수 없다/참을 수 없다	yes	
+can't seem to	중급	can't:1 seem:5 to:1	11	18	도저히 못하다/잘 안 되다	yes	
+can't stand	중급	can't:1 stand:3	11	15	참을 수 없다/너무 싫다	yes	
+care for	중급	care:2 for:1	11	13	돌보다/아끼다/좋아하다	yes	
+carry on	중급	carry:4 on:1	11	16	계속하다/버텨 내다/설치다	yes	
+catch on	중급	catch:3 on:1	11	15	유행하다/인기를 끌다/이해하다	yes	
+catch one's breath	중급	catch:3 breath:8	11	20	숨을 돌리다/잠시 쉬다	none	
+catch someone's eye	중급	catch:3 someone's:2 eye:2	11	18	눈길을 끌다/시선을 사로잡다	none	
+catch up	중급	catch:3 up:1	11	15	따라잡다/푹 빠지다/근황을 나누다	yes	
+check out	중급	check:3 out:1	11	15	확인하다/살펴보다/눈여겨보다	yes	
+close in	중급	close:2 in:1	11	13	조여 오다/다가오다	yes	
+come again	중급	come:1 again:2	11	13	뭐라고/다시 말해 줘	no	hold
+come alive	중급	come:1 alive:6	11	18	살아나다/생기가 돌다	yes	
+come along	중급	come:1 along:3	11	15	나타나다/함께 가다/따라오다	yes	
+come and go	중급	come:1 and:1 go:1	11	13	왔다 갔다 하다/나타났다 사라지다	yes	
+come around	중급	come:1 around:1	11	11	찾아오다/들르다/마음을 바꾸다	yes	
+come at	중급	come:1 at:1	11	11	덤벼들다/공격하다	yes	
+come between	중급	come:1 between:3	11	15	사이를 갈라놓다/끼어들다	yes	
+come down	중급	come:1 down:1	11	11	내려오다/무너지다/가라앉다	yes	
+come for	중급	come:1 for:1	11	11	노리다/데리러 오다	yes	
+come off	중급	come:1 off:1	11	11	처럼 보이다/벗겨지다	yes	
+come one's way	중급	come:1 way:1	11	11	찾아오다/생기다	none	
+come round	중급	come:1 round:4	11	16	들르다/찾아오다/마음을 바꾸다	yes	
+come running	중급	come:1 running:2	11	13	달려오다/한달음에 오다	yes	
+come through	중급	come:1 through:2	11	13	들르다/해내다/이겨 내다	yes	
+come to	중급	come:1 to:1	11	11	~하게 되다/정신을 차리다/~에 이르다	yes	
+come to an end	중급	come:1 to:1 an:2 end:2	11	17	끝나다/막을 내리다	yes	
+come up	중급	come:1 up:1	11	11	떠오르다/생기다/성공하다	yes	
+come up with	중급	come:1 up:1 with:1	11	13	생각해내다/마련하다	yes	
+could use	중급	could:1 use:2	11	13	필요하다/있으면 좋겠다	yes	
+count on	중급	count:7 on:1	11	19	의지하다/믿다	yes	
+cover up	중급	cover:5 up:1	11	17	숨기다/가리다/은폐하다	yes	
+cross someone's mind	중급	cross:6 someone's:2 mind:2	11	20	생각나다/문득 떠오르다	none	
+cross the line	중급	cross:6 the:1 line:3	11	20	선을 넘다/도를 넘다	yes	
+cry out	중급	cry:3 out:1	11	15	울부짖다/소리치다	yes	
+cut off	중급	cut:3 off:1	11	15	연을 끊다/끊다/차단하다	yes	
+day one	중급	day:1 one:1	11	11	오랜 친구/처음부터	yes	
+deal with	중급	deal:6 with:1	11	18	감당하다/다루다/상대하다	yes	
+deep down	중급	deep:5 down:1	11	17	마음속 깊이/사실은	yes	
+deep inside	중급	deep:5 inside:2	11	18	마음속 깊이/속으로는	yes	
+do good	중급	do:1 good:1	11	11	도움이 되다/선행을 베풀다	yes	
+do someone wrong	중급	do:1 wrong:2	11	13	부당하게 대하다/상처 주다	yes	
+do without	중급	do:1 without:4	11	16	없이 지내다/없어도 되다	yes	
+don't get me wrong	중급	don't:8 get:1 me:1 wrong:2	11	20	오해하지 마/그런 뜻 아니야	yes	
+don't tell me	중급	don't:8 tell:1 me:1	11	20	설마	yes	
+don't you know	중급	don't:8 you:1 know:1	11	20	모르겠니/알잖아	yes	
+down the road	중급	down:1 the:1 road:5	11	18	나중에/앞으로/장차	yes	
+down to	중급	down:1 to:1	11	11	할 생각인/기꺼이 하는	yes	
+drink to	중급	drink:3 to:1	11	15	위해 건배하다/축배를 들다	yes	
+drink up	중급	drink:3 up:1	11	15	다 마시다/쭉 들이켜다	yes	
+drive someone crazy	중급	drive:3 crazy:4	11	18	미치게 하다/짜증 나게 하다	yes	
+each and every	중급	each:3 and:1 every:1	11	16	모든/하나도 빠짐없이	yes	
+eat up	중급	eat:4 up:1	11	16	괴롭히다/다 먹어치우다	yes	
+either way	중급	either:5 way:1	11	17	어느 쪽이든/어쨌든	yes	
+end up	중급	end:2 up:1	11	13	결국 하게 되다/결국 가게 되다	yes	
+even if	중급	even:4 if:1	11	16	설령 ~라도/~하더라도	yes	
+even though	중급	even:4 though:5	11	19	비록 ~지만/~인데도	yes	
+ever since	중급	ever:3 since:5	11	19	그 이후로 계속/이후로 쭉	yes	
+every now and then	중급	every:1 now:1 and:1 then:1	11	15	가끔/때때로	yes	
+every other	중급	every:1 other:2	11	13	하나 걸러/다른 모든	yes	
+except for	중급	except:9 for:1	11	20	제외하고/말고는	yes	
+face down	중급	face:2 down:1	11	13	엎드려/얼굴을 묻고	yes	
+fade away	중급	fade:9 away:1	11	20	사라지다/희미해지다/약해지다	yes	
+fake it	중급	fake:8 it:1	11	19	그런 척하다/꾸며내다	yes	
+fall apart	중급	fall:4 apart:6	11	20	무너지다/산산조각 나다	yes	
+fall back	중급	fall:4 back:1	11	16	물러나다/손을 떼다	yes	
+fall for	중급	fall:4 for:1	11	16	반하다/속다	yes	
+fall into	중급	fall:4 into:2	11	17	빠지다/안기다	yes	
+fall off	중급	fall:4 off:1	11	16	한물가다/떨어지다/줄어들다	yes	
+fall out	중급	fall:4 out:1	11	16	사이가 틀어지다/다투다	no	hold
+far from	중급	far:5 from:1	11	17	전혀 아닌/거리가 먼	yes	
+fed up	중급	fed:6 up:1	11	18	질리다/지긋지긋하다	yes	
+feel for	중급	feel:1 for:1	11	11	동정하다/안타까워하다	no	hold
+feel the heat	중급	feel:1 the:1 heat:7	11	19	압박을 느끼다/열기를 느끼다	yes	
+figure out	중급	figure:6 out:1	11	18	알아내다/이해하다/해결하다	yes	
+find one's way	중급	find:1 way:1	11	11	길을 찾다/찾아오다	none	
+fire up	중급	fire:3 up:1	11	15	불을 붙이다/흥분시키다/시동을 걸다	yes	
+first class	중급	first:2 class:5	11	18	일등석/일류의	yes	
+first thing	중급	first:2 thing:1	11	13	맨 먼저/가장 먼저	yes	
+fit in	중급	fit:7 in:1	11	19	어울리다/적응하다	yes	
+fly high	중급	fly:3 high:2	11	16	높이 날다/잘나가다/들뜨다	yes	
+for good	중급	for:1 good:1	11	11	영원히/완전히	no	review
+for life	중급	for:1 life:1	11	11	평생/죽을 때까지	yes	
+for nothing	중급	for:1 nothing:2	11	13	헛되이/공짜로/이유 없이	yes	
+for once	중급	for:1 once:3	11	15	이번만은/모처럼	yes	
+for the best	중급	for:1 the:1 best:1	11	13	결국 잘된/최선인	yes	
+forget you	중급	forget:4 you:1	11	16	꺼져/엿이나 먹어	yes	
+from side to side	중급	from:1 side:2 to:1 side:2	11	17	좌우로/이리저리	yes	
+from the top	중급	from:1 the:1 top:2	11	15	처음부터	yes	
+fuck it	중급	fuck:2 it:1	11	13	될 대로 되라/에라 모르겠다	yes	
+get around	중급	get:1 around:1	11	11	돌아다니다/여기저기 놀다/피해 가다	yes	
+get away	중급	get:1 away:1	11	11	벗어나다/달아나다/떠나다	yes	
+get back to	중급	get:1 back:1 to:1	11	13	돌아가다/다시 하다/다시 연락하다	yes	
+get busy	중급	get:1 busy:6	11	18	본격적으로 하다/바빠지다	yes	
+get by	중급	get:1 by:2	11	13	그럭저럭 살아가다/버텨내다	yes	
+get down	중급	get:1 down:1	11	11	춤추다/내려가다/엎드리다	yes	
+get even	중급	get:1 even:4	11	16	복수하다/앙갚음하다	yes	
+get going	중급	get:1 going:1	11	11	출발하다/시작하다/서두르다	no	hold
+get high	중급	get:1 high:2	11	13	취하다/약에 취하다	yes	
+get in	중급	get:1 in:1	11	11	타다/들어가다/도착하다	yes	
+get in the way	중급	get:1 in:1 the:1 way:1	11	15	방해하다/가로막다	yes	
+get into	중급	get:1 into:2	11	13	빠지다/관심을 갖다/들어가다	yes	
+get it	중급	get:1 it:1	11	11	이해하다/알아듣다/혼나다	yes	
+get it right	중급	get:1 it:1 right:1	11	13	제대로 하다/바로잡다	yes	
+get it straight	중급	get:1 it:1 straight:4	11	17	확실히 하다/바로 본론으로 가다	yes	
+get it together	중급	get:1 it:1 together:3	11	16	정신 차리다/마음을 가다듬다	yes	
+get off	중급	get:1 off:1	11	11	내리다/벗어나다/떨어지다	yes	
+get on	중급	get:1 on:1	11	11	타다/지내다/계속하다	no	review
+get out of	중급	get:1 out:1 of:1	11	13	벗어나다/빠져나오다/피하다	yes	
+get over	중급	get:1 over:1	11	11	잊다/극복하다/회복하다	yes	
+get real	중급	get:1 real:2	11	13	정신 차려/현실을 직시하다	no	review
+get through	중급	get:1 through:2	11	13	견뎌내다/이겨내다/통하다	yes	
+get to	중급	get:1 to:1	11	11	~하게 되다/~에 이르다/괴롭히다	yes	
+get together	중급	get:1 together:3	11	15	모이다/만나다/사귀다	yes	
+get used to	중급	get:1 used:2 to:1	11	15	익숙해지다	yes	
+get with	중급	get:1 with:1	11	11	사귀다/어울리다	yes	
+give a damn	중급	give:1 a:1 damn:9	11	20	신경 쓰다/상관하다	yes	
+give away	중급	give:1 away:1	11	11	내주다/나눠주다/누설하다	yes	
+give in	중급	give:1 in:1	11	11	굴복하다/넘어가다/포기하다	yes	
+give it up	중급	give:1 it:1 up:1	11	13	포기하다/박수를 보내다/내주다	yes	
+give one's all	중급	give:1 all:1	11	11	최선을 다하다/전력을 다하다	none	
+give out	중급	give:1 out:1	11	11	멈추다/나눠주다/다하다	yes	
+go all the way	중급	go:1 all:1 the:1 way:1	11	15	끝까지 가다/갈 데까지 가다	yes	
+go around	중급	go:1 around:1	11	11	돌아다니다/돌다/퍼지다	yes	
+go bad	중급	go:1 bad:2	11	13	나빠지다/타락하다/상하다	yes	
+go by	중급	go:1 by:2	11	13	지나가다/라고 불리다/따르다	yes	
+go down	중급	go:1 down:1	11	11	지다/벌어지다/무너지다	yes	
+go for	중급	go:1 for:1	11	11	좋아하다/노리다/시도하다	yes	
+go hard	중급	go:1 hard:2	11	13	열심히 하다/최선을 다하다/화끈하게 놀다	yes	
+go nowhere	중급	go:1 nowhere:9	11	20	아무 데도 안 가다/진전이 없다	yes	
+go off	중급	go:1 off:1	11	11	폭발하다/화내다/떠나다	yes	
+go one's way	중급	go:1 way:1	11	11	제 갈 길을 가다/떠나다	no	hold
+go round	중급	go:1 round:4	11	16	돌다/돌아다니다	yes	
+go through	중급	go:1 through:2	11	13	겪다/뒤지다/통과하다	yes	
+go under	중급	go:1 under:3	11	15	무너지다/가라앉다/망하다	yes	
+go with	중급	go:1 with:1	11	11	따르다/어울리다/선택하다	yes	
+go wrong	중급	go:1 wrong:2	11	13	잘못되다/실수하다/실패하다	yes	
+good Lord	중급	good:1 lord:6	11	18	맙소사/세상에	yes	
+good thing	중급	good:1 thing:1	11	11	다행이다/좋은 일	no	review
+hand in	중급	hand:2 in:1	11	13	제출하다/내다	no	review
+hang around	중급	hang:6 around:1	11	18	어울리다/서성거리다/시간을 보내다	yes	
+hang on	중급	hang:6 on:1	11	18	버티다/잠깐 기다리다/꼭 잡다	yes	
+hang round	중급	hang:6 round:4	11	20	어슬렁거리다/서성이다/어울려 다니다	yes	
+hang up	중급	hang:6 up:1	11	18	전화를 끊다/걸어두다/집착하다	yes	
+hang with	중급	hang:6 with:1	11	18	어울리다/같이 놀다	yes	
+hate on	중급	hate:4 on:1	11	16	깎아내리다/시기하다	yes	
+have a heart	중급	have:1 a:1 heart:2	11	15	인정을 베풀다/봐주다	no	hold
+have got	중급	have:1 got:1	11	11	가지고 있다/해야 하다	yes	
+have it all	중급	have:1 it:1 all:1	11	13	모든 것을 가지다/성공적인 삶을 살다	yes	
+have to do with	중급	have:1 to:1 do:1 with:1	11	15	관련이 있다/필요하다	yes	
+have to do with	중급	have:1 to:1 do:1 with:1	11	15	관련이 있다	yes	
+hear from	중급	hear:2 from:1	11	13	소식을 듣다/연락을 받다	yes	
+hear of	중급	hear:2 of:1	11	13	들어 보다/소문을 듣다	yes	
+heat up	중급	heat:7 up:1	11	19	달아오르다/데우다	yes	
+hell yeah	중급	hell:9 yeah:3	11	20	당연하지/물론이지	yes	
+here and now	중급	here:1 and:1 now:1	11	13	지금 이 순간/당장	yes	
+here to stay	중급	here:1 to:1 stay:2	11	15	계속 머물다/자리 잡다	yes	
+hit on	중급	hit:4 on:1	11	16	작업 걸다/추근대다	no	hold
+hit someone up	중급	hit:4 up:1	11	16	연락하다/찾아가다	yes	
+hit the floor	중급	hit:4 the:1 floor:3	11	19	춤추러 나가다/바닥에 쓰러지다	yes	
+hit the road	중급	hit:4 the:1 road:5	11	20	길을 떠나다/떠나다	yes	
+hit the spot	중급	hit:4 the:1 spot:4	11	19	딱 좋다/만족스럽다	yes	
+hold back	중급	hold:2 back:1	11	13	참다/억누르다/발목을 잡다	yes	
+hold in	중급	hold:2 in:1	11	13	참다/억누르다	yes	
+hold it	중급	hold:2 it:1	11	13	잠깐만/멈춰	yes	
+hold one's breath	중급	hold:2 breath:8	11	20	숨을 죽이다/마음 졸이며 기다리다	none	
+hold out	중급	hold:2 out:1	11	13	버티다/내밀다/숨기다	yes	
+hold someone down	중급	hold:2 down:1	11	13	곁을 지켜주다/억누르다/유지하다	yes	
+hold tight	중급	hold:2 tight:4	11	17	꽉 잡다/버티다/기다리다	yes	
+hold up	중급	hold:2 up:1	11	13	잠깐만/기다리다/견디다	yes	
+hop in	중급	hop:8 in:1	11	19	올라타다	yes	
+hot damn	중급	hot:2 damn:9	11	20	우와/세상에	yes	
+i'm afraid	중급	i'm:4 afraid:5	11	19	유감이지만/안타깝지만	yes	
+i'm good	중급	i'm:4 good:1	11	16	괜찮아/됐어	yes	
+if only	중급	if:1 only:1	11	11	그랬더라면/좋을 텐데	yes	
+if so	중급	if:1 so:1	11	11	그렇다면	yes	
+if you ask me	중급	if:1 you:1 ask:3 me:1	11	17	내 생각엔/내가 보기엔	yes	
+if you like	중급	if:1 you:1 like:1	11	13	원한다면/괜찮다면	yes	
+in a minute	중급	in:1 a:1 minute:4	11	18	한동안/금방/잠시 후에	yes	
+in case	중급	in:1 case:4	11	17	혹시 모르니/할 경우에	yes	
+in control	중급	in:1 control:5	11	18	주도권을 쥔/통제하는	yes	
+in line	중급	in:1 line:3	11	15	줄을 서서/순서대로	yes	
+in need	중급	in:1 need:1	11	11	어려운 처지의/필요로 하는	yes	
+in one's feelings	중급	in:1 feelings:1	11	11	감정에 빠진/감상적인	none	
+in one's head	중급	in:1 head:2	11	13	머릿속에서/마음속으로/상상 속에서	none	
+in place	중급	in:1 place:2	11	13	제자리에/준비된	no	hold
+in sight	중급	in:1 sight:5	11	18	눈에 보이는/가까이 다가온	yes	
+in someone's eyes	중급	in:1 someone's:2 eyes:2	11	17	~가 보기에/~의 눈에는	none	
+in someone's way	중급	in:1 someone's:2 way:1	11	15	방해가 되는/길을 막는	none	
+in the air	중급	in:1 the:1 air:5	11	18	분위기가 감도는/공중에	yes	
+in the dark	중급	in:1 the:1 dark:4	11	18	어둠 속에서/모르는 채로	no	hold
+in the first place	중급	in:1 the:1 first:2 place:2	11	18	애초에/처음부터	yes	
+in the game	중급	in:1 the:1 game:2	11	15	판에 뛰어든/업계에 몸담은	yes	
+in the house	중급	in:1 the:1 house:2	11	15	여기 와 있다/등장하다	yes	
+in the mood	중급	in:1 the:1 mood:8	11	20	기분이 내키는/하고 싶은	yes	
+in the way	중급	in:1 the:1 way:1	11	13	방해가 되는/걸리적거리는	yes	
+in the world	중급	in:1 the:1 world:2	11	15	도대체/세상에서	yes	
+in the wrong	중급	in:1 the:1 wrong:2	11	15	잘못한/잘못을 저지른	yes	
+in the zone	중급	in:1 the:1 zone:7	11	19	몰입한/집중한	yes	
+in time	중급	in:1 time:1	11	11	제때에/늦지 않게/결국에는	yes	
+in too deep	중급	in:1 too:1 deep:5	11	18	너무 깊이 빠진/헤어날 수 없는	yes	
+in your dreams	중급	in:1 your:1 dreams:3	11	17	어림없다/꿈도 꾸지 마	none	
+in your face	중급	in:1 your:1 face:2	11	15	대놓고/눈앞에서	yes	
+inside out	중급	inside:2 out:1	11	13	뒤집어/속속들이	yes	
+it happens	중급	it:1 happens:3	11	15	그럴 수도 있지/흔히 있는 일이다	no	hold
+it's about time	중급	it's:3 about:1 time:1	11	17	이제 때가 되다/드디어	yes	
+it's nothing	중급	it's:3 nothing:2	11	17	별거 아니야/아무것도 아니야	yes	
+it's on	중급	it's:3 on:1	11	15	시작이다/한판 붙자	yes	
+jump in	중급	jump:4 in:1	11	17	뛰어들다/끼어들다/참여하다	yes	
+jump off	중급	jump:4 off:1	11	17	뛰어내리다/일이 터지다/시작되다	yes	
+jump on	중급	jump:4 on:1	11	17	덤벼들다/비난하다/재빨리 잡다	no	hold
+jump out	중급	jump:4 out:1	11	17	뛰쳐나오다/뛰어내리다/눈에 띄다	yes	
+just because	중급	just:1 because:2	11	13	단지 그 이유로/그냥	yes	
+just in case	중급	just:1 in:1 case:4	11	18	혹시 모르니/만약을 위해	yes	
+just like that	중급	just:1 like:1 that:1	11	13	순식간에/그렇게 갑자기	yes	
+just saying	중급	just:1 saying:1	11	11	그냥 하는 말이야/그냥 그렇다고	yes	
+just so	중급	just:1 so:1	11	11	단지 하려고/그저 위해서	yes	
+keep down	중급	keep:1 down:1	11	11	억누르다/조용히 하다	yes	
+keep from	중급	keep:1 from:1	11	11	못하게 막다/참다/숨기다	yes	
+keep in	중급	keep:1 in:1	11	11	참다/가둬 두다	no	hold
+keep it real	중급	keep:1 it:1 real:2	11	15	솔직하게 굴다/진솔하게 살다/초심을 잃지 않다	yes	
+keep it up	중급	keep:1 it:1 up:1	11	13	계속 해 나가다/계속 유지하다	yes	
+keep up	중급	keep:1 up:1	11	11	뒤처지지 않다/유지하다/계속하다	yes	
+kick back	중급	kick:4 back:1	11	17	느긋하게 쉬다/편히 쉬다	yes	
+kick it	중급	kick:4 it:1	11	17	어울려 놀다/즐기다	yes	
+kick out	중급	kick:4 out:1	11	17	내쫓다/해고하다/퇴학시키다	yes	
+kill it	중급	kill:4 it:1	11	17	끝내주게 해내다/제대로 찢다	yes	
+knock down	중급	knock:6 down:1	11	18	쓰러뜨리다/때려눕히다/허물다	yes	
+knock off	중급	knock:6 off:1	11	18	그만두다/해치우다	yes	
+knock out	중급	knock:6 out:1	11	18	기절시키다/때려눕히다/반하게 하다	yes	
+know better	중급	know:1 better:1	11	11	분별력이 있다/더 잘 알다	yes	
+lay back	중급	lay:7 back:1	11	19	편히 쉬다/뒤로 기대다/느긋한	yes	
+lay down	중급	lay:7 down:1	11	19	눕히다/내려놓다/눕다	yes	
+lay low	중급	lay:7 low:4	11	20	숨어 지내다/몸을 사리다	yes	
+lay one's head	중급	lay:7 head:2	11	19	잠자리에 들다/머리를 누이다	none	
+lead to	중급	lead:6 to:1	11	18	이어지다/초래하다	yes	
+lean in	중급	lean:8 in:1	11	19	몸을 기울이다/다가가다	yes	
+lean on	중급	lean:8 on:1	11	19	기대다/의지하다	yes	
+learn one's lesson	중급	learn:4 lesson:7	11	20	교훈을 얻다/정신 차리다	none	
+leave on	중급	leave:2 on:1	11	13	켜 두다/입은 채로 두다	yes	
+leave out	중급	leave:2 out:1	11	13	빼다/소외시키다	yes	
+leave someone be	중급	leave:2 be:1	11	13	내버려 두다	no	review
+leave someone behind	중급	leave:2 behind:4	11	18	두고 가다/뒤로하다/남기다	yes	
+let it be	중급	let:1 it:1 be:1	11	13	내버려두다/그냥 두다	yes	
+let it be	중급	let:1 it:1 be:1	11	14	그냥 두다/내버려 두다	yes	
+let it slide	중급	let:1 it:1 slide:7	11	19	봐주다/그냥 넘어가다	yes	
+let me tell you	중급	let:1 me:1 tell:1 you:1	11	15	내 말 좀 들어봐/솔직히 말해서	yes	
+let out	중급	let:1 out:1	11	11	내보내다/터뜨리다/내뱉다	yes	
+let slip	중급	let:1 slip:9	11	20	놓치다/무심코 말하다	yes	
+let someone down	중급	let:1 down:1	11	11	실망시키다	yes	
+let someone in	중급	let:1 in:1	11	11	들여보내다/받아들이다/마음을 열다	yes	
+life goes on	중급	life:1 goes:1 on:1	11	14	삶은 계속된다	yes	
+light up	중급	light:2 up:1	11	14	환하게 밝히다/빛나다/불을 붙이다	yes	
+like crazy	중급	like:1 crazy:4	11	17	미친 듯이/엄청나게	yes	
+like like	중급	like:1 like:1	11	11	이성으로 좋아하다	no	hold
+like no other	중급	like:1 no:1 other:2	11	15	누구보다/비할 데 없이	yes	
+like so	중급	like:1 so:1	11	11	이렇게/이런 식으로	no	hold
+like water	중급	like:1 water:3	11	15	물 쓰듯/아낌없이	yes	
+live a lie	중급	live:2 a:1 lie:4	11	18	거짓된 삶을 살다	yes	
+live it up	중급	live:2 it:1 up:1	11	15	신나게 놀다/인생을 즐기다	yes	
+live on	중급	live:2 on:1	11	14	계속 살아가다/먹고살다	yes	
+live with	중급	live:2 with:1	11	14	감수하다/견디다/함께 살다	yes	
+lock in	중급	lock:6 in:1	11	18	집중하다/가두다/확정하다	yes	
+lock up	중급	lock:6 up:1	11	18	가두다/감옥에 가다/잠그다	yes	
+long for	중급	long:2 for:1	11	14	갈망하다/그리워하다	yes	
+look at you	중급	look:1 at:1 you:1	11	14	너 좀 봐/꼴 좀 봐	yes	
+look into	중급	look:1 into:2	11	14	조사하다/검토하다	no	hold
+look to	중급	look:1 to:1	11	11	기대다/의지하다	no	hold
+look up	중급	look:1 up:1	11	12	나아지다/찾아보다	yes	set_x
+lose control	중급	lose:4 control:5	11	19	자제력을 잃다/통제를 잃다/정신을 놓다	yes	
+lose it	중급	lose:4 it:1	11	17	이성을 잃다/미치다/화내다	yes	
+lose one's head	중급	lose:4 head:2	11	18	이성을 잃다/흥분하다	none	
+lose one's mind	중급	lose:4 mind:2	11	18	미치다/이성을 잃다	none	
+love of one's life	중급	love:1 of:1 life:1	11	14	인생의 사랑/평생의 사랑	none	
+make a move	중급	make:1 a:1 move:2	11	16	행동에 나서다/작업을 걸다/움직이다	yes	
+make it	중급	make:1 it:1	11	12	해내다/성공하다/도착하다	yes	
+make love	중급	make:1 love:1	11	12	사랑을 나누다/성관계를 갖다	yes	
+make one's way	중급	make:1 way:1	11	12	나아가다/길을 가다/성공하다	none	
+make out	중급	make:1 out:1	11	12	키스하다/알아보다/척하다	yes	
+make something right	중급	make:1 right:1	11	12	바로잡다/잘못을 고치다	yes	
+make time	중급	make:1 time:1	11	12	시간을 내다	yes	
+make up	중급	make:1 up:1	11	12	화해하다/지어내다/만회하다	yes	
+make up one's mind	중급	make:1 up:1 mind:2	11	16	결심하다/마음을 정하다	none	
+mean to	중급	mean:2 to:1	11	14	~하려고 하다/~할 작정이다	yes	
+meant to be	중급	meant:2 to:1 be:1	11	16	운명이다/하기로 되어 있다	yes	
+mess around	중급	mess:7 around:1	11	19	장난치다/빈둥거리다/바람피우다	yes	
+mess up	중급	mess:7 up:1	11	19	망치다/엉망으로 만들다/실수하다	yes	
+mess with	중급	mess:7 with:1	11	19	건드리다/엮이다/장난치다	yes	
+might as well	중급	might:4 as:1 well:2	11	18	하는 편이 낫다/다름없다	yes	
+more like	중급	more:1 like:1	11	12	오히려/차라리	yes	
+move in	중급	move:2 in:1	11	14	이사 오다/들어와 살다	yes	
+move it	중급	move:2 it:1	11	14	서두르다/비키다	yes	
+move on	중급	move:2 on:1	11	14	잊고 나아가다/다음으로 넘어가다	yes	
+move out	중급	move:2 out:1	11	14	이사 나가다/떠나다	yes	
+my bad	중급	my:1 bad:2	11	14	내 잘못이야/미안	no	review
+my man	중급	my:1 man:1	11	12	내 친구/이봐	yes	
+my my	중급	my:1 my:1	11	12	세상에/어머나	yes	
+nice and	중급	nice:4 and:1	11	17	아주/기분 좋게	yes	
+nine to five	중급	nine:5 to:1 five:3	11	19	평범한 직장 생활/정규 근무	yes	
+no good	중급	no:1 good:1	11	12	나쁜/쓸모없는/서툰	yes	
+no longer	중급	no:1 longer:2	11	14	더 이상 아니다/이제는 아니다	yes	
+no matter	중급	no:1 matter:3	11	16	상관없이/무슨 일이 있어도	yes	
+no matter what	중급	no:1 matter:3 what:1	11	17	무슨 일이 있어도/무엇이든 간에	yes	
+no question	중급	no:1 question:4	11	17	틀림없이/당연하지	yes	
+not that	중급	not:1 that:1	11	12	그렇게까지는 아닌/그렇다는 건 아니다	yes	
+nothing but	중급	nothing:2 but:1	11	14	오직 ~뿐/~밖에 없는	yes	
+nothing like	중급	nothing:2 like:1	11	14	전혀 다른/비할 데 없는	yes	
+now that	중급	now:1 that:1	11	12	~이니까/~인 이상	yes	
+now what	중급	now:1 what:1	11	12	이제 어쩌지	no	review
+of one's own	중급	of:1 own:2	11	14	자기 자신의/독자적인	none	
+of someone's dreams	중급	of:1 someone's:2 dreams:3	11	18	꿈에 그리던/이상적인	none	
+oh so	중급	oh:1 so:1	11	12	정말/너무나	yes	
+oh well	중급	oh:1 well:2	11	14	할 수 없지/어쩔 수 없지	yes	
+old school	중급	old:2 school:3	11	17	구식의/옛날 방식/복고풍의	yes	
+on a roll	중급	on:1 a:1 roll:4	11	18	잘 나가는/승승장구하는	yes	
+on and on	중급	on:1 and:1 on:1	11	14	계속해서/끝없이	yes	
+on earth	중급	on:1 earth:7	11	19	도대체	yes	
+on fire	중급	on:1 fire:3	11	16	불타는/잘나가는/뜨거운	yes	
+on ice	중급	on:1 ice:4	11	17	얼음에 채운/보류 중인	yes	
+on it	중급	on:1 it:1	11	12	바로 처리하다/몰두하다	yes	
+on one's feet	중급	on:1 feet:6	11	18	일어서서/재기하여/회복하여	none	
+on one's knees	중급	on:1 knees:5	11	18	무릎을 꿇고/애원하며	no	review
+on one's own	중급	on:1 own:2	11	14	혼자서/스스로/혼자 힘으로	none	
+on one's side	중급	on:1 side:2	11	14	편인/편을 드는	no	hold
+on one's toes	중급	on:1 toes:7	11	19	바짝 긴장한/방심하지 않는	none	
+on someone's mind	중급	on:1 someone's:2 mind:2	11	17	계속 생각나는/마음에 걸리는/염두에 둔	none	
+on the block	중급	on:1 the:1 block:4	11	18	동네에서/거리에서	yes	
+on the edge	중급	on:1 the:1 edge:8	11	20	직전에/위태로운/아슬아슬한	yes	
+on the edge of	중급	on:1 the:1 edge:8 of:1	11	20	직전에/막 하려는 참에	yes	
+on the line	중급	on:1 the:1 line:3	11	17	걸려 있는/위태로운	yes	
+on the road	중급	on:1 the:1 road:5	11	19	투어 중인/길을 떠나 있는	yes	
+on the run	중급	on:1 the:1 run:2	11	16	도망 중인/쫓기는	yes	
+on the scene	중급	on:1 the:1 scene:7	11	19	무대에 등장한/현장에	yes	
+on the side	중급	on:1 the:1 side:2	11	16	몰래/곁들여/부업으로	yes	
+on top	중급	on:1 top:2	11	14	정상에/우위에/위에	yes	
+on top of	중급	on:1 top:2 of:1	11	16	게다가/잘 해내고 있는	yes	
+one and only	중급	one:1 and:1 only:1	11	14	유일한 사람/단 하나의	yes	
+one another	중급	one:1 another:2	11	14	서로	yes	
+one of a kind	중급	one:1 of:1 a:1 kind:3	11	18	유일무이한/특별한 존재	yes	
+open someone's eyes	중급	open:3 someone's:2 eyes:2	11	19	깨닫게 하다/눈을 뜨게 하다	none	
+open up	중급	open:3 up:1	11	16	마음을 열다/털어놓다/열다	yes	
+or what	중급	or:2 what:1	11	14	아니면 뭐야	yes	
+out of breath	중급	out:1 of:1 breath:8	11	20	숨이 찬/숨 가쁜	yes	
+out of control	중급	out:1 of:1 control:5	11	19	통제 불능/제어할 수 없는	yes	
+out of one's mind	중급	out:1 of:1 mind:2	11	16	제정신이 아닌/미친	none	
+out of sight	중급	out:1 of:1 sight:5	11	19	안 보이는/끝내주는	yes	
+out of the blue	중급	out:1 of:1 the:1 blue:3	11	18	갑자기/난데없이	yes	
+out of time	중급	out:1 of:1 time:1	11	14	시간이 다 된/박자가 틀린	yes	
+out of town	중급	out:1 of:1 town:3	11	17	타지에/외지의	yes	
+out the window	중급	out:1 the:1 window:5	11	19	물거품이 되다/사라지다	yes	
+out there	중급	out:1 there:1	11	12	세상 어딘가에/별난	yes	
+pack one's bags	중급	pack:7 bags:4	11	20	짐을 싸다/떠나다	none	
+pack up	중급	pack:7 up:1	11	19	짐을 싸다/정리하다/그만두다	yes	
+party on	중급	party:2 on:1	11	14	계속 놀다/신나게 즐기다	yes	
+pass out	중급	pass:5 out:1	11	18	기절하다/필름이 끊기다/나누어주다	yes	
+pass someone by	중급	pass:5 by:2	11	19	스쳐 지나가다/흘러가다/지나가다	yes	
+pay the price	중급	pay:3 the:1 price:5	11	19	대가를 치르다	yes	
+peace of mind	중급	peace:5 of:1 mind:2	11	19	마음의 평화/안심	yes	
+pick it up	중급	pick:4 it:1 up:1	11	18	속도를 내다/서두르다/다시 시작하다	yes	
+play around	중급	play:2 around:1	11	14	장난치다/바람피우다/빈둥거리다	yes	
+play games	중급	play:2 games:2	11	16	밀당하다/장난치다/속이다	yes	
+play it cool	중급	play:2 it:1 cool:3	11	18	태연한 척하다/침착하게 굴다	yes	
+play out	중급	play:2 out:1	11	14	전개되다/벌어지다	yes	
+pop out	중급	pop:3 out:1	11	16	나타나다/튀어나오다	yes	
+pop up	중급	pop:3 up:1	11	16	불쑥 나타나다/갑자기 찾아오다	yes	
+pour out	중급	pour:7 out:1	11	19	털어놓다/쏟아내다/따르다	yes	
+pull back	중급	pull:5 back:1	11	18	물러서다/발을 빼다	yes	
+pull in	중급	pull:5 in:1	11	18	끌어들이다/차를 대다/도착하다	yes	
+pull off	중급	pull:5 off:1	11	18	해내다/차 몰고 떠나다	yes	
+pull out	중급	pull:5 out:1	11	18	꺼내다/빼내다/손을 떼다	yes	
+pull over	중급	pull:5 over:1	11	18	차를 세우다/차를 세우게 하다	yes	
+pull up	중급	pull:5 up:1	11	18	차를 대다/나타나다/도착하다	yes	
+pump up	중급	pump:8 up:1	11	19	신나게 하다/북돋우다/부풀리다	yes	
+put down	중급	put:1 down:1	11	12	내려놓다/깎아내리다/적어두다	yes	
+put one's hand up	중급	put:1 hand:2 up:1	11	16	손을 들다/자원하다/인정하다	no	review
+put out	중급	put:1 out:1	11	12	끄다/내놓다/쫓아내다	yes	
+put someone through	중급	put:1 through:2	11	14	겪게 하다/전화를 연결하다	yes	
+put together	중급	put:1 together:3	11	16	추스르다/조립하다/만들다	yes	
+put up	중급	put:1 up:1	11	12	올리다/참다/걸다	yes	
+put up with	중급	put:1 up:1 with:1	11	14	참다/견디다	yes	
+rainy day	중급	rainy:8 day:1	11	19	만일의 경우/힘든 날/비 오는 날	yes	
+reach out	중급	reach:7 out:1	11	19	손을 내밀다/연락하다/도움을 청하다	yes	
+read someone's mind	중급	read:3 someone's:2 mind:2	11	19	마음을 읽다/생각을 알아채다	none	
+real quick	중급	real:2 quick:6	11	19	금방/잠깐/아주 빨리	yes	
+rest in peace	중급	rest:7 in:1 peace:5	11	20	편히 잠들다/명복을 빌다	yes	
+ride out	중급	ride:3 out:1	11	16	차 타고 나가다/견뎌내다	yes	
+ride with	중급	ride:3 with:1	11	16	함께하다/편에 서다	yes	
+right off	중급	right:1 off:1	11	12	곧바로/즉시	no	hold
+right on	중급	right:1 on:1	11	12	좋아/바로 그거야	no	hold
+rock on	중급	rock:4 on:1	11	17	신나게 즐기다/힘내	yes	
+rock someone's world	중급	rock:4 someone's:2 world:2	11	19	열광시키다/큰 충격을 주다	none	
+roll down	중급	roll:4 down:1	11	17	창문을 내리다/흘러내리다/굴러 내려가다	yes	
+roll in	중급	roll:4 in:1	11	17	도착하다/밀려들다/들이닥치다	yes	
+roll one's eyes	중급	roll:4 eyes:2	11	18	눈을 굴리다/못마땅해하다	none	
+roll out	중급	roll:4 out:1	11	17	출발하다/떠나다/펼쳐지다	yes	
+roll up	중급	roll:4 up:1	11	17	말다/걷어 올리다/나타나다	yes	
+run around	중급	run:2 around:1	11	14	바람피우다/돌아다니다/바쁘게 뛰어다니다	yes	
+run away with	중급	run:2 away:1 with:1	11	16	함께 도망치다/빼앗아 가다	yes	
+run back	중급	run:2 back:1	11	14	되돌아가다/다시 하다	yes	
+run into	중급	run:2 into:2	11	16	우연히 만나다/부딪히다/빠지다	yes	
+run off	중급	run:2 off:1	11	14	도망치다/달아나다	yes	
+run out	중급	run:2 out:1	11	14	다 떨어지다/바닥나다/다 쓰다	yes	
+run through	중급	run:2 through:2	11	16	훑어보다/맴돌다/연습하다	yes	
+run wild	중급	run:2 wild:6	11	19	날뛰다/제멋대로 굴다/통제가 안 되다	yes	
+run with	중급	run:2 with:1	11	14	어울려 다니다/가지고 튀다/밀고 나가다	yes	
+save it	중급	save:3 it:1	11	16	그만해/집어치워	yes	
+save someone's life	중급	save:3 someone's:2 life:1	11	18	목숨을 구하다/구원해 주다	none	
+say again	중급	say:1 again:2	11	14	뭐라고/다시 말해 줘	no	hold
+say the word	중급	say:1 the:1 word:3	11	17	말만 하다/한마디만 하다	yes	
+say what	중급	say:1 what:1	11	12	뭐라고	yes	
+see something coming	중급	see:1 coming:1	11	12	예상하다/눈치채다	yes	
+see the day	중급	see:1 the:1 day:1	11	14	그날을 맞다/그런 날이 오다	yes	
+see the light	중급	see:1 the:1 light:2	11	16	깨닫다/이해하게 되다/세상에 나오다	yes	
+see the world	중급	see:1 the:1 world:2	11	16	세상을 구경하다/여행하다	yes	
+see through	중급	see:1 through:2	11	14	꿰뚫어 보다/끝까지 해내다	yes	
+sell one's soul	중급	sell:5 soul:6	11	20	영혼을 팔다/양심을 팔다	none	
+sell out	중급	sell:5 out:1	11	18	매진되다/배신하다/변절하다	yes	
+set off	중급	set:3 off:1	11	16	분위기를 띄우다/시작하다/촉발하다	yes	
+set someone free	중급	set:3 free:2	11	17	자유롭게 하다/풀어주다/해방하다	yes	
+set up	중급	set:3 up:1	11	16	함정에 빠뜨리다/준비하다/설치하다	yes	
+shake off	중급	shake:4 off:1	11	17	떨쳐 버리다/털어 내다	yes	
+shake up	중급	shake:4 up:1	11	17	뒤흔들다/충격을 주다	yes	
+shout out	중급	shout:8 out:1	11	19	감사를 전하다/외치다	yes	
+show off	중급	show:1 off:1	11	12	자랑하다/뽐내다	yes	
+shut down	중급	shut:7 down:1	11	19	문을 닫다/멈추다/휘어잡다	yes	
+sick and tired	중급	sick:4 and:1 tired:8	11	20	지긋지긋한/진절머리가 나는	yes	
+sink in	중급	sink:9 in:1	11	20	실감되다/완전히 이해되다	yes	
+sit around	중급	sit:3 around:1	11	16	빈둥거리다/가만히 앉아 있다	yes	
+sit back	중급	sit:3 back:1	11	16	편히 쉬다/기대어 앉다/수수방관하다	yes	
+sit up	중급	sit:3 up:1	11	16	일어나 앉다/똑바로 앉다	yes	
+sleep in	중급	sleep:4 in:1	11	17	늦잠 자다	yes	
+sleep on	중급	sleep:4 on:1	11	17	과소평가하다/하룻밤 생각해 보다	yes	
+sleep with	중급	sleep:4 with:1	11	17	잠자리를 같이하다/동침하다	yes	
+slip away	중급	slip:9 away:1	11	20	사라지다/놓치다/몰래 빠져나가다	yes	
+so long	중급	so:1 long:2	11	14	잘 가/안녕	yes	
+so that	중급	so:1 that:1	11	12	하도록/그래서	no	review
+so what	중급	so:1 what:1	11	12	그래서 뭐/어쩌라고	yes	
+sooner or later	중급	sooner:4 or:2 later:5	11	20	조만간/머지않아/언젠가는	yes	
+stand by	중급	stand:3 by:2	11	17	곁을 지키다/지지하다/대기하다	yes	
+stand for	중급	stand:3 for:1	11	16	지지하다/상징하다/참다	yes	
+stand tall	중급	stand:3 tall:6	11	19	당당하게 서다/굴하지 않다	yes	
+start off	중급	start:2 off:1	11	14	시작하다/출발하다	yes	
+start out	중급	start:2 out:1	11	14	시작하다/출발하다	yes	
+stay in	중급	stay:2 in:1	11	14	집에 있다/외출하지 않다	yes	
+stay out	중급	stay:2 out:1	11	14	늦게까지 놀다/끼어들지 않다/밖에 있다	yes	
+steal someone's heart	중급	steal:7 someone's:2 heart:2	11	20	마음을 빼앗다/매료시키다	none	
+step back	중급	step:3 back:1	11	16	물러서다/한발 물러나다	yes	
+step in	중급	step:3 in:1	11	16	개입하다/나서다/대신하다	yes	
+step out	중급	step:3 out:1	11	16	외출하다/잠시 나가다/놀러 나가다	yes	
+step up	중급	step:3 up:1	11	16	나서다/한 단계 나아가다/책임을 지다	yes	
+stick around	중급	stick:7 around:1	11	19	곁에 있다/머물다/남다	yes	
+stick to	중급	stick:7 to:1	11	19	고수하다/붙어 있다/계속하다	yes	
+stick with	중급	stick:7 with:1	11	19	곁에 있다/계속하다/고수하다	yes	
+straight out	중급	straight:4 out:1	11	17	곧장/솔직히	yes	
+straight up	중급	straight:4 up:1	11	17	솔직히/진짜로/곧장	yes	
+switch up	중급	switch:8 up:1	11	19	바꾸다/변하다	yes	
+take a chance	중급	take:1 a:1 chance:5	11	19	모험하다/운에 맡기다	yes	
+take away	중급	take:1 away:1	11	12	빼앗아 가다/없애다	yes	
+take away from	중급	take:1 away:1 from:1	11	14	깎아내리다/빼앗아 가다	yes	
+take back	중급	take:1 back:1	11	12	취소하다/되돌리다/다시 받아 주다	yes	
+take control	중급	take:1 control:5	11	18	주도권을 잡다/장악하다	yes	
+take down	중급	take:1 down:1	11	12	무너뜨리다/끌어내리다/적어두다	yes	
+take in	중급	take:1 in:1	11	12	받아들이다/만끽하다/이해하다	yes	
+take off	중급	take:1 off:1	11	12	벗다/잘나가다/이륙하다	yes	
+take on	중급	take:1 on:1	11	12	맞서다/떠맡다/띠다	no	review
+take one's time	중급	take:1 time:1	11	12	천천히 하다/여유를 갖다	none	
+take over	중급	take:1 over:1	11	12	장악하다/사로잡다/이어받다	yes	
+take place	중급	take:1 place:2	11	14	일어나다/열리다	no	review
+take someone for	중급	take:1 for:1	11	12	여기다/착각하다	no	hold
+take someone's breath away	중급	take:1 someone's:2 breath:8 away:1	11	20	숨이 멎게 하다/넋을 잃게 하다	none	
+take someone's place	중급	take:1 someone's:2 place:2	11	17	대신하다/자리를 잡다	none	
+take the time	중급	take:1 the:1 time:1	11	14	시간을 내다/시간을 들이다	yes	
+take up	중급	take:1 up:1	11	12	차지하다/시작하다/받아들이다	yes	
+talk down	중급	talk:2 down:1	11	14	깔보며 말하다/진정시키다/헐뜯다	yes	
+tear down	중급	tear:5 down:1	11	18	무너뜨리다/허물다/깎아내리다	yes	
+tear someone apart	중급	tear:5 apart:6	11	20	갈가리 찢다/마음을 찢어 놓다	yes	
+tear up	중급	tear:5 up:1	11	18	찢다/망가뜨리다/눈물이 고이다	yes	
+tell you what	중급	tell:1 you:1 what:1	11	14	이렇게 하자/있잖아	no	review
+thanks to	중급	thanks:4 to:1	11	17	덕분에/때문에	yes	
+that is	중급	that:1 is:1	11	12	즉/다시 말해	no	hold
+that's that	중급	that's:7 that:1	11	19	그걸로 끝이다/어쩔 수 없다	no	review
+the finer things	중급	the:1 finer:3 things:1	11	17	고급스러운 것들/좋은 것들	yes	
+the fuck	중급	the:1 fuck:2	11	14	도대체/젠장	yes	
+the good life	중급	the:1 good:1 life:1	11	14	풍요로운 삶/멋진 인생	yes	
+the hard way	중급	the:1 hard:2 way:1	11	16	호되게/고생하며	yes	
+the hell	중급	the:1 hell:9	11	20	도대체	yes	
+the one	중급	the:1 one:1	11	12	운명의 사람/바로 그 사람	yes	
+the other day	중급	the:1 other:2 day:1	11	16	며칠 전에/일전에	yes	
+the other man	중급	the:1 other:2 man:1	11	16	내연남/다른 남자	yes	
+the time of one's life	중급	the:1 time:1 of:1 life:1	11	16	최고의 시간/인생 최고의 순간	none	
+the way	중급	the:1 way:1	11	12	~하는 방식/~대로/~하듯이	yes	
+there you are	중급	there:1 you:1 are:1	11	14	거기 있었구나/여기 있어	yes	
+think something through	중급	think:1 through:2	11	14	곰곰이 생각하다/숙고하다	yes	
+think twice	중급	think:1 twice:8	11	19	다시 생각하다/신중히 생각하다	yes	
+this is it	중급	this:1 is:1 it:1	11	14	바로 이거야/드디어 때가 왔어/이걸로 끝이야	yes	
+throw up	중급	throw:3 up:1	11	16	토하다/치켜들다	yes	
+tie down	중급	tie:7 down:1	11	19	얽매다/구속하다	yes	
+tie up	중급	tie:7 up:1	11	19	묶다/바쁘게 하다/마무리하다	yes	
+to death	중급	to:1 death:7	11	19	죽도록/몹시	yes	
+to someone's face	중급	to:1 someone's:2 face:2	11	17	면전에서/대놓고	none	
+try me	중급	try:2 me:1	11	14	어디 한번 해봐/덤벼 봐	yes	
+turn back	중급	turn:2 back:1	11	14	되돌리다/돌아가다/발길을 돌리다	yes	
+turn down	중급	turn:2 down:1	11	14	거절하다/낮추다/줄이다	yes	
+turn one's back	중급	turn:2 back:1	11	14	외면하다/등지다/버리다	none	
+turn out	중급	turn:2 out:1	11	14	드러나다/결국 되다/끄다	yes	
+turn over	중급	turn:2 over:1	11	14	뒤집다/넘기다/양도하다	yes	
+turn to	중급	turn:2 to:1	11	14	의지하다/변하다	yes	
+turn up	중급	turn:2 up:1	11	14	소리를 키우다/신나게 놀다/나타나다	yes	
+up and leave	중급	up:1 and:1 leave:2	11	16	훌쩍 떠나다/갑자기 떠나다	yes	
+wait on	중급	wait:2 on:1	11	14	기다리다/시중들다	yes	
+wait up	중급	wait:2 up:1	11	15	자지 않고 기다리다/잠깐 기다려	yes	
+walk on by	중급	walk:2 on:1 by:2	11	17	모른 척 지나치다/지나쳐 가다	yes	
+walk out	중급	walk:2 out:1	11	15	떠나 버리다/나가 버리다	yes	
+warm up	중급	warm:5 up:1	11	18	준비 운동하다/따뜻하게 하다/분위기를 띄우다	yes	
+wash away	중급	wash:6 away:1	11	19	씻어내다/씻겨 나가다/없애다	yes	
+watch it	중급	watch:2 it:1	11	15	조심하다/말조심하다	no	hold
+way back	중급	way:1 back:1	11	12	오래전에/한참 전에	yes	
+way out	중급	way:1 out:1	11	12	탈출구/해결책/멀리	yes	
+way too	중급	way:1 too:1	11	12	너무/지나치게	yes	
+wear out	중급	wear:4 out:1	11	17	지치게 하다/닳게 하다/닳은	yes	
+what it takes	중급	what:1 it:1 takes:1	11	15	필요한 것/필요한 자질	yes	
+what the fuck	중급	what:1 the:1 fuck:2	11	16	도대체/뭐야	yes	
+what the hell	중급	what:1 the:1 hell:9	11	20	도대체/젠장	yes	
+what the hell	중급	what:1 the:1 hell:9	11	20	도대체 뭐야/에라 모르겠다	yes	
+when all is said and done	중급	when:1 all:1 is:1 said:1 and:1 done:1	11	18	결국/모든 게 끝나고	yes	
+when it comes to	중급	when:1 it:1 comes:1 to:1	11	16	관해서라면/대해서라면	yes	
+who knew	중급	who:1 knew:1	11	12	누가 알았겠어/정말 몰랐네	yes	
+wind up	중급	wind:4 up:1	11	17	결국 하게 되다/마무리하다	yes	
+without a doubt	중급	without:4 a:1 doubt:6	11	20	틀림없이/확실히	yes	
+work at	중급	work:2 at:1	11	15	노력하다/애쓰다	yes	
+work it	중급	work:2 it:1	11	15	멋지게 해내다/뽐내다	yes	
+work on	중급	work:2 on:1	11	15	공들이다/노력하다/손보다	yes	
+work out	중급	work:2 out:1	11	15	해결하다/잘 풀리다/운동하다	yes	
+you do you	중급	you:1 do:1 you:1	11	15	너답게 해/하고 싶은 대로 해	no	review
+you hear me	중급	you:1 hear:2 me:1	11	16	내 말 알겠지/알았어	yes	
+you know it	중급	you:1 know:1 it:1	11	15	당연하지/그렇고말고	yes	
+you never know	중급	you:1 never:1 know:1	11	15	모르는 일이다/어떻게 될지 모른다	yes	
+you said it	중급	you:1 said:1 it:1	11	15	맞는 말이야/전적으로 동감해	no	review
+you see	중급	you:1 see:1	11	12	있잖아/알다시피/보다시피	no	review
+you tell me	중급	you:1 tell:1 me:1	11	15	내가 어떻게 알아/글쎄 말이야	no	review
+you wish	중급	you:1 wish:2	11	15	꿈도 꾸지 마/퍽이나 그렇겠다	no	review
+you would think	중급	you:1 would:1 think:1	11	15	누구나 그렇게 생각하겠다/누가 보면 알겠다	yes	
+you're good	중급	you're:6 good:1	11	19	괜찮아/문제없어	no	hold
+be bound to	중급	be:1 bound:10 to:1	12	20	하기 마련이다/꼭 하게 되다	yes	
+have a clue	중급	have:1 a:1 clue:10	12	20	감을 잡다/짐작이 가다	yes	
+hold onto	중급	hold:2 onto:10	12	20	꼭 붙잡다/놓지 않다/간직하다	yes	
+plain to see	중급	plain:10 to:1 see:1	12	20	뻔히 보이다/명백하다	yes	
+settle down	중급	settle:10 down:1	12	20	정착하다/진정하다	yes	
+settle for	중급	settle:10 for:1	12	20	감수하다/만족하다	yes	
+take for granted	중급	take:1 for:1 granted:10	12	20	당연하게 여기다/소중한 줄 모르다	yes	
+wrap up	중급	wrap:10 up:1	12	20	푹 빠지다/감싸다/끝내다	yes	
+dive in	중급	dive:11 in:1	13	20	뛰어들다/몰두하다	yes	
+on a mission	중급	on:1 a:1 mission:11	13	20	목표에 열중한/사명감에 불타는	yes	
+stack up	중급	stack:11 up:1	13	20	쌓이다/돈을 모으다/견주다	yes	
+what's good	중급	what's:11 good:1	13	20	요즘 어때/잘 지내지	yes	
+cheat on	중급	cheat:12 on:1	14	20	바람피우다/속이다	yes	
+hook up	중급	hook:12 up:1	14	20	이어 주다/만나다/챙겨 주다	yes	
+in vain	중급	in:1 vain:12	14	20	헛되이/보람 없이	yes	
+ought to	중급	ought:12 to:1	14	20	해야 한다/하는 게 마땅하다	yes	
+spit out	중급	spit:12 out:1	14	20	내뱉다/털어놓다	yes	
+the upper hand	중급	the:1 upper:12 hand:2	14	20	우위/주도권	yes	
+I'll be damned	중급	i'll:6 be:1 damned:13	15	20	세상에/절대 안 하다	yes	
+drift away	중급	drift:13 away:1	15	20	멀어지다/빠져들다/흘러가다	yes	
+get rid of	중급	get:1 rid:13 of:1	15	20	없애다/제거하다/치우다	yes	
+here's to	중급	here's:13 to:1	15	20	위하여/건배하자	yes	
+upside down	중급	upside:13 down:1	15	20	거꾸로/뒤죽박죽으로	yes	
+sweep away	중급	sweep:14 away:1	16	20	마음을 빼앗기다/휩쓸어 가다	yes	
+I'll say	고급	i'll:6 say:1	21	28	내 말이/정말 그래/맞아	no	hold
+all but	고급	all:1 but:1	21	21	거의/빼고 전부	yes	
+and all	고급	and:1 all:1	21	21	등등/~까지 다	no	hold
+and change	고급	and:1 change:2	21	23	남짓/조금 넘게	no	hold
+and how	고급	and:1 how:1	21	21	정말 그렇다/그렇고말고	yes	
+and shit	고급	and:1 shit:2	21	23	뭐 그런 거/등등	yes	
+anything but	고급	anything:2 but:1	21	23	결코 아닌/빼고 무엇이든	yes	
+around the way	고급	around:1 the:1 way:1	21	23	동네에/근처에	yes	
+at it	고급	at:1 it:1	21	21	열중하다/또 그러다	no	hold
+at someone's door	고급	at:1 someone's:2 door:3	21	27	탓인/책임인	none	
+at someone's feet	고급	at:1 someone's:2 feet:6	21	29	발밑에/굴복하여	none	
+be all for	고급	be:1 all:1 for:1	21	23	전적으로 찬성하다	no	hold
+be down with	고급	be:1 down:1 with:1	21	23	한편이 되다/찬성하다/함께하다	yes	
+bring someone to	고급	bring:2 to:1	21	23	정신이 들게 하다/의식을 되찾게 하다	no	hold
+bust down	고급	bust:8 down:1	21	29	보석으로 도배하다/부수다	yes	
+but for	고급	but:1 for:1	21	21	없었다면/제외하고	no	hold
+can it	고급	can:1 it:1	21	21	입 다물다/그만하다	no	drop_card
+cash in	고급	cash:6 in:1	21	28	현금으로 바꾸다/이득을 보다	yes	
+cash out	고급	cash:6 out:1	21	28	현금화하다/돈을 펑펑 쓰다	yes	
+catch a body	고급	catch:3 a:1 body:2	21	27	사람을 죽이다	yes	
+catch it	고급	catch:3 it:1	21	25	야단맞다/혼나다	no	review
+cut up	고급	cut:3 up:1	21	25	신나게 놀다/잘게 자르다	yes	
+dance around	고급	dance:3 around:1	21	25	얼버무리다/피하다	no	hold
+do in	고급	do:1 in:1	21	21	녹초로 만들다/끝장내다	yes	
+do or die	고급	do:1 or:2 die:4	21	28	죽기 아니면 살기/사생결단	yes	
+do tell	고급	do:1 tell:1	21	21	어디 말해 봐/말해 봐	yes	
+double up	고급	double:6 up:1	21	28	두 배로 늘리다/두 배로 하다	yes	
+down and out	고급	down:1 and:1 out:1	21	23	비참한 처지의/빈털터리의	yes	
+down on one's knees	고급	down:1 on:1 knees:5	21	28	무릎 꿇고 비는	no	review
+down with	고급	down:1 with:1	21	21	찬성하다/한편이다	yes	
+drink in	고급	drink:3 in:1	21	25	만끽하다/빠져들다	no	hold
+drive home	고급	drive:3 home:2	21	26	강조하다/확실히 이해시키다	no	hold
+eat it	고급	eat:4 it:1	21	26	넘어지다/실패하다	no	hold
+fall on	고급	fall:4 on:1	21	27	몫이 되다/닥치다	no	hold
+fall through	고급	fall:4 through:2	21	27	수포로 돌아가다/무산되다/들르다	yes	
+for all	고급	for:1 all:1	21	21	에도 불구하고	yes	
+for one's life	고급	for:1 life:1	21	21	필사적으로/목숨을 걸고	none	
+fuck up	고급	fuck:2 up:1	21	23	망치다/엉망이 되다/취하다	yes	
+fuck with	고급	fuck:2 with:1	21	23	~을 좋아하다/~와 어울리다/~을 건드리다	yes	
+fuck you	고급	fuck:2 you:1	21	23	엿 먹어/꺼져	yes	
+get at	고급	get:1 at:1	21	21	덤비다/연락하다/말하려고 하다	yes	
+get behind	고급	get:1 behind:4	21	27	지지하다/응원하다	no	hold
+get got	고급	get:1 got:1	21	21	당하다/함정에 빠지다	no	review
+get it in	고급	get:1 it:1 in:1	21	23	제대로 즐기다/열심히 하다/성관계하다	yes	
+get it on	고급	get:1 it:1 on:1	21	23	성관계하다/시작하다	yes	
+get it up	고급	get:1 it:1 up:1	21	23	발기하다/분위기를 띄우다	yes	
+give a fuck	고급	give:1 a:1 fuck:2	21	25	신경 쓰다/상관하다	yes	
+go straight	고급	go:1 straight:4	21	27	새사람이 되다/바르게 살다	no	hold
+good and	고급	good:1 and:1	21	21	완전히/아주	yes	
+good on you	고급	good:1 on:1 you:1	21	24	잘했어/장하다	no	hold
+hand down	고급	hand:2 down:1	21	24	물려주다/전하다	no	hold
+hand off	고급	hand:2 off:1	21	24	넘겨주다/인계하다	no	hold
+hand on	고급	hand:2 on:1	21	24	넘겨주다/물려주다	no	hold
+have one's way	고급	have:1 way:1	21	21	뜻대로 하다/제멋대로 하다	none	
+head up	고급	head:2 up:1	21	24	이끌다/책임지다	no	hold
+hit it	고급	hit:4 it:1	21	27	시작하다/잠자리를 하다	yes	
+hoe in	고급	hoe:13 in:1	21	30	허겁지겁 먹다/덤벼들다	no	hold
+holla at	고급	holla:18 at:1	21	30	연락하다/작업 걸다	yes	
+hop up	고급	hop:8 up:1	21	29	올라타다/뛰어오르다	yes	
+if that	고급	if:1 that:1	21	22	기껏해야/많아야	no	hold
+in one's bones	고급	in:1 bones:5	21	28	뼛속 깊이/직감적으로	none	
+in someone's blood	고급	in:1 someone's:2 blood:6	21	29	타고난/피에 흐르는	none	
+in someone's face	고급	in:1 someone's:2 face:2	21	27	면전에서/대놓고	none	
+in someone's pocket	고급	in:1 someone's:2 pocket:5	21	29	손아귀에 있는/마음대로 하는	none	
+in someone's teeth	고급	in:1 someone's:2 teeth:6	21	29	정면으로/맞서서	none	
+in the bag	고급	in:1 the:1 bag:4	21	28	따 놓은 당상/확실한	yes	
+in the fast lane	고급	in:1 the:1 fast:3 lane:8	21	30	화려하게 사는/정신없이 사는	yes	
+in the mix	고급	in:1 the:1 mix:8	21	30	끼어 있는/한가운데에	yes	
+in the right	고급	in:1 the:1 right:1	21	24	옳은/정당한	no	hold
+is all	고급	is:1 all:1	21	22	그뿐이다/그게 다다	yes	
+kick in	고급	kick:4 in:1	21	27	효과가 나타나다/시작되다/차서 부수다	yes	
+lay up	고급	lay:7 up:1	21	29	함께 뒹굴다/앓아눕다	yes	
+lead someone on	고급	lead:6 on:1	21	28	헛된 기대를 주다/속이다	yes	
+let drive	고급	let:1 drive:3	21	25	후려치다/공격하다	no	hold
+let it ride	고급	let:1 it:1 ride:3	21	27	그냥 내버려 두다/흘러가게 두다	yes	
+let one's hair down	고급	let:1 hair:4 down:1	21	28	긴장을 풀다/마음껏 즐기다	none	
+let up	고급	let:1 up:1	21	22	누그러지다/멈추다/느슨해지다	yes	
+light out	고급	light:2 out:1	21	24	서둘러 떠나다/줄행랑치다	no	review
+lock down	고급	lock:6 down:1	21	28	확실히 잡다/가두다/봉쇄하다	yes	
+love on	고급	love:1 on:1	21	22	애정을 쏟다/예뻐해 주다	yes	
+make believe	고급	make:1 believe:2	21	24	척하다/상상하다/가상	yes	
+make do	고급	make:1 do:1	21	22	그럭저럭 때우다/임시변통하다	no	review
+make for	고급	make:1 for:1	21	22	향하다/도움이 되다	no	hold
+make good	고급	make:1 good:1	21	22	성공하다/약속을 지키다/보상하다	no	hold
+make it rain	고급	make:1 it:1 rain:4	21	28	돈을 뿌리다	yes	
+make like	고급	make:1 like:1	21	22	흉내 내다/하는 척하다	no	hold
+make of	고급	make:1 of:1	21	22	어떻게 생각하다/이해하다	no	hold
+my foot	고급	my:1 foot:6	21	28	말도 안 돼/웃기지 마	no	hold
+my word	고급	my:1 word:3	21	25	세상에/맙소사	no	hold
+off the chain	고급	off:1 the:1 chain:6	21	29	끝내주는/미친 듯한	yes	
+on God	고급	on:1 god:9	21	30	진짜로/맹세코	yes	
+on deck	고급	on:1 deck:13	21	30	대기 중인/준비된	yes	
+on the down low	고급	on:1 the:1 down:1 low:4	21	29	몰래/비밀리에	yes	
+on the real	고급	on:1 the:1 real:2	21	25	진짜로/솔직히/진심으로	yes	
+on the shelf	고급	on:1 the:1 shelf:9	21	30	제쳐 둔/보류된	yes	
+on the table	고급	on:1 the:1 table:5	21	29	논의 중인/제시된	no	hold
+over someone's head	고급	over:1 someone's:2 head:2	21	27	이해가 안 되는/감당이 안 되는	none	
+play like	고급	play:2 like:1	21	24	하는 척하다/처럼 굴다	yes	
+play on	고급	play:2 on:1	21	24	계속 연주하다/계속하다/이용하다	yes	
+pop off	고급	pop:3 off:1	21	25	난리 나다/화내다/흥분하다	yes	
+post up	고급	post:5 up:1	21	28	자리 잡다/죽치다/올리다	yes	
+put it down	고급	put:1 it:1 down:1	21	24	제대로 해내다/실력을 보여주다/내려놓다	yes	
+put something right	고급	put:1 right:1	21	22	바로잡다/고치다	no	hold
+ride for	고급	ride:3 for:1	21	25	편들다/의리를 지키다	yes	
+ride on	고급	ride:3 on:1	21	25	달려 있다/덤벼들다	yes	
+roll with	고급	roll:4 with:1	21	27	어울려 다니다/받아들이다	yes	
+rolling stone	고급	rolling:4 stone:5	21	30	방랑자/떠돌이	yes	
+run down	고급	run:2 down:1	21	24	쫓아가 덮치다/낡은/지치게 하다	yes	
+run it up	고급	run:2 it:1 up:1	21	25	돈을 불리다/달려들다/늘리다	yes	
+run it up	고급	run:2 it:1 up:1	21	26	돈을 불리다/돈을 벌다	yes	
+run up on	고급	run:2 up:1 on:1	21	26	덤벼들다/들이닥치다	yes	
+say when	고급	say:1 when:1	21	22	됐으면 말해/그만할 때 말해	no	hold
+set on	고급	set:3 on:1	21	26	마음먹다/열망하다	yes	
+sit in	고급	sit:3 in:1	21	26	참관하다/잠깐 참여하다	no	hold
+sit on	고급	sit:3 on:1	21	26	깔고 앉아 있다/보류하다	yes	
+stand in	고급	stand:3 in:1	21	26	대신하다/대역을 하다	no	hold
+stand to	고급	stand:3 to:1	21	26	할 처지에 있다/견디다	yes	
+stare down	고급	stare:9 down:1	21	30	노려보다/정면으로 맞서다	yes	
+step off	고급	step:3 off:1	21	26	물러서다/꺼지다	yes	
+step to	고급	step:3 to:1	21	26	맞서다/시비 걸다	yes	
+stick up	고급	stick:7 up:1	21	29	편들다/강도질하다	yes	
+strung out	고급	strung:8 out:1	21	30	중독되다/녹초가 되다/질질 끌다	yes	
+suck it	고급	suck:10 it:1	21	30	엿 먹어/꺼져	no	hold
+swallow one's pride	고급	swallow:9 pride:8	21	30	자존심을 굽히다	none	
+take to	고급	take:1 to:1	21	22	~을 좋아하게 되다/~에 익숙해지다	no	hold
+talk shit	고급	talk:2 shit:2	21	26	험담하다/헛소리하다	yes	
+that said	고급	that:1 said:1	21	22	그렇긴 해도/그렇지만	no	hold
+the place to be	고급	the:1 place:2 to:1 be:1	21	27	핫한 곳/최고의 장소	yes	
+throw in	고급	throw:3 in:1	21	26	덤으로 주다/끼워 넣다	no	hold
+throw it back	고급	throw:3 it:1 back:1	21	27	엉덩이를 흔들다/트월킹하다	yes	
+turn someone's head	고급	turn:2 someone's:2 head:2	21	28	마음을 사로잡다/눈길을 끌다	none	
+up and go	고급	up:1 and:1 go:1	21	24	훌쩍 떠나다/당장 떠나다	yes	
+up in the air	고급	up:1 in:1 the:1 air:5	21	29	미정인/불확실한	no	review
+walk someone through	고급	walk:2 through:2	21	26	차근차근 설명하다/하나씩 알려주다	no	review
+want in	고급	want:1 in:1	21	22	끼고 싶다/참여하고 싶다	no	hold
+wash up	고급	wash:6 up:1	21	29	한물가다/떠밀려 오다/씻다	yes	
+what it be	고급	what:1 it:1 be:1	21	24	잘 지내/무슨 일이야	no	hold
+what it do	고급	what:1 it:1 do:1	21	25	잘 지냈어/요즘 어때	yes	
+with it	고급	with:1 it:1	21	23	찬성하는/함께할 마음인	yes	
+word up	고급	word:3 up:1	21	26	진짜야/맞아	yes	
+you're on	고급	you're:6 on:1	21	29	좋아 해보자/내기에 응하다	no	review
+your boy	고급	your:1 boy:2	21	25	나/이 몸	yes	
+give of oneself	고급	give:1 of:1 oneself:20	22	30	헌신하다/아낌없이 내주다	no	hold
+go astray	고급	go:1 astray:23	25	30	빗나가다/길을 잃다/타락하다	yes	

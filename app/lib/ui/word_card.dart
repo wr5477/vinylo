@@ -448,7 +448,7 @@ class _WordCardState extends State<_WordCard> {
                   : body,
             ),
           ),
-        if (!compact && (card.more().isNotEmpty || card.own != null || card.others.isNotEmpty)) ...[
+        if (!compact && (card.more().isNotEmpty || card.own != null || card.idiom != null || card.others.isNotEmpty)) ...[
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton(
@@ -475,6 +475,14 @@ class _WordCardState extends State<_WordCard> {
                 child: Text('${n + card.shown().length + 1}. $m', style: more),
               ),
             if (card.own case (final h, final m)) Padding(padding: const EdgeInsets.only(top: 4), child: tapWord(h, m)),
+            // the idiom the word is part of, when this line does not use its meaning
+            if (card.idiom case (final h, final m)) ...[
+              Padding(
+                padding: const EdgeInsets.only(top: 8, bottom: 1),
+                child: Text(tr('이 단어가 든 숙어'), style: small.copyWith(fontWeight: FontWeight.w600)),
+              ),
+              tapWord(h, m),
+            ],
             if (card.others.isNotEmpty) ...[
               Padding(
                 padding: const EdgeInsets.only(top: 8, bottom: 1),

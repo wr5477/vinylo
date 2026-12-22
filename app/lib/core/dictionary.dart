@@ -35,6 +35,10 @@ class DictCard {
   /// For an idiom's card (give up, 기대를 걸다), the tapped word's own entry: (give, 주다).
   final (String, String)? own;
 
+  /// For a word in an idiom whose meaning the line's translation does not show (기대 걸어 with no
+  /// "hope" in it): the idiom and its first meaning, under "more", opening the idiom's card.
+  final (String, String)? idiom;
+
   /// Words the tapped one could be mistaken for: (headword, first meaning). A Korean form two
   /// verbs share (걸어: 걷다 · walk), or another part of speech of it (부르다 · full).
   final List<(String, String)> others;
@@ -53,6 +57,7 @@ class DictCard {
     bool matchedTranslation = false,
     int? lineIndex,
     this.own,
+    this.idiom,
     this.others = const [],
     this.span = const [],
   }) : lineIndex = lineIndex ?? (matchedTranslation ? 0 : null);
@@ -191,7 +196,12 @@ class KoDict {
   /// Idioms, each a card of its own: 기대를 걸다 -> [put hope in].
   final Map<String, List<String>> idioms;
 
-  KoDict._(this.entries, this.bases, this.rests, this.aux, this.special, this.collocations, this._roles, this._skip, this._prefer, this.idioms);
+  /// Idioms found by their text as written (그래 봤자, 낮이나 밤이나), not as a noun and verb; see
+  /// [literalIdiom]. From tools/dict/add_literal_idioms.py.
+  final Set<String> _literal;
+
+  KoDict._(this.entries, this.bases, this.rests, this.aux, this.special, this.collocations, this._roles, this._skip, this._prefer, this.idioms,
+      [this._literal = const {}]);
 
   factory KoDict.fromJson(Map<String, dynamic> d) {
     final e = <String, List<KoSense>>{};
@@ -224,7 +234,7 @@ class KoDict {
       for (final MapEntry(:key, :value) in ((d['ki'] ?? const <String, dynamic>{}) as Map<String, dynamic>).entries)
         key: [for (final m in value as List) m as String],
     };
-    return KoDict._(e, b, r, strings(d['aux']), sp, co, roles, strings(d['cs']), strings(d['pf']), ki);
+    return KoDict._(e, b, r, strings(d['aux']), sp, co, roles, strings(d['cs']), strings(d['pf']), ki, strings(d['kl']));
   }
 
   static final _nonHangul = RegExp(r'[^가-힣]');
@@ -518,11 +528,65 @@ class KoDict {
     return null;
   }
 
+  /// An idiom that keeps its form (낮이나 밤이나) the tapped word is part of: the line has its text
+  /// as written, spaces aside, a verb's last 다 free to change (그저 그렇던). Its key and word
+  /// places as [idiom] gives them, or null.
+  (String, List<int>)? literalIdiom(String word, {String? before, String? after}) {
+    if (_literal.isEmpty) return null;
+    final w = word.replaceAll(_nonHangul, '');
+    if (w.isEmpty) return null;
+    final bWords = (before ?? '').trim().isEmpty ? const <String>[] : before!.trim().split(_spaces);
+    final aWords = (after ?? '').trim().isEmpty ? const <String>[] : after!.trim().split(_spaces);
+    // the line's words around the tapped one, as Hangul only, and the word each letter is in
+    final words = [for (final x in bWords) x.replaceAll(_nonHangul, ''), w, for (final x in aWords) x.replaceAll(_nonHangul, '')];
+    final at = bWords.length;
+    final text = StringBuffer();
+    final place = <int>[];
+    for (final (i, x) in words.indexed) {
+      text.write(x);
+      place.addAll(List.filled(x.length, i - at));
+    }
+    final line = text.toString();
+    (String, List<int>)? best;
+    for (final key in _literal) {
+      var k = key.replaceAll(_nonHangul, '');
+      if (k.length > 3 && k.endsWith('다')) k = k.substring(0, k.length - 1);
+      if (k.length < 3) continue;
+      for (var i = line.indexOf(k); i >= 0; i = line.indexOf(k, i + 1)) {
+        final span = place.sublist(i, i + k.length).toSet().toList();
+        if (!span.contains(0)) continue;
+        if (best == null || span.length > best.$2.length) best = (key, span);
+      }
+    }
+    return best;
+  }
+
   /// The card for a tapped word. An idiom it is part of (기대 걸어봐도) gets the idiom's card, with
   /// the word's own entry under "more".
+  /// The idiom's card comes first only when the line's translation shows the idiom's meaning;
+  /// else the word's card does, with the idiom under "more" ([DictCard.idiom]). An idiom itself
+  /// (기대를 걸다, as opened from there) gets its card.
   DictCard? card(String word, {String? translation, String? before, String? after}) {
+    final asIdiom = word.trim().split(_spaces).join(' ');
+    final whole = asIdiom.contains(' ') ? idioms[asIdiom] : null;
+    if (whole case final meanings?) {
+      return DictCard(word: asIdiom, headword: asIdiom, parts: const [], pos: '숙어', meanings: meanings, lineIndex: _englishIndex(meanings, translation));
+    }
     final cands = read(word, translation: translation, before: before);
-    final ki = idiom(word, before: before, after: after);
+    final ki = idiom(word, before: before, after: after) ?? literalIdiom(word, before: before, after: after);
+    if (ki != null && cands.isNotEmpty && !_shows(idioms[ki.$1]!, translation)) {
+      final c = cands.first;
+      return DictCard(
+        word: word.replaceAll(_nonHangul, ''),
+        headword: c.lemma,
+        parts: c.parts,
+        pos: c.senses.first.pos,
+        meanings: c.senses.first.meanings,
+        lineIndex: c.line,
+        idiom: (ki.$1, idioms[ki.$1]!.first),
+        others: _others(c, cands),
+      );
+    }
     if (ki != null) {
       final (key, span) = ki;
       final meanings = idioms[key]!;
@@ -557,6 +621,21 @@ class KoDict {
         for (final h in c.senses.skip(1).take(1)) (c.lemma, h.meanings.first),
         for (final o in cands.skip(1).take(2)) (o.lemma, o.senses.first.meanings.first),
       ];
+
+  /// Whether the line's English translation shows one of the idiom's meanings: the meaning as
+  /// written, or each of its longer words at the start of a word of the translation (put hope in:
+  /// "putting my hope in you"). A meaning of small words only (be it) has to be there as written.
+  static bool _shows(List<String> meanings, String? translation) {
+    if (translation == null || translation.isEmpty) return false;
+    if (_englishIndex(meanings, translation) != null) return true;
+    final words = RegExp(r"[a-z']+").allMatches(translation.toLowerCase()).map((m) => m[0]!).toList();
+    for (final m in meanings) {
+      final keys = [for (final w in RegExp(r"[a-z']+").allMatches(m.toLowerCase())) if (w[0]!.length >= 3 && !_enStop.contains(w[0])) w[0]!];
+      if (keys.isEmpty) continue;
+      if (keys.every((k) => words.any((w) => w.startsWith(k.length > 4 ? k.substring(0, k.length - 1) : k)))) return true;
+    }
+    return false;
+  }
 
   /// The idiom meaning the line's English translation uses, if any.
   static int? _englishIndex(List<String> meanings, String? translation) {

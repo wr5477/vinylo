@@ -23,6 +23,7 @@ import '../core/playback.dart';
 import '../core/quiz.dart';
 import '../core/recommend.dart';
 import '../core/song_search.dart';
+import '../core/energy.dart';
 import '../core/wallet.dart';
 import 'account.dart';
 import 'apple_music_token.dart';
@@ -215,6 +216,9 @@ class AppSettings {
 
   /// A conquered song's gold rim on the home (설정 → 테마).
   bool homeGoldRim = true;
+
+  /// The energy chip: a charging ring (B7), or a battery (B2) on trial (마이 → 실험중).
+  bool energyRing = true;
   bool quizByKind = false; // the tab asks for a kind of question first (for trying them out)
 
   // Onboarding answers. Only on this phone.
@@ -267,6 +271,7 @@ class AppSettings {
         'quizRecord': quizRecord,
         'quizRing': quizRing,
         'homeGoldRim': homeGoldRim,
+        'energyRing': energyRing,
         'quizByKind': quizByKind,
         'certificateName': certificateName,
         'studiesKorean': studiesKorean,
@@ -321,6 +326,7 @@ class AppSettings {
     s.quizRecord = j['quizRecord'] != false;
     s.quizRing = j['quizRing'] != false;
     s.homeGoldRim = j['homeGoldRim'] != false;
+    s.energyRing = j['energyRing'] != false;
     s.quizByKind = j['quizByKind'] == true;
     return s;
   }
@@ -1407,6 +1413,39 @@ class AppModel extends ChangeNotifier {
   // ── LP coins and the study streak (QA #108) ──
   // Signed in on a build with a server: the server keeps the wallet and the app shows its last
   // answer. Otherwise the phone keeps it (core/wallet.dart has the same rules).
+
+  // Quiz energy (core/energy.dart): on the phone for now, for signed-in users too.
+  static const _energyKey = 'energy.v1';
+  late final Energy _energy = Energy.decode(prefs.getString(_energyKey)) ?? Energy();
+
+  /// Premium (or a coupon for it) has no limit.
+  bool get energyUnlimited => wallet.unlimited;
+
+  /// The energy now.
+  int get energy => energyUnlimited ? Energy.max : _energy.valueAt(DateTime.now());
+
+  /// Until it is full again.
+  Duration get energyUntilFull => energyUnlimited ? Duration.zero : _energy.untilFull(DateTime.now());
+
+  /// A quiz question asked: false when there is no energy left.
+  bool spendEnergy() {
+    if (energyUnlimited) return true;
+    final ok = _energy.spend(DateTime.now());
+    if (ok) _saveEnergy();
+    return ok;
+  }
+
+  /// Energy given back (a run of right answers, an ad).
+  void giveEnergy(int n) {
+    if (energyUnlimited || n <= 0) return;
+    _energy.give(n, DateTime.now());
+    _saveEnergy();
+  }
+
+  void _saveEnergy() {
+    prefs.setString(_energyKey, _energy.encode());
+    notifyListeners();
+  }
 
   static const _guestWalletKey = 'wallet.guest.v1';
   static const _accountWalletKey = 'wallet.account.v1';

@@ -58,6 +58,8 @@ class _LibraryViewState extends State<LibraryView> {
               const StreakChip(),
               const SizedBox(width: 6),
               const CoinChip(),
+              const SizedBox(width: 6),
+              const EnergyChip(),
               const SizedBox(width: 12),
             ]),
           ),

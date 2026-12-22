@@ -304,8 +304,11 @@ export const LYRICS_REASONS = ['wrong_song', 'sync', 'missing', 'other'];
 /** Music reports: the music app played another version (acoustic, live), another song, or none. */
 export const AUDIO_REASONS = ['other_version', 'wrong_song', 'not_found', 'other'];
 export const FEEDBACK_KINDS = ['bug', 'idea', 'other'];
-/** What is not on sale yet but may be tapped (fake door test): a coin pack, Vinylo Premium, an ad. */
-export const INTEREST_ITEMS = ['coins_3', 'premium', 'ad', 'vinylo_ai'];
+/**
+ * What is not on sale yet but may be tapped (fake door test): a coin pack, Vinylo Premium, an ad,
+ * and since the energy and LP sheets (2026-12-23) 5 LP, a full energy charge and +5 energy for an ad.
+ */
+export const INTEREST_ITEMS = ['coins_3', 'premium', 'ad', 'vinylo_ai', 'coins_5', 'energy_full', 'energy_ad'];
 
 /**
  * The phone's push token (Firebase Cloud Messaging) sent with "알려주세요" on a fake door, or null.

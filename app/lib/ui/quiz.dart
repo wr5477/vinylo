@@ -64,6 +64,8 @@ class _QuizHomeViewState extends State<QuizHomeView> {
                   const StreakChip(),
                   const SizedBox(width: 6),
                   const CoinChip(),
+                  const SizedBox(width: 6),
+                  const EnergyChip(),
                   const SizedBox(width: 12),
                 ],
               ),

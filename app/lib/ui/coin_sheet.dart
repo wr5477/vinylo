@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart' hide Route;
@@ -6,8 +7,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../app/app_model.dart';
 import '../app/i18n.dart';
 import '../app/theme.dart';
-import '../core/models.dart';
-import '../core/wallet.dart';
+import '../core/energy.dart';
+import '../core/models.dart' show newUUID;
 
 // LP coins (QA #108). The coin is a mini LP (design M4, assets/icons/lp_coin.svg); the sheet to get
 // more follows Duolingo's big, chunky cards.
@@ -113,54 +114,478 @@ class _DashedCircle extends CustomPainter {
   bool shouldRepaint(_DashedCircle old) => old.color != color;
 }
 
-/// The home's top bar: the LP held, one coin per slot up to the cap (canvas "홈 · 라이브러리").
-/// Opens the sheet to get more.
+/// The top bar's LP chip (L0, 2026-12-23): one LP and the count, the same width whatever it is.
+/// None left: a dashed circle with "+". Opens the LP sheet.
 class CoinChip extends StatelessWidget {
   const CoinChip({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final w = context.model.wallet;
+    final none = !w.unlimited && w.coins <= 0;
+    return TopBarChip(
+      label: w.unlimited ? tr('LP 무제한') : tr('LP {0}개', [w.coins]),
+      icon: none ? const _EmptyPlus(size: 22) : const LpCoin(size: 22),
+      value: w.unlimited ? '∞' : '${w.coins}',
+      dim: none,
+      onTap: () => showCoinSheet(context),
+    );
+  }
+}
+
+/// The top bar's energy chip: a charging ring (B7) or, on trial, a battery (B2). Opens the
+/// energy sheet. It looks again each minute, as energy fills back.
+class EnergyChip extends StatefulWidget {
+  const EnergyChip({super.key});
+
+  @override
+  State<EnergyChip> createState() => _EnergyChipState();
+}
+
+class _EnergyChipState extends State<EnergyChip> {
+  late final Timer _tick = Timer.periodic(const Duration(minutes: 1), (_) {
+    if (mounted) setState(() {});
+  });
+
+  @override
+  void initState() {
+    super.initState();
+    _tick;
+  }
+
+  @override
+  void dispose() {
+    _tick.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final model = context.model;
+    final v = model.energy;
+    return TopBarChip(
+      label: model.energyUnlimited ? tr('에너지 무제한') : tr('에너지 {0}개', [v]),
+      icon: EnergyGlyph(value: v, ring: model.settings.energyRing, size: model.settings.energyRing ? 21 : 26),
+      value: model.energyUnlimited ? '∞' : '$v',
+      dim: v <= 0,
+      onTap: () => showEnergySheet(context),
+    );
+  }
+}
+
+/// A top bar chip: an icon, then a number (the 🔥 chip's rhythm).
+class TopBarChip extends StatelessWidget {
+  final String label, value;
+  final Widget icon;
+  final bool dim;
+  final VoidCallback onTap;
+  const TopBarChip({super.key, required this.label, required this.icon, required this.value, this.dim = false, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
     final t = context.theme;
-    final w = model.wallet;
-    const coin = 22.0;
-    // Past the cap (a coupon) or unlimited, one coin and the count.
-    final count = w.unlimited
-        ? '∞'
-        : w.coins > Wallet.cap
-        ? '${w.coins}'
-        : null;
     return Semantics(
       button: true,
-      label: w.unlimited ? tr('LP 무제한') : tr('LP {0}개', [w.coins]),
+      label: label,
       excludeSemantics: true,
       child: Material(
         color: t.surface,
         shape: StadiumBorder(side: BorderSide(color: t.stroke)),
         child: InkWell(
           customBorder: const StadiumBorder(),
-          onTap: () => showCoinSheet(context),
+          onTap: onTap,
           child: Container(
             height: 34,
-            padding: EdgeInsets.fromLTRB(6, 0, count == null ? 6 : 10, 0),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (count != null) ...[
-                  const LpCoin(size: coin),
-                  const SizedBox(width: 5),
-                  Text(
-                    count,
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.textPrimary),
-                  ),
-                ] else
-                  for (var i = 0; i < Wallet.cap; i++) ...[
-                    if (i > 0) const SizedBox(width: 4),
-                    i < w.coins ? const LpCoin(size: coin) : const _EmptySlot(size: coin),
-                  ],
-              ],
+            padding: const EdgeInsets.symmetric(horizontal: 11),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              icon,
+              const SizedBox(width: 7),
+              Text(value,
+                  style: TextStyle(
+                      fontSize: 15, fontWeight: FontWeight.w700, fontFeatures: const [FontFeature.tabularFigures()], color: dim ? t.textTertiary : t.textPrimary)),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// No LP: a dashed circle with "+" in it.
+class _EmptyPlus extends StatelessWidget {
+  final double size;
+  const _EmptyPlus({required this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.theme;
+    return SizedBox.square(
+      dimension: size,
+      child: Stack(alignment: Alignment.center, children: [
+        _EmptySlot(size: size),
+        Icon(Icons.add_rounded, size: size * 0.42, color: t.textTertiary),
+      ]),
+    );
+  }
+}
+
+const _yellow = Color(0xFFF5C542);
+const _ink = Color(0xFF16171B);
+const _sale = Color(0xFFE5484D);
+
+/// The colours of the sheets, dark as designed, light from the theme.
+({Color row, Color edge, Color track, Color sub, Color dim}) _pal(AppTheme t) => t.isDark
+    ? (row: const Color(0xFF24272D), edge: const Color(0xFF2E3137), track: const Color(0xFF3A3D44), sub: const Color(0xFFB0B3BA), dim: const Color(0xFF6B6F78))
+    : (row: t.surface, edge: t.stroke, track: const Color(0xFFDDDFE3), sub: t.textSecondary, dim: t.textTertiary);
+
+/// Energy as a ring (B7) or a battery (B2), [value] of [Energy.max]. [inside] replaces the bolt
+/// (a number, ∞). [size] is the ring's width, or the battery's.
+class EnergyGlyph extends StatelessWidget {
+  final int value;
+  final bool ring;
+  final double size;
+  final String? inside;
+  const EnergyGlyph({super.key, required this.value, required this.ring, required this.size, this.inside});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = _pal(context.theme);
+    final part = (value / Energy.max).clamp(0.0, 1.0);
+    if (ring) {
+      final bolt = inside == null
+          ? Icon(Icons.bolt_rounded, size: size * 0.5, color: value > 0 ? _yellow : p.dim)
+          : Text(inside!, style: TextStyle(fontSize: size * 0.3, fontWeight: FontWeight.w800, color: context.theme.textPrimary));
+      return SizedBox.square(
+        dimension: size,
+        child: CustomPaint(painter: _RingPainter(part, p.track, size * 2.6 / 21), child: Center(child: bolt)),
+      );
+    }
+    final h = size * 14 / 24;
+    final ink = inside != null ? (part > 0.5 ? _ink : context.theme.textPrimary) : (value > 12 ? _ink : value > 0 ? context.theme.textPrimary : p.dim);
+    return SizedBox(
+      width: size + size * 0.13,
+      height: h,
+      child: Row(children: [
+        SizedBox(
+          width: size,
+          height: h,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(h * 0.29),
+            child: Stack(children: [
+              Positioned.fill(child: ColoredBox(color: p.track)),
+              Positioned(left: 0, top: 0, bottom: 0, width: size * part, child: const ColoredBox(color: _yellow)),
+              Center(
+                child: inside == null
+                    ? Icon(Icons.bolt_rounded, size: h * 0.72, color: ink)
+                    : Text(inside!, style: TextStyle(fontSize: h * 0.55, fontWeight: FontWeight.w800, height: 1, color: ink)),
+              ),
+            ]),
+          ),
+        ),
+        SizedBox(width: size * 0.03),
+        Container(width: size * 0.1, height: h * 0.43, decoration: BoxDecoration(color: part >= 1 ? _yellow : p.track, borderRadius: BorderRadius.circular(1.5))),
+      ]),
+    );
+  }
+}
+
+class _RingPainter extends CustomPainter {
+  final double part, stroke;
+  final Color track;
+  _RingPainter(this.part, this.track, this.stroke);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Rect.fromCircle(center: size.center(Offset.zero), radius: (size.width - stroke) / 2);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round;
+    canvas.drawArc(rect, 0, 2 * pi, false, paint..color = track);
+    if (part > 0) canvas.drawArc(rect, -pi / 2, 2 * pi * part, false, paint..color = _yellow);
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) => old.part != part || old.track != track;
+}
+
+/// [n] LPs, one over another from the left, [gap] apart.
+class _LpStack extends StatelessWidget {
+  final int n;
+  final double size, gap;
+  const _LpStack({required this.n, required this.size, required this.gap});
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: size + gap * (n - 1),
+        height: size,
+        child: Stack(children: [for (var i = n - 1; i >= 0; i--) Positioned(left: gap * (n - 1 - i), child: LpCoin(size: size, halo: true))]),
+      );
+}
+
+/// Ways to get LP (the LP chip, or a song added with none left): Premium, 5 LP, energy. Prices
+/// only: a tap is a fake door until payments open (QA #108). No sentences (Jun, 2026-12-23).
+Future<void> showCoinSheet(BuildContext context) {
+  final model = context.readModel;
+  final source = model.wallet.canAddSong ? 'coin_chip' : 'out_of_lp';
+  model.track('coin_sheet_open', {'source': source});
+  return _sheet(context, (c) => _ShopSheet(lp: true, source: source));
+}
+
+/// Ways to get energy (the energy chip, or a quiz with none left): Premium, a full charge, +5 for
+/// an ad, 5 LP.
+Future<void> showEnergySheet(BuildContext context, {String source = 'energy_chip'}) {
+  final model = context.readModel;
+  model.track('energy_sheet_open', {'source': source});
+  return _sheet(context, (c) => _ShopSheet(lp: false, source: source));
+}
+
+class _ShopSheet extends StatelessWidget {
+  final bool lp;
+  final String source;
+  const _ShopSheet({required this.lp, required this.source});
+
+  @override
+  Widget build(BuildContext context) {
+    final model = context.model;
+    final t = context.theme;
+    final p = _pal(t);
+    final ring = model.settings.energyRing;
+    void open(String item) => showFakeDoor(context, item: item, source: source);
+    final energy = model.energy;
+    final title = TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: t.textPrimary);
+
+    final lpRow = _Row(icon: const _LpStack(n: 5, size: 34, gap: 4.5), title: tr('LP +5장'), value: '3,000원', onTap: () => open('coins_5'));
+    final chargeRow = _Row(
+      icon: EnergyGlyph(value: Energy.max, ring: ring, size: ring ? 40 : 38, inside: '${Energy.max}'),
+      title: lp ? tr('에너지 충전하기') : tr('충전하기'),
+      value: '1,000원',
+      onTap: () => open('energy_full'),
+    );
+
+    final Widget top;
+    if (lp) {
+      final w = model.wallet;
+      final none = !w.unlimited && w.coins <= 0;
+      top = Center(
+        child: SizedBox.square(
+          dimension: 128,
+          child: Stack(clipBehavior: Clip.none, children: [
+            Center(child: none ? const _EmptyPlus(size: 120) : const LpCoin(size: 120, halo: true)),
+            Positioned(
+              right: -2,
+              bottom: 0,
+              child: Container(
+                constraints: const BoxConstraints(minWidth: 30),
+                height: 30,
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: none ? p.row : (t.isDark ? t.textPrimary : t.surfaceRaised),
+                  borderRadius: BorderRadius.circular(15),
+                  border: Border.all(color: t.background, width: 2),
+                ),
+                child: Text(w.unlimited ? '∞' : '${w.coins}',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: none ? p.dim : (t.isDark ? t.background : t.textPrimary))),
+              ),
+            ),
+          ]),
+        ),
+      );
+    } else {
+      final left = model.energyUntilFull;
+      top = Column(children: [
+        ring
+            ? SizedBox.square(
+                dimension: 130,
+                child: CustomPaint(
+                  painter: _RingPainter(energy / Energy.max, p.track, 11),
+                  child: Center(child: Icon(Icons.bolt_rounded, size: 44, color: energy > 0 ? _yellow : p.dim)),
+                ),
+              )
+            : _BigBattery(value: energy),
+        const SizedBox(height: 12),
+        Text.rich(
+          TextSpan(children: [
+            TextSpan(text: model.energyUnlimited ? '∞' : '$energy'),
+            TextSpan(text: ' / ${Energy.max}', style: TextStyle(color: p.dim)),
+          ]),
+          style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: t.textPrimary),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          left == Duration.zero ? tr('가득 찼어요') : '⚡ ${_hoursMinutes(left)}',
+          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: p.sub),
+        ),
+      ]);
+    }
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _grabber(t),
+      const SizedBox(height: 14),
+      Text(lp ? 'LP' : tr('에너지'), textAlign: TextAlign.center, style: title),
+      const SizedBox(height: 16),
+      top,
+      const SizedBox(height: 18),
+      _PremiumCard(lp: lp, ring: ring, onTap: () => open('premium')),
+      const SizedBox(height: 14),
+      if (lp) ...[
+        lpRow,
+        const SizedBox(height: 14),
+        chargeRow,
+      ] else ...[
+        chargeRow,
+        const SizedBox(height: 14),
+        _Row(
+          icon: EnergyGlyph(value: Energy.adGift, ring: ring, size: ring ? 40 : 38, inside: '+${Energy.adGift}'),
+          title: tr('에너지 +{0}', [Energy.adGift]),
+          value: '▶ ${tr('광고 보기')}',
+          onTap: () => open('energy_ad'),
+        ),
+        const SizedBox(height: 14),
+        lpRow,
+      ],
+      const SizedBox(height: 10),
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: Text(tr('다음에 할게요'), style: TextStyle(fontSize: 14, color: p.sub)),
+      ),
+    ]);
+  }
+}
+
+/// "6시간 30분 후 가득".
+String _hoursMinutes(Duration d) {
+  final m = (d.inSeconds / 60).ceil();
+  final h = m ~/ 60, r = m % 60;
+  final time = h == 0 ? tr('{0}분', [r]) : (r == 0 ? tr('{0}시간', [h]) : tr('{0}시간 {1}분', [h, r]));
+  return tr('{0} 후 가득', [time]);
+}
+
+class _BigBattery extends StatelessWidget {
+  final int value;
+  const _BigBattery({required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = _pal(context.theme);
+    final part = (value / Energy.max).clamp(0.0, 1.0);
+    return Row(children: [
+      Expanded(
+        child: SizedBox(
+          height: 44,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(13),
+            child: LayoutBuilder(
+              builder: (_, box) => Stack(children: [
+                Positioned.fill(child: ColoredBox(color: p.track)),
+                Positioned(left: 0, top: 0, bottom: 0, width: box.maxWidth * part, child: const ColoredBox(color: _yellow)),
+                Positioned(left: 10, top: 0, bottom: 0, child: Icon(Icons.bolt_rounded, size: 26, color: value > 0 ? _ink : p.dim)),
+              ]),
             ),
           ),
+        ),
+      ),
+      const SizedBox(width: 3),
+      Container(width: 5, height: 16, decoration: BoxDecoration(color: part >= 1 ? _yellow : p.track, borderRadius: BorderRadius.circular(2))),
+    ]);
+  }
+}
+
+/// The card that stands out most: Premium, with its price cut in half.
+class _PremiumCard extends StatelessWidget {
+  final bool lp, ring;
+  final VoidCallback onTap;
+  const _PremiumCard({required this.lp, required this.ring, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.theme;
+    final p = _pal(t);
+    final infinite = EnergyGlyph(value: Energy.max, ring: ring, size: ring ? 34 : 32, inside: '∞');
+    const lps = _LpStack(n: 3, size: 30, gap: 7);
+    final plus = Text('+', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: p.sub));
+    final line = TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.textPrimary);
+    final lines = lp ? [tr('매주 +LP 3장'), tr('& 에너지 무제한')] : [tr('에너지 무제한'), tr('+LP 3장/주')];
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            gradient: t.isDark
+                ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF3A3221), Color(0xFF24272D)], stops: [0, 0.6])
+                : LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [const Color(0xFFFFF4D6), t.surface], stops: const [0, 0.6]),
+            border: Border.all(color: _yellow, width: 1.5),
+            boxShadow: [BoxShadow(color: _yellow.withValues(alpha: 0.18), blurRadius: 24, offset: const Offset(0, 8))],
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 5),
+              color: _yellow,
+              child: const Text('VINYLO PREMIUM',
+                  textAlign: TextAlign.center, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.6, color: _ink)),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+              child: Row(children: [
+                if (lp) ...[lps, const SizedBox(width: 6), plus, const SizedBox(width: 6), infinite] else ...[infinite, const SizedBox(width: 6), plus, const SizedBox(width: 6), lps],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    for (final l in lines) Text(l, maxLines: 1, softWrap: false, overflow: TextOverflow.fade, style: line),
+                  ]),
+                ),
+                Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  Row(mainAxisSize: MainAxisSize.min, children: [
+                    Text(tr('월 {0}원', ['7,900']), style: TextStyle(fontSize: 11, color: p.dim, decoration: TextDecoration.lineThrough, decorationColor: p.dim)),
+                    const SizedBox(width: 4),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                      decoration: BoxDecoration(color: _sale, borderRadius: BorderRadius.circular(4)),
+                      child: const Text('-50%', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white)),
+                    ),
+                  ]),
+                  // A darker gold on light, where the yellow would fade into the card.
+                  Text(tr('월 {0}원', ['3,900']), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: t.isDark ? _yellow : const Color(0xFFB07F12))),
+                ]),
+              ]),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// One thing to get: its icon, its name, and its price (or "▶ 광고 보기", as quiet as a price).
+class _Row extends StatelessWidget {
+  final Widget icon;
+  final String title, value;
+  final VoidCallback onTap;
+  const _Row({required this.icon, required this.title, required this.value, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.theme;
+    final p = _pal(t);
+    return Material(
+      color: p.row,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: p.edge)),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(children: [
+            SizedBox(width: 56, height: 44, child: Align(alignment: Alignment.centerLeft, child: FittedBox(fit: BoxFit.scaleDown, child: icon))),
+            const SizedBox(width: 10),
+            Expanded(child: Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.textPrimary))),
+            Text(value, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: t.textPrimary)),
+          ]),
         ),
       ),
     );
@@ -187,224 +612,6 @@ Widget _grabber(AppTheme t) => Center(
     decoration: BoxDecoration(color: t.stroke, borderRadius: BorderRadius.circular(3)),
   ),
 );
-
-/// Ways to get LP (the coin chip, or a song added with none left): Premium, a pack of 3, an ad,
-/// as big cards (Duolingo's look) that open straight away. They look ready but are a fake door
-/// test until payments open. With no LP left the sheet says so and also points to the quiz tab,
-/// where conquering a song gives one back (canvas: LP 부족 시트).
-Future<void> showCoinSheet(BuildContext context) {
-  final outer = context;
-  final model = context.readModel;
-  model.track('coin_sheet_open', {'source': model.wallet.canAddSong ? 'coin_chip' : 'out_of_lp'});
-  return _sheet(context, (c) => _CoinSheet(outer: outer));
-}
-
-class _CoinSheet extends StatelessWidget {
-  final BuildContext outer;
-  const _CoinSheet({required this.outer});
-
-  @override
-  Widget build(BuildContext context) {
-    final model = context.model;
-    final t = context.theme;
-    final out = !model.wallet.canAddSong;
-    final source = out ? 'out_of_lp' : 'coin_chip';
-    void open(String item) => showFakeDoor(context, item: item, source: source);
-    TextStyle label(double size) => TextStyle(fontSize: size, fontWeight: FontWeight.w800, height: 1.25, color: t.textPrimary);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _grabber(t),
-        const SizedBox(height: 24),
-        Center(
-          child: SizedBox(
-            width: 96,
-            height: 96,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                // Out of LP: an empty dashed slot with the record faint inside it, as in the top bar.
-                if (out) ...[
-                  const Positioned.fill(child: _EmptySlot(size: 96)),
-                  const Center(child: LpCoin(size: 72, faded: true, halo: true)),
-                ] else
-                  const LpCoin(size: 96, halo: true),
-                Positioned(
-                  right: -6,
-                  bottom: 2,
-                  child: Container(
-                    constraints: const BoxConstraints(minWidth: 34),
-                    height: 34,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: t.isDark ? t.textPrimary : t.surfaceRaised,
-                      borderRadius: BorderRadius.circular(17),
-                      border: Border.all(color: t.background, width: 3),
-                    ),
-                    child: Text(
-                      model.wallet.unlimited ? '∞' : '${model.wallet.coins}',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: t.isDark ? t.background : t.textPrimary),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 18),
-        Text(
-          out ? tr('LP가 다 떨어졌어요') : tr('LP 충전'),
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: t.textPrimary),
-        ),
-        const SizedBox(height: 24),
-        _Card(
-          premium: true,
-          onTap: () => open('premium'),
-          child: Column(
-            children: [
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                color: _gold,
-                child: const Text(
-                  'PREMIUM',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic, letterSpacing: 1.5, color: _ink),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 18),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const PremiumCoin(size: 64, halo: true),
-                    const SizedBox(width: 16),
-                    Text('Premium', style: label(22)),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: _Card(
-                  onTap: () => open('coins_3'),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(10, 20, 10, 18),
-                    child: Column(
-                      children: [
-                        SizedBox(
-                          width: 76,
-                          height: 48,
-                          child: Stack(
-                            children: [for (var i = 0; i < 3; i++) Positioned(left: i * 14.0, top: 0, child: const LpCoin(size: 48, halo: true))],
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        Text(tr('LP 3개 충전'), textAlign: TextAlign.center, style: label(16)),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _Card(
-                  onTap: () => open('ad'),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(10, 20, 10, 18),
-                    child: Column(
-                      children: [
-                        SizedBox(height: 48, child: Icon(Icons.play_circle_fill_rounded, size: 48, color: t.textPrimary)),
-                        const SizedBox(height: 14),
-                        Text(tr('광고 보고 LP 1개 받기'), textAlign: TextAlign.center, style: label(16)),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 20),
-        if (out)
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              Navigator.of(outer).popUntil((r) => r.isFirst);
-              model.selectTab(AppTab.quiz);
-            },
-            child: Text(
-              tr('한 곡 정복하고 LP 받기'),
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: t.textSecondary),
-            ),
-          ),
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(
-            tr('다음에 할게요'),
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: t.textTertiary),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-const _gold = Color(0xFFF2C14E);
-const _ink = Color(0xFF1A1405);
-
-/// A big card that opens at a tap, with a solid edge below (Duolingo's chunky look). In dark mode
-/// it is lighter than the sheet and its edge stands out, so it reads as a button. [premium] is
-/// gold-edged.
-class _Card extends StatefulWidget {
-  final bool premium;
-  final VoidCallback onTap;
-  final Widget child;
-  const _Card({this.premium = false, required this.onTap, required this.child});
-  @override
-  State<_Card> createState() => _CardState();
-}
-
-class _CardState extends State<_Card> {
-  bool _down = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.theme;
-    final edge = widget.premium ? _gold : (t.isDark ? const Color(0xFF4A4F57) : t.stroke);
-    final base = t.isDark ? t.surfaceRaised : t.surface;
-    final fill = widget.premium ? Color.alphaBlend(_gold.withValues(alpha: t.isDark ? 0.14 : 0.08), base) : base;
-    return Semantics(
-      button: true,
-      child: GestureDetector(
-        onTapDown: (_) => setState(() => _down = true),
-        onTapCancel: () => setState(() => _down = false),
-        onTapUp: (_) => setState(() => _down = false),
-        onTap: widget.onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 60),
-          width: double.infinity,
-          margin: EdgeInsets.only(top: _down ? 4 : 0, bottom: _down ? 0 : 4),
-          decoration: BoxDecoration(
-            color: fill, // opaque, or the solid edge drawn below would show through
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: edge, width: 2.5),
-            boxShadow: [if (!_down) BoxShadow(color: edge, offset: const Offset(0, 4))],
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: widget.child,
-        ),
-      ),
-    );
-  }
-}
 
 /// Something not on sale yet (fake door test): the sheet shows it as ready; a tap tells the user
 /// it is still being made, thanks them, takes feedback ("보내기") and asks whether to tell them

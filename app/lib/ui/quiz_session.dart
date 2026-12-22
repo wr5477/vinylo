@@ -16,9 +16,11 @@ import '../app/quiz_words.dart';
 import '../app/speech.dart';
 import '../app/theme.dart';
 import '../core/collection.dart' show ShelfEntry;
+import '../core/energy.dart';
 import '../core/models.dart';
 import '../core/quiz.dart';
 import '../core/reading.dart';
+import 'coin_sheet.dart' show EnergyChip, showEnergySheet;
 import 'components.dart';
 import 'conquer/conquer_celebration.dart';
 import 'gallery.dart';
@@ -189,6 +191,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     });
     _prepareVoice();
     _tune();
+    _checkEnergy();
   }
 
   void _clear() {
@@ -370,12 +373,23 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   bool get answered => right != null || leftSpeaking;
 
   void _answer(bool ok, {bool retry = true}) {
+    // A question costs one energy; a mistake asked again is free (레벨제도 확정안, 2026-12-22).
+    final paid = !run!.isRetry;
     setState(() {
       run!.answer(ok, retry: retry);
       right = ok;
       if (!ok) _shakes++;
     });
+    final model = context.readModel;
+    if (paid) model.spendEnergy();
     _feel(ok);
+    // A run of right answers in the stage gives some back.
+    final gift = ok ? Energy.streakGifts[run!.combo] : null;
+    if (gift != null) {
+      model.giveEnergy(gift);
+      Haptics.light();
+      _say(tr('{0}번 연속 정답! 에너지 +{1}', [run!.combo, gift]));
+    }
     _pause?.cancel();
     _tune();
   }
@@ -430,6 +444,15 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     _finishIfDone();
     _prepareVoice();
     _tune();
+    _checkEnergy();
+  }
+
+  /// No energy for a new question: the energy sheet, and the quiz ends unless some was got.
+  Future<void> _checkEnergy() async {
+    final run = this.run;
+    if (run == null || finished || run.done || run.isRetry || context.readModel.energy > 0) return;
+    await showEnergySheet(context, source: 'out_of_energy');
+    if (mounted && context.readModel.energy <= 0) Navigator.of(context).maybePop();
   }
 
   _Shown _shown(QuizQuestion? q) =>
@@ -549,6 +572,8 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
           leading: IconButton(tooltip: tr('닫기'), icon: const Icon(Icons.close), onPressed: _close),
           title: Text(widget.review ? tr('복습') : widget.kind == null ? tr(QuizBuilder.levelTitles[level - 1]) : '${quizKindLabel(widget.kind!)} · ${quizBandLabel(level - 1)}', style: const TextStyle(fontSize: 15)),
           actions: [
+            // The energy left, top right as in the tabs (레벨제도 확정안, 2026-12-22).
+            const Padding(padding: EdgeInsets.only(right: 2), child: EnergyChip()),
             IconButton(
               tooltip: sound ? tr('효과음 끄기') : tr('효과음 켜기'),
               icon: Icon(sound ? Icons.volume_up_rounded : Icons.volume_off_rounded, size: 22, color: sound ? t.textPrimary : t.textTertiary),

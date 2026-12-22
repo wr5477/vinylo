@@ -49,6 +49,12 @@ class SuggestedCover extends StatelessWidget {
   }
 }
 
+/// The second title for people who do not read Korean.
+String? _latin(ShelfEntry e) => I18n.lang == 'ko' ? null : e.latinTitle;
+
+/// "Spring Day · BTS", or only the artist.
+String _under(ShelfEntry e) => [?_latin(e), e.artist].join(' · ');
+
 /// A row of suggestions with why it is there.
 class RecommendShelf extends StatelessWidget {
   final CuratedShelf shelf;
@@ -90,7 +96,7 @@ class RecommendShelf extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         SizedBox(
-          height: _size + 14 + MediaQuery.textScalerOf(context).scale(38),
+          height: _size + 14 + MediaQuery.textScalerOf(context).scale(shelf.songs.any((e) => _latin(e) != null) ? 56 : 38),
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -131,7 +137,7 @@ class _Card extends StatelessWidget {
         Positioned.fill(
           child: Semantics(
             button: true,
-            label: ['${entry.title}, ${entry.artist}', ?tag].join(', '),
+            label: [entry.title, ?_latin(entry), entry.artist, ?tag].join(', '),
             excludeSemantics: true,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
@@ -155,6 +161,8 @@ class _Card extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(entry.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, letterSpacing: -0.21, color: t.textPrimary)),
+                if (_latin(entry) case final latin?)
+                  Text(latin, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: t.textSecondary)),
                 Text(entry.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: t.textTertiary)),
               ]),
             ),
@@ -206,9 +214,10 @@ void toggleQueued(BuildContext context, ShelfEntry e) {
   messenger.showSnackBar(SnackBar(
     duration: const Duration(seconds: 4),
     persist: false,
-    content: Text(had
-        ? tr('다음에 배울 곡에서 뺐어요 · {0}', [e.title])
-        : tr('다음에 배울 곡에 담았어요 ({1}/{2}) · {0}', [e.title, model.queue.length, AppModel.queueMax])),
+    content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(e.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
+      Text(had ? tr('다음에 배울 곡에서 뺐어요') : tr('다음에 배울 곡에 담았어요 ({0}/{1})', [model.queue.length, AppModel.queueMax])),
+    ]),
     action: SnackBarAction(label: tr('되돌리기'), onPressed: () => model.toggleQueued(e)),
   ));
 }
@@ -240,7 +249,7 @@ Future<void> showQueue(BuildContext context) => showModalBottomSheet<void>(
                 contentPadding: const EdgeInsets.fromLTRB(20, 2, 8, 2),
                 leading: SizedBox.square(dimension: 48, child: SuggestedCover(e, radius: 8, label: false)),
                 title: Text(e.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.textPrimary)),
-                subtitle: Text(e.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: t.textTertiary)),
+                subtitle: Text(_under(e), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: t.textTertiary)),
                 trailing: IconButton(
                   tooltip: tr('다음에 배울 곡에서 빼기'),
                   icon: Icon(Icons.close_rounded, size: 20, color: t.textTertiary),
@@ -293,27 +302,20 @@ class NextUpCard extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(first.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: t.textPrimary)),
-              Text(first.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: t.textTertiary)),
+              Text(_under(first), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: t.textTertiary)),
             ]),
           ),
-          if (headline == null && songs.length > 1)
-            SizedBox(
-              width: 58,
-              height: 34,
-              child: Stack(children: [
-                for (final (i, e) in songs.skip(1).take(3).indexed)
-                  Positioned(
-                    left: i * 12.0,
-                    child: Container(
-                      width: 34,
-                      height: 34,
-                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(7), border: Border.all(color: t.surface, width: 2)),
-                      child: SuggestedCover(e, radius: 5, label: false),
-                    ),
-                  ),
-              ]),
-            ),
         ]),
+        if (headline == null && songs.length > 1) ...[
+          const SizedBox(height: 10),
+          Row(children: [
+            SizedBox.square(dimension: 24, child: SuggestedCover(songs[1], radius: 5, label: false)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(tr('그다음: {0}', [songs[1].title]), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: t.textSecondary)),
+            ),
+          ]),
+        ],
         const SizedBox(height: 12),
         PrimaryButton(tr('이 곡 시작하기'), onPressed: () => onStart(first)),
       ]),

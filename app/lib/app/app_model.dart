@@ -2968,21 +2968,21 @@ class AppModel extends ChangeNotifier {
       _recommendVersion = collection.version;
     }
     final lang = after == null ? (settings.studiesKorean ? 'ko' : 'en') : (_hangul.hasMatch('${after.title}${collection.lines.where((l) => l.songID == after.id).take(8).map((l) => l.text).join()}') ? 'ko' : 'en');
-    return _recommendCache['${after?.id}:$limit:$lang'] ??= Recommender.pick([for (final s in shelves) if (s.lang == lang) s], collection, after: after, limit: limit);
+    return _recommendCache['${after?.id}:$limit:$lang'] ??= Recommender.pick([for (final s in Recommender.fresh(shelves, DateTime.now())) if (s.lang == lang) s], collection, after: after, limit: limit);
   }
 
   static final _hangul = RegExp('[가-힣]');
-  (int, bool, int?, String)? _shelvesAt;
+  (int, bool, int?, String, int)? _shelvesAt;
   List<CuratedShelf> _suggested = const [];
 
   /// The shelves under the library and before a search (QA #99), cached like [recommendations].
   List<CuratedShelf> get suggestedShelves {
-    final at = (collection.version, settings.studiesKorean, settings.readingLevel, settings.favoriteArtists.join('|'));
+    final at = (collection.version, settings.studiesKorean, settings.readingLevel, settings.favoriteArtists.join('|'), DateTime.now().day);
     if (_shelvesAt != at) {
       _shelvesAt = at;
       final own = collection.songs.where((s) => !isDemo(s.id)).toList()..sort((a, b) => b.addedAt.compareTo(a.addedAt));
       _suggested = Recommender.shelvesFor(
-        shelves,
+        Recommender.fresh(shelves, DateTime.now()),
         collection,
         korean: settings.studiesKorean,
         level: settings.readingLevel,

@@ -596,7 +596,7 @@
       "id": "chart-en",
       "lang": "en",
       "title": "요즘 인기 있는 노래",
-      "subtitle": "Apple Music 한국 차트 · {0}",
+      "subtitle": "한국 인기곡 · {0} 기준",
       "asOf": "2026-12-20",
       "songs": [
         {
@@ -612,28 +612,22 @@
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/eb/4a/f9/eb4af984-fc68-56ab-7b89-1d070c04e1dd/5099765318524.jpg/300x300bb.jpg"
         },
         {
-          "title": "LEMONADE",
-          "artist": "aespa",
-          "rank": 31,
-          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/00/1d/e6/001de64e-c2f1-fd4b-3604-3d2e16641968/888735955211.png/300x300bb.jpg"
-        },
-        {
           "title": "Underneath the Tree",
           "artist": "Kelly Clarkson",
-          "rank": 40,
+          "rank": 36,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/d8/e3/a5/d8e3a5f3-9296-07cc-9714-26069c01fd44/886448741190.jpg/300x300bb.jpg"
         },
         {
           "title": "It's Beginning To Look a Lot Like Christmas",
           "artist": "Michael Bublé",
-          "rank": 45,
+          "rank": 44,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/37/2d/6e/372d6e16-7a32-91f0-1a03-0f2d9dbe389e/093624942788.jpg/300x300bb.jpg"
         },
         {
-          "title": "Looks Can Kill",
-          "artist": "아이브",
+          "title": "Santa Tell Me",
+          "artist": "Ariana Grande",
           "rank": 49,
-          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/60/e4/60/60e46075-77f3-3a9f-af82-6f114e0f6cea/FrontCoverImage_1.jpg/300x300bb.jpg"
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/60/c8/2b/60c82b22-cd58-cdcd-5b51-6fad7a8b7055/14UMGIM55455.rgb.jpg/300x300bb.jpg"
         },
         {
           "title": "Jingle Bell Rock",
@@ -642,22 +636,28 @@
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/e8/18/6b/e8186bf9-5696-e721-b273-a5f173caf8c1/18UMGIM07062.rgb.jpg/300x300bb.jpg"
         },
         {
-          "title": "Santa Tell Me",
-          "artist": "Ariana Grande",
-          "rank": 51,
-          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/60/c8/2b/60c82b22-cd58-cdcd-5b51-6fad7a8b7055/14UMGIM55455.rgb.jpg/300x300bb.jpg"
-        },
-        {
           "title": "toxic till the end",
           "artist": "로제",
           "rank": 69,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/4d/cb/54/4dcb5453-7493-cd68-81f8-fc7ae28101ce/8800287299416_cover.jpg/300x300bb.jpg"
         },
         {
-          "title": "CRASH",
-          "artist": "ALLDAY PROJECT",
-          "rank": 75,
-          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/ca/6c/4e/ca6c4e31-23b8-4ce9-da0a-ecb0581074c7/8800388635953_cover.png/300x300bb.jpg"
+          "title": "Sunflower (Spider-Man: Into the Spider-Verse)",
+          "artist": "Post Malone & Swae Lee",
+          "rank": 78,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/4b/30/2c/4b302cb6-7a14-5464-4e97-0577e9d0be49/18UMGIM82277.rgb.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "Nicole Kidman",
+          "artist": "ADÉLA",
+          "rank": 82,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/5d/77/7b/5d777b87-e796-0b3e-cef6-d37d993dd8fe/26UMGIM82371.rgb.jpg/300x300bb.jpg"
+        },
+        {
+          "title": "The End Of The World (From “Avengers: Doomsday”)",
+          "artist": "SIENNA SPIRO",
+          "rank": 86,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/72/03/d1/7203d10d-8688-fa29-2b5b-7eab7b028f47/26UM1IM47481.rgb.jpg/300x300bb.jpg"
         }
       ]
     },
@@ -665,12 +665,12 @@
       "id": "chart-ko",
       "lang": "ko",
       "title": "요즘 인기 있는 노래",
-      "subtitle": "Apple Music 한국 차트 · {0}",
+      "subtitle": "한국 인기곡 · {0} 기준",
       "asOf": "2026-12-20",
       "songs": [
         {
           "title": "Love Options",
-          "artist": "베스티",
+          "artist": "BESTie",
           "rank": 1,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music4/v4/3d/d6/3f/3dd63f74-ceba-a540-cb38-7de3f26f3628/KM0002907-_-0829.jpg/300x300bb.jpg"
         },
@@ -682,19 +682,20 @@
         },
         {
           "title": "꿈꾸던 어른이 되었나요?",
-          "artist": "머무르",
+          "artist": "MEOMURU",
+          "aka": "The Adult I Dreamed Of",
           "rank": 6,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/04/26/86/04268661-4972-f0fa-5699-7ce96d9a4e6b/8800362305407.jpg/300x300bb.jpg"
         },
         {
           "title": "With",
-          "artist": "리센느",
+          "artist": "RESCENE",
           "rank": 7,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/b3/df/b7/b3dfb7ba-715f-1f5a-5528-eb82acd5225a/888272191394_Cover.jpg/300x300bb.jpg"
         },
         {
           "title": "REDRED",
-          "artist": "코르티스",
+          "artist": "CORTIS",
           "rank": 9,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/9b/5f/47/9b5f4711-dc78-2dea-6721-d06709ea5121/198704992810_Cover.jpg/300x300bb.jpg"
         },
@@ -706,7 +707,7 @@
         },
         {
           "title": "사랑한 만큼",
-          "artist": "팀",
+          "artist": "Tim",
           "rank": 11,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/a1/20/25/a120258f-237f-1e41-f0df-995487a0ecf4/8809856761217.jpg/300x300bb.jpg"
         },
@@ -718,13 +719,13 @@
         },
         {
           "title": "LOVE ATTACK",
-          "artist": "리센느",
-          "rank": 16,
+          "artist": "RESCENE",
+          "rank": 15,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/43/0b/4c/430b4c8e-3cb8-da27-648f-435ec3b391a6/8804775334160.jpg/300x300bb.jpg"
         },
         {
           "title": "It's Me",
-          "artist": "아일릿",
+          "artist": "ILLIT",
           "rank": 17,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/db/56/04/db5604ab-c7f4-b982-8c76-98ee766ac294/823375069195_Cover.jpg/300x300bb.jpg"
         }

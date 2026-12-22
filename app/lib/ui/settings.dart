@@ -453,6 +453,12 @@ class _SettingsViewState extends State<SettingsView> {
               ),
               trailing: _languageMenu(s.uiLanguage, Language.uiLanguages, model.setLanguage),
             ),
+            SwitchListTile(
+              title: Text(tr('정복한 곡 금색 테두리'), style: TextStyle(color: t.textPrimary)),
+              subtitle: Text(tr('홈 컬렉션의 커버와 LP에 둘러요'), style: TextStyle(fontSize: 12, color: t.textTertiary)),
+              value: s.homeGoldRim,
+              onChanged: (v) => model.updateSettings((x) => x.homeGoldRim = v),
+            ),
           ]),
           _group('lyrics', tr('가사 기본 설정'), s.showReading ? tr('발음 켬') : tr('발음 끔'), [
             // 해석 is always shown; 발음 is toggled per song in the player, this is its default.

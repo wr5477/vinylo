@@ -294,10 +294,10 @@ void main() {
     expect(find.text('Song 2'), findsNothing);
     await tester.tap(find.text('정복한 노래'));
     await tester.pumpAndSettle();
-    expect(find.text('👑Song 1'), findsOneWidget);
-    expect(find.text('👑Song 2'), findsOneWidget);
+    expect(find.text('👑 Song 1'), findsOneWidget);
+    expect(find.text('👑 Song 2'), findsOneWidget);
     expect(find.text('Song 0'), findsNothing);
-    expect(tester.getTopLeft(find.text('👑Song 1')).dy, tester.getTopLeft(find.text('👑Song 2')).dy, reason: 'two in a row');
+    expect(tester.getTopLeft(find.text('👑 Song 1')).dy, tester.getTopLeft(find.text('👑 Song 2')).dy, reason: 'two in a row');
     expect(find.text('복습하기'), findsNWidgets(2));
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());

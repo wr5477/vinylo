@@ -212,6 +212,9 @@ class AppSettings {
   bool quizTwoAcross = true; // "지금 풀 곡": three in a row, or two by two
   bool quizRecord = true; // a song as its album cover, or as a record with the cover in the middle
   bool quizRing = true; // the stages as bars, or around the record
+
+  /// A conquered song's gold rim on the home (설정 → 테마).
+  bool homeGoldRim = true;
   bool quizByKind = false; // the tab asks for a kind of question first (for trying them out)
 
   // Onboarding answers. Only on this phone.
@@ -263,6 +266,7 @@ class AppSettings {
         'quizTwoAcross': quizTwoAcross,
         'quizRecord': quizRecord,
         'quizRing': quizRing,
+        'homeGoldRim': homeGoldRim,
         'quizByKind': quizByKind,
         'certificateName': certificateName,
         'studiesKorean': studiesKorean,
@@ -316,6 +320,7 @@ class AppSettings {
     s.quizTwoAcross = j['quizTwoAcross'] != false;
     s.quizRecord = j['quizRecord'] != false;
     s.quizRing = j['quizRing'] != false;
+    s.homeGoldRim = j['homeGoldRim'] != false;
     s.quizByKind = j['quizByKind'] == true;
     return s;
   }

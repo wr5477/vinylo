@@ -229,12 +229,13 @@ class AlbumPlate extends StatelessWidget {
     final k = size / 224;
     final file = song.coverPath == null ? null : CoverStore.file(song.coverPath!);
     final hasCover = file != null && file.existsSync();
+    final rimmed = goldRimmed(context, song);
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(2),
-        border: song.isConquered
+        border: rimmed
             ? null // the gold rim is drawn over it
             : sleeve
                 ? Border.all(color: const Color(0x14000000), width: 1)
@@ -266,7 +267,7 @@ class AlbumPlate extends StatelessWidget {
             Positioned(left: 0, right: 0, top: 0, height: 3 * k, child: ColoredBox(color: Colors.white.withValues(alpha: .2))),
             Positioned(left: 0, right: 0, bottom: 0, height: 3 * k, child: const ColoredBox(color: Color(0x1A000000))),
           ],
-          if (song.isConquered) Positioned.fill(child: GoldRim(radius: 2)),
+          if (rimmed) Positioned.fill(child: GoldRim(radius: 2)),
           // A conquered song shows only its gold rim on the cover; its crown is by its name.
           if (showBadge && (translating || song.status == SongStatus.failed))
             Positioned(left: 8 * k + 6, top: 8 * k + 4, child: StatusBadge(_badge(song, translating))),
@@ -303,7 +304,7 @@ class SleeveWithDisc extends StatelessWidget {
           top: (plate - disc) / 2,
           width: disc,
           height: disc,
-          child: GoldRim(on: song.isConquered, circle: true, child: RealisticVinyl(label: song.isConquered ? t.gold : t.brand)),
+          child: GoldRim(on: goldRimmed(context, song), circle: true, child: RealisticVinyl(label: song.isConquered ? t.gold : t.brand)),
         ),
         AlbumPlate(
           song: song,
@@ -318,7 +319,10 @@ class SleeveWithDisc extends StatelessWidget {
 }
 
 /// A song's name on the home: a conquered one wears a crown in front, "👑Always" (QA #82).
-String homeTitle(Song song) => song.isConquered ? '👑${song.title}' : song.title;
+String homeTitle(Song song) => song.isConquered ? '👑 ${song.title}' : song.title;
+
+/// A conquered song's gold rim on the home, unless it was put off in 설정 → 테마 (QA, 2026-12-22).
+bool goldRimmed(BuildContext context, Song song) => song.isConquered && context.model.settings.homeGoldRim;
 
 BadgeStatus songBadge(AppModel model, Song song) {
   if (song.isConquered) return BadgeStatus.conquered;
@@ -889,14 +893,15 @@ class _GlassPlate extends StatelessWidget {
         );
     final showBadge = translating || song.status == SongStatus.failed; // conquered: the gold rim only
     // Clear glass rims: the light and shade only tint them faintly.
-    final rim = song.isConquered ? null : light.withValues(alpha: 0.35);
-    final shade = song.isConquered ? null : dark.withValues(alpha: 0.35);
+    final rimmed = goldRimmed(context, song);
+    final rim = rimmed ? null : light.withValues(alpha: 0.35);
+    final shade = rimmed ? null : dark.withValues(alpha: 0.35);
     return Container(
       width: size,
       height: size,
       foregroundDecoration: BoxDecoration(
         // Lit from the top left: the top and left rims catch the light, the others fall in shade.
-        border: song.isConquered
+        border: rimmed
             ? null // the gold rim is drawn over it
             : Border(top: BorderSide(color: rim!), left: BorderSide(color: rim), right: BorderSide(color: shade!), bottom: BorderSide(color: shade)),
       ),
@@ -904,7 +909,7 @@ class _GlassPlate extends StatelessWidget {
         Positioned.fill(child: AlbumPlate(song: song, size: size, shadow: const [], showBadge: false, sleeve: false)),
         haze(Alignment.centerLeft, Alignment.centerRight),
         haze(Alignment.topCenter, Alignment.bottomCenter),
-        if (song.isConquered) const Positioned.fill(child: GoldRim()),
+        if (rimmed) const Positioned.fill(child: GoldRim()),
         if (showBadge) Positioned(left: 8 * k + 6, top: 8 * k + 4, child: StatusBadge(AlbumPlate._badge(song, translating))),
       ]),
     );

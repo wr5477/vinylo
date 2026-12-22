@@ -555,7 +555,7 @@ class _ConqueredCard extends StatelessWidget {
               AspectRatio(aspectRatio: 1, child: QuizCover(song, stages: QuizBuilder.levels)),
               const SizedBox(height: 8),
               Text(
-                '👑${song.title}',
+                '👑 ${song.title}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.textPrimary),

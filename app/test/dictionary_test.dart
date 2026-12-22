@@ -119,6 +119,8 @@ void main() {
     expect(en.card("fussin'")!.headword, 'fuss');
     expect(en.card("Don't")?.meanings, isNotEmpty);
     expect(en.card("girl's")!.headword, 'girl');
+    expect(en.card("wit'")!.headword, 'with'); // sung, not 재치
+    expect(en.card('wit')!.headword, 'with');
     final key = en.card('key', translation: '너는 내 삶의 열쇠야')!;
     expect(key.meanings.first, '열쇠');
     expect(key.matchedTranslation, isTrue);

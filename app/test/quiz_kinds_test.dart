@@ -43,7 +43,7 @@ const _words = {
 
 final _order = _words.keys.toList();
 
-QuizWord? _lookup(String word, String? translation, [String? before]) {
+QuizWord? _lookup(String word, String? translation, [String? before, String? after]) {
   final k = QuizBuilder.fold(word);
   final m = _words[k];
   return m == null ? null : QuizWord(headword: k, pos: '명사', meanings: [m], level: 1 + _order.indexOf(k) % 30);
@@ -80,7 +80,7 @@ void main() {
 
   test('each kind and difficulty: at most ten, only that kind, inside its Lv., none twice', () {
     final bands = QuizBuilder.bands(lines: _lines(), translations: _tr(), lookup: _lookup);
-    expect(bands.keys.toSet(), QuizKind.values.toSet());
+    expect(bands.keys.toSet(), QuizKind.values.toSet().difference({QuizKind.idiom})); // no idioms in this song
     for (final MapEntry(key: kind, value: of) in bands.entries) {
       for (var band = 0; band < 3; band++) {
         for (var seed = 0; seed < 20; seed++) {
@@ -218,15 +218,17 @@ void main() {
   testWidgets('the tab asks for the kind, then the song with its three difficulties', (tester) async {
     await pump(tester, (_) => const QuizHomeView(), set: (s) => s.quizByKind = true);
     for (final k in quizKindsInOrder) {
+      await tester.scrollUntilVisible(find.text(quizKindNumbered(k)), 200, scrollable: find.byType(Scrollable).first);
       expect(find.text(quizKindNumbered(k)), findsOneWidget);
     }
+    await tester.scrollUntilVisible(find.text('문제 규칙 보기'), 200, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('문제 규칙 보기'));
     await tester.pumpAndSettle();
     expect(find.text('모든 유형 공통'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('3. 빈칸 하나'), 300, scrollable: find.byType(Scrollable).last);
 
     await pump(tester, (_) => const QuizHomeView(), set: (s) => s.quizByKind = true);
-    await tester.ensureVisible(find.text('피드백할 때 볼 것'));
+    await tester.scrollUntilVisible(find.text('피드백할 때 볼 것'), 200, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('피드백할 때 볼 것'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('랩형'), 300, scrollable: find.byType(Scrollable).last);
@@ -238,6 +240,17 @@ void main() {
     await tester.tap(find.text('중'));
     await tester.pumpAndSettle();
     expect(find.text('빈칸 하나 · 중'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets("a song to play has its record's play and lyrics buttons", (tester) async {
+    final (model, song) = await pump(tester, (_) => const QuizHomeView());
+    await tester.pumpAndSettle();
+    expect(find.byKey(ValueKey('quiz-play-${song.id}')), findsOneWidget);
+    await tester.tap(find.byKey(ValueKey('quiz-lyrics-${song.id}')));
+    await tester.pump();
+    expect(model.libraryPath.last, isA<PlayerRoute>());
+    expect((model.libraryPath.last as PlayerRoute).songID, song.id);
     await tester.pump(const Duration(seconds: 5));
   });
 

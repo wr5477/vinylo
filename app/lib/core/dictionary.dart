@@ -696,6 +696,8 @@ class EnDict {
     w = w.replaceAll(RegExp(r"^'+"), '');
     if (w.isEmpty) return null;
     bool has(String k) => entries.containsKey(k);
+    // sung spellings the word list reads as other words: wit' you is with you, not 재치
+    if (_sung[w] case final k? when has(k)) return k;
     if (has(w)) return w;
     if (w.endsWith("in'") && has('${w.substring(0, w.length - 1)}g')) return '${w.substring(0, w.length - 1)}g';
     final bare = w.replaceAll(RegExp(r"'+$"), '');
@@ -705,6 +707,8 @@ class EnDict {
     }
     return null;
   }
+
+  static const _sung = {'wit': 'with', "wit'": 'with'};
 
   // ── Phrases ── (tools/dict/en_phrases.py, Matcher: keep the two in step)
 

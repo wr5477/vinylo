@@ -40,7 +40,7 @@ const _words = {
 
 final _order = _words.keys.toList();
 
-QuizWord? _lookup(String word, String? translation, [String? before]) {
+QuizWord? _lookup(String word, String? translation, [String? before, String? after]) {
   final k = QuizBuilder.fold(word);
   final m = _words[k];
   return m == null ? null : QuizWord(headword: k, pos: '명사', meanings: [m], level: 1 + _order.indexOf(k) % 30);
@@ -99,11 +99,12 @@ void main() {
               }
               expect(q.checkWords(q.slotWords), isTrue);
               expect(q.line, _text[q.lineIndex]);
-              if (q.kind == QuizKind.blank) expect(q.chips.length, level + 2);
+              if (q.kind == QuizKind.blank) expect(q.chips.length, min(level + 2, 4));
+              expect(q.chips.length - q.slots.length, lessThanOrEqualTo(3)); // at most four to choose from
             } else if (q.kind == QuizKind.pairs) {
               expect(q.pairs.length, 4);
               expect(q.pairs.map((p) => p.$2).toSet().length, q.pairs.length);
-            } else if (q.kind != QuizKind.speak) {
+            } else if (!speakingKinds.contains(q.kind)) {
               expect(q.options.toSet().length, q.options.length);
               expect(q.options.where(q.checkOption).length, 1);
             }
@@ -144,8 +145,8 @@ void main() {
 
     test('speaking only when the phone can; no meanings without a dictionary', () {
       for (var level = 1; level <= 3; level++) {
-        expect(_build(level, 1).map((q) => q.kind), contains(QuizKind.speak));
-        expect(_build(level, 1, canSpeak: false).map((q) => q.kind), isNot(contains(QuizKind.speak)));
+        expect(_build(level, 1).map((q) => q.kind).toSet().intersection(speakingKinds), isNotEmpty);
+        expect(_build(level, 1, canSpeak: false).map((q) => q.kind).toSet().intersection(speakingKinds), isEmpty);
         final plain = _build(level, 1, lookup: null).map((q) => q.kind).toSet();
         expect(plain.intersection({QuizKind.pairs, QuizKind.meaning}), isEmpty);
       }
@@ -167,15 +168,18 @@ void main() {
     });
   });
 
-  test('stage 1 asks no whole line, and closes with the words it asked', () {
+  test('stage 1 starts with a line, puts none together, and closes with the words it asked', () {
     for (var seed = 0; seed < 30; seed++) {
       final qs = _build(1, seed);
       expect(qs.map((q) => q.kind), isNot(contains(QuizKind.build)));
-      expect(qs.first.kind, QuizKind.meaning);
+      expect(qs.first.kind, isIn([QuizKind.echo, QuizKind.listen, QuizKind.blank]));
+      // a meaning comes once the stage is under way, after its word may have come up
+      expect(qs.indexWhere((q) => q.kind == QuizKind.meaning) * 2, greaterThanOrEqualTo(qs.length - 1));
       expect(qs.last.kind, QuizKind.pairs);
+      // the words of the lines the stage asked
       final asked = {
         for (final q in qs)
-          if (q.kind == QuizKind.blank) ...q.slotWords.map(QuizBuilder.fold) else if (q.kind == QuizKind.meaning) QuizBuilder.fold(q.prompt),
+          if (q.lineIndex >= 0) ...q.tokens.map((t) => QuizBuilder.fold(t.word)),
       };
       for (final (w, _) in qs.last.pairs) {
         expect(asked, contains(QuizBuilder.fold(w)));
@@ -385,21 +389,31 @@ void main() {
     }
   });
 
-  test('the mix follows the song', () {
-    const story = SongTraits(uniqueLines: 30, totalLines: 34, vocabulary: 80, wordsPerLine: 8);
-    const chorus = SongTraits(uniqueLines: 24, totalLines: 58, vocabulary: 55, wordsPerLine: 7);
-    const rap = SongTraits(uniqueLines: 60, totalLines: 64, vocabulary: 200, wordsPerLine: 13);
-    const sparse = SongTraits(uniqueLines: 12, totalLines: 40, vocabulary: 20, wordsPerLine: 5);
+  test('the mix follows the song: 하, 중, 상 by its different words', () {
+    const few = SongTraits(uniqueLines: 12, totalLines: 40, vocabulary: 20, wordsPerLine: 5, words: 60);
+    const some = SongTraits(uniqueLines: 30, totalLines: 34, vocabulary: 80, wordsPerLine: 8, words: 120);
+    const many = SongTraits(uniqueLines: 60, totalLines: 64, vocabulary: 200, wordsPerLine: 13, words: 300);
+    expect([few.tier, some.tier, many.tier], [0, 1, 2]);
+    expect(const SongTraits(uniqueLines: 0, totalLines: 0, vocabulary: 0, wordsPerLine: 0, words: 80).tier, 1);
+    expect(const SongTraits(uniqueLines: 0, totalLines: 0, vocabulary: 0, wordsPerLine: 0, words: 170).tier, 2);
     int total(Map<QuizKind, int> m) => m.values.reduce((a, b) => a + b);
     for (var level = 1; level <= 3; level++) {
-      for (final s in [story, chorus, rap]) {
-        expect(total(QuizBuilder.mix(level, s)), QuizBuilder.perLevel);
+      expect(total(QuizBuilder.mix(level, few)), QuizBuilder.perLevelShort);
+      expect(total(QuizBuilder.mix(level, some)), QuizBuilder.perLevel);
+      expect(total(QuizBuilder.mix(level, many)), QuizBuilder.perLevel);
+      for (final s in [few, some, many]) {
+        expect(total(QuizBuilder.mix(level, s, canSpeak: false)), total(QuizBuilder.mix(level, s)));
+        for (final k in speakingKinds) {
+          expect(QuizBuilder.mix(level, s, canSpeak: false)[k], 0);
+        }
+        expect(QuizBuilder.mix(1, s)[QuizKind.build], 0);
+        expect(QuizBuilder.mix(level, s)[QuizKind.next], level == 3 ? 3 : 0); // J only in stage 3
       }
-      expect(total(QuizBuilder.mix(level, sparse)), QuizBuilder.perLevelShort);
-      expect(QuizBuilder.mix(level, rap)[QuizKind.build], 0);
-      expect(QuizBuilder.mix(1, story)[QuizKind.build], 0);
+      expect(QuizBuilder.mix(level, many)[QuizKind.build], 0); // long lines: their halves only
+      expect(QuizBuilder.mix(level, few)[QuizKind.half], 0);
     }
-    expect(QuizBuilder.mix(3, chorus)[QuizKind.half], greaterThan(QuizBuilder.mix(3, story)[QuizKind.half]!));
+    expect(QuizBuilder.mix(1, few)[QuizKind.echo], 3);
+    expect(QuizBuilder.mix(2, some)[QuizKind.idiom], 1);
   });
 
   test('a spoken line is judged loosely', () {
@@ -505,7 +519,7 @@ void main() {
     for (var i = 0; i < 60 && !(state.finished as bool); i++) {
       final q = state.q as QuizQuestion;
       kinds.add(q.kind);
-      if (q.kind == QuizKind.speak) {
+      if (speakingKinds.contains(q.kind)) {
         await tester.tap(find.text('지금은 말할 수 없어요'));
         await tester.pump();
         await tester.tap(find.text('계속하기'));
@@ -550,7 +564,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
     }
     expect(state.finished, isTrue);
-    expect(kinds, containsAll([QuizKind.pairs, QuizKind.blank, QuizKind.half, QuizKind.meaning]));
+    expect(kinds, containsAll([QuizKind.pairs, QuizKind.blank, QuizKind.listen, QuizKind.meaning, QuizKind.echo]));
     expect(find.text('1단계 완료!'), findsOneWidget);
     expect(model.quiz.level(song.id), 1);
     expect(model.quiz.scores[song.id]![1], lessThan(100));
@@ -699,8 +713,10 @@ void main() {
       return tester.state(find.byType(QuizSessionView));
     }
 
-    Future<QuizQuestion> goTo(WidgetTester tester, dynamic state, QuizKind kind) async {
-      final i = [for (final e in state.run.left as List<QuizQuestion>) e.kind].indexOf(kind);
+    Future<QuizQuestion> goTo(WidgetTester tester, dynamic state, QuizKind kind, {Set<QuizKind>? orAny}) async {
+      // the question on screen when it is not answered yet, else one after it
+      final i = [for (final e in state.run.left as List<QuizQuestion>) e.kind]
+          .indexWhere((k) => k == kind || (orAny?.contains(k) ?? false), state.right == null ? 0 : 1);
       expect(i, isNonNegative);
       for (var n = 0; n < i; n++) {
         state.right = true;
@@ -709,6 +725,14 @@ void main() {
         await tester.pump();
       }
       return state.q as QuizQuestion;
+    }
+
+    /// A blank further on, or in a stage-1 quiz when this one has none left.
+    Future<(dynamic, QuizQuestion)> blankAfter(WidgetTester tester, dynamic state) async {
+      if ([for (final e in state.run.left as List<QuizQuestion>) e.kind].contains(QuizKind.blank)) return (state, await goTo(tester, state, QuizKind.blank));
+      await tester.pumpWidget(const SizedBox());
+      final fresh = await open(tester, level: 1);
+      return (fresh, await goTo(tester, fresh, QuizKind.blank));
     }
 
     testWidgets('a right answer counts at once, a wrong one waits, and the microphone stays on', (tester) async {
@@ -731,7 +755,7 @@ void main() {
 
       // The next question that can be said is heard without another tap.
       final starts = ear.starts;
-      await goTo(tester, state, QuizKind.blank);
+      await goTo(tester, state, QuizKind.blank, orAny: {QuizKind.blanks, QuizKind.build, QuizKind.listen, QuizKind.half});
       await tester.pump();
       expect(ear.listening, isTrue);
       expect(ear.starts, greaterThan(starts));
@@ -792,10 +816,10 @@ void main() {
       expect(find.text(q.chips.first), findsWidgets);
       state.goOn();
       await tester.pump();
-      final blank = await goTo(tester, state, QuizKind.blank);
+      final (state2, blank) = await blankAfter(tester, state);
       await tester.tap(find.text(blank.chips[blank.answerChips.first]).last);
       await tester.pump();
-      expect(state.right, isTrue);
+      expect(state2.right, isTrue);
       expect(find.text('단어장에 저장'), findsOneWidget);
       await tester.pump(const Duration(seconds: 5));
     });
@@ -817,11 +841,11 @@ void main() {
       state.goOn();
       await tester.pump();
 
-      final blank = await goTo(tester, state, QuizKind.blank);
+      final (state2, blank) = await blankAfter(tester, state);
       expect(find.text('확인'), findsNothing);
       await tester.tap(find.text(blank.chips.firstWhere((c) => !QuizBuilder.same(c, blank.slotWords.first))).last);
       await tester.pump();
-      expect(state.right, isFalse);
+      expect(state2.right, isFalse);
       await tester.pump(const Duration(seconds: 5));
     });
   });

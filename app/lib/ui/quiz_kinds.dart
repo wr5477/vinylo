@@ -22,7 +22,11 @@ const quizKindsInOrder = [
   QuizKind.blanks,
   QuizKind.half,
   QuizKind.build,
+  QuizKind.idiom,
+  QuizKind.listen,
   QuizKind.speak,
+  QuizKind.echo,
+  QuizKind.next,
 ];
 
 String quizKindLabel(QuizKind k) => switch (k) {
@@ -33,6 +37,10 @@ String quizKindLabel(QuizKind k) => switch (k) {
       QuizKind.half => tr('뒷부분 완성'),
       QuizKind.build => tr('문장 전체 완성'),
       QuizKind.speak => tr('소리 내어 말하기'),
+      QuizKind.idiom => tr('숙어 채우기'),
+      QuizKind.listen => tr('듣고 배치하기'),
+      QuizKind.echo => tr('듣고 따라 말하기'),
+      QuizKind.next => tr('다음 줄 맞추기'),
     };
 
 /// "3. 빈칸 하나": the same number in the list and in the rules, to talk about the kinds by.
@@ -46,6 +54,10 @@ IconData _icon(QuizKind k) => switch (k) {
       QuizKind.half => Icons.last_page_rounded,
       QuizKind.build => Icons.sort_rounded,
       QuizKind.speak => Icons.mic_none_rounded,
+      QuizKind.idiom => Icons.link_rounded,
+      QuizKind.listen => Icons.hearing_rounded,
+      QuizKind.echo => Icons.record_voice_over_outlined,
+      QuizKind.next => Icons.queue_music_rounded,
     };
 
 /// 하, 중, 상.

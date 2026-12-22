@@ -394,7 +394,35 @@ class _SongQuizCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AspectRatio(aspectRatio: 1, child: QuizCover(song, stages: level)),
+              AspectRatio(
+                aspectRatio: 1,
+                child: Stack(children: [
+                  Positioned.fill(child: QuizCover(song, stages: level)),
+                  // The song before its quiz: play it, or read its lyrics (QA, 2026-12-22).
+                  Positioned(
+                    right: 0,
+                    bottom: 0,
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      _CoverButton(
+                        key: ValueKey('quiz-play-${song.id}'),
+                        icon: Icons.play_arrow_rounded,
+                        tooltip: tr('재생'),
+                        onTap: () {
+                          final model = context.readModel;
+                          if (!model.isNowPlaying(song)) model.playSong(song);
+                        },
+                      ),
+                      const SizedBox(width: 6),
+                      _CoverButton(
+                        key: ValueKey('quiz-lyrics-${song.id}'),
+                        icon: Icons.lyrics_outlined,
+                        tooltip: tr('가사'),
+                        onTap: () => context.readModel.push(PlayerRoute(song.id)),
+                      ),
+                    ]),
+                  ),
+                ]),
+              ),
               const SizedBox(height: 8),
               Text(
                 song.title,
@@ -406,6 +434,35 @@ class _SongQuizCard extends StatelessWidget {
               if (!context.model.settings.quizRing) ...[const SizedBox(height: 8), _Stages(level)],
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A small round button on a song's record in the quiz tab.
+class _CoverButton extends StatelessWidget {
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+  const _CoverButton({super.key, required this.icon, required this.tooltip, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.theme;
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: t.surfaceRaised,
+        shape: CircleBorder(side: BorderSide(color: t.stroke)),
+        elevation: 2,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: () {
+            Haptics.light();
+            onTap();
+          },
+          child: SizedBox(width: 34, height: 34, child: Icon(icon, size: 20, color: t.textPrimary)),
         ),
       ),
     );

@@ -221,7 +221,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     if (!mounted) return;
     final run = this.run;
     final open = run != null && !finished && _back == null && !run.done && !answered;
-    if (!open || !(q.kind == QuizKind.speak ? !speakOff : micOn && _canDictate(q))) {
+    if (!open || !(_speaks ? !speakOff : micOn && _canDictate(q))) {
       _hearing = false;
       return micOn ? Listening.instance.rest() : Listening.instance.stop();
     }
@@ -249,9 +249,17 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
       });
 
   void _toggleMic() {
+    // Tapped again while saying the line: the answer is taken as it is (QA, 2026-12-22).
+    if (_speaks && !speakOff && !answered && (sung.isNotEmpty || _heardNow.isNotEmpty)) {
+      final all = q.sungTokens;
+      final ok = QuizBuilder.someOf([for (final i in all) q.tokens[i].word], [for (final (n, i) in all.indexed) if (sung.contains(i)) n]);
+      if (ok) setState(() => sung = {...all});
+      _answer(ok || q.kind == QuizKind.next);
+      return;
+    }
     setState(() {
       micBlocked = false;
-      if (q.kind == QuizKind.speak) {
+      if (_speaks) {
         speakOff = !speakOff;
       } else {
         micOn = !micOn;
@@ -271,7 +279,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     }
     _pause?.cancel();
     var right = false, near = false;
-    if (q.kind == QuizKind.speak) {
+    if (_speaks) {
       final heard = {...sung};
       for (final said in texts) {
         heard.addAll(q.sungIn(said));
@@ -299,7 +307,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   /// The answer was said.
   void _said() {
     if (answered) return;
-    if (q.kind == QuizKind.speak) {
+    if (_speaks) {
       setState(() => sung = {...q.sungTokens});
       _answer(true);
     } else {
@@ -324,6 +332,9 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     if (answered) return;
     if (_single ? _answerGiven : _isRight) _check();
   }
+
+  /// The question is answered by saying its line: a speaking kind, or a next line picked right (J).
+  bool get _speaks => speakingKinds.contains(q.kind) || q.kind == QuizKind.next && option != null && q.checkOption(option!);
 
   /// One tap is the whole answer, so right or wrong it is taken at once. Where words are put in
   /// order, a wrong one can still be mended.
@@ -549,13 +560,17 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
         QuizKind.pairs => tr('단어와 뜻을 짝지어 보세요'),
         QuizKind.meaning => tr('무슨 뜻일까요?'),
         QuizKind.speak => tr('가사를 소리 내어 말해 보세요'),
+        QuizKind.idiom => tr('숙어를 완성하세요'),
+        QuizKind.listen => tr('듣고 가사를 순서대로 놓으세요'),
+        QuizKind.echo => tr('듣고 따라 말해 보세요'),
+        QuizKind.next => tr('다음 줄을 골라 소리 내어 말해 보세요'),
       };
 
   Widget _question(AppTheme t, QuizRun run) {
     final q = this.q;
     // Any answer can be checked, also a short one.
     final ready = _answerGiven;
-    final self = q.kind == QuizKind.pairs || q.kind == QuizKind.speak; // answers itself, no check button
+    final self = q.kind == QuizKind.pairs || speakingKinds.contains(q.kind) || q.kind == QuizKind.next; // answers itself, no check button
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _Progress(value: run.bar, combo: run.combo),
       if (widget.kind != null) _placeRow(t, run),
@@ -708,7 +723,9 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
           ),
         ),
         const SizedBox(height: 24),
-        widget.kind == null
+        q.kind == QuizKind.next
+            ? TextButton(onPressed: () => _answer(true), child: Text(tr('말하지 않고 넘어가기'), style: TextStyle(color: t.textTertiary)))
+            : widget.kind == null
             ? TextButton(onPressed: _leaveSpeaking, child: Text(tr('지금은 말할 수 없어요'), style: TextStyle(color: t.textTertiary)))
             : TextButton(onPressed: _skipOne, child: Text(tr('이 문제 넘어가기'), style: TextStyle(color: t.textTertiary))),
       ]);
@@ -728,7 +745,44 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
       );
 
   List<Widget> _body(AppTheme t, QuizQuestion q) => switch (q.kind) {
-        QuizKind.blank || QuizKind.blanks || QuizKind.half || QuizKind.build => [_sentence(t, q), const SizedBox(height: 32), _chips(q)],
+        QuizKind.blank || QuizKind.blanks || QuizKind.half || QuizKind.build || QuizKind.idiom => [_sentence(t, q), const SizedBox(height: 32), _chips(q)],
+        QuizKind.listen => [
+            _again(t, q.line),
+            const SizedBox(height: 16),
+            _sentence(t, q),
+            const SizedBox(height: 32),
+            _chips(q),
+          ],
+        QuizKind.next => [
+            Container(
+              padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+              decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(12)),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    for (final b in q.before) Text(b, style: TextStyle(fontSize: 17, height: 25 / 17, color: t.textSecondary)),
+                  ]),
+                ),
+                SayButton(q.before.join('\n'), voice: _voice, size: 22, color: t.textPrimary),
+              ]),
+            ),
+            const SizedBox(height: 10),
+            Icon(Icons.arrow_downward_rounded, color: t.textTertiary),
+            const SizedBox(height: 10),
+            for (final o in q.options)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: _Chip(
+                  o,
+                  wide: true,
+                  look: option == null
+                      ? _ChipLook.idle
+                      : (o == q.answer ? (option == o ? _ChipLook.picked : (answered ? _ChipLook.right : _ChipLook.dim)) : (option == o ? _ChipLook.wrong : _ChipLook.dim)),
+                  onTap: option != null || answered ? null : () => _pickNext(o),
+                ),
+              ),
+            if (_speaks && !answered) ...[const SizedBox(height: 24), _speakPanel(t)],
+          ],
         QuizKind.pairs => [
             _PairsBoard(
               pairs: q.pairs,
@@ -761,7 +815,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
             const SizedBox(height: 28),
             ..._options(q),
           ],
-        QuizKind.speak => [
+        QuizKind.speak || QuizKind.echo => [
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(child: _sentence(t, q)),
               if (!answered)
@@ -771,6 +825,28 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
             if (!answered) _speakPanel(t),
           ],
       };
+
+  /// The line read aloud again (K).
+  Widget _again(AppTheme t, String text) => Align(
+        alignment: Alignment.centerLeft,
+        child: Container(
+          decoration: BoxDecoration(color: t.brand.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(99)),
+          padding: const EdgeInsets.only(right: 14),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            SayButton(text, voice: _voice, size: 28, color: t.brandInk),
+            Text(tr('다시 듣기'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.brandInk)),
+          ]),
+        ),
+      );
+
+  /// J: the right line is then said; a wrong one is the answer.
+  void _pickNext(String o) {
+    Haptics.tap();
+    setState(() => option = o);
+    if (!q.checkOption(o)) return _answer(false);
+    _play(QuizSound.right);
+    _tune();
+  }
 
   /// The line with the asked word in bold, where its meaning comes from, with its 발음.
   Widget _boldLine(AppTheme t, QuizQuestion q) => _sentence(t, q, size: 16, bold: (i) => _asked.contains(i));
@@ -945,20 +1021,30 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     ]);
   }
 
-  List<Widget> _options(QuizQuestion q) => [
-        for (final o in q.options)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: _Chip(
-              o,
-              wide: true,
-              look: !answered
-                  ? (option == o ? _ChipLook.picked : _ChipLook.idle)
-                  : (o == q.answer ? _ChipLook.right : (option == o ? _ChipLook.wrong : _ChipLook.dim)),
-              onTap: answered ? null : () => _edit(() => option = o),
-            ),
+  /// The meanings, two by two (QA, 2026-12-22).
+  List<Widget> _options(QuizQuestion q) {
+    Widget one(String o) => _Chip(
+          o,
+          wide: true,
+          look: !answered
+              ? (option == o ? _ChipLook.picked : _ChipLook.idle)
+              : (o == q.answer ? _ChipLook.right : (option == o ? _ChipLook.wrong : _ChipLook.dim)),
+          onTap: answered ? null : () => _edit(() => option = o),
+        );
+    return [
+      for (var i = 0; i < q.options.length; i += 2)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: IntrinsicHeight(
+            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Expanded(child: one(q.options[i])),
+              const SizedBox(width: 10),
+              Expanded(child: i + 1 < q.options.length ? one(q.options[i + 1]) : const SizedBox()),
+            ]),
           ),
-      ];
+        ),
+    ];
+  }
 
   // ── The feedback ──
 
@@ -989,8 +1075,12 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
 
   /// What the sound button reads: the one word explained, or the whole line.
   String? get _speakable {
+    if (q.lineIndex < 0) return null;
+    // A line filled in is read whole, once it is all there (QA, 2026-12-22).
+    if (q.isFill || speakingKinds.contains(q.kind) || q.kind == QuizKind.next) return q.line;
+    if (q.kind == QuizKind.meaning) return q.prompt;
     final cards = _explained;
-    return cards.length == 1 ? q.tokens[cards.first].word : (q.lineIndex >= 0 ? q.line : null);
+    return cards.length == 1 ? q.tokens[cards.first].word : q.line;
   }
 
   /// The two voices take turns, question by question; one question keeps its voice.
@@ -999,19 +1089,38 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   /// The sound is made while the question is being answered.
   void _prepareVoice() {
     if (finished || run!.done) return;
-    final text = q.kind == QuizKind.speak ? q.line : _speakable;
-    if (text != null && (q.kind == QuizKind.speak || Dictionaries.covers(text, 'ko'))) Speech.instance.prepare(text, _voice);
+    final text = speakingKinds.contains(q.kind) ? q.line : _speakable;
+    if (text != null && (speakingKinds.contains(q.kind) || Dictionaries.covers(text, 'ko'))) Speech.instance.prepare(text, _voice);
+    _readAloud();
+  }
+
+  /// J, K and L read their line (J: the two before it) as soon as they are shown (QA, 2026-12-22).
+  void _readAloud() {
+    if (finished || run!.done || _back != null || !readAloudKinds.contains(q.kind)) return;
+    final text = q.kind == QuizKind.next ? q.before.join('\n') : q.line;
+    final step = run!.step;
+    Future<void>.delayed(const Duration(milliseconds: 350), () {
+      if (mounted && !finished && run?.step == step && !answered) Speech.instance.say(text, voice: _voice);
+    });
   }
 
   /// Where the translation says the asked words, when the dictionary can tell for every one of
-  /// them. Marking only some would leave the others to guess, so then none is marked (QA #33).
+  /// them, each in a place of its own. Marking only some would leave the others to guess, so then
+  /// none is marked (QA #33).
   List<(int, int)> get _answerSpans {
     final tr = q.translation;
     if (tr == null) return const [];
+    // An idiom: where the translation says its meaning (M).
+    if (q.idiomMeanings.isNotEmpty) {
+      final span = QuizBuilder.meaningSpan(tr, q.idiomMeanings);
+      return span == null ? const [] : [span];
+    }
     final spans = <(int, int)>[];
     for (final i in _asked) {
       final span = switch (_info(i)) { final info? => QuizBuilder.meaningSpan(tr, info.meanings), _ => null };
       if (span == null) return const [];
+      // Two asked words met in one place of the translation would look like one marked (QA, 12/22).
+      if (spans.any((o) => o.$1 < span.$2 && span.$1 < o.$2)) return const [];
       spans.add(span);
     }
     return spans;

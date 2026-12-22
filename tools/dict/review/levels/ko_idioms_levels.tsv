@@ -1,0 +1,356 @@
+idiom	band	words:new_level	idiom_level	meanings	used_in_lines	override
+마음이 아프다	초급	마음:1 아프다:1	3	feel sad/be heartbroken/heart aches	yes	
+말을 듣다	초급	말:1 듣다:1	3	listen to/obey/do as told	yes	
+가슴이 아프다	초급	가슴:2 아프다:1	4	be heartbroken/feel sad/heart aches	yes	
+걱정 말다	초급	걱정:2 말다:1	4	don't worry	yes	
+기분이 들다	초급	기분:2 들다:2	4	feel like/have a feeling	yes	
+길을 잃다	초급	길:1 잃다:2	4	get lost/lose one's way	yes	
+마음에 들다	초급	마음:1 들다:2	4	like/be pleased with	yes	
+잠이 들다	초급	잠:2 들다:2	4	fall asleep/go to sleep	yes	
+잠이 오다	초급	잠:2 오다:1	4	feel sleepy/get to sleep	yes	
+힘을 내다	초급	힘:2 내다:2	4	cheer up/find strength/keep going	yes	
+힘이 되다	초급	힘:2 되다:1	4	be a help/support/give strength	yes	
+힘이 들다	초급	힘:2 들다:2	4	be hard/be tough/be tiring	yes	
+나이가 들다	초급	나이:3 들다:2	5	grow old/get older	yes	
+나이를 먹다	초급	나이:3 먹다:2	5	get older/age	yes	
+말을 걸다	초급	말:1 걸다:3	5	talk to/start a conversation	yes	
+끝이 나다	초급	끝:1 나다:4	6	come to an end/be over	yes	
+생각이 나다	초급	생각:1 나다:4	6	come to mind/remember/think of	yes	
+화를 내다	초급	화:4 내다:2	6	get angry/lose one's temper	yes	
+느낌이 들다	초급	느낌:5 들다:2	7	have a feeling/feel like	yes	
+목이 마르다	초급	목:3 마르다:5	7	be thirsty/long for	yes	
+비를 맞다	초급	비:2 맞다:5	7	get rained on/get caught in the rain	yes	
+사랑에 빠지다	초급	사랑:1 빠지다:5	7	fall in love	yes	
+상처를 받다	초급	상처:5 받다:2	7	get hurt/feel hurt	yes	
+소리를 지르다	초급	소리:5 지르다:5	7	shout/scream/yell	yes	
+겁을 먹다	초급	겁:6 먹다:2	8	get scared/be afraid	yes	
+최선을 다하다	초급	최선:9 다하다:8	10	do one's best	yes	
+가슴에 새기다	중급	가슴:2 새기다:9	11	take to heart/never forget	yes	
+가슴을 열다	중급	가슴:2 열다:3	11	open one's heart/open up	yes	
+가슴을 태우다	중급	가슴:2 태우다:6	11	fret/burn with longing	yes	
+가슴이 답답하다	중급	가슴:2 답답하다:7	11	feel frustrated/feel stifled	yes	
+가슴이 뛰다	중급	가슴:2 뛰다:2	11	heart races/be excited/heart pounds	yes	
+가슴이 시원하다	중급	가슴:2 시원하다:5	11	feel relieved/feel refreshed	none	
+가슴이 터지다	중급	가슴:2 터지다:9	11	heart bursts/be overwhelmed/be overjoyed	yes	
+곁을 지키다	중급	곁:5 지키다:5	11	stay by someone's side/stand by	yes	
+고개를 돌리다	중급	고개:6 돌리다:5	11	look away/turn away/ignore	yes	
+고개를 숙이다	중급	고개:6 숙이다:8	11	bow one's head/give in/be humble	yes	
+관심을 끌다	중급	관심:6 끌다:8	11	attract attention/get attention	none	
+귀를 막다	중급	귀:4 막다:5	11	refuse to listen/cover one's ears	yes	
+귀를 열다	중급	귀:4 열다:3	11	listen closely/open one's ears	yes	
+그래 봤자	중급	그래:9	11	even so/after all/no use anyway	yes	
+그저 그렇다	중급	그저:9 그렇다:1	11	so-so/just ordinary/nothing special	yes	
+기대를 걸다	중급	기대:9 걸다:3	11	put hope in/count on	yes	
+꿈에 그리다	중급	꿈:1 그리다:3	11	dream of/long for	yes	
+날이 밝다	중급	날:2 밝다:4	11	day breaks/dawn comes	yes	
+눈만 뜨면	중급	눈:1	11	all the time/every waking moment	yes	
+눈물 짓다	중급	눈물:2 짓다:5	11	shed tears/cry quietly	yes	
+눈물을 삼키다	중급	눈물:2 삼키다:9	11	hold back tears/fight back tears	yes	
+눈에 담다	중급	눈:1 담다:5	11	take in/gaze at/remember a sight	yes	
+눈을 떼다	중급	눈:1 떼다:6	11	take one's eyes off/look away	yes	
+눈을 맞추다	중급	눈:1 맞추다:5	11	make eye contact/look into someone's eyes	yes	
+눈을 의심하다	중급	눈:1 의심하다:8	11	can't believe one's eyes	yes	
+눈이 마주치다	중급	눈:1 마주치다:9	11	make eye contact/lock eyes/meet someone's eyes	yes	
+눈이 멀다	중급	눈:1 멀다:3	11	go blind/be blinded	yes	
+눈이 풀리다	중급	눈:1 풀리다:7	11	eyes glaze over/look dazed	yes	
+눈치가 빠르다	중급	눈치:9 빠르다:3	11	quick to catch on/perceptive	yes	
+눈치를 보다	중급	눈치:9 보다:1	11	read the room/watch others' reactions/be self-conscious	yes	
+느낌이 오다	중급	느낌:5 오다:1	11	get a feeling/have a hunch	yes	
+다시 말하면	중급	다시:1	11	in other words	none	
+다시 말해	중급	다시:1	11	in other words	no	
+다시 보이다	중급	다시:1 보이다:5	11	see in a new light/look different	yes	
+리듬을 타다	중급	리듬:7 타다:2	11	groove/move to the beat/feel the rhythm	yes	
+마음 같아서는	중급	마음:1	11	if I had my way/honestly I'd like to	no	
+마음을 담다	중급	마음:1 담다:5	11	put one's heart into/express one's feelings	yes	
+마음을 열다	중급	마음:1 열다:3	11	open one's heart/open up	yes	
+마음을 흔들다	중급	마음:1 흔들다:5	11	move one's heart/sway someone	yes	
+마음의 준비	중급	마음:1 준비:3	11	mental preparation/bracing oneself	yes	
+마음이 가다	중급	마음:1 가다:1	11	be drawn to/feel attracted to	yes	
+마음이 가볍다	중급	마음:1 가볍다:5	11	feel relieved/feel light	yes	
+마음이 돌아서다	중급	마음:1 돌아서다:6	11	fall out of love/have a change of heart	no	
+마음이 무겁다	중급	마음:1 무겁다:5	11	feel heavy-hearted/feel burdened	yes	
+마음이 약하다	중급	마음:1 약하다:8	11	soft-hearted/tender-hearted	yes	
+마음이 풀리다	중급	마음:1 풀리다:7	11	stop being upset/feel relieved	yes	
+막을 내리다	중급	막:5 내리다:2	11	come to an end/bring to an end	yes	
+막을 내리다	중급	막:5 내리다:2	11	come to an end/close the curtain	none	
+막이 오르다	중급	막:5 오르다:4	11	begin/curtain rises	yes	
+말에 넘어가다	중급	말:1 넘어가다:7	11	fall for/be fooled by words	yes	
+말을 꺼내다	중급	말:1 꺼내다:5	11	bring up/start talking/speak up	yes	
+말을 놓다	중급	말:1 놓다:2	11	speak casually/drop formal speech	yes	
+말을 말다	중급	말:1 말다:1	11	never mind/don't even mention it	no	
+말이 되다	중급	말:1 되다:1	11	make sense	yes	
+머리가 복잡하다	중급	머리:2 복잡하다:5	11	have much on one's mind/feel confused	yes	
+머리가 빠지다	중급	머리:2 빠지다:5	11	be a headache/be very stressful	yes	
+머리를 흔들다	중급	머리:2 흔들다:5	11	refuse firmly/strongly disapprove	no	
+목을 매다	중급	목:3 매다:6	11	be desperate for/be hung up on	yes	
+목이 터지다	중급	목:3 터지다:9	11	shout very loudly/scream one's lungs out	yes	
+몸을 던지다	중급	몸:2 던지다:5	11	throw oneself into/dive in	yes	
+몸을 맡기다	중급	몸:2 맡기다:5	11	let go/give oneself to/go with the flow	yes	
+몸을 풀다	중급	몸:2 풀다:5	11	warm up/loosen up	yes	
+몸이 부서지도록	중급	몸:2	11	with all one's might/work oneself to death	yes	
+무대에 오르다	중급	무대:9 오르다:4	11	take the stage/perform/be staged	yes	
+무대에 올리다	중급	무대:9 올리다:9	11	put on stage/perform	yes	
+물이 들다	중급	물:3 들다:2	11	be dyed/be tinged/be influenced	yes	
+미소를 짓다	중급	미소:5 짓다:5	11	smile	yes	
+발을 떼다	중급	발:3 떼다:6	11	take a step/make a start	yes	
+발을 맞추다	중급	발:3 맞추다:5	11	keep in step/walk in step/keep pace with	yes	
+별을 따다	중급	별:2 따다:7	11	do the impossible/give someone the world	yes	
+보기 좋게	중급	보기:5	11	spectacularly/good and proper	yes	
+불이 붙다	중급	불:3 붙다:6	11	catch fire/get fired up/heat up	yes	
+사람 살려	중급	사람:1	11	help/somebody help me	none	
+사랑을 나누다	중급	사랑:1 나누다:5	11	make love/share love	yes	
+상처를 입다	중급	상처:5 입다:3	11	get hurt/be wounded	yes	
+새빨간 거짓말	중급	거짓말:5	11	a blatant lie/an outright lie	yes	
+생각에 빠지다	중급	생각:1 빠지다:5	11	be lost in thought	yes	
+생각이 들다	중급	생각:1 들다:2	11	occur to one/feel like/think	yes	
+세상을 떠나다	중급	세상:5 떠나다:1	11	pass away/die	none	
+세상이 돌아가다	중급	세상:5 돌아가다:2	11	how the world works/the world goes on	yes	
+속을 태우다	중급	속:1 태우다:6	11	fret/worry sick/drive someone crazy	yes	
+속이 답답하다	중급	속:1 답답하다:7	11	feel frustrated/feel stifled	yes	
+속이 썩다	중급	속:1 썩다:9	11	be worried sick/be eaten up inside	yes	
+손가락을 걸다	중급	손가락:5 걸다:3	11	pinky promise/promise	yes	
+손꼽아 기다리다	중급	기다리다:1	11	count the days/look forward to	yes	
+손에 잡히다	중급	손:1 잡히다:7	11	be able to focus/be within reach	yes	
+손을 떼다	중급	손:1 떼다:6	11	quit/back off/stay out of	yes	
+숨을 고르다	중급	숨:5 고르다:6	11	catch one's breath/take a breather	yes	
+숨을 죽이다	중급	숨:5 죽이다:6	11	hold one's breath/keep quiet	yes	
+숨이 막히다	중급	숨:5 막히다:7	11	can't breathe/feel suffocated/be breathtaking	yes	
+숨이 차다	중급	숨:5 차다:5	11	be out of breath/pant	yes	
+시간을 돌리다	중급	시간:1 돌리다:5	11	turn back time	yes	
+시선을 끌다	중급	시선:9 끌다:8	11	attract attention/catch the eye	yes	
+신경을 쓰다	중급	신경:9 쓰다:2	11	care about/pay attention to/worry about	yes	
+신경이 쓰이다	중급	신경:9 쓰이다:8	11	bother/be on one's mind/worry about	yes	
+심장이 터지다	중급	심장:9 터지다:9	11	be very excited/heart about to burst	yes	
+아무것도 아니다	중급	아무것:5 아니다:1	11	be nothing/be no big deal/be nothing special	yes	
+아쉬운 대로	중급	대로:9	11	make do/for lack of better	yes	
+알다가도 모르다	중급	모르다:1	11	hard to figure out/puzzling	yes	
+애를 쓰다	중급	애:5 쓰다:2	11	try hard/make an effort/struggle	yes	
+얘기를 꺼내다	중급	얘기:1 꺼내다:5	11	bring up/mention	yes	
+어깨가 가볍다	중급	어깨:4 가볍다:5	11	feel relieved/free of burden	none	
+어느 누구	중급	어느:3 누구:1	11	anyone at all/no one	yes	
+예를 들다	중급	예:3 들다:2	11	give an example	yes	
+용기를 내다	중급	용기:9 내다:2	11	be brave/find the courage/pluck up courage	yes	
+입만 아프다	중급	입:3 아프다:1	11	waste one's breath/talking is no use	yes	
+입을 막다	중급	입:3 막다:5	11	silence someone/shut someone up	yes	
+입을 맞추다	중급	입:3 맞추다:5	11	kiss/get stories straight	yes	
+입을 열다	중급	입:3 열다:3	11	start talking/speak up/open up	yes	
+자기도 모르게	중급	자기:7	11	without realizing/unconsciously/in spite of oneself	none	
+잠을 이루다	중급	잠:2 이루다:5	11	get to sleep/fall asleep	yes	
+장난을 걸다	중급	장난:9 걸다:3	11	tease/play a prank on	no	
+장난이 아니다	중급	장난:9 아니다:1	11	no joke/serious/amazing	yes	
+정신을 놓다	중급	정신:6 놓다:2	11	lose one's mind/go wild/space out	yes	
+정신을 차리다	중급	정신:6 차리다:7	11	come to one's senses/pull oneself together/stay alert	yes	
+정신이 나가다	중급	정신:6 나가다:2	11	lose one's mind/go crazy	yes	
+주머니가 가볍다	중급	주머니:8 가볍다:5	11	be short of money/be broke	yes	
+쥐고 흔들다	중급	흔들다:5	11	control/have under one's thumb	yes	
+지나지 않다	중급	않다:1	11	be nothing but/be merely	none	
+추억에 젖다	중급	추억:5 젖다:7	11	be lost in memories/reminisce	yes	
+하나부터 열까지	중급	하나:1 열:4	11	everything/from start to finish/every single thing	yes	
+하루가 다르게	중급	하루:5	11	day by day/rapidly	yes	
+한숨을 돌리다	중급	한숨:7 돌리다:5	11	take a breather/breathe easy	none	
+혹시 몰라서	중급	혹시:9	11	just in case	yes	
+화를 풀다	중급	화:4 풀다:5	11	stop being angry/calm down	yes	
+희망을 걸다	중급	희망:7 걸다:3	11	put hope in/pin one's hopes on	none	
+힘을 빼다	중급	힘:2 빼다:5	11	relax/loosen up/waste energy	yes	
+힘이 풀리다	중급	힘:2 풀리다:7	11	go weak/lose strength	yes	
+고개를 내밀다	중급	고개:6 내밀다:10	12	appear/emerge/show up	yes	
+귀에 익다	중급	귀:4 익다:10	12	sound familiar	yes	
+그게 그거다	중급		12	it's all the same/no real difference	yes	
+그러거나 말거나	중급		12	whatever/either way/no matter what	yes	
+낮이고 밤이고	중급		12	day and night/all the time	none	
+낮이나 밤이나	중급		12	day and night/all the time	yes	
+눈에 익다	중급	눈:1 익다:10	12	look familiar	yes	
+마음을 비우다	중급	마음:1 비우다:10	12	let go/clear one's mind/expect nothing	yes	
+마음을 비우다	중급	마음:1 비우다:10	12	let go of desires/clear one's mind	yes	
+말을 뱉다	중급	말:1 뱉다:10	12	blurt out/say carelessly	yes	
+말이 앞서다	중급	말:1 앞서다:10	12	be all talk/talk before acting	yes	
+미련을 털다	중급	미련:10 털다:7	12	let go of regrets/move on	yes	
+생각에 잠기다	중급	생각:1 잠기다:10	12	be lost in thought	yes	
+손에 익다	중급	손:1 익다:10	12	get used to/feel familiar	yes	
+슬픔에 잠기다	중급	슬픔:6 잠기다:10	12	be deep in sorrow/be overcome with grief	yes	
+아니나 다를까	중급		12	sure enough/as expected	none	
+알게 모르게	중급		12	without knowing it/unknowingly	yes	
+어느 세월에	중급	어느:3 세월:10	12	it'll take forever/when on earth	none	
+얼굴을 내밀다	중급	얼굴:2 내밀다:10	12	show up/make an appearance	none	
+입을 닥치다	중급	입:3 닥치다:10	12	shut up/keep quiet	yes	
+주거니 받거니	중급		12	back and forth/trading with each other	yes	
+죽었다 깨어나도	중급		12	never in a million years/no matter what	none	
+가슴을 달래다	중급	가슴:2 달래다:11	13	calm one's heart/soothe one's heart	yes	
+기운을 차리다	중급	기운:11 차리다:7	13	get one's strength back/cheer up	yes	
+꿈을 펼치다	중급	꿈:1 펼치다:11	13	pursue one's dream/follow one's dream	yes	
+날개를 펼치다	중급	날개:8 펼치다:11	13	spread one's wings	yes	
+마법에 걸리다	중급	마법:11 걸리다:6	13	be under a spell/be enchanted	yes	
+마음을 녹이다	중급	마음:1 녹이다:11	13	melt one's heart/win someone over	yes	
+막다른 골목	중급	골목:11	13	dead end/no way out	yes	
+말을 건네다	중급	말:1 건네다:11	13	speak to/start a conversation	yes	
+말을 섞다	중급	말:1 섞다:11	13	talk to/have words with	yes	
+맛을 들이다	중급	맛:4 들이다:11	13	get hooked on/acquire a taste for	yes	
+멋을 부리다	중급	멋:11 부리다:11	13	dress up/show off one's style	yes	
+사랑을 앓다	중급	사랑:1 앓다:11	13	be lovesick	yes	
+선을 넘다	중급	선:11 넘다:5	13	cross the line/go too far	yes	
+자존심을 부리다	중급	자존심:11 부리다:11	13	be too proud/act proud	yes	
+정이 들다	중급	정:11 들다:2	13	grow fond of/get attached	yes	
+철이 들다	중급	철:11 들다:2	13	grow up/become mature	yes	
+가슴이 뜨거워지다	중급	가슴:2 뜨거워지다:12	14	be deeply moved/feel touched	yes	
+귀를 기울이다	중급	귀:4 기울이다:12	14	listen closely/pay attention	yes	
+목숨을 바치다	중급	목숨:12 바치다:11	14	give one's life/devote oneself	yes	
+배꼽을 잡다	중급	배꼽:12 잡다:1	14	laugh hard/crack up	yes	
+의심이 들다	중급	의심:12 들다:2	14	feel suspicious/have doubts	yes	
+자존심을 꺾다	중급	자존심:11 꺾다:12	14	swallow one's pride/humble someone	yes	
+제자리에 머물다	중급	제자리:12 머물다:9	14	make no progress/stand still	none	
+첫눈에 반하다	중급	첫눈:12 반하다:7	14	love at first sight/fall for instantly	yes	
+핑계를 대다	중급	핑계:12 대다:11	14	make excuses	yes	
+가슴이 벅차다	중급	가슴:2 벅차다:13	15	be overwhelmed/heart is full/be thrilled	yes	
+가슴이 찢어지다	중급	가슴:2 찢어지다:13	15	be heartbroken/heart breaks	yes	
+귀가 닳도록 듣다	중급	귀가:13 듣다:1	15	hear over and over/be sick of hearing	yes	
+꼬리를 내리다	중급	꼬리:13 내리다:2	15	back down/give in	yes	
+눈에 띄다	중급	눈:1 띄다:13	15	catch one's eye/stand out/be noticeable	yes	
+마음을 빼앗다	중급	마음:1 빼앗다:13	15	steal one's heart/win someone over	yes	
+마음이 벅차다	중급	마음:1 벅차다:13	15	heart is full/be overwhelmed	yes	
+숨이 벅차다	중급	숨:5 벅차다:13	15	out of breath/breathless	yes	
+인상을 펴다	중급	인상:13 펴다:8	15	stop frowning/cheer up	yes	
+입술을 깨물다	중급	입술:6 깨물다:13	15	bite one's lip/hold back feelings	yes	
+입장을 바꾸다	중급	입장:13 바꾸다:3	15	put oneself in their shoes/switch places	yes	
+필름이 끊기다	중급	필름:13 끊기다:13	15	black out/drink until blackout	yes	
+한잔 걸치다	중급	한잔:8 걸치다:13	15	have a drink/grab a drink	yes	
+가슴을 조이다	중급	가슴:2 조이다:14	16	feel anxious/be on edge	yes	
+뒤로 물러나다	중급	뒤:2 물러나다:14	16	step down/step back/stay out of it	none	
+예감이 들다	중급	예감:14 들다:2	16	have a hunch/have a feeling	yes	
+정신을 뺏기다	중급	정신:6 뺏기다:14	16	be absorbed in/be captivated/lose focus	yes	
+틀에 박히다	중급	틀:14 박히다:12	16	stereotypical/conventional/unoriginal	yes	
+귓가에 맴돌다	중급	귓가:15 맴돌다:13	17	keep ringing in one's ears/linger in one's ears	none	
+눈앞이 캄캄하다	중급	눈앞:7 캄캄하다:15	17	feel hopeless/not know what to do	yes	
+눈치를 살피다	중급	눈치:9 살피다:15	17	read the room/watch someone's mood	yes	
+머리를 식히다	중급	머리:2 식히다:15	17	clear one's head/cool off	yes	
+발톱을 세우다	중급	발톱:15 세우다:7	17	show one's claws/get defensive	yes	
+옛날 옛적에	중급	옛날:5 옛적:15	17	once upon a time/long ago	yes	
+끼를 부리다	중급	끼:16 부리다:11	18	flirt/show off one's charm	yes	
+넋을 놓다	중급	넋:16 놓다:2	18	be spellbound/zone out	yes	
+떼를 쓰다	중급	떼:16 쓰다:2	18	throw a tantrum/whine and insist	yes	
+색안경을 끼다	중급	색안경:16 끼다:6	18	be prejudiced/see with bias	yes	
+가면을 벗다	중급	가면:17 벗다:4	19	drop the act/show one's true self	yes	
+낯이 익다	중급	낯:17 익다:10	19	look familiar	yes	
+머리를 굴리다	중급	머리:2 굴리다:17	19	rack one's brain/think hard/scheme	yes	
+발걸음을 재촉하다	중급	발걸음:12 재촉하다:17	19	hurry along/quicken one's pace	none	
+의문이 들다	중급	의문:17 들다:2	19	start to wonder/have doubts	yes	
+한눈을 팔다	중급	한눈:17 팔다:4	19	get distracted/look away/have a wandering eye	yes	
+가슴을 쓸어내리다	중급	가슴:2 쓸어내리다:24	20	feel relieved/sigh with relief	yes	
+가슴을 졸이다	중급	가슴:2 졸이다:21	20	be anxious/be on edge	yes	
+가슴이 미어지다	중급	가슴:2 미어지다:23	20	be heartbroken/one's heart aches	none	
+거짓말을 보태다	중급	거짓말:5 보태다:20	20	exaggerate	yes	
+고개를 갸웃거리다	중급	고개:6 갸웃거리다:29	20	be puzzled/wonder	none	
+고개를 갸웃하다	중급	고개:6 갸웃하다:26	20	be puzzled/tilt one's head	yes	
+그러면 그렇지	중급	그러면:4 그렇지:18	20	I knew it/no wonder	none	
+기가 막히다	중급	기가:26 막히다:7	20	amazing/be dumbfounded/unbelievable	yes	
+꽁무니를 따라다니다	중급	꽁무니:27 따라다니다:15	20	tag along after/follow around	none	
+꽃길을 걷다	중급	꽃길:19 걷다:1	20	have an easy life/have a bright future	yes	
+눈살을 찌푸리다	중급	눈살:26 찌푸리다:13	20	frown/be displeased	yes	
+다름 아닌	중급	다름:29	20	none other than	yes	
+마음을 졸이다	중급	마음:1 졸이다:21	20	be anxious/worry nervously	yes	
+머리끝에서 발끝까지	중급	머리끝:20 발끝:12	20	from head to toe	yes	
+머리를 쥐어짜다	중급	머리:2 쥐어짜다:25	20	rack one's brain	none	
+머릿속이 하얘지다	중급	머릿속:6 하얘지다:20	20	mind goes blank/go blank	yes	
+물고 늘어지다	중급	늘어지다:22	20	cling to/not let go	yes	
+밀고 당기다	중급	밀고:30 당기다:7	20	play hard to get/push and pull/argue back and forth	yes	
+발버둥 치다	중급	발버둥:18 치다:3	20	struggle/flail/fight hard	yes	
+밥그릇을 빼앗기다	중급	밥그릇:12 빼앗기다:20	20	lose one's livelihood/lose one's job	yes	
+방아쇠를 당기다	중급	방아쇠:18 당기다:7	20	pull the trigger/set things off	yes	
+상다리가 부러지다	중급	상다리:26 부러지다:15	20	have a huge feast/lavish spread of food	none	
+새끼손가락을 걸다	중급	새끼손가락:22 걸다:3	20	pinky promise/make a promise	yes	
+시선을 빼앗기다	중급	시선:9 빼앗기다:20	20	can't look away/be captivated	yes	
+앞장을 세우다	중급	앞장:23 세우다:7	20	let someone lead/put someone in front	yes	
+애가 타다	중급	애가:30 타다:2	20	be anxious/be on edge/burn with longing	yes	
+어그로를 끌다	중급	어그로:29 끌다:8	20	stir up attention/troll	yes	
+어깨가 처지다	중급	어깨:4 처지다:19	20	be discouraged/feel down	none	
+웃음꽃을 피우다	중급	웃음꽃:25 피우다:5	20	fill with laughter/bring smiles	yes	
+입맛을 다시다	중급	입맛:17 다시다:30	20	want badly/smack one's lips	yes	
+자나 깨나	중급	깨나:29	20	all the time/day and night	yes	
+자취를 감추다	중급	자취:21 감추다:9	20	disappear/vanish	yes	
+죽기 살기로	중급	죽기:27 살기:28	20	desperately/with all one's might	yes	
+차고 넘치다	중급	차고:26 넘치다:7	20	more than enough/be plentiful	yes	
+케미가 터지다	중급	케미:29 터지다:9	20	have great chemistry/click well	yes	
+콧대가 높다	중급	콧대:21 높다:3	20	be stuck-up/be arrogant	yes	
+투정을 부리다	중급	투정:18 부리다:11	20	whine/act like a spoiled child	yes	
+하루가 멀다 하고	중급	하루:5 멀다:3 하고:29	20	almost every day/very often	none	
+가슴을 적시다	고급	가슴:2 적시다:14	21	touch one's heart/move deeply	yes	
+가슴이 아리다	고급	가슴:2 아리다:18	21	heart aches/feel heartbroken	yes	
+간장을 녹이다	고급	간장:18 녹이다:11	21	charm/captivate	none	
+간판을 내리다	고급	간판:17 내리다:2	21	close down/shut the business	yes	
+귓가를 스치다	고급	귓가:15 스치다:9	21	be faintly heard/hear in passing	yes	
+꼬리가 드러나다	고급	꼬리:13 드러나다:15	21	be found out/be exposed	none	
+꼬리를 드러내다	고급	꼬리:13 드러내다:12	21	show one's true colors/reveal oneself	none	
+날이 서다	고급	날:2 서다:2	21	be sharp/be on edge/be tense	yes	
+낯이 뜨겁다	고급	낯:17 뜨겁다:3	21	embarrassing/feel ashamed	yes	
+넋이 나가다	고급	넋:16 나가다:2	21	be stunned/be dazed/be spellbound	yes	
+눈물을 머금다	고급	눈물:2 머금다:17	21	hold back tears/have teary eyes	yes	
+눈에 담기다	고급	눈:1 담기다:9	21	catch one's eye/stay in one's eyes	yes	
+닥치는 대로	고급	대로:9	21	whatever comes along/at random/anything at all	yes	
+되지 못하다	고급	못하다:1	21	improper/ill-mannered	no	
+둘째가라면 서럽다	고급	서럽다:12	21	second to none/the very best	none	
+마음을 두드리다	고급	마음:1 두드리다:9	21	touch one's heart/move someone	yes	
+마음을 적시다	고급	마음:1 적시다:14	21	touch one's heart/move deeply	yes	
+머리를 올리다	고급	머리:2 올리다:9	21	get married	no	
+명함을 내밀다	고급	명함:14 내밀다:10	21	make one's presence known/show up	none	
+모르면 몰라도	고급		21	most likely/I bet	no	
+모양이 아니다	고급	모양:9 아니다:1	21	look terrible/be a mess	no	
+몸을 섞다	고급	몸:2 섞다:11	21	sleep with/have sex	no	
+몸을 싣다	고급	몸:2 싣다:8	21	give oneself to/get on board	yes	
+문턱을 넘어서다	고급	문턱:19 넘어서다:10	21	cross a threshold/move past a stage	yes	
+밥그릇을 빼앗다	고급	밥그릇:12 빼앗다:13	21	take someone's job/steal a livelihood	yes	
+분에 넘치다	고급	분:3 넘치다:7	21	more than one deserves/undeserved	yes	
+뼈에 사무치다	고급	뼈:13 사무치다:17	21	cut to the bone/feel deeply	yes	
+사람을 버리다	고급	사람:1 버리다:1	21	ruin a person/spoil someone	none	
+세상 모르다	고급	세상:5 모르다:1	21	be fast asleep/sleep like a log	no	
+세상을 등지다	고급	세상:5 등지다:18	21	pass away/withdraw from the world	yes	
+세상을 버리다	고급	세상:5 버리다:1	21	pass away/die	no	
+세월을 만나다	고급	세월:10 만나다:1	21	have one's day/meet good times	none	
+숨통을 끊다	고급	숨통:19 끊다:7	21	finish off/kill off	yes	
+숨통을 조이다	고급	숨통:19 조이다:14	21	strangle/put pressure on/suffocate	yes	
+숨통이 끊어지다	고급	숨통:19 끊어지다:12	21	die/breathe one's last	none	
+신발을 꺾어 신다	고급	신발:6 신다:5	21	wear shoes like slippers/step on shoe backs	yes	
+애를 태우다	고급	애:5 태우다:6	21	worry sick/make anxious	yes	
+어깨를 같이하다	고급	어깨:4 같이하다:17	21	work together/join forces	none	
+얼굴만 쳐다보다	고급	얼굴:2 쳐다보다:6	21	look to someone for help/depend on someone	none	
+울타리를 벗어나다	고급	울타리:18 벗어나다:9	21	leave one's comfort zone/break free	yes	
+이리 오너라	고급	이리:5	21	anyone home/is anyone there	yes	
+이야기가 났으니 말이지	고급	이야기:3	21	now that you mention it/speaking of which	none	
+자기로 돌아오다	고급	자기:7 돌아오다:2	21	come back to reality/snap out of it	none	
+지도를 그리다	고급	지도:6 그리다:3	21	wet the bed	none	
+칼로 물 베기	고급	칼:6 물:3	21	pointless effort/no lasting effect	yes	
+파리를 날리다	고급	파리:13 날리다:9	21	have no customers/business is slow	yes	
+피치 못할	고급		21	unavoidable/inevitable	yes	
+하나 가득	고급	하나:1 가득:5	21	full to the brim/filled up	yes	
+하늘이 캄캄하다	고급	하늘:2 캄캄하다:15	21	feel hopeless/be at a loss	yes	
+허리가 부러지다	고급	허리:6 부러지다:15	21	be overburdened/be crushed by a burden	no	
+홍콩을 보내다	고급	홍콩:16 보내다:1	21	drive someone wild/blow someone's mind	yes	
+흥이 깨지다	고급	흥:14 깨지다:8	21	the mood is ruined/lose the fun	yes	
+고삐가 풀리다	고급	고삐:20 풀리다:7	22	run wild/get out of control	yes	
+철판을 깔다	고급	철판:20 깔다:14	22	be shameless/act brazen	yes	
+대가리를 굴리다	고급	대가리:21 굴리다:17	23	rack one's brain/scheme	yes	
+말끝을 흐리다	고급	말끝:21 흐리다:11	23	trail off/be vague	yes	
+사돈의 팔촌	고급	사돈:21	23	distant relatives/everyone and their cousin	yes	
+고사를 지내다	고급	고사:22 지내다:3	24	pray hard for/wish desperately for	yes	
+뇌리에 꽂히다	고급	뇌리:22 꽂히다:13	24	stick in one's mind/be unforgettable	yes	
+딴청을 피우다	고급	딴청:22 피우다:5	24	pretend not to notice/play dumb	yes	
+아닌 말로	고급	말로:22	24	to be blunt/not to exaggerate	no	
+배짱이 두둑하다	고급	배짱:19 두둑하다:23	25	have guts/be bold	none	
+하늘이 노래지다	고급	하늘:2 노래지다:23	25	be stunned/feel dizzy from shock	none	
+거드름을 피우다	고급	거드름:24 피우다:5	26	put on airs/act arrogant	yes	
+머리를 싸매다	고급	머리:2 싸매다:24	26	rack one's brain/try very hard	yes	
+멍에를 벗다	고급	멍에:24 벗다:4	26	break free/throw off a burden	yes	
+촉각을 곤두세우다	고급	촉각:23 곤두세우다:24	26	be on high alert/keep a close eye	none	
+가슴을 저미다	고급	가슴:2 저미다:25	27	break one's heart/ache deeply	yes	
+어깨가 움츠러들다	고급	어깨:4 움츠러들다:25	27	feel ashamed/feel small	none	
+핏대를 세우다	고급	핏대:25 세우다:7	27	get very angry/blow up	none	
+멍석을 깔다	고급	멍석:26 깔다:14	28	set the stage/give someone the floor	yes	
+애간장을 녹이다	고급	애간장:26 녹이다:11	28	drive someone crazy/tease and tempt	yes	
+옷깃을 여미다	고급	옷깃:20 여미다:26	28	straighten oneself up/be respectful	no	
+달밤에 체조하다	고급	달밤:19 체조하다:27	29	act out of place/do something odd	none	
+죽기 아니면 까무러치기	고급	죽기:27	29	with everything one has/desperately	none	
+말짱 도루묵	고급	말짱:24 도루묵:29	30	all for nothing/back to square one	none	
+어안이 막히다	고급	어안:28 막히다:7	30	be dumbfounded/be speechless	none	
+얼굴빛을 바로잡다	고급	얼굴빛:29 바로잡다:19	30	put on a stern face/look serious	none	
+저리 가라	고급	저리:10 가라:28	30	put to shame/outdo by far	none	
+죽지 못해	고급	죽지:28	30	reluctantly/having no choice	yes	
+코가 꿰이다	고급	코:4 꿰이다:29	30	get trapped/be hooked	yes	
+하루가 멀다 하고	고급	하루:5 멀다:3 하고:29	30	almost every day/nearly daily	yes	

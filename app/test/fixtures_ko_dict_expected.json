@@ -47,7 +47,7 @@
      "들이다",
      "어"
     ],
-    "meaning": "let someone in",
+    "meaning": "let in",
     "matched": false
    },
    {
@@ -73,8 +73,8 @@
     "parts": [
      "당시"
     ],
-    "meaning": "then",
-    "matched": false
+    "meaning": "at that time",
+    "matched": true
    }
   ]
  },
@@ -128,7 +128,7 @@
      "있다",
      "던"
     ],
-    "meaning": "be",
+    "meaning": "there is",
     "matched": false
    }
   ]
@@ -199,7 +199,7 @@
     "parts": [
      "어떤"
     ],
-    "meaning": "certain",
+    "meaning": "what kind of",
     "matched": false
    },
    {
@@ -208,7 +208,7 @@
      "어떻다",
      "은"
     ],
-    "meaning": "such",
+    "meaning": "how",
     "matched": false
    }
   ]
@@ -279,7 +279,7 @@
      "않다",
      "었 + 어요"
     ],
-    "meaning": "fail",
+    "meaning": "not do",
     "matched": false
    }
   ]
@@ -333,7 +333,7 @@
      "생기다",
      "었 + 고요"
     ],
-    "meaning": "be formed",
+    "meaning": "form",
     "matched": false
    }
   ]
@@ -387,7 +387,7 @@
      "을"
     ],
     "meaning": "write",
-    "matched": false
+    "matched": true
    },
    {
     "lemma": "쓸다",
@@ -430,8 +430,8 @@
      "있다",
      "어요"
     ],
-    "meaning": "be",
-    "matched": false
+    "meaning": "there is",
+    "matched": true
    }
   ]
  },
@@ -501,7 +501,7 @@
      "배치하다",
      "어"
     ],
-    "meaning": "run counter to",
+    "meaning": "arrange",
     "matched": false
    }
   ]
@@ -536,7 +536,7 @@
      "보",
      "이다 + 고"
     ],
-    "meaning": "reservoir for irrigation",
+    "meaning": "step",
     "matched": false
    }
   ]
@@ -553,7 +553,7 @@
     "parts": [
      "직접"
     ],
-    "meaning": "direct relationship",
+    "meaning": "in person",
     "matched": false
    }
   ]
@@ -661,7 +661,7 @@
      "내다",
      "어"
     ],
-    "meaning": "cause",
+    "meaning": "make",
     "matched": false
    }
   ]
@@ -805,8 +805,8 @@
      "올리다",
      "었 + 어"
     ],
-    "meaning": "increase",
-    "matched": true
+    "meaning": "raise",
+    "matched": false
    }
   ]
  },
@@ -849,7 +849,7 @@
     "parts": [
      "처음"
     ],
-    "meaning": "first",
+    "meaning": "first time",
     "matched": true
    }
   ]
@@ -884,7 +884,7 @@
      "보",
      "ㄴ"
     ],
-    "meaning": "reservoir for irrigation",
+    "meaning": "step",
     "matched": false
    }
   ]
@@ -958,8 +958,8 @@
      "빠지다",
      "었 + 어"
     ],
-    "meaning": "sink",
-    "matched": true
+    "meaning": "fall out",
+    "matched": false
    }
   ]
  },
@@ -1012,8 +1012,8 @@
      "아직",
      "도"
     ],
-    "meaning": "yet",
-    "matched": false
+    "meaning": "still",
+    "matched": true
    }
   ]
  },
@@ -1075,7 +1075,7 @@
      "있다",
      "어"
     ],
-    "meaning": "be",
+    "meaning": "there is",
     "matched": false
    }
   ]
@@ -1154,7 +1154,7 @@
     "parts": [
      "그"
     ],
-    "meaning": "he",
+    "meaning": "that",
     "matched": false
    }
   ]
@@ -1297,7 +1297,7 @@
      "보",
      "이다 + 고"
     ],
-    "meaning": "reservoir for irrigation",
+    "meaning": "step",
     "matched": false
    }
   ]
@@ -1332,7 +1332,7 @@
      "너무"
     ],
     "meaning": "too",
-    "matched": false
+    "matched": true
    }
   ]
  },
@@ -1366,7 +1366,7 @@
      "보",
      "이다 + 고"
     ],
-    "meaning": "reservoir for irrigation",
+    "meaning": "step",
     "matched": false
    }
   ]
@@ -1411,7 +1411,7 @@
      "네",
      "가"
     ],
-    "meaning": "you",
+    "meaning": "your",
     "matched": false
    }
   ]
@@ -1429,7 +1429,7 @@
      "없다",
      "는"
     ],
-    "meaning": "not exist",
+    "meaning": "there is no",
     "matched": false
    },
    {
@@ -1474,7 +1474,7 @@
      "너무"
     ],
     "meaning": "too",
-    "matched": false
+    "matched": true
    }
   ]
  },
@@ -1670,7 +1670,7 @@
     "parts": [
      "모든"
     ],
-    "meaning": "every",
+    "meaning": "all",
     "matched": false
    },
    {
@@ -1769,7 +1769,7 @@
      "야"
     ],
     "meaning": "thing",
-    "matched": false
+    "matched": true
    }
   ]
  },
@@ -1813,7 +1813,7 @@
      "내다",
      "게"
     ],
-    "meaning": "cause",
+    "meaning": "make",
     "matched": false
    }
   ]
@@ -1849,7 +1849,7 @@
      "주",
      "ㄴ"
     ],
-    "meaning": "note",
+    "meaning": "week",
     "matched": false
    }
   ]
@@ -2020,7 +2020,7 @@
      "들리다",
      "어"
     ],
-    "meaning": "hear",
+    "meaning": "be heard",
     "matched": true
    },
    {
@@ -2067,14 +2067,6 @@
     ],
     "meaning": "stop",
     "matched": true
-   },
-   {
-    "lemma": "마",
-    "parts": [
-     "마"
-    ],
-    "meaning": "yam",
-    "matched": false
    }
   ]
  },
@@ -2145,13 +2137,7 @@
   "before": "차가운",
   "after": "불어와",
   "translation": "A cold wind blows in",
-  "idiom": [
-   "바람이 불어오다",
-   [
-    0,
-    1
-   ]
-  ],
+  "idiom": null,
   "readings": [
    {
     "lemma": "바람",
@@ -2178,13 +2164,7 @@
   "before": "차가운 바람이",
   "after": "",
   "translation": "A cold wind blows in",
-  "idiom": [
-   "바람이 불어오다",
-   [
-    -1,
-    0
-   ]
-  ],
+  "idiom": null,
   "readings": [
    {
     "lemma": "불어오다",
@@ -2192,7 +2172,7 @@
      "불어오다",
      "어"
     ],
-    "meaning": "blow",
+    "meaning": "blow in",
     "matched": true
    },
    {
@@ -2292,7 +2272,7 @@
      "아름",
      "다운"
     ],
-    "meaning": "span of one´s arms held in a circle",
+    "meaning": "arm span",
     "matched": false
    }
   ]
@@ -2362,7 +2342,7 @@
      "돌아오다",
      "을"
     ],
-    "meaning": "return",
+    "meaning": "come back",
     "matched": true
    },
    {
@@ -2372,7 +2352,7 @@
      "오다",
      "을"
     ],
-    "meaning": "rotate",
+    "meaning": "spin",
     "matched": false
    }
   ]
@@ -2407,7 +2387,7 @@
      "없다",
      "나요"
     ],
-    "meaning": "not exist",
+    "meaning": "there is no",
     "matched": false
    }
   ]
@@ -2424,8 +2404,8 @@
     "parts": [
      "그때"
     ],
-    "meaning": "that time",
-    "matched": false
+    "meaning": "then",
+    "matched": true
    }
   ]
  },
@@ -2523,18 +2503,8 @@
      "들어오다",
      "어"
     ],
-    "meaning": "enter",
-    "matched": false
-   },
-   {
-    "lemma": "듣다",
-    "parts": [
-     "듣다",
-     "오다",
-     "어"
-    ],
-    "meaning": "hear",
-    "matched": false
+    "meaning": "come in",
+    "matched": true
    },
    {
     "lemma": "들다",
@@ -2544,6 +2514,16 @@
      "어"
     ],
     "meaning": "hold",
+    "matched": true
+   },
+   {
+    "lemma": "듣다",
+    "parts": [
+     "듣다",
+     "오다",
+     "어"
+    ],
+    "meaning": "hear",
     "matched": false
    }
   ]
@@ -2622,7 +2602,7 @@
      "마음",
      "이"
     ],
-    "meaning": "mind",
+    "meaning": "heart",
     "matched": true
    }
   ]
@@ -2725,7 +2705,7 @@
     "parts": [
      "자"
     ],
-    "meaning": "ruler",
+    "meaning": "come on",
     "matched": false
    }
   ]
@@ -2821,7 +2801,7 @@
     "parts": [
      "네"
     ],
-    "meaning": "you",
+    "meaning": "your",
     "matched": false
    }
   ]
@@ -2857,7 +2837,7 @@
      "있다",
      "을게"
     ],
-    "meaning": "remain",
+    "meaning": "stay",
     "matched": true
    }
   ]
@@ -3036,7 +3016,7 @@
      "밖",
      "에"
     ],
-    "meaning": "only",
+    "meaning": "outside",
     "matched": true
    },
    {
@@ -3116,7 +3096,7 @@
      "차다",
      "음"
     ],
-    "meaning": "full",
+    "meaning": "fill",
     "matched": false
    }
   ]
@@ -3232,7 +3212,7 @@
      "보",
      "ㄹ"
     ],
-    "meaning": "reservoir for irrigation",
+    "meaning": "step",
     "matched": false
    }
   ]
@@ -3267,7 +3247,7 @@
      "없다",
      "어"
     ],
-    "meaning": "not exist",
+    "meaning": "there is no",
     "matched": false
    }
   ]
@@ -3326,7 +3306,7 @@
      "아",
      "ㄴ"
     ],
-    "meaning": "oh",
+    "meaning": "ah",
     "matched": false
    }
   ]
@@ -3368,7 +3348,7 @@
      "집어치우다",
      "어"
     ],
-    "meaning": "quit",
+    "meaning": "drop it",
     "matched": false
    }
   ]
@@ -3510,8 +3490,8 @@
      "않다",
      "어"
     ],
-    "meaning": "fail",
-    "matched": false
+    "meaning": "not do",
+    "matched": true
    }
   ]
  },
@@ -3542,22 +3522,22 @@
   "idiom": null,
   "readings": [
    {
-    "lemma": "오르다",
+    "lemma": "올라가다",
     "parts": [
-     "오르다",
-     "가다",
+     "올라가다",
      "고"
     ],
     "meaning": "go up",
     "matched": true
    },
    {
-    "lemma": "올라가다",
+    "lemma": "오르다",
     "parts": [
-     "올라가다",
+     "오르다",
+     "가다",
      "고"
     ],
-    "meaning": "ascend",
+    "meaning": "climb",
     "matched": false
    }
   ]
@@ -3736,7 +3716,7 @@
      "놓다",
      "어"
     ],
-    "meaning": "let go",
+    "meaning": "put",
     "matched": true
    }
   ]
@@ -3807,8 +3787,8 @@
      "원망하다",
      "기보단"
     ],
-    "meaning": "bear a grudge against",
-    "matched": false
+    "meaning": "resent",
+    "matched": true
    }
   ]
  },
@@ -3852,7 +3832,7 @@
      "탓하다",
      "어"
     ],
-    "meaning": "lay blame on",
+    "meaning": "blame",
     "matched": true
    }
   ]
@@ -3896,7 +3876,7 @@
      "쉬",
      "는"
     ],
-    "meaning": "shh",
+    "meaning": "easily",
     "matched": false
    }
   ]
@@ -3932,7 +3912,7 @@
      "힘들다",
      "어"
     ],
-    "meaning": "difficult",
+    "meaning": "hard",
     "matched": true
    }
   ]
@@ -3964,7 +3944,7 @@
      "기대다",
      "어"
     ],
-    "meaning": "lean",
+    "meaning": "lean against",
     "matched": false
    },
    {
@@ -4136,7 +4116,7 @@
      "전화",
      "를"
     ],
-    "meaning": "call",
+    "meaning": "phone call",
     "matched": true
    }
   ]
@@ -4190,7 +4170,7 @@
      "보",
      "이다 + 을까"
     ],
-    "meaning": "reservoir for irrigation",
+    "meaning": "step",
     "matched": false
    }
   ]
@@ -4217,7 +4197,7 @@
      "내다",
      "게"
     ],
-    "meaning": "cause",
+    "meaning": "make",
     "matched": false
    }
   ]
@@ -4235,7 +4215,7 @@
      "주문",
      "을"
     ],
-    "meaning": "spells",
+    "meaning": "spell",
     "matched": true
    }
   ]
@@ -4279,7 +4259,7 @@
     "parts": [
      "모든"
     ],
-    "meaning": "every",
+    "meaning": "all",
     "matched": false
    },
    {
@@ -4559,7 +4539,7 @@
      "내다",
      "어"
     ],
-    "meaning": "cause",
+    "meaning": "make",
     "matched": false
    }
   ]
@@ -4595,7 +4575,7 @@
      "푸다",
      "음에"
     ],
-    "meaning": "draw from",
+    "meaning": "scoop up",
     "matched": false
    }
   ]
@@ -4640,7 +4620,7 @@
      "네",
      "가"
     ],
-    "meaning": "you",
+    "meaning": "your",
     "matched": false
    }
   ]

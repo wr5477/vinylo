@@ -803,6 +803,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
         QuizKind.pairs => [
             _PairsBoard(
               pairs: q.pairs,
+              voice: _voice,
               readings: showReading ? wordReadings : const {},
               rng: widget.rng,
               over: answered,
@@ -1647,9 +1648,12 @@ class _PairsBoard extends StatefulWidget {
   final Random? rng;
   final ValueChanged<int> onDone;
 
+  /// Each word made into a pair is said in this voice (QA, 2026-12-22).
+  final Voice voice;
+
   /// Looked at again: every pair is already made.
   final bool over;
-  const _PairsBoard({required this.pairs, required this.readings, this.rng, this.over = false, required this.onDone});
+  const _PairsBoard({required this.pairs, required this.readings, this.rng, this.over = false, required this.onDone, this.voice = Voice.f1});
 
   @override
   State<_PairsBoard> createState() => _PairsBoardState();
@@ -1674,6 +1678,8 @@ class _PairsBoardState extends State<_PairsBoard> {
       if (word == meaning) {
         done.add(word!);
         Haptics.success();
+        // The word in the language being learned, said as its pair is made.
+        Speech.instance.say(widget.pairs[word!].$1, voice: widget.voice);
       } else {
         miss = (word!, meaning!);
         slips++;

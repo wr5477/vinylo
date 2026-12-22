@@ -408,22 +408,24 @@ class _SongQuizCard extends StatelessWidget {
               const SizedBox(height: 4),
               Row(children: [
                 Expanded(child: Text(tr('{0}단계', [level + 1]), style: TextStyle(fontSize: 12, color: t.textTertiary))),
-                // The song before its quiz: play it, or read its lyrics (QA, 2026-12-22).
-                _CoverButton(
-                  key: ValueKey('quiz-play-${song.id}'),
-                  icon: Icons.play_arrow_rounded,
-                  tooltip: tr('재생'),
-                  onTap: () {
-                    final model = context.readModel;
-                    if (!model.isNowPlaying(song)) model.playSong(song);
-                  },
-                ),
-                const SizedBox(width: 6),
+                // The song before its quiz: read its lyrics, the song starting as from the home, or
+                // only play it (QA, 2026-12-22).
                 _CoverButton(
                   key: ValueKey('quiz-lyrics-${song.id}'),
                   icon: Icons.lyrics_outlined,
                   tooltip: tr('가사'),
                   onTap: () => openLyrics(context, song.id),
+                ),
+                const SizedBox(width: 6),
+                _CoverButton(
+                  key: ValueKey('quiz-play-${song.id}'),
+                  icon: Icons.play_arrow_rounded,
+                  tooltip: tr('재생'),
+                  accent: true,
+                  onTap: () {
+                    final model = context.readModel;
+                    if (!model.isNowPlaying(song)) model.playSong(song);
+                  },
                 ),
               ]),
               if (!context.model.settings.quizRing) ...[const SizedBox(height: 8), _Stages(level)],
@@ -440,7 +442,10 @@ class _CoverButton extends StatelessWidget {
   final IconData icon;
   final String tooltip;
   final VoidCallback onTap;
-  const _CoverButton({super.key, required this.icon, required this.tooltip, required this.onTap});
+
+  /// In the theme's colour, as the mini player's play button.
+  final bool accent;
+  const _CoverButton({super.key, required this.icon, required this.tooltip, required this.onTap, this.accent = false});
 
   @override
   Widget build(BuildContext context) {
@@ -448,8 +453,8 @@ class _CoverButton extends StatelessWidget {
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: t.surfaceRaised,
-        shape: CircleBorder(side: BorderSide(color: t.stroke)),
+        color: accent ? t.brand : t.surfaceRaised,
+        shape: CircleBorder(side: accent ? BorderSide.none : BorderSide(color: t.stroke)),
         elevation: 2,
         child: InkWell(
           customBorder: const CircleBorder(),
@@ -457,7 +462,7 @@ class _CoverButton extends StatelessWidget {
             Haptics.light();
             onTap();
           },
-          child: SizedBox(width: 34, height: 34, child: Icon(icon, size: 20, color: t.textPrimary)),
+          child: SizedBox(width: 34, height: 34, child: Icon(icon, size: 20, color: accent ? const Color(0xFF16171B) : t.textPrimary)),
         ),
       ),
     );
@@ -568,7 +573,7 @@ class _ConqueredCard extends StatelessWidget {
 void openLyrics(BuildContext context, String songID) => Navigator.of(context).push(
       MaterialPageRoute<void>(
         settings: ScreenTracker.named('quiz_lyrics'),
-        builder: (c) => PlayerView(songID: songID, onClose: () => Navigator.of(c).pop()),
+        builder: (c) => PlayerView(songID: songID, play: true, onClose: () => Navigator.of(c).pop()),
       ),
     );
 

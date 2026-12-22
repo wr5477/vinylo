@@ -265,7 +265,8 @@ void main() {
     tester.takeException();
     expect(find.byType(PlayerView), findsNothing);
     expect(find.byType(QuizHomeView), findsOneWidget);
-    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 30));
   });
 
   testWidgets('three songs in a row, or four two by two', (tester) async {

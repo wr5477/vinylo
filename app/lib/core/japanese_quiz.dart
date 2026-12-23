@@ -8,7 +8,7 @@ class JaQuiz {
   final JaDict dict;
   const JaQuiz(this.dict);
 
-  static final _closing = RegExp(r'^[」』）)〉》】\]”’]*$');
+  static final _closing = RegExp(r'^([？！?!。、…]*[」』）)〉》】\]”’]+)?$');
   static final _opening = RegExp(r'[「『（(〈《【\[“‘]');
 
   /// [text] with its pieces parted; real spaces stay.

@@ -91,7 +91,7 @@ class _SearchViewState extends State<SearchView> {
     searching = !empty;
     if (empty) results = null;
     // Debounce typing.
-    if (!empty) _debounce = Timer(const Duration(milliseconds: 500), _search);
+    if (!empty) _debounce = Timer(const Duration(milliseconds: 300), _search);
   }
 
   Future<void> _search() async {
@@ -104,7 +104,17 @@ class _SearchViewState extends State<SearchView> {
     // Started together (#85); both are awaited, so nothing moves under the finger when the slower
     // one answers.
     final localSearch = model.lyricsProvider.search(q);
-    final onlineSearch = model.songSearch.search(q, duration: _hintForQuery?.duration);
+    // The list shows as soon as the first answers are in; the lyrics badges of songs looked up
+    // after them fill in a moment later (QA #126).
+    final onlineSearch = model.songSearch.search(q, duration: _hintForQuery?.duration, early: (first) async {
+      final local = await localSearch;
+      if (!mounted || gen != _generation) return;
+      setState(() {
+        demo = local;
+        results = first;
+        searching = false;
+      });
+    });
     final local = await localSearch;
     final found = await onlineSearch;
     if (!mounted || gen != _generation) return;
@@ -123,24 +133,40 @@ class _SearchViewState extends State<SearchView> {
         : null;
   }
 
-  void _select(SongHit h) {
-    if (widget.pick) {
-      FocusScope.of(context).unfocus();
-      Navigator.pop(context, LyricsPick.hit(h));
-      return;
-    }
+  /// The song whose lyrics are being fetched after a tap.
+  SongHit? _opening;
+
+  /// A song picked: its lyrics come straight from LRCLIB and the add screen opens with them
+  /// (QA #31/#38, 2026-12-23). Without lyrics there, it opens empty with "인터넷에서 찾기".
+  Future<void> _select(SongHit h) async {
+    if (_opening != null) return;
     final model = context.readModel;
-    final existing = model.collection.existingSong(h.trackKey);
+    final existing = widget.pick ? null : model.collection.existingSong(h.trackKey);
     if (existing != null) {
       model.push(PlayerRoute(existing.id));
       return;
     }
     FocusScope.of(context).unfocus();
-    model.push(AddRoute(AddSongDraft.forTrack(h.trackKey)
+    setState(() => _opening = h);
+    final page = await model.songSearch.withLyricsPage(h);
+    final lyrics = page?.lrclibID == null ? null : await model.songSearch.lyricsOf(page!.lrclibID!);
+    if (!mounted) return;
+    setState(() => _opening = null);
+    if (widget.pick) {
+      Navigator.pop(context, lyrics != null ? LyricsPick.lyrics(lyrics) : LyricsPick.hit(page ?? h));
+      return;
+    }
+    final draft = AddSongDraft.forTrack(h.trackKey)
       ..coverURL = h.artworkURL
       ..isrc = h.isrc
-      ..lyricsDuration = h.lyricsDuration ?? (h.lrclibID != null ? h.duration : null)
-      ..setLyricsPage(h.lyricsPage, synced: h.synced)));
+      ..lyricsDuration = page?.lyricsDuration ?? (page?.lrclibID != null ? page!.duration : null)
+      ..setLyricsPage(page?.lyricsPage, synced: page?.synced ?? false);
+    if (lyrics != null) {
+      draft
+        ..lyrics = lyrics
+        ..sourceProvider = 'lrclib:${page!.lrclibID}';
+    }
+    model.push(AddRoute(draft));
   }
 
   /// "직접 입력하기": empty, or the known track's names.
@@ -360,6 +386,10 @@ class _SearchViewState extends State<SearchView> {
                 ],
               ),
             ),
+            if (identical(_opening, h)) ...[
+              const SizedBox(width: 8),
+              const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+            ],
             // Time-tagged lyrics in the theme colour, plain lyrics in grey.
             if (owned || h.lrclibID != null) ...[
               const SizedBox(width: 8),

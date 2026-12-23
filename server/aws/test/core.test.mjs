@@ -162,19 +162,22 @@ test('study streak steps (QA #108): once a day, +1 after yesterday, else 1; rewa
   assert.equal(studyStep({ lastStudyDay: '2026-12-10', streakDays: 4 }, '2026-12-10'), null);
   assert.equal(studyStep({ lastStudyDay: '2026-12-09', streakDays: 4 }, '2026-12-10').streakDays, 5);
   assert.equal(studyStep({ lastStudyDay: '2026-12-07', streakDays: 4 }, '2026-12-10').streakDays, 1);
+  // The streak's coins are on hold (2026-12-23): it still counts, without coins.
   let s = studyStep({ lastStudyDay: '2026-12-09', streakDays: 6, coinBalance: 0 }, '2026-12-10');
+  assert.deepEqual([s.streakDays, s.reached, s.coins, s.streakRewards], [7, [], 0, '']);
+  // Turned on, every reward is given in full (the wallet has no cap).
+  s = studyStep({ lastStudyDay: '2026-12-09', streakDays: 6, coinBalance: 0 }, '2026-12-10', Infinity, true);
   assert.deepEqual([s.reached, s.coins, s.streakRewards], [[7], 1, '7']);
-  s = studyStep({ lastStudyDay: '2026-12-09', streakDays: 13, coinBalance: 2, streakRewards: '7' }, '2026-12-10');
-  assert.deepEqual([s.reached, s.coins, s.streakRewards], [[14], 1, '7,14']);
-  s = studyStep({ lastStudyDay: '2026-12-09', streakDays: 29, coinBalance: 3, streakRewards: '7,14' }, '2026-12-10');
-  assert.deepEqual([s.reached, s.coins], [[30], 0]);
+  s = studyStep({ lastStudyDay: '2026-12-09', streakDays: 29, coinBalance: 3, streakRewards: '7,14' }, '2026-12-10', Infinity, true);
+  assert.deepEqual([s.reached, s.coins], [[30], 3]);
   assert.equal(currentStreak({ lastStudyDay: '2026-12-09', streakDays: 5 }, '2026-12-10'), 5);
   assert.equal(currentStreak({ lastStudyDay: '2026-12-08', streakDays: 5 }, '2026-12-10'), 0);
 });
 
 test('a phone wallet carried into a new account and coupon codes are checked', () => {
   assert.deepEqual(guestWalletInput({ coins: 7, streakDays: 2, lastStudyDay: '2026-12-10', streakRewards: [7, 99] }, '2026-12-10'),
-    { coins: 3, streakDays: 2, lastStudyDay: '2026-12-10', streakRewards: '7' });
+    { coins: 7, streakDays: 2, lastStudyDay: '2026-12-10', streakRewards: '7' });
+  assert.equal(guestWalletInput({ coins: 500 }, '2026-12-10').coins, 30);
   assert.throws(() => guestWalletInput({ coins: -1 }, '2026-12-10'));
   assert.equal(couponCode(' swe7 '), 'SWE7');
   assert.throws(() => couponCode('ab'));

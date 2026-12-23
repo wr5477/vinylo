@@ -361,7 +361,7 @@ export async function couponUses(code) {
  * a phone without an account keeps them on the phone. Returns {coins} or {error: 'not_found' |
  * 'expired' | 'used_up' | 'already_used'}.
  */
-export async function redeemCoupon(code, who, userId, now, have = null, cap = 3) {
+export async function redeemCoupon(code, who, userId, now, have = null, cap = Infinity) {
   const c = await getCoupon(code);
   if (!c) return { error: 'not_found' };
   if (c.expiresAt && Date.parse(c.expiresAt) <= now) return { error: 'expired' };

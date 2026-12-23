@@ -71,9 +71,9 @@ class _AddSongViewState extends State<AddSongView> {
     // Figma 노래 추가 (SUIT, 12/14px text styles). The font applies to this screen only.
     return Theme(
       data: base.copyWith(
-        textTheme: base.textTheme.apply(fontFamily: 'SUIT'),
+        textTheme: base.textTheme.apply(fontFamily: I18n.suit),
         appBarTheme: base.appBarTheme.copyWith(
-          titleTextStyle: (base.appBarTheme.titleTextStyle ?? base.textTheme.titleLarge)?.copyWith(fontFamily: 'SUIT'),
+          titleTextStyle: (base.appBarTheme.titleTextStyle ?? base.textTheme.titleLarge)?.copyWith(fontFamily: I18n.suit),
         ),
       ),
       child: Scaffold(
@@ -91,7 +91,8 @@ class _AddSongViewState extends State<AddSongView> {
             const SizedBox(height: 16),
             LyricsInput(
               controller: _lyrics,
-              showSearch: _title.text.trim().isNotEmpty || _artist.text.trim().isNotEmpty,
+              // "인터넷에서 찾기" once both names are typed (QA #31/#38).
+              showSearch: _title.text.trim().isNotEmpty && _artist.text.trim().isNotEmpty,
               searchTitle: _title.text,
               searchArtist: _artist.text,
               onSearch: _searchWeb,
@@ -214,7 +215,7 @@ Future<void> addToCollection(BuildContext context, AddSongDraft draft, {String? 
   }
   if (!context.mounted) return;
   if (model.settings.engine.isCloud && !model.currentEngine().isAvailable) {
-    model.showBanner(AppBanner(LLMError.missingAPIKey.userMessage, actionTitle: tr('설정')));
+    model.showBanner(AppBanner(tr(LLMError.missingAPIKey.userMessage), actionTitle: tr('설정')));
   }
   final id = model.addSong(draft, coverSourcePath: coverPath);
   if (model.modelProgress != null && !model.currentEngine().isAvailable) {

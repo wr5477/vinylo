@@ -282,7 +282,7 @@ class _LineDetailViewState extends State<LineDetailView> {
       main = KeyedSubtree(key: ValueKey(e), child: _explanationBody(e));
     } else if (error case final err?) {
       main = Column(key: const ValueKey('error'), crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _section(tr('세부 설명'), Text(err.kind == LLMErrorKind.refused ? tr('현재 엔진에서는 이 해설을 제공할 수 없어요.') : tr('해설을 불러오지 못했어요 — {0}', [err.userMessage]), style: _body(t))),
+        _section(tr('세부 설명'), Text(err.kind == LLMErrorKind.refused ? tr('현재 엔진에서는 이 해설을 제공할 수 없어요.') : tr('해설을 불러오지 못했어요 — {0}', [tr(err.userMessage)]), style: _body(t))),
         Wrap(spacing: 8, children: [
           TextButton(onPressed: () => _load(), child: Text(tr('다시 시도'), style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w600))),
           if (model.settings.engine != EngineKind.onDevice)
@@ -407,7 +407,17 @@ class _LineDetailViewState extends State<LineDetailView> {
               padding: const EdgeInsets.fromLTRB(6, 9, 6, 0),
               child: Container(width: 4, height: 4, decoration: BoxDecoration(color: t.textSecondary, shape: BoxShape.circle)),
             ),
-            Expanded(child: SelectableText(e.example, style: _body(t))),
+            // Its words open the word card too, as the line's do.
+            Expanded(
+              child: TappableLine(
+                text: e.example,
+                style: _body(t),
+                target: context.model.targetFor(widget.songID).code,
+                translation: null,
+                songID: widget.songID,
+                index: widget.index,
+              ),
+            ),
           ]),
         ),
     ]);

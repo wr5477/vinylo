@@ -613,9 +613,9 @@ class _PlayerViewState extends State<PlayerView> with TickerProviderStateMixin {
     final target = model.targetFor(id).code;
     final translation = model.translationSkipped(id) ? null : model.collection.translationText(id, line.index, target);
     final reading = model.readingOn(id) && !model.translationSkipped(id) ? model.collection.readingText(id, line.index, target) : null;
-    // While the song plays, a tap moves the music to that line; tapping the current line (or a
-    // long press) opens the explanation.
-    final seekable = mode == _Mode.linkedSynced && line.start != null && (model.isPlayingSong(song) || model.tapSynced(song));
+    // While the song plays or is paused, a tap moves the music to that line (QA #141); tapping the
+    // current line, or a long press, opens the explanation.
+    final seekable = mode == _Mode.linkedSynced && line.start != null && (model.positionOf(song) != null || model.tapSynced(song));
     // With nothing to follow, a tap on a synced line starts tap to sync from it.
     final tapSync = mode == _Mode.studyOnly && line.start != null && song.lyricsType == LyricsType.synced;
     // A line whose translation failed, or that never got one because the whole song stopped (a

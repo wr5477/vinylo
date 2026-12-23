@@ -401,7 +401,7 @@ class _LyricsBrowserViewState extends State<LyricsBrowserView> with SingleTicker
 
   Widget _guideBar() {
     final t = context.theme;
-    final style = TextStyle(fontFamily: 'SUIT', fontSize: 14, fontWeight: FontWeight.w700, color: t.brandInk, letterSpacing: -0.28);
+    final style = TextStyle(fontFamily: I18n.suit, fontSize: 14, fontWeight: FontWeight.w700, color: t.brandInk, letterSpacing: -0.28);
     return Material(
       color: Color.alphaBlend(t.brand.withValues(alpha: 0.12), t.background),
       child: InkWell(
@@ -467,7 +467,7 @@ class _LyricsBrowserViewState extends State<LyricsBrowserView> with SingleTicker
   Widget _step(String? n, String text, IconData? icon) {
     final t = context.theme;
     final ink = t.brandInk;
-    final style = TextStyle(fontFamily: 'SUIT', fontSize: 14, fontWeight: FontWeight.w700, color: ink, letterSpacing: -0.28, height: 18 / 14);
+    final style = TextStyle(fontFamily: I18n.suit, fontSize: 14, fontWeight: FontWeight.w700, color: ink, letterSpacing: -0.28, height: 18 / 14);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: ShapeDecoration(color: t.brand.withValues(alpha: 0.18), shape: const StadiumBorder()),
@@ -521,9 +521,9 @@ class LyricsGuideView extends StatelessWidget {
 
     return Theme(
       data: base.copyWith(
-        textTheme: base.textTheme.apply(fontFamily: 'SUIT'),
+        textTheme: base.textTheme.apply(fontFamily: I18n.suit),
         appBarTheme: base.appBarTheme.copyWith(
-          titleTextStyle: (base.appBarTheme.titleTextStyle ?? base.textTheme.titleLarge)?.copyWith(fontFamily: 'SUIT'),
+          titleTextStyle: (base.appBarTheme.titleTextStyle ?? base.textTheme.titleLarge)?.copyWith(fontFamily: I18n.suit),
         ),
       ),
       child: Scaffold(
@@ -531,7 +531,7 @@ class LyricsGuideView extends StatelessWidget {
         body: ListView(padding: const EdgeInsets.fromLTRB(20, 24, 20, 24), children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(12),
-            child: LyricsImportGuideGraphic(background: t.background, fontFamily: 'SUIT', translate: tr),
+            child: LyricsImportGuideGraphic(background: t.background, fontFamily: I18n.suit, translate: tr),
           ),
           const SizedBox(height: 24),
           step(1, tr('가사 검색 버튼을 눌러요'), tr('입력한 제목과 아티스트명으로 자동으로 검색해요.')),
@@ -557,7 +557,7 @@ class LyricsGuideView extends StatelessWidget {
 }
 
 
-/// "곡명 – 아티스트  가사 검색 ↗": opens the in-app lyrics search for the song being typed. In the
+/// "곡명 – 아티스트  인터넷에서 찾기 ↗" (was "가사 검색"): opens the in-app lyrics search for the song being typed. In the
 /// brand color (as "가사 있음" in the song search) until it has been opened for these names.
 class LyricsSearchChip extends StatelessWidget {
   final String title, artist;
@@ -571,7 +571,7 @@ class LyricsSearchChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.theme;
     final name = [title.trim(), artist.trim()].where((x) => x.isNotEmpty).join(' - ');
-    TextStyle s(Color c) => TextStyle(fontFamily: 'SUIT', fontSize: 14, fontWeight: FontWeight.w700, color: c, letterSpacing: -0.28, height: 18 / 14);
+    TextStyle s(Color c) => TextStyle(fontFamily: I18n.suit, fontSize: 14, fontWeight: FontWeight.w700, color: c, letterSpacing: -0.28, height: 18 / 14);
     return Align(
       alignment: Alignment.centerLeft,
       child: Material(
@@ -585,7 +585,7 @@ class LyricsSearchChip extends StatelessWidget {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Flexible(child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: s(opened ? t.textSecondary : t.brandInk))),
               const SizedBox(width: 4),
-              Text(tr('가사 검색'), style: s(opened ? t.textPrimary : t.brandInk)),
+              Text(tr('인터넷에서 찾기'), style: s(opened ? t.textPrimary : t.brandInk)),
               const SizedBox(width: 4),
               Icon(Icons.north_east, size: 20, color: opened ? t.textPrimary : t.brandInk),
             ]),
@@ -622,7 +622,7 @@ class LyricsInput extends StatelessWidget {
   static const _placeholder = Color(0xFFB0B3BA); // fg/placeholder
 
   static TextStyle _s(double size, FontWeight w, Color c, double ls, double h) =>
-      TextStyle(fontFamily: 'SUIT', fontSize: size, fontWeight: w, color: c, letterSpacing: ls, height: h / size);
+      TextStyle(fontFamily: I18n.suit, fontSize: size, fontWeight: w, color: c, letterSpacing: ls, height: h / size);
 
   Future<void> _paste() async {
     final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text?.trim() ?? '';
@@ -640,11 +640,13 @@ class LyricsInput extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           Text(tr('가사'), style: _s(12, FontWeight.w700, t.textTertiary, -0.24, 16)),
-          InkWell(
-            onTap: () => showLyricsGuide(context),
-            child: Text(tr('가사는 어떻게 불러오나요?'),
-                style: _s(12, FontWeight.w700, t.textPrimary, -0.24, 16).copyWith(decoration: TextDecoration.underline)),
-          ),
+          // The how-to guide is off while lyrics come straight from the search (QA #31/#38,
+          // 2026-12-23); kept for when taking lyrics by hand comes back.
+          // InkWell(
+          //   onTap: () => showLyricsGuide(context),
+          //   child: Text(tr('가사는 어떻게 불러오나요?'),
+          //       style: _s(12, FontWeight.w700, t.textPrimary, -0.24, 16).copyWith(decoration: TextDecoration.underline)),
+          // ),
         ]),
         const SizedBox(height: 6),
         if (showSearch) ...[

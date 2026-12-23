@@ -166,7 +166,7 @@ class AppSettings {
   /// with it, by [AppModel.setLanguage].
   String targetLanguage = Language.korean.code;
 
-  /// App interface language: ko, en, zh or ja.
+  /// App interface language: ko, en, zh, ja, es or tr.
   String uiLanguage = Language.korean.code;
   bool showTranslation = true;
 
@@ -969,7 +969,10 @@ class AppModel extends ChangeNotifier {
   /// ONRQ-9: on-device inference pauses when the app leaves the foreground.
   void handleLifecycle(AppLifecycleState state) {
     if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive || state == AppLifecycleState.detached) flushSave();
-    if (state == AppLifecycleState.paused) _handRepeatToMusicApp();
+    if (state == AppLifecycleState.paused) {
+      _leftAt = DateTime.now();
+      _handRepeatToMusicApp();
+    }
     if (state == AppLifecycleState.resumed) _takeRepeatBack();
     _foreground = state == AppLifecycleState.resumed || state == AppLifecycleState.inactive;
     _updateEndWatch();
@@ -1092,8 +1095,13 @@ class AppModel extends ChangeNotifier {
 
   // ── Explanations (RQ-11) ──
 
-  Explanation? cachedExplanation(String songID, int index) =>
-      collection.explanation(songID, index, targetFor(songID).code)?.explanation;
+  Explanation? cachedExplanation(String songID, int index) {
+    final target = targetFor(songID).code;
+    final e = collection.explanation(songID, index, target)?.explanation;
+    // One kept in the wrong language, or picking the reader's own words (QA #143), is asked for again.
+    final line = collection.line(songID, index)?.text ?? '';
+    return e == null || Prompts.explanationInOtherLanguage(e, target, line: line) ? null : e;
+  }
 
   Future<Explanation> explain(String songID, int index, {TranslationEngine? engine}) async {
     if (engine == null) {
@@ -2016,6 +2024,7 @@ class AppModel extends ChangeNotifier {
   bool catchSongEnd(Song song) {
     final s = source, snap = nowPlaying;
     if (s == null || snap == null || !snap.isPlaying || !isNowPlaying(song) || _supersededBy(song)) return false;
+    if (_reportedBeforeLeaving(snap)) return false;
     if (!s.capabilities.contains(SourceCapability.seek)) return false;
     final length = snap.track.duration;
     if (length == null || length < 10) return false;
@@ -2051,6 +2060,15 @@ class AppModel extends ChangeNotifier {
 
   Timer? _endWatch;
   bool _foreground = true;
+
+  /// When Vinylo last went to the background (QA #142).
+  DateTime? _leftAt;
+
+  /// The music app's last report came before Vinylo went to the background. iOS sends Vinylo no
+  /// reports while it is away, so the position worked out from it runs on to the song's end and
+  /// the song was caught as ending and sent back to 0:00 on coming back (QA #142). Its end is left
+  /// alone until the music app reports again.
+  bool _reportedBeforeLeaving(PlaybackSnapshot snap) => _leftAt != null && !snap.reportedAt.isAfter(_leftAt!);
 
   /// Tap sync is recording this song: its end is left alone.
   String? recordingSongID;
@@ -2088,7 +2106,7 @@ class AppModel extends ChangeNotifier {
   void _noteNearEnd(Song song) {
     final snap = nowPlaying;
     final length = snap?.track.duration;
-    if (snap == null || !snap.isPlaying || length == null || !isNowPlaying(song)) return;
+    if (snap == null || !snap.isPlaying || length == null || !isNowPlaying(song) || _reportedBeforeLeaving(snap)) return;
     final position = (SyncEngine()..update(snap)).position();
     if (position != null && position >= length - nearEndWindow) _nearEnd = (songID: song.id, at: DateTime.now());
   }

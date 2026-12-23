@@ -341,8 +341,8 @@ export async function unconquer(userId, songId) {
 //   pk = coupon#<CODE>   sk = def          coins, maxUses, uses, expiresAt?, note
 //                        sk = by#<who>     one use (who: a hash of the account or the phone)
 
-export async function putCoupon(code, { coins, maxUses, expiresAt = null, note = null, reuse = false }, now) {
-  const item = { pk: `coupon#${code}`, sk: 'def', code, coins, maxUses, uses: 0, expiresAt, note, reuse, createdAt: new Date(now).toISOString() };
+export async function putCoupon(code, { coins, maxUses, expiresAt = null, note = null, reuse = false, energy = false }, now) {
+  const item = { pk: `coupon#${code}`, sk: 'def', code, coins, maxUses, uses: 0, expiresAt, note, reuse, energy, createdAt: new Date(now).toISOString() };
   await send(new PutItemCommand({ TableName: table(), Item: toItem(item), ConditionExpression: 'attribute_not_exists(pk)' }));
   return item;
 }
@@ -365,6 +365,12 @@ export async function redeemCoupon(code, who, userId, now, have = null, cap = In
   const c = await getCoupon(code);
   if (!c) return { error: 'not_found' };
   if (c.expiresAt && Date.parse(c.expiresAt) <= now) return { error: 'expired' };
+  // An energy coupon (2026-12-23): fills the phone's energy, as often as each person likes; only
+  // its use is kept here (the energy lives on the phone).
+  if (c.energy) {
+    await send(new PutItemCommand({ TableName: table(), Item: toItem({ pk: `coupon#${code}`, sk: `by#${who}`, usedAt: new Date(now).toISOString(), signedIn: userId != null }) }));
+    return { coins: 0, energy: 'full' };
+  }
   // A coupon fills the wallet: it adds up to its coins, never past [cap] (the phone says what it
   // holds when signed out). With the wallet full it is refused and not used up.
   const balance = userId ? ((await getProfile(userId))?.coinBalance ?? 0) : Math.max(0, Number.isInteger(have) ? have : 0);

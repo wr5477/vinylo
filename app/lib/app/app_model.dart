@@ -1629,6 +1629,13 @@ class AppModel extends ChangeNotifier {
     if (!accountApi.isConfigured) return tr('지금은 쿠폰을 쓸 수 없어요.');
     try {
       final j = await accountApi.redeemCoupon(c, token: _serverToken, device: _installID, have: _serverToken == null ? wallet.coins : null);
+      // An energy coupon (2026-12-23): the energy on the phone fills up.
+      if (j['energy'] == 'full') {
+        _energy.give(Energy.max, DateTime.now());
+        _saveEnergy();
+        showBanner(AppBanner(tr('쿠폰으로 에너지를 가득 채웠어요.')));
+        return null;
+      }
       final coins = (j['coins'] as num?)?.toInt() ?? 0;
       if (_serverToken == null) {
         wallet.addCoupon(coins);

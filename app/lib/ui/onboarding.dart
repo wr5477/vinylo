@@ -74,6 +74,10 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
       'reminder': model.settings.reminderAt == null ? 'no' : 'yes',
     });
     model.updateSettings((s) => s.hasOnboarded = true);
+    // The example song stays in onboarding only: the collection starts empty (Jun, 2026-12-23).
+    for (final song in [...model.collection.songs.where((s) => s.sourceProvider == DemoSong.provider)]) {
+      model.deleteSong(song.id, keepPhrases: false);
+    }
   }
 
   @override

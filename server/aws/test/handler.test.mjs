@@ -237,6 +237,14 @@ test('coupons: only codes made with the script; once per person; up to its uses;
   const before = (await call('GET', '/v1/coins', { tok: appleSession })).json.coinBalance;
   r = await redeem('SWE7', { tok: appleSession, have: 0 });
   assert.deepEqual([r.status, r.json.coins, r.json.coinBalance], [200, 2, before + 2]);
+  // An energy coupon: fills the energy, again and again, and never counts as a try.
+  await store.putCoupon('SELAMASKIM', { coins: 0, maxUses: 1e9, reuse: true, energy: true }, T0);
+  for (let i = 0; i < 12; i++) {
+    r = await redeem('selamaskim', { device: 'phone-e', have: 2 });
+    assert.deepEqual([r.status, r.json.energy, r.json.coins], [200, 'full', 0]);
+  }
+  r = await redeem('SELAMASKIM', { tok: appleSession });
+  assert.deepEqual([r.status, r.json.energy, r.json.coinBalance], [200, 'full', before + 2]);
   // A reusable one works again and again for the same phone.
   for (let i = 0; i < 2; i++) assert.equal((await redeem('MINE', { device: 'phone-a', have: 0 })).json.coins, 3);
   // Ten tries a day.

@@ -6,6 +6,7 @@
 //   node coupon.mjs add SWE7 3 30 "7조 수업"  with a note
 //   node coupon.mjs add SPRING 2 100 "" 2027-03-31   ... until the end of that day (Korean time)
 //   node coupon.mjs reuse MYNAMEISJUN 3        up to 3 LP, as often as you like (testing the app)
+//   node coupon.mjs energy SELAMASKIM        fills the energy, as often as each person likes
 //   node coupon.mjs remove MYNAMEISJUN         deletes a coupon (its use records stay)
 //   node coupon.mjs list                       every coupon and how many used it
 //   node coupon.mjs show SWE7                  one coupon and when each use was
@@ -56,6 +57,23 @@ function add(rawCode, coins, maxUses = '1', note = '', until = '', reuse = false
   console.log(`added ${c}: up to ${n} LP, ${reuse ? 'reusable' : uses === 1 ? 'one person' : `up to ${uses} people`}${expiresAt ? `, until ${until}` : ''}`);
 }
 
+/** An energy coupon: fills the phone's energy, as often as each person likes. */
+function energy(rawCode, note = '') {
+  const c = code(rawCode);
+  const item = {
+    pk: { S: `coupon#${c}` }, sk: { S: 'def' }, code: { S: c }, coins: { N: '0' }, maxUses: { N: '1000000000' }, uses: { N: '0' },
+    expiresAt: { NULL: true }, note: note ? { S: note } : { NULL: true }, reuse: { BOOL: true }, energy: { BOOL: true },
+    createdAt: { S: new Date().toISOString() },
+  };
+  try {
+    aws('put-item', '--table-name', table, '--item', JSON.stringify(item), '--condition-expression', 'attribute_not_exists(pk)');
+  } catch (e) {
+    if (`${e.stderr ?? e.message}`.includes('ConditionalCheckFailed')) throw new Error(`${c} exists already`);
+    throw e;
+  }
+  console.log(`added ${c}: fills the energy, as often as anyone likes`);
+}
+
 function remove(rawCode) {
   const c = code(rawCode);
   aws('delete-item', '--table-name', table, '--key', JSON.stringify({ pk: { S: `coupon#${c}` }, sk: { S: 'def' } }));
@@ -68,7 +86,7 @@ function list() {
   const rows = (out.Items ?? []).map(plain).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
   if (!rows.length) return console.log('no coupons yet');
   for (const r of rows) {
-    console.log(`${r.code.padEnd(20)} ${`${r.coins} LP${r.reuse ? ' again' : ''}`.padStart(11)}  ${`${r.uses}/${r.maxUses}`.padStart(9)} used  ${r.expiresAt ? `until ${r.expiresAt.slice(0, 10)}` : ''} ${r.note ?? ''}`);
+    console.log(`${r.code.padEnd(20)} ${r.energy ? 'energy'.padStart(11) : `${r.coins} LP${r.reuse ? ' again' : ''}`.padStart(11)}  ${`${r.uses}/${r.maxUses}`.padStart(9)} used  ${r.expiresAt ? `until ${r.expiresAt.slice(0, 10)}` : ''} ${r.note ?? ''}`);
   }
 }
 
@@ -87,10 +105,11 @@ const [cmd, ...args] = process.argv.slice(2);
 try {
   if (cmd === 'add' && args.length >= 2) add(...args);
   else if (cmd === 'reuse' && args.length >= 2) add(args[0], args[1], '100000', args[2] ?? '', '', true);
+  else if (cmd === 'energy' && args[0]) energy(args[0], args[1] ?? '');
   else if (cmd === 'remove' && args[0]) remove(args[0]);
   else if (cmd === 'list') list();
   else if (cmd === 'show' && args[0]) show(args[0]);
-  else console.log('usage: node coupon.mjs add CODE COINS [USES] [NOTE] [UNTIL] | reuse CODE COINS [NOTE] | remove CODE | list | show CODE');
+  else console.log('usage: node coupon.mjs add CODE COINS [USES] [NOTE] [UNTIL] | reuse CODE COINS [NOTE] | energy CODE [NOTE] | remove CODE | list | show CODE');
 } catch (e) {
   console.error(e.message);
   process.exit(1);

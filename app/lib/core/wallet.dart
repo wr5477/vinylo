@@ -6,14 +6,17 @@ import 'dart:math';
 ///
 /// - Everyone starts with [start] coins; adding a song costs one.
 /// - Conquering a song gives one back, the first time only.
-/// - A study streak (a day with a quiz level passed) gives coins once at 7, 14 and 30 days.
-/// - Free coins only fill the wallet up to [cap]; coupons go past it.
+/// - A study streak (a day with a quiz level passed) gives coins once at 7, 14 and 30 days, while
+///   [streakRewardsOn] (on hold since 2026-12-23).
+/// - The wallet has no cap (since 2026-12-23): every coin is added.
 class Wallet {
   static const start = 3;
-  static const cap = 3;
 
   /// Coins the first time the streak reaches each length (server: STREAK_REWARDS).
   static const streakRewardTable = {7: 1, 14: 2, 30: 3};
+
+  /// Whether the streak gives coins (server: STREAK_REWARDS_ON). On hold for now.
+  static const streakRewardsOn = false;
 
   /// The goals the user may set (server: STREAK_GOALS).
   static const goals = [7, 14, 30];
@@ -41,7 +44,6 @@ class Wallet {
   })  : streakRewards = streakRewards ?? {},
         paidSongs = paidSongs ?? {};
 
-  bool get full => coins >= cap;
   bool get canAddSong => unlimited || coins > 0;
 
   /// The day coins and streaks count by: midnight Korean time (server: coinDay).
@@ -56,6 +58,7 @@ class Wallet {
 
   /// The next reward the streak can still reach, as (days, coins); null when all were given.
   (int, int)? get nextReward {
+    if (!streakRewardsOn) return null;
     for (final e in streakRewardTable.entries) {
       if (!streakRewards.contains(e.key)) return (e.key, e.value);
     }
@@ -72,11 +75,10 @@ class Wallet {
     return true;
   }
 
-  /// A song conquered: the coin back the first time, into a wallet with room. Returns (coins
-  /// given, whether the wallet was full).
+  /// A song conquered: the coin back the first time. Returns (coins given, whether the wallet was
+  /// full; never since the cap was removed).
   (int, bool) conquered(String songID) {
     if (!paidSongs.add(songID)) return (0, false);
-    if (full) return (0, true);
     coins++;
     return (1, false);
   }
@@ -87,16 +89,16 @@ class Wallet {
     if (lastStudyDay == today) return null;
     streakDays = lastStudyDay == dayBefore(today) ? streakDays + 1 : 1;
     lastStudyDay = today;
+    if (!streakRewardsOn) return (reached: const <int>[], coins: 0);
     final reached = [for (final d in streakRewardTable.keys) if (d <= streakDays && !streakRewards.contains(d)) d];
     streakRewards.addAll(reached);
-    final earned = reached.fold(0, (sum, d) => sum + streakRewardTable[d]!);
-    final given = min(earned, max(0, cap - coins));
+    final given = reached.fold(0, (sum, d) => sum + streakRewardTable[d]!);
     coins += given;
     return (reached: reached, coins: given);
   }
 
-  /// A coupon: its coins, never past the cap (the server works it out the same way).
-  void addCoupon(int n) => coins = max(coins, min(cap, coins + n));
+  /// A coupon: all its coins (the server works it out the same way).
+  void addCoupon(int n) => coins += max(0, n);
 
   // ── Storage ──
 

@@ -455,15 +455,19 @@ export function discordMessage(r) {
 export const COIN = { start: 3, daily: 1, conquer: 1, upload: -1 };
 
 /**
- * The most coins a wallet holds from free sources (start, conquering, study streaks, the daily
- * coin): with a full wallet they give nothing. Coupons and purchases go past it.
+ * The most coins a wallet holds: no limit since 2026-12-23 (it was 3 for free coins). The
+ * starting coins still only fill an account up to COIN.start (QA #121).
  */
-export const COIN_CAP = 3;
-/** The daily coin's cap (the same wallet cap). */
-export const DAILY_COIN_CAP = COIN_CAP;
+export const COIN_CAP = Infinity;
+/** The daily coin's cap (off; kept at the old wallet cap if it is ever turned on). */
+export const DAILY_COIN_CAP = 3;
+/** The most coins a phone's wallet may bring into a new account (the phone says what it held). */
+export const GUEST_COINS_MAX = 30;
 
 /** Study streak (QA #108): coins the first time the streak reaches each length, in days. */
 export const STREAK_REWARDS = { 7: 1, 14: 2, 30: 3 };
+/** Whether the streak gives those coins: on hold since 2026-12-23 (the streak still counts). */
+export const STREAK_REWARDS_ON = false;
 /** The goals the user may set: 7 days, 2 weeks or a month. */
 export const STREAK_GOALS = [7, 14, 30];
 
@@ -487,11 +491,11 @@ export function currentStreak(p, today) {
  * time and the coins they put in the wallet, which only fills up to [cap]. Null when [day] was
  * already counted.
  */
-export function studyStep(p, day, cap = COIN_CAP) {
+export function studyStep(p, day, cap = COIN_CAP, rewardsOn = STREAK_REWARDS_ON) {
   if (p?.lastStudyDay === day) return null;
   const streakDays = p?.lastStudyDay === dayBefore(day) ? (p.streakDays ?? 0) + 1 : 1;
   const given = rewardsGiven(p?.streakRewards);
-  const reached = Object.keys(STREAK_REWARDS).map(Number).filter((n) => n <= streakDays && !given.includes(n));
+  const reached = rewardsOn ? Object.keys(STREAK_REWARDS).map(Number).filter((n) => n <= streakDays && !given.includes(n)) : [];
   const earned = reached.reduce((sum, n) => sum + STREAK_REWARDS[n], 0);
   const coins = Math.min(earned, Math.max(0, cap - (p?.coinBalance ?? 0)));
   return { streakDays, lastStudyDay: day, reached, coins, streakRewards: [...given, ...reached].sort((a, b) => a - b).join(',') };
@@ -506,7 +510,7 @@ export function guestWalletInput(g, today) {
   if (typeof g !== 'object' || Array.isArray(g)) throw new InputError('guest must be an object');
   const coins = Number(g.coins);
   if (!Number.isInteger(coins) || coins < 0) throw new InputError('guest.coins must be a whole number');
-  const out = { coins: Math.min(coins, COIN_CAP), streakDays: 0, lastStudyDay: null, streakRewards: '' };
+  const out = { coins: Math.min(coins, GUEST_COINS_MAX), streakDays: 0, lastStudyDay: null, streakRewards: '' };
   const days = Number(g.streakDays);
   if (typeof g.lastStudyDay === 'string' && DAY_RE.test(g.lastStudyDay) && Number.isInteger(days) && days > 0 && days < 3650
       && (g.lastStudyDay === today || g.lastStudyDay === dayBefore(today))) {

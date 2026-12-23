@@ -10,8 +10,7 @@
 //   node coupon.mjs list                       every coupon and how many used it
 //   node coupon.mjs show SWE7                  one coupon and when each use was
 //
-// A coupon never fills the wallet past 3 LP (COIN_CAP): it adds up to its coins, and with 3 held
-// it is refused without being used up.
+// A coupon adds all its coins (the wallet has no cap since 2026-12-23).
 // Codes are letters, digits and -, 3 to 32 long; the app accepts them in any case.
 // Region and table: AWS_REGION (default ap-northeast-2), TABLE (default vinylo-data).
 import { execFileSync } from 'node:child_process';

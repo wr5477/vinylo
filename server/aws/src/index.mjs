@@ -10,7 +10,7 @@ import { createHash } from 'node:crypto';
 import { SSMClient, GetParameterCommand } from '@aws-sdk/client-ssm';
 import {
   appleClientSecret, appleMusicToken, AuthError, checkId, COIN, COIN_CAP, coinDay, couponCode, currentStreak, DAILY_COIN_CAP,
-  googleServiceAssertion, guestWalletInput, InputError, STREAK_REWARDS, studyStep,
+  googleServiceAssertion, guestWalletInput, InputError, STREAK_REWARDS, STREAK_REWARDS_ON, studyStep,
   discordMessage, isSessionToken, JwksCache, productStatus, profileInput, pushToken, quizInput, reportInput, REPORTS_PER_DAY, revokeAppleTokens, sessionToken,
   songInput, subscriptionStatus, TokenCache, tokenHash, tokenProvider, unlimitedActive, verifyIdToken, verifySession,
 } from './core.mjs';
@@ -184,20 +184,20 @@ const strip = ({ pk, sk, ...rest }) => rest;
 function wallet(p, now) {
   return {
     coinBalance: p.coinBalance ?? 0,
-    coinCap: COIN_CAP,
+    coinCap: Number.isFinite(COIN_CAP) ? COIN_CAP : null,
     unlimitedUpload: unlimitedActive(p, now),
     streakDays: currentStreak(p, today(now)),
     lastStudyDay: p.lastStudyDay ?? null,
     streakGoal: p.streakGoal ?? null,
     streakRewards: `${p.streakRewards ?? ''}`.split(',').filter(Boolean).map(Number),
-    streakRewardTable: STREAK_REWARDS,
+    streakRewardTable: STREAK_REWARDS_ON ? STREAK_REWARDS : {},
   };
 }
 
 /** Gives an account made before coins its starting coins (once); returns the profile as it is now. */
 async function started(uid, p, now) {
   if (p.coinsStartedAt) return p;
-  await db.startCoins(uid, COIN.start, now, {}, COIN_CAP);
+  await db.startCoins(uid, COIN.start, now, {}, COIN.start);
   return db.getProfile(uid);
 }
 
@@ -227,7 +227,7 @@ async function signIn(event, now) {
     const guest = isNew ? guestWalletInput(body.guest, today(now)) : null;
     const extra = guest?.lastStudyDay ? { streakDays: guest.streakDays, lastStudyDay: guest.lastStudyDay } : {};
     if (guest?.streakRewards) extra.streakRewards = guest.streakRewards;
-    await db.startCoins(who.userId, guest ? guest.coins : COIN.start, now, extra, COIN_CAP);
+    await db.startCoins(who.userId, guest ? guest.coins : COIN.start, now, extra, guest ? Infinity : COIN.start);
     user = await db.getProfile(who.userId);
   }
   const session = sessionToken({ secret: await secret(env.SESSION_SECRET_PARAM), userId: who.userId, now });

@@ -106,4 +106,11 @@ void main() {
     expect(find.text('Today'), findsOneWidget);
   });
 
+  testWidgets('fits a narrow phone in Spanish with large text', (tester) async {
+    await open(tester, saved: [1, 2, 3], lang: 'es', text: 1.5);
+    await tester.tap(find.text('Recientes'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hoy'), findsOneWidget);
+  });
+
 }

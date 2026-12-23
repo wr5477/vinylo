@@ -56,9 +56,11 @@ const _dusty = ColorFilter.matrix([
 
 const _gold = Color(0xFFE3B341);
 
-String galleryDate(DateTime d) => I18n.lang == 'en'
-    ? '${DateDivider.monthName(d.month).substring(0, 3)} ${d.day}, ${d.year}'
-    : '${d.year}.${d.month.toString().padLeft(2, '0')}.${d.day.toString().padLeft(2, '0')}';
+String galleryDate(DateTime d) => switch (I18n.lang) {
+      'en' => '${DateDivider.monthName(d.month).substring(0, 3)} ${d.day}, ${d.year}',
+      'es' => '${d.day} ${DateDivider.monthName(d.month).substring(0, 3).toLowerCase()} ${d.year}',
+      _ => '${d.year}.${d.month.toString().padLeft(2, '0')}.${d.day.toString().padLeft(2, '0')}',
+    };
 
 /// The gold record of a song just conquered, its cover as the label.
 class GoldLp extends StatelessWidget {

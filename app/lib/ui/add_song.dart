@@ -214,7 +214,7 @@ Future<void> addToCollection(BuildContext context, AddSongDraft draft, {String? 
   }
   if (!context.mounted) return;
   if (model.settings.engine.isCloud && !model.currentEngine().isAvailable) {
-    model.showBanner(AppBanner(LLMError.missingAPIKey.userMessage, actionTitle: tr('설정')));
+    model.showBanner(AppBanner(tr(LLMError.missingAPIKey.userMessage), actionTitle: tr('설정')));
   }
   final id = model.addSong(draft, coverSourcePath: coverPath);
   if (model.modelProgress != null && !model.currentEngine().isAvailable) {

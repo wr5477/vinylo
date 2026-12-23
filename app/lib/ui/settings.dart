@@ -1251,7 +1251,7 @@ class _APIKeyEntryViewState extends State<APIKeyEntryView> {
       if (mounted) {
         setState(() {
           status = 'failed';
-          failure = e.userMessage;
+          failure = tr(e.userMessage);
         });
       }
     } catch (_) {

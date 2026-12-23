@@ -235,7 +235,14 @@ class DateDivider extends StatelessWidget {
   const DateDivider(this.label, {super.key});
 
   static const _english = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  static String monthName(int month) => I18n.lang == 'en' ? _english[month - 1] : tr('{0}월', [month]);
+  static const _spanish = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+  /// On its own, as a heading. Inside a Spanish date the month is written small: "3 de mayo".
+  static String monthName(int month) => switch (I18n.lang) {
+        'en' => _english[month - 1],
+        'es' => _spanish[month - 1],
+        _ => tr('{0}월', [month]),
+      };
 
   /// The bucket a saved date falls in, relative to [now].
   static String labelFor(DateTime saved, DateTime now) {

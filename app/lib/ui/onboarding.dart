@@ -53,7 +53,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     _korean = _foreign;
     if (_foreign) {
       final model = context.readModel;
-      WidgetsBinding.instance.addPostFrameCallback((_) => model.setLanguage(const ['zh', 'ja'].contains(phone) ? phone : 'en'));
+      WidgetsBinding.instance.addPostFrameCallback((_) => model.setLanguage(const ['zh', 'ja', 'es'].contains(phone) ? phone : 'en'));
     }
   }
 

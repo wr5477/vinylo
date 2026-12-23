@@ -100,7 +100,9 @@ class Dictionaries {
   Future<JaDict> _loadJa() async {
     try {
       final words = await _read('assets/dict/ja_ko.json.gz'), morph = await _read('assets/dict/ja_morph.json.gz');
-      return _jaNow = await Isolate.run(() => JaDict.fromJson(decodeDictionary(words), JaMorph.fromJson(decodeDictionary(morph))));
+      final d = await Isolate.run(() => JaDict.fromJson(decodeDictionary(words), JaMorph.fromJson(decodeDictionary(morph))));
+      _jaNow = d;
+      return d;
     } catch (_) {
       _ja = null;
       rethrow;

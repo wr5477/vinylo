@@ -171,8 +171,8 @@ class JaMorph {
     }
     if (ends[n].isEmpty) return const [];
     final out = <JaToken>[];
-    for (var p = best(ends[n], 0).before; p?.token != null; p = p!.before) {
-      out.add(p!.token!);
+    for (var p = best(ends[n], 0).before; p != null && p.token != null; p = p.before) {
+      out.add(p.token!);
     }
     return out.reversed.toList();
   }

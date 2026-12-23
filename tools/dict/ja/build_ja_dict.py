@@ -72,6 +72,9 @@ for r in rows('ja_fixes.tsv'):
     reading = r[3] if len(r) > 3 else entries[w][2][0] if w in entries else w
     e[w] = [reading, pos or e[w][1], meaning.split('/'), 1]
 
+for v in e.values():
+    v[2] = v[2][:3]
+
 bare = lambda w: re.sub('（.*', '', w)
 # the usual word among those written the same: 振り | ふり
 aliases = collections.defaultdict(list)
@@ -132,7 +135,8 @@ for w in e:                      # words of ja_fixes.tsv the frequency list has 
         levels[bare(w)] = min(30, levels[base] + 3)
 for w, _, _, _, seq in ilist:   # a phrase is a little harder than its hardest word
     of = [min([levels[bare(x)] for x in [t, *aliases.get(t, [])] if bare(x) in levels] or [0]) for t in seq.split(' ')]
-    levels.setdefault(w, min(30, max(of + [6]) + 3))
+    if w not in rank:
+        levels[w] = min(30, max(of + [6]) + 3)
 
 data = {
     'e': {w: ['' if v[0] == w else v[0], v[1], '/'.join(v[2]), kinds(w, v[1]), v[3]] for w, v in sorted(e.items())},

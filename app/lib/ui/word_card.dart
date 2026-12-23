@@ -134,7 +134,9 @@ class _TappableLineState extends State<TappableLine> {
         _reading = true;
         Dictionaries.instance.ja().then((_) {
           if (mounted) setState(() {});
-        }, onError: (Object _) => _reading = false); // plain text; opened again, it tries again
+        }, onError: (Object _) {
+          _reading = false; // plain text; drawn again, it tries again
+        });
       }
       return SelectableText(text, style: widget.style);
     }

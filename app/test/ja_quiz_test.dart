@@ -104,7 +104,7 @@ void main() {
     final ki = lookup('気に', null, '答えが${QuizToken.glue}ずっと${QuizToken.glue}', 'なっている')!;
     expect(ki.idiom?.key, '気になる');
     expect(ki.idiom?.span, [0, 1]);
-    expect(lookup('して', null, null, null)?.content, isFalse); // する is too light to ask
+    expect(lookup('した', null, '恋を${QuizToken.glue}', '')?.content, isFalse); // する is too light to ask
   });
 
   test('every kind of question can be asked, and answered', () {
@@ -163,6 +163,7 @@ void main() {
     expect([for (final i in q.hear('君の声').chips) q.chips[i]].first, '君の');
     expect(q.hear('明日は雨').near, isFalse);
     expect(q.sungIn('きみのこえが'), containsAll([0, 1]));
+    expect(QuizBuilder.heardIn(['二人で'], '2人で'), [0]);
     expect(QuizQuestion.saidAfter('君の', '君の声が聞きたい'), '声が聞きたい');
   });
 

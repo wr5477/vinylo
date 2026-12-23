@@ -8,6 +8,7 @@ class JaQuiz {
   final JaDict dict;
   const JaQuiz(this.dict);
 
+  static final _closing = RegExp(r'^[」』）)〉》】\]”’]*$');
   static final _opening = RegExp(r'[「『（(〈《【\[“‘]');
 
   /// [text] with its pieces parted; real spaces stay.
@@ -16,7 +17,7 @@ class JaQuiz {
     final words = dict.line(text).words;
     for (final (i, w) in words.indexed) {
       // は, が, です and the like stay with the word before, unless something else is between.
-      if (i == 0 || w.kind == 'p' && w.start == words[i - 1].end) continue;
+      if (i == 0 || w.kind == 'p' && _closing.hasMatch(text.substring(words[i - 1].end, w.start))) continue;
       var at = w.start;
       while (at > 0 && _opening.hasMatch(text[at - 1])) {
         at--;
@@ -33,9 +34,12 @@ class JaQuiz {
 
   List<String> pieces(String text) => line(text).split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
 
+  /// The phone writes 2人 for 二人.
+  static const _digits = ['〇', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+
   /// How [text] sounds, in hiragana without long marks: the phone may write 君 where the lyric has
   /// きみ, so what was said is held against the line by sound.
-  String sound(String text) => [for (final (_, s) in _sounds(text, plain: true)) s].join().replaceAll(RegExp('[ー〜~]'), '');
+  String sound(String text) => [for (final (_, s) in _sounds(text.replaceAllMapped(RegExp('[0-9]'), (m) => _digits[int.parse(m[0]!)]), plain: true)) s].join().replaceAll(RegExp('[ー〜~]'), '');
 
   /// The parts of [text] with a sound: where each starts, and its kana ([plain]), or its kana with
   /// Hangul where [kanaToHangul] would go wrong. Null for kanji nobody knows how to read.

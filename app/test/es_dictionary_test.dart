@@ -15,7 +15,7 @@ void main() {
     const heads = {
       'quiero': 'querer', 'Tengo': 'tener', 'soy': 'ser', 'estás': 'estar', 'fui': 'ir', 'sé': 'saber', 'ven': 'venir', 'hizo': 'hacer', 'digo': 'decir',
       'vuelve': 'volver', 'siento': 'sentir', 'durmió': 'dormir', 'bailando': 'bailar', 'podría': 'poder', 'noches': 'noche', 'luces': 'luz',
-      'hermosa': 'hermoso', 'olvidado': 'olvidar', 'visto': 'ver', 'hay': 'haber', 'era': 'ser', 'llama': 'llamar', 'amo': 'amar',
+      'hermosa': 'hermoso', 'olvidado': 'olvidar', 'visto': 'ver', 'hay': 'haber', 'he': 'haber', 'era': 'ser', 'llama': 'llamar', 'amo': 'amar',
       'besitos': 'beso', 'corazoncito': 'corazón', '¿Dónde': 'dónde', 'corazon': 'corazón', 'nooo': 'no',
     };
     heads.forEach((w, h) => expect(card(w).headword, h, reason: w));

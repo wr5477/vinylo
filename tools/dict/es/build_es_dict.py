@@ -157,7 +157,7 @@ def main(src):
         names = conjugate.paradigm(l, set(fs)) if verb else {}
         row = []
         for f in sorted(fs):
-            if ' ' in f or f in dropped:
+            if ' ' in f or f in fixes['drop']:
                 continue
             if f in names:
                 t = conjugate.label(names[f])

@@ -249,9 +249,12 @@ class EsDict {
         pick = all.indexWhere((r) => _isVerb(r.headword) && r.form.contains('과거분사'));
       } else if (_beforeVerb.contains(prev)) {
         pick = all.indexWhere(verbForm);
+        // te fuiste, se fue: irse, never ser
+        if (const {'me', 'te', 'se', 'nos', 'os'}.contains(prev) && all.any((r) => r.headword == 'ir')) pick = all.indexWhere((r) => r.headword == 'ir');
         if (prev == 'que' || prev == 'si' || prev == 'no' || prev == 'ya') pick = _verb.contains(token(word)) ? pick : -1;
       } else if (_beforeNoun.contains(prev)) {
-        pick = all.indexWhere((r) => !_isVerb(r.headword) && RegExp('명사|형용사').hasMatch(_pos(r.headword)));
+        // only against a verb: "sin tu" stays tu
+        pick = !_isVerb(all.first.headword) ? 0 : all.indexWhere((r) => !_isVerb(r.headword) && RegExp('명사|형용사').hasMatch(_pos(r.headword)));
         // "la quema": as often "burns her" as a noun
         if (const {'la', 'los', 'las'}.contains(prev) && _verb.contains(token(word))) pick = -1;
       }

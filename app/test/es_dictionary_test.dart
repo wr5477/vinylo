@@ -62,6 +62,10 @@ void main() {
     expect(card('beso', before: 'un').headword, 'beso');
     expect(card('beso', before: 'te').headword, 'besar');
     expect(card('sueño', before: 'mi').headword, 'sueño');
+    expect(card('fuiste', before: 'te').headword, 'ir');
+    expect(card('fue', before: 'todo').headword, 'ser');
+    expect(card('muy', before: 'de').headword, 'muy');
+    expect(card('tu', before: 'sin').headword, 'tu');
     expect(card('hecho', before: 'me has').headword, 'hacer');
     expect(card('vino', tr: '그녀가 어젯밤에 왔다').headword, 'venir');
     expect(card('vino', tr: '포도주 한 잔').headword, 'vino');
@@ -74,6 +78,7 @@ void main() {
     expect(card('echo', before: 'Te', after: 'mucho de menos').headword, 'echar de menos');
     expect(card('cuenta', before: 'No me di', after: 'de nada').headword, 'darse cuenta');
     expect(card('echo', before: 'Te', after: 'de menos').own?.$1, 'echar');
+    expect(card('poco', before: 'Nos vamos conociendo', after: 'a poco').headword, 'poco a poco');
     // word for word: voy a ver
     final ver = card('ver', before: 'Voy a', after: 'el mar');
     expect(ver.headword, 'ver');

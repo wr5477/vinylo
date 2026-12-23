@@ -623,7 +623,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
         QuizKind.idiom => tr('숙어를 완성하세요'),
         QuizKind.listen => tr('듣고 가사를 순서대로 놓으세요'),
         QuizKind.echo => tr('듣고 따라 말해 보세요'),
-        QuizKind.next => tr('다음 줄을 골라 소리 내어 말해 보세요'),
+        QuizKind.next => tr('다음에 오는 가사를 골라 소리 내어 말해 보세요'),
       };
 
   Widget _question(AppTheme t, QuizRun run) {

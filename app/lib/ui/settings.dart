@@ -239,17 +239,7 @@ class _TrialGroupState extends State<_TrialGroup> {
       open: _open,
       onTap: _toggle,
       children: [
-        _choice(tr('지금 풀 곡 한 줄에'), s.quizTwoAcross, {false: tr('{0}개', [3]), true: tr('{0}개', [2])},
-            (v) => model.updateSettings((x) => x.quizTwoAcross = v)),
-        // The ring goes around a record, so the one brings the other.
-        _choice(tr('퀴즈 그림'), s.quizRecord, {false: tr('앨범'), true: 'LP'},
-            (v) => model.updateSettings((x) => x
-              ..quizRecord = v
-              ..quizRing = v && x.quizRing)),
-        _choice(tr('단계 표시'), s.quizRing, {false: tr('막대'), true: tr('LP 둘레')},
-            (v) => model.updateSettings((x) => x
-              ..quizRing = v
-              ..quizRecord = v || x.quizRecord)),
+        // 지금 풀 곡 2 across, the record and the stages around it are settled (2026-12-23).
         _choice(tr('유형별 보기'), s.quizByKind, const {false: 'Off', true: 'On'}, (v) => model.updateSettings((x) => x.quizByKind = v)),
         _choice(tr('에너지 모양'), s.energyRing, {true: tr('링'), false: tr('배터리')}, (v) => model.updateSettings((x) => x.energyRing = v)),
         _choice(tr('퀴즈 미니 플레이어'), s.quizMiniPlayer, const {false: 'Off', true: 'On'}, (v) => model.updateSettings((x) => x.quizMiniPlayer = v)),

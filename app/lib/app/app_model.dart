@@ -326,9 +326,11 @@ class AppSettings {
     s.referral = j['referral'] as String?;
     s.reminderAt = (j['reminderAt'] as num?)?.toInt();
     s.keyConsentAt = DateTime.tryParse('${j['keyConsentAt']}');
-    s.quizTwoAcross = j['quizTwoAcross'] != false;
-    s.quizRecord = j['quizRecord'] != false;
-    s.quizRing = j['quizRing'] != false;
+    // Settled (Jun, 2026-12-23): two across, the record, the stages around it; no longer on trial,
+    // so an older choice saved on the phone is not read.
+    s.quizTwoAcross = true;
+    s.quizRecord = true;
+    s.quizRing = true;
     s.homeGoldRim = j['homeGoldRim'] != false;
     s.energyRing = j['energyRing'] != false;
     s.quizMiniPlayer = j['quizMiniPlayer'] == true;

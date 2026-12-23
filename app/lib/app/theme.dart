@@ -13,7 +13,7 @@ enum ThemeBase {
 /// Accent colours offered in settings. [ink] is the readable variant on a white background.
 enum AccentColor {
   mint('민트', Color(0xFF08F0C4), Color(0xFF00A284)),
-  yellow('노랑', Color(0xFFFDBE0F), Color(0xFFA87800)),
+  yellow('노랑', Color(0xFFFFD43B), Color(0xFFB08800)),
   green('초록', Color(0xFF51CF66), Color(0xFF2B8A3E)),
   red('빨강', Color(0xFFFF6B6B), Color(0xFFE03131)),
   blue('파랑', Color(0xFF4DABF7), Color(0xFF1971C2));

@@ -235,12 +235,6 @@ const _sale = Color(0xFFE5484D);
     ? (row: const Color(0xFF24272D), edge: const Color(0xFF2E3137), track: const Color(0xFF3A3D44), sub: const Color(0xFFB0B3BA), dim: const Color(0xFF6B6F78))
     : (row: t.surface, edge: t.stroke, track: const Color(0xFFDDDFE3), sub: t.textSecondary, dim: t.textTertiary);
 
-/// Energy's fill: grey rather than yellow, so the chip does not stand out (Jun, 2026-12-23).
-Color _energy(AppTheme t) => t.isDark ? const Color(0xFFC9CCD2) : const Color(0xFF5A5E66);
-
-/// The bolt or number over [_energy].
-Color _onEnergy(AppTheme t) => t.isDark ? _ink : Colors.white;
-
 /// Energy as a ring (B7) or a battery (B2), [value] of [Energy.max]. [inside] replaces the bolt
 /// (a number, ∞). [size] is the ring's width, or the battery's.
 class EnergyGlyph extends StatelessWidget {
@@ -256,15 +250,15 @@ class EnergyGlyph extends StatelessWidget {
     final part = (value / Energy.max).clamp(0.0, 1.0);
     if (ring) {
       final bolt = inside == null
-          ? Icon(Icons.bolt_rounded, size: size * 0.5, color: value > 0 ? _energy(context.theme) : p.dim)
+          ? Icon(Icons.bolt_rounded, size: size * 0.5, color: value > 0 ? _yellow : p.dim)
           : Text(inside!, style: TextStyle(fontSize: size * 0.3, fontWeight: FontWeight.w800, color: context.theme.textPrimary));
       return SizedBox.square(
         dimension: size,
-        child: CustomPaint(painter: _RingPainter(part, p.track, size * 2.6 / 21, _energy(context.theme)), child: Center(child: bolt)),
+        child: CustomPaint(painter: _RingPainter(part, p.track, size * 2.6 / 21), child: Center(child: bolt)),
       );
     }
     final h = size * 14 / 24;
-    final ink = inside != null ? (part > 0.5 ? _onEnergy(context.theme) : context.theme.textPrimary) : (value > 12 ? _onEnergy(context.theme) : value > 0 ? context.theme.textPrimary : p.dim);
+    final ink = inside != null ? (part > 0.5 ? _ink : context.theme.textPrimary) : (value > 12 ? _ink : value > 0 ? context.theme.textPrimary : p.dim);
     return SizedBox(
       width: size + size * 0.13,
       height: h,
@@ -276,7 +270,7 @@ class EnergyGlyph extends StatelessWidget {
             borderRadius: BorderRadius.circular(h * 0.29),
             child: Stack(children: [
               Positioned.fill(child: ColoredBox(color: p.track)),
-              Positioned(left: 0, top: 0, bottom: 0, width: size * part, child: ColoredBox(color: _energy(context.theme))),
+              Positioned(left: 0, top: 0, bottom: 0, width: size * part, child: const ColoredBox(color: _yellow)),
               Center(
                 child: inside == null
                     ? Icon(Icons.bolt_rounded, size: h * 0.72, color: ink)
@@ -286,7 +280,7 @@ class EnergyGlyph extends StatelessWidget {
           ),
         ),
         SizedBox(width: size * 0.03),
-        Container(width: size * 0.1, height: h * 0.43, decoration: BoxDecoration(color: part >= 1 ? _energy(context.theme) : p.track, borderRadius: BorderRadius.circular(1.5))),
+        Container(width: size * 0.1, height: h * 0.43, decoration: BoxDecoration(color: part >= 1 ? _yellow : p.track, borderRadius: BorderRadius.circular(1.5))),
       ]),
     );
   }
@@ -294,8 +288,8 @@ class EnergyGlyph extends StatelessWidget {
 
 class _RingPainter extends CustomPainter {
   final double part, stroke;
-  final Color track, fill;
-  _RingPainter(this.part, this.track, this.stroke, this.fill);
+  final Color track;
+  _RingPainter(this.part, this.track, this.stroke);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -305,11 +299,11 @@ class _RingPainter extends CustomPainter {
       ..strokeWidth = stroke
       ..strokeCap = StrokeCap.round;
     canvas.drawArc(rect, 0, 2 * pi, false, paint..color = track);
-    if (part > 0) canvas.drawArc(rect, -pi / 2, 2 * pi * part, false, paint..color = fill);
+    if (part > 0) canvas.drawArc(rect, -pi / 2, 2 * pi * part, false, paint..color = _yellow);
   }
 
   @override
-  bool shouldRepaint(_RingPainter old) => old.part != part || old.track != track || old.fill != fill;
+  bool shouldRepaint(_RingPainter old) => old.part != part || old.track != track;
 }
 
 /// [n] LPs, one over another from the left, [gap] apart.
@@ -402,8 +396,8 @@ class _ShopSheet extends StatelessWidget {
             ? SizedBox.square(
                 dimension: 130,
                 child: CustomPaint(
-                  painter: _RingPainter(energy / Energy.max, p.track, 11, _energy(t)),
-                  child: Center(child: Icon(Icons.bolt_rounded, size: 44, color: energy > 0 ? _energy(t) : p.dim)),
+                  painter: _RingPainter(energy / Energy.max, p.track, 11),
+                  child: Center(child: Icon(Icons.bolt_rounded, size: 44, color: energy > 0 ? _yellow : p.dim)),
                 ),
               )
             : _BigBattery(value: energy),
@@ -482,15 +476,15 @@ class _BigBattery extends StatelessWidget {
             child: LayoutBuilder(
               builder: (_, box) => Stack(children: [
                 Positioned.fill(child: ColoredBox(color: p.track)),
-                Positioned(left: 0, top: 0, bottom: 0, width: box.maxWidth * part, child: ColoredBox(color: _energy(context.theme))),
-                Positioned(left: 10, top: 0, bottom: 0, child: Icon(Icons.bolt_rounded, size: 26, color: value > 0 ? _onEnergy(context.theme) : p.dim)),
+                Positioned(left: 0, top: 0, bottom: 0, width: box.maxWidth * part, child: const ColoredBox(color: _yellow)),
+                Positioned(left: 10, top: 0, bottom: 0, child: Icon(Icons.bolt_rounded, size: 26, color: value > 0 ? _ink : p.dim)),
               ]),
             ),
           ),
         ),
       ),
       const SizedBox(width: 3),
-      Container(width: 5, height: 16, decoration: BoxDecoration(color: part >= 1 ? _energy(context.theme) : p.track, borderRadius: BorderRadius.circular(2))),
+      Container(width: 5, height: 16, decoration: BoxDecoration(color: part >= 1 ? _yellow : p.track, borderRadius: BorderRadius.circular(2))),
     ]);
   }
 }

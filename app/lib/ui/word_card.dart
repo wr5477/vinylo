@@ -7,12 +7,14 @@ import '../app/dictionaries.dart';
 import '../app/i18n.dart';
 import '../app/theme.dart';
 import '../core/dictionary.dart';
+import '../core/japanese.dart';
 import '../core/models.dart';
 import 'say_button.dart';
 
 /// The line in the line sheet with its words tappable for a dictionary card (QA #124, mockup A).
 /// Only words the dictionaries cover are tappable: Korean words in a song translated into
-/// English, English words in a song translated into Korean. Other lines stay selectable text.
+/// English, English words in a song translated into Korean. A Japanese line translated into Korean is
+/// split into its words first (QA #129). Other lines stay selectable text.
 class TappableLine extends StatefulWidget {
   final String text;
   final TextStyle style;
@@ -66,6 +68,7 @@ class _TappableLineState extends State<TappableLine> {
 
   @override
   Widget build(BuildContext context) {
+    if (_japanese) return _buildJapanese(context);
     final parts = [widget.text, widget.after];
     final words = [for (final p in parts) _word.allMatches(p).toList()];
     if (widget.gap == null && !words.expand((w) => w).any((m) => Dictionaries.covers(m[0]!, widget.target))) {
@@ -111,6 +114,91 @@ class _TappableLineState extends State<TappableLine> {
     return Text.rich(TextSpan(style: widget.style, children: spans));
   }
 
+  // ── Japanese ──
+
+  /// Whether the line is Japanese to be read in Korean, told by the whole song; see [isJapaneseLine].
+  bool get _japanese =>
+      widget.target == 'ko' &&
+      widget.gap == null &&
+      hasJapaneseLetters(widget.text) &&
+      isJapaneseLine(widget.text, [widget.text, for (final l in context.model.collection.linesFor(widget.songID)) l.text]);
+
+  static final _latinWord = RegExp(r"[A-Za-z][A-Za-z'’]*");
+  bool _reading = false;
+
+  Widget _buildJapanese(BuildContext context) {
+    final text = widget.text;
+    final d = Dictionaries.instance.jaNow;
+    if (d == null) {
+      if (!_reading) {
+        _reading = true;
+        Dictionaries.instance.ja().then((_) {
+          if (mounted) setState(() {});
+        }, onError: (Object _) => _reading = false); // plain text; opened again, it tries again
+      }
+      return SelectableText(text, style: widget.style);
+    }
+    for (final r in _recognizers) {
+      r.dispose();
+    }
+    _recognizers.clear();
+    final t = context.theme;
+    final line = d.line(text);
+    // The Japanese words by their places, then the English ones among them (Baby), with English cards.
+    final latin = _latinWord.allMatches(text).toList();
+    final all = [
+      for (final (i, w) in line.words.indexed)
+        if (!latin.any((m) => m.start < w.end && m.end > w.start) && d.knows(w, line))
+          (w.start, w.end, i, (TapUpDetails u) => _tapJapanese(i, w, u.globalPosition)),
+      for (final (i, m) in latin.indexed)
+        (
+          m.start,
+          m.end,
+          line.words.length + i,
+          (TapUpDetails u) => _tap(line.words.length + i, m[0]!, text.substring(0, m.start), text.substring(m.end), u.globalPosition)
+        ),
+    ]..sort((a, b) => a.$1.compareTo(b.$1));
+    final spans = <InlineSpan>[];
+    var at = 0;
+    for (final (start, end, i, tap) in all) {
+      if (start > at) spans.add(TextSpan(text: text.substring(at, start)));
+      final r = TapGestureRecognizer()..onTapUp = tap;
+      _recognizers.add(r);
+      spans.add(TextSpan(
+        text: text.substring(start, end),
+        recognizer: r,
+        style: TextStyle(
+          backgroundColor: _open.contains(i) ? t.marker : null,
+          decoration: TextDecoration.underline,
+          decorationStyle: TextDecorationStyle.dotted,
+          decorationColor: t.textTertiary,
+        ),
+      ));
+      at = end;
+    }
+    if (at < text.length) spans.add(TextSpan(text: text.substring(at)));
+    return Text.rich(TextSpan(style: widget.style, children: spans));
+  }
+
+  Future<void> _tapJapanese(int i, JaWord word, Offset at) async {
+    setState(() => _open = {i});
+    await showWordCard(context,
+        at: at,
+        word: word.surface,
+        target: widget.target,
+        translation: widget.translation,
+        songID: widget.songID,
+        index: widget.index,
+        explanation: widget.explanation,
+        compact: widget.compact,
+        language: 'ja',
+        cards: Dictionaries.instance.japaneseCard(widget.text, word.start),
+        onPhrase: (span) {
+          if (mounted) setState(() => _open = {for (final d in span) i + d});
+        });
+    if (mounted) setState(() => _open = const {});
+  }
+
   Future<void> _tap(int i, String word, String before, String after, Offset at) async {
     setState(() => _open = {i});
     await showWordCard(context,
@@ -148,7 +236,8 @@ class _NoExplanation implements ValueListenable<Explanation?> {
 /// Mockup A: a small card by the tapped word. Taps outside close it. [before] is the line's text up
 /// to the word; left out, it is looked up in the song's line. [after] is the text after it: with
 /// both, an English phrase the word is part of (give you up) gets the phrase's card, and
-/// [onPhrase] hears where the phrase's words are, counted from the tapped word (0, 2).
+/// [onPhrase] hears where the phrase's words are, counted from the tapped word (0, 2). [cards] makes
+/// the card instead, and [language] is that of the words opened from it, for a Japanese word.
 Future<void> showWordCard(
   BuildContext context, {
   required Offset at,
@@ -162,9 +251,11 @@ Future<void> showWordCard(
   ValueListenable<Explanation?> explanation = noExplanation,
   bool compact = false,
   void Function(List<int> span)? onPhrase,
+  Future<DictCard? Function(String? context)>? cards,
+  String? language,
 }) {
   before ??= textBefore(context.model.collection.linesFor(songID).where((l) => l.index == index).firstOrNull?.text, word);
-  final future = Dictionaries.instance.cardMaker(word, target, before: before, after: after);
+  final future = cards ?? Dictionaries.instance.cardMaker(word, target, before: before, after: after, language: language);
   if (onPhrase != null) {
     future.then((make) {
       final span = make(translation)?.span ?? const <int>[];
@@ -196,7 +287,7 @@ Future<void> showWordCard(
           bottom: below ? null : size.height - at.dy + 18,
           child: ConstrainedBox(
             constraints: BoxConstraints(maxHeight: room.clamp(120.0, size.height)),
-            child: _WordCard(future: future, word: word, target: target, translation: translation, songID: songID, index: index, explanation: explanation, compact: compact),
+            child: _WordCard(future: future, word: word, target: target, translation: translation, songID: songID, index: index, explanation: explanation, compact: compact, language: language),
           ),
         ),
       ]);
@@ -208,14 +299,17 @@ Future<void> showWordCard(
 /// unknown word. Shows at once when the file has been read, else when it has.
 class LevelChip extends StatelessWidget {
   final String word;
-  const LevelChip(this.word, {super.key});
+
+  /// 'ja' for a Japanese word; else the letters tell.
+  final String? language;
+  const LevelChip(this.word, {super.key, this.language});
 
   @override
   Widget build(BuildContext context) {
-    final now = Dictionaries.instance.levelNow(word);
+    final now = Dictionaries.instance.levelNow(word, language: language);
     if (now != null) return _chip(context, now);
     return FutureBuilder<int?>(
-      future: Dictionaries.instance.level(word).catchError((Object _) => null),
+      future: Dictionaries.instance.level(word, language: language).catchError((Object _) => null),
       builder: (context, snap) => snap.data == null ? const SizedBox.shrink() : _chip(context, snap.data!),
     );
   }
@@ -237,8 +331,17 @@ String? savedMeaning(DictCard? card) => card == null || card.meanings.isEmpty ? 
 /// The dictionary meaning for a one-word expression of the explanation (its star in the line
 /// sheet), so "hour" saved there reads the same as from the word card. Null for a longer phrase
 /// or a word no dictionary covers.
-Future<({String headword, String meaning})?> dictionaryEntry(String phrase, String target, String? context, {String? line}) async {
+Future<({String headword, String meaning})?> dictionaryEntry(String phrase, String target, String? context, {String? line, Iterable<String> song = const []}) async {
   final w = phrase.trim();
+  if (target == 'ko' && isJapaneseLine(w, [w, ?line, ...song])) {
+    try {
+      final card = (await Dictionaries.instance.cardMaker(w, target, language: 'ja'))(context);
+      final m = savedMeaning(card);
+      return card == null || m == null ? null : (headword: card.headword, meaning: m);
+    } catch (_) {
+      return null;
+    }
+  }
   if (w.isEmpty || w.contains(RegExp(r'\s')) || !Dictionaries.covers(w, target)) return null;
   try {
     final card = (await Dictionaries.instance.cardMaker(w, target, before: textBefore(line, w)))(context);
@@ -269,6 +372,8 @@ Expression? wordLineMeaning(Explanation? e, String word, String? headword) {
     // a whole word of the phrase: "go" must not match "going through"
     if (tokens.contains(w) || (headword != null && tokens.contains(norm(headword)))) return x;
     if (RegExp(r'[가-힣]').hasMatch(w) && p.contains(w)) return x;
+    // Japanese has no spaces: 会いたくて in 会いたくて震える
+    if (w.length > 1 && hasJapaneseLetters(w) && p.contains(w)) return x;
   }
   return null;
 }
@@ -282,9 +387,10 @@ class _WordCard extends StatefulWidget {
   final int index;
   final ValueListenable<Explanation?> explanation;
   final bool compact;
+  final String? language;
 
   const _WordCard(
-      {required this.future, required this.word, this.target = '', required this.translation, required this.songID, required this.index, required this.explanation, this.compact = false});
+      {required this.future, required this.word, this.target = '', required this.translation, required this.songID, required this.index, required this.explanation, this.compact = false, this.language});
 
   @override
   State<_WordCard> createState() => _WordCardState();
@@ -303,7 +409,7 @@ class _WordCardState extends State<_WordCard> {
   ValueListenable<Explanation?> get explanation => _opened.isEmpty ? widget.explanation : noExplanation;
 
   void _open(String headword) => setState(() {
-        _opened.add((headword, Dictionaries.instance.cardMaker(headword, widget.target)));
+        _opened.add((headword, Dictionaries.instance.cardMaker(headword, widget.target, language: widget.language)));
         _more = false;
       });
 
@@ -416,14 +522,17 @@ class _WordCardState extends State<_WordCard> {
             padding: const EdgeInsets.only(top: 6),
             child: Wrap(crossAxisAlignment: WrapCrossAlignment.end, spacing: 8, runSpacing: 2, children: [
               Text(headword, style: TextStyle(fontSize: compact ? 17 : 20, height: 26 / 20, fontWeight: FontWeight.w700, letterSpacing: -0.4, color: t.textPrimary)),
+              // how a Japanese word is read: 君 きみ
+              if (card?.reading case final reading? when reading != headword)
+                Padding(padding: const EdgeInsets.only(bottom: 3), child: Text(reading, style: small.copyWith(color: t.textSecondary))),
               if (card != null && card.pos.isNotEmpty)
                 Padding(padding: const EdgeInsets.only(bottom: 3), child: Text(posLabel(card.pos), style: small)),
-              Padding(padding: const EdgeInsets.only(bottom: 3), child: LevelChip(headword)),
+              Padding(padding: const EdgeInsets.only(bottom: 3), child: LevelChip(headword, language: card?.language)),
             ]),
           ),
         ),
         // The word read aloud, for people who can't read it yet; each tap in the other voice.
-        SayButton(headword, color: t.textTertiary),
+        SayButton(card?.language == 'ja' ? JaDict.spoken(card!) : headword, color: t.textTertiary, language: card?.language),
         if (meaning != null)
           IconButton(
             tooltip: saved ? tr('단어장에서 빼기') : tr('단어장에 저장'),

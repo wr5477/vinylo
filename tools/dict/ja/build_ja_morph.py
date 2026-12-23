@@ -1,25 +1,27 @@
 """Builds app/assets/dict/ja_morph.json.gz: the lexicon and costs the Japanese word splitter needs.
 
-    python build_ja_morph.py <mecab-ipadic folder> <word list json> <out.json.gz>
+    python build_ja_morph.py <mecab-ipadic folder> <@langle/ja package> <out.json.gz>
 
 Source: mecab-ipadic 2.7.0-20070801 (NAIST, permissive licence: app/assets/licenses/ipadic.txt), its csv
 files as the npm package mecab-ipadic-seed has them. The whole dictionary is 390,000 words and tens
 of MB; here
-  - people, places and organisations are left out unless the word cards have them (<word list>),
+  - people, places and organisations are left out unless the word cards have them (the spellings of @langle/ja),
   - an inflected word is one stem + a class of endings (食べ + る, 食べ + た …),
   - connection costs are kept for the ids still used, one byte each: a place in the table "t".
 
 {"ids": [feature of each id], "c": [[[ending, reading, id, cost added], …], …] (first = base form),
  "t": [costs], "m": base64 of n*n places in t, "u": {kind: [[id, cost], …]} for unknown words,
- "w": "stem\\treading or empty\\tclass cost/8 class cost/8…" lines}
+ "w": "stem\\treading or empty\\tclass cost class cost…" lines}
 """
 import base64, bisect, collections, csv, glob, gzip, json, os, statistics, sys
 
 from ja_analyze import hira
 
-src, wordlist, dest = sys.argv[1:4]
-known = set(json.load(open(wordlist, encoding='utf-8')))
-NAMES = {'人名', '地域', '組織'}
+src, langle, dest = sys.argv[1:4]
+known = {k for f in glob.glob(f'{langle}/*/dict-*.json') for k in json.load(open(f, encoding='utf-8'))}
+
+# words that win over a far commoner reading: し+たい, and 届け! (reach) as an order
+OUT = {('したう', '動詞'), ('届け', '名詞')}
 
 rows = []
 for f in sorted(glob.glob(f'{src}/*.csv')):
@@ -28,6 +30,8 @@ for f in sorted(glob.glob(f'{src}/*.csv')):
     for r in csv.reader(open(f, encoding='utf-8')):
         surf, lid, cost, pos, ctype, form, base, read = r[0], int(r[1]), int(r[3]), r[4:8], r[8], r[9], r[10], r[11]
         if pos[1] == '固有名詞' and surf not in known:
+            continue
+        if (base, pos[0]) in OUT:
             continue
         if surf != surf.strip() or not surf:
             continue
@@ -43,10 +47,7 @@ for r in rows:
     words.setdefault((r[0], r[1]), []).append(r)
 
 
-def common(xs):
-    p = os.path.commonprefix(xs)
-    return p
-
+common = os.path.commonprefix
 
 # (stem, stem reading, [(ending, reading, id, form cost)], base cost)
 para = []
@@ -61,6 +62,13 @@ for forms in words.values():
     sread = common([r[8] for r in forms])
     ends = [(r[2][len(stem):], r[8][len(sread):], r[3], r[4] - b[4]) for r in [b] + [x for x in forms if x is not b]]
     para.append((stem, sread, ends, b[4]))
+
+# words of today it does not have, inflected as another one is
+for word, reading, model in [('ヤバい', 'やばい', '高い'), ('やばい', 'やばい', '高い'), ('エモい', 'えもい', '高い'), ('キモい', 'きもい', '高い'), ('ダサい', 'ださい', '高い'),
+                             ('ウザい', 'うざい', '高い'), ('うざい', 'うざい', '高い'), ('エロい', 'えろい', '高い'), ('ひとりぼっち', 'ひとりぼっち', '独り'), ('独りぼっち', 'ひとりぼっち', '独り')]:
+    stem, sread, ends, _ = next(p for p in para if p[0] + p[2][0][0] == model)
+    cut = len(ends[0][0])
+    para.append((word[:len(word) - cut], reading[:len(reading) - cut], ends, 5000))
 
 used = {0} | {e[2] for p in para for e in p[2]}
 unk = collections.defaultdict(list)
@@ -106,7 +114,7 @@ for shape, ps in groups.items():
     add = [round(statistics.median(p[2][k][3] for p in ps)) for k in range(len(shape))]
     classes.append([[e[0], e[1], new[e[2]], add[k]] for k, e in enumerate(shape)])
     for stem, sread, _, cost in ps:
-        item = (len(classes) - 1, round(cost / 8))
+        item = (len(classes) - 1, cost)
         lst = lines[(stem, '' if sread == stem else sread)]
         if item not in lst:
             lst.append(item)

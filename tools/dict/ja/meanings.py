@@ -20,15 +20,22 @@ def parts_of(text):
     out = []
     for p in re.split(r'[,;/·・:。]|\.(?:\s|$)', text):
         p = re.sub(r'\s+', ' ', p).strip(' .…-!')
-        if not p or len(p) > 16 or _explains.search(p) or re.search(r'[ぁ-んァ-ヶ一-龯A-Za-z]', p):
+        if not p or len(p) > 16 or _explains.search(p) or re.search(r'[ぁ-んァ-ヶ一-龯A-Za-zㄱ-ㅎㅏ-ㅣ]', p) or p in ('는', '은', '을', '를'):
             continue
         out.append(p)
     return out
 
 
+def tidy(m, pos):
+    m = re.sub(r'(?<=[가-힣]{2}) (하다|되다|한)$', r'\1', m)     # 유일 하다
+    if pos == 'adjective':
+        m = re.sub(r'한$', '하다', re.sub(r'스러운$', '스럽다', m)) if not m.startswith('~') else m
+    return m
+
+
 def clean(senses, most=3):
     """[pos, 'a, b', english?] senses, commonest first -> up to `most` short meanings."""
-    per = [parts_of(s[1]) for s in senses]
+    per = [[tidy(p, s[0]) for p in parts_of(s[1])] for s in senses]
     order = [p[0] for p in per if p] + [x for p in per for x in p[1:]]
     everything = set(order)
     seen, out = set(), []
@@ -37,6 +44,9 @@ def clean(senses, most=3):
         if any(m[i] in _north and m[:i] + _north[m[i]] + m[i + 1:] in everything for i in range(len(m))):
             continue
         if not k or k in seen:
+            continue
+        # 청소 | 청소하다, 신중 | 신중한: once is enough
+        if any(m.endswith(e) and m[:-len(e)].strip() in everything for e in ('하다', '한', '이다', '되다')) and per[0] and m != per[0][0]:
             continue
         seen.add(k)
         out.append(m)

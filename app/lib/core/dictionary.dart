@@ -47,6 +47,12 @@ class DictCard {
   /// all the phrase's words, counted in the text split at spaces.
   final List<int> span;
 
+  /// How a Japanese word is read, in kana: きみ for 君.
+  final String? reading;
+
+  /// The language the word was read as, when the letters alone don't tell: 'ja'; else null.
+  final String? language;
+
   const DictCard({
     required this.word,
     required this.headword,
@@ -60,6 +66,8 @@ class DictCard {
     this.idiom,
     this.others = const [],
     this.span = const [],
+    this.reading,
+    this.language,
   }) : lineIndex = lineIndex ?? (matchedTranslation ? 0 : null);
 
   /// Whether the card knows the meaning this line uses.

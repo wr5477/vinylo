@@ -3,6 +3,7 @@ import 'package:flutter/material.dart' hide Route;
 import '../app/app_model.dart';
 import '../app/i18n.dart';
 import '../app/theme.dart';
+import '../core/japanese.dart';
 import '../core/models.dart';
 import 'components.dart';
 import 'covers.dart';
@@ -381,7 +382,14 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
                   TextSpan(text: w.text, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: t.textPrimary)),
                   if (full != null) TextSpan(text: '  = $full', style: TextStyle(fontSize: 14, color: t.textTertiary)),
                 ])),
-                LevelChip(w.text),
+                LevelChip(w.text,
+                    language: isJapaneseLine(w.text, [
+                      ?w.line,
+                      if (w.songID != null)
+                        for (final l in model.collection.linesFor(w.songID!)) l.text
+                    ])
+                        ? 'ja'
+                        : null),
               ]),
               if (w.meaning.isNotEmpty) ...[
                 const SizedBox(height: 6),

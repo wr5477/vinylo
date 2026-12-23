@@ -68,7 +68,7 @@ class Morph:
                     forms = self.classes[cls]
                     for end, er, fid, add in forms:
                         if k + len(end) and text.startswith(end, i + k):
-                            found.append((i + k + len(end), fid, cost * 8 + add,
+                            found.append((i + k + len(end), fid, cost + add,
                                           (stem + end, i, stem + forms[0][0], reading + er, reading + forms[0][1], self.ids[fid])))
             c = kind(text[i])
             if not found or c in ('kata', 'alpha', 'num', 'sym'):

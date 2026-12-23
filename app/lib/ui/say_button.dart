@@ -15,7 +15,10 @@ class SayButton extends StatefulWidget {
   final double size;
   final Color color;
   final VisualDensity? visualDensity;
-  const SayButton(this.text, {super.key, this.voice, this.size = 22, required this.color, this.visualDensity});
+
+  /// 'ja' for Japanese; else the letters tell.
+  final String? language;
+  const SayButton(this.text, {super.key, this.voice, this.size = 22, required this.color, this.visualDensity, this.language});
 
   @override
   State<SayButton> createState() => _SayButtonState();
@@ -38,12 +41,12 @@ class _SayButtonState extends State<SayButton> {
   @override
   void didUpdateWidget(SayButton old) {
     super.didUpdateWidget(old);
-    if (old.text == widget.text && old.voice == widget.voice) return;
+    if (old.text == widget.text && old.voice == widget.voice && old.language == widget.language) return;
     if (old.text != widget.text) _turn = _next;
     _prepare();
   }
 
-  void _prepare() => Speech.instance.prepare(widget.text, _voice);
+  void _prepare() => Speech.instance.prepare(widget.text, _voice, language: widget.language);
 
   @override
   void dispose() {
@@ -58,7 +61,7 @@ class _SayButtonState extends State<SayButton> {
       if (mounted && _waiting == tap) setState(() => _waiting = 0);
     }
 
-    final said = Speech.instance.say(widget.text, voice: voice, onSound: here);
+    final said = Speech.instance.say(widget.text, voice: voice, language: widget.language, onSound: here);
     if (widget.voice == null) {
       _turn = _next = voice.other;
       _prepare();

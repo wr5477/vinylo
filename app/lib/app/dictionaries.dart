@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../core/dictionary.dart';
+import '../core/japanese.dart';
 
 /// The word-card dictionaries in assets/dict, read on first use and kept (QA #124).
 class Dictionaries {
@@ -15,12 +16,20 @@ class Dictionaries {
   Future<Map<String, int>>? _enLevels, _koLevels;
   Map<String, int>? _enLevelsNow, _koLevelsNow;
 
+  // Japanese (QA #129): its dictionary, word splitter and levels, read only once a Japanese line is open.
+  Future<JaDict>? _ja;
+  JaDict? _jaNow;
+  Future<Map<String, int>>? _jaLevels;
+  Map<String, int>? _jaLevelsNow;
+
   /// Tests hand in dictionaries already read, as the isolate that reads the assets does not run
   /// inside a widget test's fake time.
   @visibleForTesting
-  void useForTests({KoDict? ko, EnDict? en}) {
+  void useForTests({KoDict? ko, EnDict? en, JaDict? ja, Map<String, int>? jaLevels}) {
     if (ko != null) _ko = Future.value(ko);
     if (en != null) _en = Future.value(en);
+    if (ja != null) _ja = Future.value(_jaNow = ja);
+    if (jaLevels != null) _jaLevels = Future.value(_jaLevelsNow = jaLevels);
   }
 
   static final _hangul = RegExp(r'[가-힣]');
@@ -38,7 +47,12 @@ class Dictionaries {
   /// dictionary covers the word or none has a reading of it. [before] is the line's text up to the
   /// word: it tells 걸다 (기대 걸어) from 걷다 (길을 걸어). With [after], the text after it, an English
   /// word in a phrase (give you up) gets the phrase's card.
-  Future<DictCard? Function(String? context)> cardMaker(String word, String target, {String? before, String? after}) async {
+  /// With [language] 'ja' the word is a Japanese one on its own; one in a line has [japaneseCard].
+  Future<DictCard? Function(String? context)> cardMaker(String word, String target, {String? before, String? after, String? language}) async {
+    if (language == 'ja' && target == 'ko') {
+      final d = await ja();
+      return (c) => d.card(word, translation: c);
+    }
     if (!covers(word, target)) return (_) => null;
     if (_hangul.hasMatch(word)) {
       final d = await ko();
@@ -52,17 +66,45 @@ class Dictionaries {
   /// (사랑하다), English words as written, lowercased (held has the level of hold). Null for a
   /// word no level file has. An idiom has its own level (see [levelIn]). From
   /// assets/dict/*_levels.json.gz (tools/dict/levels.py, idioms by tools/dict/idiom_levels.py).
-  Future<int?> level(String word) async {
+  Future<int?> level(String word, {String? language}) async {
+    if (_isJapanese(word, language)) return _levelJa(await (_jaLevels ??= _loadLevels('ja')), word);
     final ko = _hangul.hasMatch(word);
     final map = await (ko ? (_koLevels ??= _loadLevels('ko')) : (_enLevels ??= _loadLevels('en')));
     return levelIn(map, word, korean: ko);
   }
 
   /// The level when its file has been read already, else null; see [level].
-  int? levelNow(String word) {
+  int? levelNow(String word, {String? language}) {
+    if (_isJapanese(word, language)) return _jaLevelsNow == null ? null : _levelJa(_jaLevelsNow!, word);
     final ko = _hangul.hasMatch(word);
     final map = ko ? _koLevelsNow : _enLevelsNow;
     return map == null ? null : levelIn(map, word, korean: ko);
+  }
+
+  static final _kana = RegExp(r'[ぁ-ゖァ-ヺ]');
+
+  /// Kana tells a Japanese word; one of kanji only may be Chinese, unless [language] says 'ja'.
+  static bool _isJapanese(String word, String? language) => !_hangul.hasMatch(word) && (language == 'ja' || _kana.hasMatch(word));
+  static int? _levelJa(Map<String, int> map, String word) => map[word.trim()];
+
+  /// The card of the word at [offset] of a Japanese [line]; see [JaDict.cardAt].
+  Future<DictCard? Function(String? context)> japaneseCard(String line, int offset) async {
+    final d = await ja();
+    return (c) => d.cardAt(line, offset, translation: c);
+  }
+
+  /// The Japanese dictionary when it has been read already, else null; see [ja].
+  JaDict? get jaNow => _jaNow;
+  Future<JaDict> ja() => _ja ??= _loadJa();
+
+  Future<JaDict> _loadJa() async {
+    try {
+      final words = await _read('assets/dict/ja_ko.json.gz'), morph = await _read('assets/dict/ja_morph.json.gz');
+      return _jaNow = await Isolate.run(() => JaDict.fromJson(decodeDictionary(words), JaMorph.fromJson(decodeDictionary(morph))));
+    } catch (_) {
+      _ja = null;
+      rethrow;
+    }
   }
 
   static int? levelIn(Map<String, int> map, String word, {required bool korean}) {
@@ -85,6 +127,8 @@ class Dictionaries {
       final m = await Isolate.run(() => decodeDictionary(b).map((k, v) => MapEntry(k, (v as num).toInt())));
       if (lang == 'ko') {
         _koLevelsNow = m;
+      } else if (lang == 'ja') {
+        _jaLevelsNow = m;
       } else {
         _enLevelsNow = m;
       }
@@ -92,6 +136,8 @@ class Dictionaries {
     } catch (_) {
       if (lang == 'ko') {
         _koLevels = null;
+      } else if (lang == 'ja') {
+        _jaLevels = null;
       } else {
         _enLevels = null;
       }

@@ -268,7 +268,19 @@ void _addDictionaryLicenses() {
         const LicenseEntryWithLineBreaks(['Wiktionary via kaikki.org (English -> Korean word cards)'],
             'Wiktionary contributors, extracted by kaikki.org. CC BY-SA 4.0.'),
         const LicenseEntryWithLineBreaks(['wordfreq (English word list)'], 'Robyn Speer, wordfreq. Data CC BY-SA 4.0.'),
+        const LicenseEntryWithLineBreaks(['JMdict, Langle (Japanese -> Korean word cards)'],
+            'The Japanese-Korean dictionary is made from @langle/ja and @langle/ja-ko (github.com/stkhat/langle), changed and '
+            'extended, and is under CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0). This application uses the JMdict '
+            'dictionary files. These files are the property of the Electronic Dictionary Research and Development Group, and are '
+            "used in conformance with the Group's licence (edrdg.org/edrdg/licence.html). Other sources: Wiktionary (Korean and "
+            'English editions) via kaikki.org, CC BY-SA 4.0; FrequencyWords by Hermit Dave, from OpenSubtitles 2018, CC BY-SA 4.0; '
+            'Leipzig Corpora Collection, CC BY 4.0; Tatoeba, CC BY 2.0 FR. Many of the Korean meanings were written or revised by '
+            'AI (Claude).'),
       ]));
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(const ['mecab-ipadic (Japanese word splitter)'],
+        'Changed: names left out, inflections and costs stored in a smaller form.\n\n${await rootBundle.loadString('assets/licenses/ipadic.txt')}');
+  });
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(
         const ['AI voice (Supertonic 3)'],

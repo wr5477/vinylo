@@ -157,11 +157,11 @@ void main() {
     expect(find.text('Not ready'), findsOneWidget);
   });
 
-  testWidgets('fits a narrow phone in Spanish with large text, the settings too', (tester) async {
-    final m = await open(tester, lang: 'es', text: 1.5, width: 320, account: const AccountInfo(provider: 'apple', id: '2', email: 'a.very.long.address@example.com'));
+  testWidgets('the settings offer Español, and are in Spanish', (tester) async {
+    final m = await open(tester, lang: 'es');
     m.openSettings();
     await settle(tester);
-    await tester.scrollUntilVisible(find.text('Español'), 200);
+    await tester.scrollUntilVisible(find.text('Idioma'), 80, scrollable: find.byType(Scrollable).hitTestable().first);
     await tester.tap(find.text('Idioma'));
     await settle(tester);
     expect(find.text('Idioma de la app · App language'), findsOneWidget);

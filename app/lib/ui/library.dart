@@ -60,9 +60,20 @@ class _LibraryViewState extends State<LibraryView> {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
             child: Row(children: [
-              Expanded(child: Text(tr('내 컬렉션'), style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w700, letterSpacing: -0.24, color: t.textPrimary))),
-              Text(conquered > 0 ? tr('{0}곡 · 정복 {1}곡', [songs.length, conquered]) : tr('{0}곡', [songs.length]),
-                  style: TextStyle(fontSize: 13, letterSpacing: -0.2, color: t.textSecondary)),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.65),
+                child: Text(tr('내 컬렉션'), style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w700, letterSpacing: -0.24, color: t.textPrimary)),
+              ),
+              const SizedBox(width: 8),
+              // Shrinks before it overflows (a long language, large text).
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Text(conquered > 0 ? tr('{0}곡 · 정복 {1}곡', [songs.length, conquered]) : tr('{0}곡', [songs.length]),
+                      style: TextStyle(fontSize: 13, letterSpacing: -0.2, color: t.textSecondary)),
+                ),
+              ),
             ]),
           ),
           if (model.showMusicAppPrompt) const _MusicAppCard(),
@@ -74,8 +85,13 @@ class _LibraryViewState extends State<LibraryView> {
                   value: model.settings.libraryLayout,
                   onChanged: (v) => model.updateSettings((x) => x.libraryLayout = v),
                 ),
-                const Spacer(),
-                _AddPill(onTap: () => startAddSong(context)),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: FittedBox(fit: BoxFit.scaleDown, child: _AddPill(onTap: () => startAddSong(context))),
+                  ),
+                ),
               ]),
             ),
           Expanded(

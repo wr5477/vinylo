@@ -39,20 +39,39 @@ def tidy(m):
     return m
 
 
-def curated():
+def written(name):
+    """The lines of curated.txt or reviewed.txt: word -> [(pos, meanings)], or None for DROP."""
     out = {}
-    for line in (HERE / 'curated.txt').read_text(encoding='utf-8').splitlines():
+    for line in (HERE / name).read_text(encoding='utf-8').splitlines():
         if not line.strip() or line[0] == '#':
             continue
         w, rest = line.split(' = ', 1)
         assert w not in out, w
+        if rest == 'DROP':
+            out[w] = None
+            continue
         senses = []
         for part in rest.split(' ; '):
             pos, ms = part.split(': ', 1)
-            assert pos in KO, line
+            assert pos in KO or pos == 'ph', line
             senses.append((pos, [m.strip() for m in ms.split(' | ')]))
         out[w] = senses
     return out
+
+
+def modifier(m):
+    """An adjective as it stands before a noun, as the reviewed ones do: 가볍다 -> 가벼운."""
+    def one(x):
+        irregular = {'짧다': '짧은', '가볍다': '가벼운', '무겁다': '무거운', '크다': '큰', '작다': '작은', '좋다': '좋은', '넓다': '넓은', '좁다': '좁은',
+                     '깊다': '깊은', '높다': '높은', '낮다': '낮은', '쓰다': '쓴', '짜다': '짠', '달다': '단', '길다': '긴', '있다': '있는', '없다': '없는'}
+        if x in irregular:
+            return irregular[x]
+        if x.endswith('하다'):
+            return x[:-2] + '한'
+        if x.endswith(('있다', '없다')):
+            return x[:-1] + '는'
+        return x
+    return ', '.join(one(x.strip()) for x in m.split(',')) if '(' not in m else m
 
 
 def senses_of(entry):
@@ -64,13 +83,14 @@ def senses_of(entry):
         if not m or not re.search('[가-힣]', m) or len(m) > 60 or all(x in seen for x in words):
             continue
         seen.update(words)
-        out.setdefault(POS.get(s[0], ''), []).append(m)
+        p = POS.get(s[0], '')
+        out.setdefault(p, []).append(modifier(m) if p == 'a' else m)
     return list(out.items())
 
 
 def main(src):
     es, esko = Path(src) / 'es/package', Path(src) / 'es-ko/package'
-    raw, cur = read(esko / 'dict-1.json'), curated()
+    raw, cur = read(esko / 'dict-1.json'), {**written('curated.txt'), **written('reviewed.txt')}
     freq = {w: i for i, w in enumerate(read(es / 'freq.json'))}
     gender = {w: g for g, ws in read(es / 'gender.json').items() for w in ws}
     pos_of = read(es / 'pos.json')
@@ -78,7 +98,8 @@ def main(src):
     for p in sorted((es / 'lemmas').glob('dict-*.json')):
         lemmas.update(read(p))
     fixes = read(HERE / 'readings.json')
-    dropped = set(fixes['drop'])
+    dropped = set(fixes['drop']) | {w for w, x in cur.items() if x is None}
+    cur = {w: x for w, x in cur.items() if x}
 
     # ── entries
     entries, count = {}, Counter()
@@ -86,6 +107,10 @@ def main(src):
         if w in dropped or (len(w) == 1 and w not in cur):
             continue
         senses = cur.get(w) or senses_of(raw[w])
+        # "busca = 찾기 ; v: 찾다 (buscar)": the app itself shows the verb a form belongs to
+        ls = lemmas.get(w) or []
+        if any(re.search('(ar|er|ir|ír)$', l) and l != w for l in (ls if isinstance(ls, list) else [ls])) and not re.search('(ar|er|ir|ír)$', w):
+            senses = [x for x in senses if x[0] != 'v'] or senses
         if not senses:
             continue
         # the data often leaves out the part of speech: the Spanish word list has it
@@ -161,7 +186,15 @@ def main(src):
             total += len(row)
             forms[l] = ','.join(row)
 
-    dic = {'v': 1, 'e': entries, 'f': forms, 'l': labels, 'first': fixes['first'], 'verb': fixes['verb'], 'sung': fixes['sung']}
+    # a rare word that is also a form of a common verb is read as the verb first (abra, enseña)
+    verbs = set(fixes['verb'])
+    for l, row in forms.items():
+        if re.search('(ar|er|ir|ír)$', l):
+            for f in (x.split(' ')[0] for x in row.split(',')):
+                if f in entries and freq.get(l, 99999) * 12 < freq.get(f, 99999) and f not in fixes['noun']:
+                    verbs.add(f)
+    fixes['verb'] = sorted(verbs)
+    dic = {'v': 1, 'e': entries, 'f': forms, 'l': labels, 'first': fixes['first'], 'verb': fixes['verb'], 'sung': fixes['sung'], 'weak': [w for w in fixes['weak'] if w in entries]}
     write('es_ko', dic)
 
     # ── levels: only by how often the word is used (the mean place in speech/news and in wordfreq)

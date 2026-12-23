@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' hide Route;
 
 import '../app/app_model.dart';
+import '../app/dictionaries.dart';
 import '../app/i18n.dart';
 import '../app/theme.dart';
 import '../core/models.dart';
@@ -365,6 +366,18 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
       ));
   }
 
+  /// The level of a saved word, read in the language of the line it came from: querer is Spanish.
+  Widget _wordLevel(AppModel model, SavedWord w) {
+    if (w.line == null || !Dictionaries.latinWord(w.text)) return LevelChip(w.text);
+    final song = [if (w.songID != null) for (final l in model.collection.linesFor(w.songID!)) l.text];
+    final now = Dictionaries.instance.languageNow(w.text, song: song, line: w.line);
+    if (now != null) return LevelChip(w.text, language: now);
+    return FutureBuilder<String?>(
+      future: Dictionaries.instance.languageOf(w.text, song: song, line: w.line),
+      builder: (context, snap) => snap.connectionState == ConnectionState.done ? LevelChip(w.text, language: snap.data) : const SizedBox.shrink(),
+    );
+  }
+
   /// A word book entry: the word and its meaning, then the line it came from (QA #124).
   Widget _wordCard(AppModel model, SavedWord w) {
     final t = context.theme;
@@ -381,7 +394,7 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
                   TextSpan(text: w.text, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: t.textPrimary)),
                   if (full != null) TextSpan(text: '  = $full', style: TextStyle(fontSize: 14, color: t.textTertiary)),
                 ])),
-                LevelChip(w.text),
+                _wordLevel(model, w),
               ]),
               if (w.meaning.isNotEmpty) ...[
                 const SizedBox(height: 6),

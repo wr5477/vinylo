@@ -34,6 +34,7 @@ class Listening {
 
   int _turn = 0; // the hearing that counts; a new number forgets the ones before
   bool _native = false, _on = false;
+  String? _language;
   String _line = '', _before = ''; // what was heard in the settled part
   String _now = '', _skip = ''; // the words not settled yet, and those of them said to another question
   OnHeard? _onHeard;
@@ -44,7 +45,7 @@ class Listening {
   /// Hears [line], in its language, from now on; what was heard before is forgotten. [hints] are
   /// lines it may hold; while they and the language stay the same, the phone hears on without a break. [onLost] comes when the phone gives up. False when the phone can't
   /// listen or the user said no.
-  Future<bool> start(String line, {List<String> hints = const [], required OnHeard onHeard, required VoidCallback onLost}) async {
+  Future<bool> start(String line, {String? language, List<String> hints = const [], required OnHeard onHeard, required VoidCallback onLost}) async {
     _forget();
     final turn = _turn;
     _on = true;
@@ -59,6 +60,7 @@ class Listening {
       if (turn != _turn) return true;
       if (!ok) return false;
       _line = line;
+      _language = language;
       _before = '';
       _skip = _now;
       _silent = 0;
@@ -66,7 +68,7 @@ class Listening {
       _onLost = onLost;
       if (defaultTargetPlatform == TargetPlatform.android) {
         final native =
-            await _ear.invokeMethod<bool>('start', {'language': Speech.languageOf(line), 'hints': hints}).catchError((Object _) => false);
+            await _ear.invokeMethod<bool>('start', {'language': Speech.languageOf(line, language), 'hints': hints}).catchError((Object _) => false);
         // Stopped while it was starting.
         if (!_on) {
           if (native ?? false) unawaited(_ear.invokeMethod('stop'));
@@ -176,7 +178,7 @@ class Listening {
       listenOptions: SpeechListenOptions(
         partialResults: true,
         cancelOnError: true,
-        localeId: Speech.languageOf(_line).replaceAll('-', '_'),
+        localeId: Speech.languageOf(_line, _language).replaceAll('-', '_'),
         listenFor: const Duration(seconds: 50),
         pauseFor: const Duration(seconds: 50),
       ),

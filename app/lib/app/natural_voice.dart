@@ -70,7 +70,9 @@ class _Job {
   final Voice voice;
   bool wanted; // the user is waiting for it, not only prepared
   final done = Completer<Uint8List?>();
-  _Job(this.text, this.voice, this.wanted);
+  final String? language;
+  _Job(this.text, this.voice, this.wanted, this.language);
+  (String, Voice, String?) get key => (text, voice, language);
 }
 
 /// Makes speech on the phone, one text at a time, in an isolate of its own. The last few sounds stay
@@ -86,7 +88,7 @@ class NaturalVoice {
   static const _kept = 12, _ahead = 3;
   static const _idle = Duration(minutes: 2);
 
-  final _sounds = <(String, Voice), _Job>{}; // the oldest first
+  final _sounds = <(String, Voice, String?), _Job>{}; // the oldest first
   final _queue = <_Job>[];
   _Job? _current;
   SendPort? _worker;
@@ -97,12 +99,13 @@ class NaturalVoice {
   bool get ready => !_broken && VoiceModel.baseDir != null;
 
   /// [text] as a WAV file, or null when it couldn't be made. What the user waits for goes first.
-  Future<Uint8List?> make(String text, Voice voice, {bool wanted = false}) {
+  /// [language] ('es') when the letters alone don't tell it.
+  Future<Uint8List?> make(String text, Voice voice, {bool wanted = false, String? language}) {
     if (!ready) return Future.value();
-    final key = (text, voice);
+    final key = (text, voice, language);
     var job = _sounds.remove(key);
     if (job == null) {
-      job = _Job(text, voice, wanted);
+      job = _Job(text, voice, wanted, language);
       _queue.add(job);
     }
     _sounds[key] = job;
@@ -124,7 +127,7 @@ class NaturalVoice {
   }
 
   void _finish(_Job job, Uint8List? wav) {
-    final key = (job.text, job.voice);
+    final key = job.key;
     if (wav == null && identical(_sounds[key], job)) _sounds.remove(key);
     if (!job.done.isCompleted) job.done.complete(wav);
   }
@@ -142,7 +145,7 @@ class NaturalVoice {
 
   void _send() {
     final job = _current;
-    if (job != null) _worker!.send((job.text, job.voice.speaker));
+    if (job != null) _worker!.send((job.text, job.voice.speaker, languageOf(job.text, job.language)));
   }
 
   void _start() {
@@ -240,11 +243,11 @@ class NaturalVoice {
         jobs.close();
         return;
       }
-      final (text, speaker) = m as (String, int);
+      final (text, speaker, language) = m as (String, int, String);
       final clock = Stopwatch()..start();
       final a = tts.generateWithConfig(
         text: text,
-        config: sherpa.OfflineTtsGenerationConfig(sid: speaker, numSteps: _steps, extra: {'lang': languageOf(text)}),
+        config: sherpa.OfflineTtsGenerationConfig(sid: speaker, numSteps: _steps, extra: {'lang': language}),
       );
       // Only the time: the text may be a lyric.
       debugPrint('natural voice: speaker $speaker, ${clock.elapsedMilliseconds} ms');
@@ -253,7 +256,7 @@ class NaturalVoice {
     out.send(jobs.sendPort);
   }
 
-  static String languageOf(String text) => RegExp(r'[가-힣]').hasMatch(text) ? 'ko' : 'en';
+  static String languageOf(String text, [String? language]) => RegExp(r'[가-힣]').hasMatch(text) ? 'ko' : (language == 'es' ? 'es' : 'en');
 
   /// 16-bit WAV without the silence around the speech, so it sounds at once, and about as loud as the
   /// phone's own voice (the model speaks softly).

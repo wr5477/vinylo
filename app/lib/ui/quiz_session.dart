@@ -248,6 +248,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     _heardNow = _stale = '';
     final ok = await Listening.instance.start(
       q.line,
+      language: _spoken(q.line),
       hints: _hints,
       onHeard: (texts, settled) {
         if (here()) _hear(texts, settled);
@@ -837,7 +838,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
                     ],
                   ]),
                 ),
-                SayButton(q.before.join('\n'), voice: _voice, size: 22, color: t.textPrimary),
+                SayButton(q.before.join('\n'), voice: _voice, language: _spoken(q.before.join('\n')), size: 22, color: t.textPrimary),
               ]),
             ),
             const SizedBox(height: 10),
@@ -862,6 +863,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
             _PairsBoard(
               pairs: q.pairs,
               voice: _voice,
+              language: _spoken,
               readings: showReading ? wordReadings : const {},
               rng: widget.rng,
               over: answered,
@@ -908,7 +910,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(child: _sentence(t, q)),
               if (!answered)
-                SayButton(q.line, voice: _voice, size: 24, color: t.textPrimary),
+                SayButton(q.line, voice: _voice, language: _spoken(q.line), size: 24, color: t.textPrimary),
             ]),
             const SizedBox(height: 40),
             if (!answered) _speakPanel(t),
@@ -922,7 +924,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
         excludeSemantics: true,
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
-          onTap: () => Speech.instance.say(text, voice: _voice),
+          onTap: () => Speech.instance.say(text, voice: _voice, language: _spoken(text)),
           child: Container(
             height: 88,
             padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -955,7 +957,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
           decoration: BoxDecoration(color: t.brand.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(99)),
           padding: const EdgeInsets.only(right: 14),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            SayButton(text, voice: _voice, size: 28, color: t.brandInk),
+            SayButton(text, voice: _voice, language: _spoken(text), size: 28, color: t.brandInk),
             Text(tr('다시 듣기'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.brandInk)),
           ]),
         ),
@@ -1206,6 +1208,9 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     return cards.length == 1 ? q.tokens[cards.first].word : q.line;
   }
 
+  /// 'es' for a Spanish line or word of the song, else null: its letters tell the voice.
+  String? _spoken(String text) => Dictionaries.instance.voiceNow(text, song: _hints);
+
   /// The two voices take turns, question by question; one question keeps its voice.
   Voice get _voice => _step.isEven ? Voice.f1 : Voice.m2;
 
@@ -1213,7 +1218,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   void _prepareVoice() {
     if (finished || run!.done) return;
     final text = speakingKinds.contains(q.kind) ? q.line : _speakable;
-    if (text != null && (speakingKinds.contains(q.kind) || Dictionaries.covers(text, 'ko'))) Speech.instance.prepare(text, _voice);
+    if (text != null && (speakingKinds.contains(q.kind) || Dictionaries.covers(text, 'ko'))) Speech.instance.prepare(text, _voice, language: _spoken(text));
     _readAloud();
   }
 
@@ -1223,7 +1228,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     final text = q.kind == QuizKind.next ? q.before.join('\n') : q.line;
     final step = run!.step;
     Future<void>.delayed(const Duration(milliseconds: 350), () {
-      if (mounted && !finished && run?.step == step && !answered) Speech.instance.say(text, voice: _voice);
+      if (mounted && !finished && run?.step == step && !answered) Speech.instance.say(text, voice: _voice, language: _spoken(text));
     });
   }
 
@@ -1285,6 +1290,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
           // Nothing is saved to the word book by itself.
           onSave: () => model.toggleWord(info.headword, info.meanings.take(2).join(', '), songID: widget.songID, index: q.lineIndex),
           saved: model.collection.isWordSaved(info.headword),
+          language: Dictionaries.instance.languageNow(shown, song: _hints, line: q.line),
         );
     return Container(
       color: Color.alphaBlend(ok ? t.brand.withValues(alpha: 0.16) : _wrong.withValues(alpha: 0.14), t.background),
@@ -1307,7 +1313,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
             ),
           ),
           if (speakable != null && Dictionaries.covers(speakable, 'ko'))
-            SayButton(speakable, voice: _voice, color: ink, visualDensity: VisualDensity.compact),
+            SayButton(speakable, voice: _voice, language: _spoken(speakable), color: ink, visualDensity: VisualDensity.compact),
           // The line to the saved lines, right or wrong (QA #33).
           if (q.lineIndex >= 0)
             Builder(builder: (_) {
@@ -1668,7 +1674,8 @@ class _FocusWord extends StatelessWidget {
   final QuizWord info;
   final VoidCallback? onSave;
   final bool saved;
-  const _FocusWord({required this.word, required this.info, required this.onSave, required this.saved});
+  final String? language;
+  const _FocusWord({required this.word, required this.info, required this.onSave, required this.saved, this.language});
 
   @override
   Widget build(BuildContext context) {
@@ -1683,7 +1690,7 @@ class _FocusWord extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
               Text(form, style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w700, color: t.textPrimary)),
-              LevelChip(info.headword),
+              LevelChip(info.headword, language: language),
             ]),
             const SizedBox(height: 2),
             Text(info.meanings.take(2).join(', '), style: TextStyle(fontSize: 14, height: 20 / 14, color: t.textSecondary)),
@@ -1713,7 +1720,10 @@ class _PairsBoard extends StatefulWidget {
 
   /// Looked at again: every pair is already made.
   final bool over;
-  const _PairsBoard({required this.pairs, required this.readings, this.rng, this.over = false, required this.onDone, this.voice = Voice.f1});
+  const _PairsBoard({required this.pairs, required this.readings, this.rng, this.over = false, required this.onDone, this.voice = Voice.f1, this.language});
+
+  /// The language to say a word in, when its letters don't tell.
+  final String? Function(String word)? language;
 
   @override
   State<_PairsBoard> createState() => _PairsBoardState();
@@ -1739,7 +1749,7 @@ class _PairsBoardState extends State<_PairsBoard> {
         done.add(word!);
         Haptics.success();
         // The word in the language being learned, said as its pair is made.
-        Speech.instance.say(widget.pairs[word!].$1, voice: widget.voice);
+        Speech.instance.say(widget.pairs[word!].$1, voice: widget.voice, language: widget.language?.call(widget.pairs[word!].$1));
       } else {
         miss = (word!, meaning!);
         slips++;

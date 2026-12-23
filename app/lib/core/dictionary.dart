@@ -47,6 +47,12 @@ class DictCard {
   /// all the phrase's words, counted in the text split at spaces.
   final List<int> span;
 
+  /// A Spanish noun's article, which tells its gender: el, la.
+  final String? article;
+
+  /// The language the word was read as, when the letters alone don't tell: 'es'; else null.
+  final String? language;
+
   const DictCard({
     required this.word,
     required this.headword,
@@ -60,6 +66,8 @@ class DictCard {
     this.idiom,
     this.others = const [],
     this.span = const [],
+    this.article,
+    this.language,
   }) : lineIndex = lineIndex ?? (matchedTranslation ? 0 : null);
 
   /// Whether the card knows the meaning this line uses.

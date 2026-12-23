@@ -44,18 +44,18 @@ class Speech {
     await _engine.setSpeechRate(defaultTargetPlatform == TargetPlatform.iOS ? 0.45 : 0.5);
   }
 
-  /// The voice for [text]: Korean for Hangul, else English.
-  static String languageOf(String text) => RegExp(r'[가-힣]').hasMatch(text) ? 'ko-KR' : 'en-US';
+  /// The voice for [text]: Korean for Hangul, else [language] ('es') when it is known, else English.
+  static String languageOf(String text, [String? language]) => RegExp(r'[가-힣]').hasMatch(text) ? 'ko-KR' : (language == 'es' ? 'es-ES' : 'en-US');
 
   /// Makes the sound of [text] ahead, so that it plays at once. Nothing with the phone's own voice.
-  void prepare(String text, Voice voice) {
+  void prepare(String text, Voice voice, {String? language}) {
     final w = text.trim();
-    if (w.isNotEmpty) unawaited(NaturalVoice.instance.make(w, voice));
+    if (w.isNotEmpty) unawaited(NaturalVoice.instance.make(w, voice, language: language));
   }
 
   /// Speaks [text]; a word spoken while another is still sounding cuts it off. [onSound] comes when
   /// the wait is over.
-  Future<void> say(String text, {Voice voice = Voice.f1, VoidCallback? onSound}) async {
+  Future<void> say(String text, {Voice voice = Voice.f1, String? language, VoidCallback? onSound}) async {
     final w = text.trim();
     if (w.isEmpty) return;
     final turn = ++_turn;
@@ -66,7 +66,7 @@ class Speech {
           sounding.value = null;
           await _hush();
         }
-        final wav = await NaturalVoice.instance.make(w, voice, wanted: true).timeout(_patience, onTimeout: () => null);
+        final wav = await NaturalVoice.instance.make(w, voice, wanted: true, language: language).timeout(_patience, onTimeout: () => null);
         if (turn != _turn) return;
         if (wav != null) {
           speaking.value = true;
@@ -86,7 +86,7 @@ class Speech {
       onSound?.call();
       await _setUp();
       await _hush();
-      await _engine.setLanguage(languageOf(w));
+      await _engine.setLanguage(languageOf(w, language));
       await _engine.speak(w, focus: true);
     } catch (e) {
       debugPrint('speech: $e');

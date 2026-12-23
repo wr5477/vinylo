@@ -2796,7 +2796,13 @@ class AppModel extends ChangeNotifier {
   }
 
   /// The library suggests connecting a music app until access is granted or the card is closed.
-  bool get showMusicAppPrompt => MusicApp.supported && !musicAppAccess && !(prefs.getBool(_musicPromptKey) ?? false);
+  /// On iOS only Apple Music can be followed: no prompt for someone who said in onboarding that
+  /// they listen elsewhere (Spotify, …).
+  bool get showMusicAppPrompt =>
+      MusicApp.supported &&
+      !musicAppAccess &&
+      !(prefs.getBool(_musicPromptKey) ?? false) &&
+      !(Platform.isIOS && musicService != null && musicService != MusicService.appleMusic);
   static const _musicPromptKey = 'musicApp.promptDismissed.v1';
 
   void dismissMusicAppPrompt() {

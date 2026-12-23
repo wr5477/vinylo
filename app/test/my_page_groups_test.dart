@@ -76,7 +76,7 @@ void main() {
     expect(find.text('배경'), findsNothing);
   });
 
-  testWidgets('실험중: two, LP, around it and Off to begin with; an album takes the ring away', (tester) async {
+  testWidgets('실험중: 유형별 보기 Off to begin with; 지금 풀 곡, 퀴즈 그림 and 단계 표시 are settled', (tester) async {
     final m = await open(tester);
     await tester.scrollUntilVisible(find.text('실험중'), 200, scrollable: find.byType(Scrollable).hitTestable().first);
     await tester.ensureVisible(find.text('실험중'));
@@ -85,27 +85,19 @@ void main() {
     await tester.pumpAndSettle();
     (bool, bool, bool, bool) now(AppSettings s) => (s.quizTwoAcross, s.quizRecord, s.quizRing, s.quizByKind);
     expect(now(m.settings), (true, true, true, false));
-    expect(now(AppSettings.fromJson({})), (true, true, true, false));
-    await tester.tap(find.text('앨범'));
-    await tester.pumpAndSettle();
-    expect((m.settings.quizRing, m.settings.quizRecord), (false, false));
-    await tester.tap(find.text('LP 둘레'));
-    await tester.pumpAndSettle();
-    expect((m.settings.quizRing, m.settings.quizRecord), (true, true));
+    expect(find.text('LP 둘레'), findsNothing);
+    expect(find.text('지금 풀 곡 한 줄에'), findsNothing);
     // 유형별 보기's On; the last On is the quiz mini player's.
     await tester.tap(find.text('On').first);
-    await tester.tap(find.text('3개'));
     await tester.pumpAndSettle();
-    expect(now(AppSettings.fromJson(m.settings.toJson())), (false, true, true, true));
+    expect(now(AppSettings.fromJson(m.settings.toJson())), (true, true, true, true));
     expect(m.settings.quizMiniPlayer, isFalse);
     await tester.ensureVisible(find.text('On').last);
     await tester.tap(find.text('On').last);
     await tester.pumpAndSettle();
     expect(AppSettings.fromJson(m.settings.toJson()).quizMiniPlayer, isTrue);
 
-    // Saved while these were still new, with the old choices: moved once.
-    m.settings = AppSettings.fromJson({'defaults': 3, 'quizTwoAcross': false, 'quizRecord': false, 'quizRing': false, 'quizByKind': true});
-    m.debugApplyNewDefaults();
-    expect(now(m.settings), (true, true, true, false));
+    // An older choice saved on the phone is not read.
+    expect(now(AppSettings.fromJson({'quizTwoAcross': false, 'quizRecord': false, 'quizRing': false})), (true, true, true, false));
   });
 }

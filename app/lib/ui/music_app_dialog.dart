@@ -52,7 +52,7 @@ class _MusicAppDialog extends StatelessWidget {
     final t = context.theme;
     final service = context.model.musicService;
     TextStyle suit(double size, FontWeight weight, Color color, [double? height]) =>
-        TextStyle(fontFamily: 'SUIT', fontSize: size, fontWeight: weight, height: height, color: color);
+        TextStyle(fontFamily: I18n.suit, fontSize: size, fontWeight: weight, height: height, color: color);
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       backgroundColor: t.isDark ? t.surface : t.background,

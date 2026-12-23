@@ -11,7 +11,7 @@ import 'package:lyrics_translator/ui/phrase/caption_widgets.dart';
 void main() {
   tearDown(() => I18n.lang = 'ko');
 
-  test('every tr() string in lib has en, zh, ja and es with the same placeholders', () {
+  test('every tr() string in lib has en, zh, ja, es and tr with the same placeholders', () {
     final keys = <String>{};
     final lit = RegExp(r"\btr\('((?:[^'\\\n]|\\.)*)'");
     for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
@@ -21,7 +21,7 @@ void main() {
     }
     expect(keys.length, greaterThan(250));
     final holes = RegExp(r'\{\d\}');
-    for (final lang in ['en', 'zh', 'ja', 'es']) {
+    for (final lang in ['en', 'zh', 'ja', 'es', 'tr']) {
       for (final k in keys) {
         final v = uiStrings[lang]![k];
         expect(v, isNotNull, reason: '$lang missing: $k');
@@ -38,12 +38,14 @@ void main() {
     expect(tr('라이브러리'), 'ライブラリ');
     I18n.lang = 'es';
     expect(tr('{0}곡 · 정복 {1}곡', [5, 2]), '5 canciones · 2 conquistadas');
+    I18n.lang = 'tr';
+    expect(tr('{0}곡 · 정복 {1}곡', [5, 2]), '5 şarkı · 2 fethedildi');
     I18n.lang = 'ko';
     expect(tr('{0}곡', [3]), '3곡');
   });
 
-  test('languages: UI ko/en/zh/ja/es, targets also tr, saved in settings', () {
-    expect(Language.uiLanguages.map((l) => l.code), ['ko', 'en', 'zh', 'ja', 'es']);
+  test('languages: UI and targets ko/en/zh/ja/es/tr, saved in settings', () {
+    expect(Language.uiLanguages.map((l) => l.code), ['ko', 'en', 'zh', 'ja', 'es', 'tr']);
     expect(Language.supported.map((l) => l.code), ['ko', 'en', 'zh', 'ja', 'es', 'tr']);
     expect(Language.named('es').englishName, 'Spanish'); // older saved target still resolves
     final s = AppSettings()
@@ -55,10 +57,13 @@ void main() {
     expect(AppSettings().uiLanguage, 'ko');
   });
 
-  test('Spanish dates: day first, the month small inside a date', () {
+  test('Spanish and Turkish dates: day first', () {
     I18n.lang = 'es';
     expect(DateDivider.monthName(12), 'Diciembre');
     expect(galleryDate(DateTime(2026, 5, 3)), '3 may 2026');
+    I18n.lang = 'tr';
+    expect(DateDivider.monthName(12), 'Aralık');
+    expect(galleryDate(DateTime(2026, 8, 3)), '3 Ağu 2026');
     I18n.lang = 'en';
     expect(galleryDate(DateTime(2026, 5, 3)), 'May 3, 2026');
     I18n.lang = 'ko';

@@ -509,7 +509,7 @@ class Language {
   static const supported = [korean, english, chinese, japanese, spanish, turkish];
 
   /// Languages the app interface is available in.
-  static const uiLanguages = [korean, english, chinese, japanese, spanish];
+  static const uiLanguages = [korean, english, chinese, japanese, spanish, turkish];
 
   static Language named(String code) =>
       [...supported, german, french].firstWhere((l) => l.code == code, orElse: () => Language(code, code, code));

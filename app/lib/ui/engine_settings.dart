@@ -202,7 +202,7 @@ class _EndpointSettingsViewState extends State<EndpointSettingsView> {
       if (mounted) {
         setState(() {
           status = 'failed';
-          failure = e.kind == LLMErrorKind.network ? tr('서버에 연결하지 못했어요. 주소와 네트워크를 확인해 주세요.') : e.userMessage;
+          failure = e.kind == LLMErrorKind.network ? tr('서버에 연결하지 못했어요. 주소와 네트워크를 확인해 주세요.') : tr(e.userMessage);
         });
       }
     } catch (_) {

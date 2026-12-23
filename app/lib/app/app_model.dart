@@ -166,7 +166,7 @@ class AppSettings {
   /// with it, by [AppModel.setLanguage].
   String targetLanguage = Language.korean.code;
 
-  /// App interface language: ko, en, zh or ja.
+  /// App interface language: ko, en, zh, ja, es or tr.
   String uiLanguage = Language.korean.code;
   bool showTranslation = true;
 

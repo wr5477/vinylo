@@ -235,7 +235,16 @@ class DateDivider extends StatelessWidget {
   const DateDivider(this.label, {super.key});
 
   static const _english = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  static String monthName(int month) => I18n.lang == 'en' ? _english[month - 1] : tr('{0}월', [month]);
+  static const _spanish = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  static const _turkish = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+
+  /// On its own, as a heading. Inside a Spanish date the month is written small: "3 de mayo".
+  static String monthName(int month) => switch (I18n.lang) {
+        'en' => _english[month - 1],
+        'es' => _spanish[month - 1],
+        'tr' => _turkish[month - 1],
+        _ => tr('{0}월', [month]),
+      };
 
   /// The bucket a saved date falls in, relative to [now].
   static String labelFor(DateTime saved, DateTime now) {
@@ -286,10 +295,13 @@ class ViewToggle extends StatelessWidget {
       );
     }
 
-    return Container(
-      padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(border: Border.all(color: t.stroke), borderRadius: BorderRadius.circular(99)),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [seg(tr('곡별'), true), seg(tr('최신순'), false)]),
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Container(
+        padding: const EdgeInsets.all(2),
+        decoration: BoxDecoration(border: Border.all(color: t.stroke), borderRadius: BorderRadius.circular(99)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [seg(tr('곡별'), true), seg(tr('최신순'), false)]),
+      ),
     );
   }
 }

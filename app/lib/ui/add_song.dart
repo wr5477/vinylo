@@ -71,9 +71,9 @@ class _AddSongViewState extends State<AddSongView> {
     // Figma 노래 추가 (SUIT, 12/14px text styles). The font applies to this screen only.
     return Theme(
       data: base.copyWith(
-        textTheme: base.textTheme.apply(fontFamily: 'SUIT'),
+        textTheme: base.textTheme.apply(fontFamily: I18n.suit),
         appBarTheme: base.appBarTheme.copyWith(
-          titleTextStyle: (base.appBarTheme.titleTextStyle ?? base.textTheme.titleLarge)?.copyWith(fontFamily: 'SUIT'),
+          titleTextStyle: (base.appBarTheme.titleTextStyle ?? base.textTheme.titleLarge)?.copyWith(fontFamily: I18n.suit),
         ),
       ),
       child: Scaffold(
@@ -215,7 +215,7 @@ Future<void> addToCollection(BuildContext context, AddSongDraft draft, {String? 
   }
   if (!context.mounted) return;
   if (model.settings.engine.isCloud && !model.currentEngine().isAvailable) {
-    model.showBanner(AppBanner(LLMError.missingAPIKey.userMessage, actionTitle: tr('설정')));
+    model.showBanner(AppBanner(tr(LLMError.missingAPIKey.userMessage), actionTitle: tr('설정')));
   }
   final id = model.addSong(draft, coverSourcePath: coverPath);
   if (model.modelProgress != null && !model.currentEngine().isAvailable) {

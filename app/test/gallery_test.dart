@@ -77,4 +77,14 @@ void main() {
     await open(tester, [5, 4, 3, 2, 1], lang: 'en', text: 1.3);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('fits a narrow phone in Spanish with large text', (tester) async {
+    await open(tester, [5, 4, 3, 2, 1], lang: 'es', text: 1.3);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('fits a narrow phone in Turkish with large text', (tester) async {
+    await open(tester, [5, 4, 3, 2, 1], lang: 'tr', text: 1.3);
+    expect(tester.takeException(), isNull);
+  });
 }

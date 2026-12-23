@@ -403,6 +403,10 @@ class SavedWord {
   final String? lineTranslation;
   final String? songTitle;
   final String? artist;
+
+  /// The language the word is in: en, ko, ja, es. Null in entries saved before 2026-12-24; see
+  /// [language].
+  final String? lang;
   final DateTime savedAt;
 
   SavedWord({
@@ -416,15 +420,33 @@ class SavedWord {
     this.lineTranslation,
     this.songTitle,
     this.artist,
+    this.lang,
     DateTime? savedAt,
   })  : id = id ?? newUUID(),
         savedAt = savedAt ?? DateTime.now();
 
-  /// One entry per word: case, spacing and punctuation do not make a new one.
+  /// One entry per word and language: case, spacing and punctuation do not make a new one.
   static String keyOf(String text) =>
       text.toLowerCase().replaceAll(RegExp(r"[^\p{L}\p{N}' ]", unicode: true), '').replaceAll(RegExp(r'\s+'), ' ').trim();
 
   String get key => keyOf(text);
+
+  /// What the letters alone say: ko, ja, or null.
+  static String? scriptLanguage(String text) =>
+      RegExp(r'[가-힣]').hasMatch(text) ? 'ko' : (RegExp(r'[ぁ-ヿ]').hasMatch(text) ? 'ja' : null);
+
+  /// The word's language, also for an entry saved without one: by its letters; a word in Latin
+  /// letters is English, the only one the word card then knew. An expression from an explanation can
+  /// be in any language: null.
+  String? get language => lang ?? scriptLanguage(text) ?? (kind == WordKind.word && RegExp('[A-Za-z]').hasMatch(text) ? 'en' : null);
+
+  /// Whether this entry is the one for a word: English once is not Spanish once. When the language
+  /// of either isn't known, the letters decide.
+  bool isFor(String key, String? language) {
+    if (this.key != key) return false;
+    final mine = this.language;
+    return mine == null || language == null || mine == language;
+  }
 
   /// The written-out form of a sung word, or null: "fussin'" → "fussing".
   static String? fullForm(String text) {
@@ -443,6 +465,7 @@ class SavedWord {
         if (lineTranslation != null) 'lineTranslation': lineTranslation,
         if (songTitle != null) 'songTitle': songTitle,
         if (artist != null) 'artist': artist,
+        if (lang != null) 'lang': lang,
         'savedAt': c.encode(savedAt),
       };
 
@@ -457,6 +480,7 @@ class SavedWord {
         lineTranslation: j['lineTranslation'] as String?,
         songTitle: j['songTitle'] as String?,
         artist: j['artist'] as String?,
+        lang: j['lang'] as String?,
         savedAt: c.decode(j['savedAt']),
       );
 }

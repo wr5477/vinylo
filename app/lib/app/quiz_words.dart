@@ -68,6 +68,7 @@ QuizWord? _spanish(EsDict es, String word, String? translation, String? before, 
     pos: own.pos,
     meanings: own.meanings,
     level: level(own.headword),
+    language: 'es',
     content: RegExp('명사|동사|형용사|부사').hasMatch(own.pos.replaceAll('대명사', '')) && !RegExp('전치사|한정사').hasMatch(own.pos),
     idiom: phrase == null ? null : (key: phrase.headword, meanings: phrase.meanings, span: phrase.span, level: level(phrase.headword)),
   );

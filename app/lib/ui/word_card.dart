@@ -254,14 +254,14 @@ String? savedMeaning(DictCard? card) => card == null || card.meanings.isEmpty ? 
 /// The dictionary meaning for a one-word expression of the explanation (its star in the line
 /// sheet), so "hour" saved there reads the same as from the word card. Null for a longer phrase
 /// or a word no dictionary covers.
-Future<({String headword, String meaning})?> dictionaryEntry(String phrase, String target, String? context, {String? line, Iterable<String> song = const []}) async {
+Future<({String headword, String meaning, String lang})?> dictionaryEntry(String phrase, String target, String? context, {String? line, Iterable<String> song = const []}) async {
   final w = phrase.trim();
   if (w.isEmpty || w.contains(RegExp(r'\s')) || !Dictionaries.covers(w, target)) return null;
   try {
     final language = await Dictionaries.instance.languageOf(w, song: song, line: line);
     final card = (await Dictionaries.instance.cardMaker(w, target, before: textBefore(line, w), language: language))(context);
     final m = savedMeaning(card);
-    return card == null || m == null ? null : (headword: card.headword, meaning: m);
+    return card == null || m == null ? null : (headword: card.headword, meaning: m, lang: card.language ?? SavedWord.scriptLanguage(card.headword) ?? 'en');
   } catch (_) {
     return null;
   }
@@ -402,7 +402,9 @@ class _WordCardState extends State<_WordCard> {
     final sameWord = inLine != null && _norm(inLine.phrase) == _norm(card?.word ?? word);
     // The word book keeps the dictionary's meaning; the explanation's only when the dictionary has none.
     final meaning = savedMeaning(card) ?? inLine?.meaning;
-    final saved = model.collection.isWordSaved(headword);
+    // null when only the explanation knows the word
+    final lang = card == null ? SavedWord.scriptLanguage(headword) : card.language ?? SavedWord.scriptLanguage(headword) ?? 'en';
+    final saved = model.collection.isWordSaved(headword, lang: lang);
     final small = TextStyle(fontSize: 13, height: 18 / 13, color: t.textTertiary);
     final body = TextStyle(fontSize: 15, height: 21 / 15, letterSpacing: -0.2, color: t.textPrimary);
     final String? build;
@@ -454,7 +456,7 @@ class _WordCardState extends State<_WordCard> {
           IconButton(
             tooltip: saved ? tr('단어장에서 빼기') : tr('단어장에 저장'),
             icon: Icon(saved ? Icons.star_rounded : Icons.star_outline_rounded, size: 24, color: saved ? t.brand : t.textTertiary),
-            onPressed: () => model.toggleWord(headword, meaning, kind: WordKind.word, songID: songID, index: index),
+            onPressed: () => model.toggleWord(headword, meaning, kind: WordKind.word, songID: songID, index: index, lang: lang),
           ),
       ]),
       if (build != null && !compact) Padding(padding: const EdgeInsets.only(top: 2, right: 8), child: Text(build, style: small)),

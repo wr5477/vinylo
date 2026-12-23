@@ -88,20 +88,36 @@ class WordLanguage {
   }
 
   /// The line's language: 'es' or 'en'. A line that can't tell goes with the song, and one that
-  /// speaks against its song has to be surer.
-  String line(String text, {required String? song}) {
+  /// speaks against its song has to be surer. In a song that mixes the two, a line that can't tell goes
+  /// with the nearest one of [around] (the song's lines) that can, the one before it first.
+  String line(String text, {required String? song, List<String> around = const []}) {
     if (song != null && song != 'es' && song != 'en') return 'en';
     final s = _score(text);
     final against = song == null ? 1.2 : 2.4;
     if (s >= (song == 'es' ? 0 : against)) return 'es';
     if (s <= (song == 'en' ? 0 : -against)) return 'en';
-    return song ?? 'en';
+    return song ?? _beside(text, around) ?? 'en';
+  }
+
+  String? _beside(String text, List<String> around) {
+    String same(String s) => _tokens(s).join(' ');
+    final me = same(text);
+    final at = around.indexWhere((l) => same(l) == me);
+    if (at < 0) return null;
+    for (var d = 1; d <= 4; d++) {
+      for (final i in [at - d, at + d]) {
+        if (i < 0 || i >= around.length) continue;
+        final s = _score(around[i]);
+        if (s.abs() >= 1.2) return s > 0 ? 'es' : 'en';
+      }
+    }
+    return null;
   }
 
   /// The word's language in its line: the line's, but for a piece of the other language inside it
   /// ("I need you, mi amor"). A word both languages use (once, pie, sin) stays with the line.
-  String word(String word, {required String line, required String? song}) {
-    final lang = this.line(line, song: song);
+  String word(String word, {required String line, required String? song, List<String> around = const []}) {
+    final lang = this.line(line, song: song, around: around);
     if (song != null && song != 'es' && song != 'en') return 'en';
     final toks = _tokens(line);
     final w = _tokens(word).firstOrNull;

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../app/app_model.dart';
+import '../app/dictionaries.dart';
 import '../app/i18n.dart';
 import '../app/platform_services.dart';
 import '../app/theme.dart';
@@ -345,7 +346,10 @@ class _LineDetailViewState extends State<LineDetailView> {
   Widget _wordStar(Expression x) {
     final model = context.model;
     final t = context.theme;
-    final saved = model.collection.isWordSaved(x.phrase);
+    final song = [for (final l in model.collection.linesFor(widget.songID)) l.text];
+    final line = model.collection.line(widget.songID, widget.index)?.text;
+    final lang = SavedWord.scriptLanguage(x.phrase) ?? Dictionaries.instance.languageNow(x.phrase, song: song, line: line);
+    final saved = model.collection.isWordSaved(x.phrase, lang: lang);
     return SizedBox(
       width: 36,
       height: 36,
@@ -355,16 +359,16 @@ class _LineDetailViewState extends State<LineDetailView> {
         icon: Icon(saved ? Icons.star_rounded : Icons.star_outline_rounded, size: 22, color: saved ? t.brand : t.textTertiary),
         onPressed: () async {
           if (saved) {
-            model.toggleWord(x.phrase, x.meaning, kind: WordKind.expression, songID: widget.songID, index: widget.index);
+            model.toggleWord(x.phrase, x.meaning, kind: WordKind.expression, songID: widget.songID, index: widget.index, lang: lang);
             return;
           }
           // A single word the dictionary knows is saved with the dictionary's meaning.
           final translation = model.translationSkipped(widget.songID) ? null : model.collection.translationText(widget.songID, widget.index, model.targetFor(widget.songID).code);
           final d = await dictionaryEntry(x.phrase, model.targetFor(widget.songID).code, [translation, x.meaning].whereType<String>().join(' '),
-              line: model.collection.linesFor(widget.songID).where((l) => l.index == widget.index).firstOrNull?.text,
-              song: [for (final l in model.collection.linesFor(widget.songID)) l.text]);
-          if (!mounted || model.collection.isWordSaved(x.phrase)) return;
-          model.toggleWord(x.phrase, d?.meaning ?? x.meaning, kind: d == null ? WordKind.expression : WordKind.word, songID: widget.songID, index: widget.index);
+              line: line, song: song);
+          final known = d?.lang ?? lang ?? await Dictionaries.instance.languageOf(x.phrase, song: song, line: line);
+          if (!mounted || model.collection.isWordSaved(x.phrase, lang: known)) return;
+          model.toggleWord(x.phrase, d?.meaning ?? x.meaning, kind: d == null ? WordKind.expression : WordKind.word, songID: widget.songID, index: widget.index, lang: known);
         },
       ),
     );

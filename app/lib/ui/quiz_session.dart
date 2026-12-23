@@ -1208,6 +1208,9 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     return cards.length == 1 ? q.tokens[cards.first].word : q.line;
   }
 
+  /// The language a word of the quiz is saved in: the dictionary that explained it tells.
+  static String _wordLang(QuizWord info) => info.language ?? SavedWord.scriptLanguage(info.headword) ?? 'en';
+
   /// 'es' for a Spanish line or word of the song, else null: its letters tell the voice.
   String? _spoken(String text) => Dictionaries.instance.voiceNow(text, song: _hints);
 
@@ -1288,9 +1291,9 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
           word: shown,
           info: info,
           // Nothing is saved to the word book by itself.
-          onSave: () => model.toggleWord(info.headword, info.meanings.take(2).join(', '), songID: widget.songID, index: q.lineIndex),
-          saved: model.collection.isWordSaved(info.headword),
-          language: Dictionaries.instance.languageNow(shown, song: _hints, line: q.line),
+          onSave: () => model.toggleWord(info.headword, info.meanings.take(2).join(', '), songID: widget.songID, index: q.lineIndex, lang: _wordLang(info)),
+          saved: model.collection.isWordSaved(info.headword, lang: _wordLang(info)),
+          language: info.language,
         );
     return Container(
       color: Color.alphaBlend(ok ? t.brand.withValues(alpha: 0.16) : _wrong.withValues(alpha: 0.14), t.background),

@@ -172,7 +172,18 @@ void main() {
     final w = m.collection.words.single;
     expect(w.meaning, contains('원하다'));
     expect(w.line, _es[2]);
-    expect(Dictionaries.instance.languageNow(w.text, song: _es, line: w.line), 'es');
+    expect(w.lang, 'es');
+    // English once and Spanish once, each its own star
+    await close(t);
+    await open(t, 'en', 0, 'once');
+    await t.tap(find.byIcon(Icons.star_outline_rounded).last);
+    await t.pumpAndSettle();
+    await close(t);
+    await open(t, 'es', 0, 'once');
+    expect(find.byIcon(Icons.star_outline_rounded), findsOneWidget);
+    await t.tap(find.byIcon(Icons.star_outline_rounded).last);
+    await t.pumpAndSettle();
+    expect([for (final x in m.collection.words) if (x.text == 'once') x.lang], ['en', 'es']);
   });
 
   test('voices', () {

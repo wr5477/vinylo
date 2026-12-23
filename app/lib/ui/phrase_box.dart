@@ -368,6 +368,8 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
 
   /// The level of a saved word, read in the language of the line it came from: querer is Spanish.
   Widget _wordLevel(AppModel model, SavedWord w) {
+    if (w.language != null) return LevelChip(w.text, language: w.language);
+    // an expression saved before entries had a language
     if (w.line == null || !Dictionaries.latinWord(w.text)) return LevelChip(w.text);
     final song = [if (w.songID != null) for (final l in model.collection.linesFor(w.songID!)) l.text];
     final now = Dictionaries.instance.languageNow(w.text, song: song, line: w.line);
@@ -410,7 +412,7 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
               tooltip: tr('저장 취소'),
               icon: Icon(Icons.star_rounded, color: t.brand),
               onPressed: () {
-                model.toggleWord(w.text, w.meaning, kind: w.kind, songID: w.songID, index: w.index);
+                model.toggleWord(w.text, w.meaning, kind: w.kind, songID: w.songID, index: w.index, lang: w.language);
                 ScaffoldMessenger.of(context)
                   ..hideCurrentSnackBar()
                   ..showSnackBar(SnackBar(
@@ -419,7 +421,7 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
                     action: SnackBarAction(
                       label: tr('실행 취소'),
                       onPressed: () {
-                        if (!model.collection.isWordSaved(w.text)) model.restoreWord(w);
+                        if (!model.collection.isWordSaved(w.text, lang: w.language)) model.restoreWord(w);
                       },
                     ),
                   ));

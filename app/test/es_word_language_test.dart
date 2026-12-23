@@ -62,7 +62,13 @@ void main() {
     final song = [...spanish.take(4), ...english.take(4)];
     expect(word('once', 'Te llamé a las once', song), 'es');
     expect(word('once', 'I called you once or twice', song), 'en');
-    expect(word('no', 'No, no, no', song), 'en'); // nothing tells: as before
+    // a line that can't tell goes with the one before it, else the one after
+    final by = ['Camino solo por la calle mojada', 'No, no, no', 'I left my jacket on the kitchen chair', 'Oh, me', 'You said you would call me in the morning', 'y no sé si vas a volver'];
+    expect(guess.song(by), isNull);
+    expect(guess.word('no', line: 'No, no, no', song: null, around: by), 'es');
+    expect(guess.word('me', line: 'Oh, me', song: null, around: by), 'en');
+    expect(guess.word('no', line: 'No, no', song: null, around: ['No, no', 'mientras cuento las horas sin ti']), 'es');
+    expect(guess.word('no', line: 'No, no, no', song: null), 'en'); // nothing around tells
   });
 
   test('a piece of the other language inside a line', () {

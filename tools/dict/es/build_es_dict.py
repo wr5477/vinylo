@@ -80,6 +80,9 @@ def senses_of(entry):
     for s in entry[0]:
         m = tidy(s[1])
         words = [x.strip() for x in m.split(',')]
+        # a page that asks for a meaning instead of giving one
+        if '{{' in s[1] or '뜻풀이' in s[1]:
+            continue
         if not m or not re.search('[가-힣]', m) or len(m) > 60 or all(x in seen for x in words):
             continue
         seen.update(words)
@@ -219,14 +222,20 @@ def main(src):
     for f, ls in ((f, l) for l in fixes['same_level'] for f in fixes['same_level'][l]):
         if f in levels and ls in levels:
             levels[f] = levels[ls]
-    # an idiom is a little harder than its hardest word
+    # words songs use far more than other writing does (perreo)
+    for w, l in fixes['level'].items():
+        if w in entries:
+            levels[w] = l
+    # phrases by how early a learner meets them and how hard they are to guess (AI's judgment): easy words
+    # don't make an easy idiom (hasta más no poder). One not judged yet: a little above its hardest word
+    judged = dict(l.split('\t') for l in (HERE / 'phrase_levels.tsv').read_text(encoding='utf-8').splitlines())
     base = {}
     for l, row in forms.items():
         for f in row.split(','):
             base.setdefault(f.split(' ')[0], l)
     for w in entries:
-        if ' ' in w:
-            levels[w] = min(30, 3 + max(levels.get(x) or levels.get(base.get(x, ''), 8) for x in w.split()))
+        if ' ' in w and w not in fixes['level']:
+            levels[w] = int(judged[w]) if w in judged else min(30, 3 + max(levels.get(x) or levels.get(base.get(x, ''), 8) for x in w.split()))
     write('es_levels', levels)
 
     # ── words that tell Spanish from English: how common each is in both (zipf x 10)

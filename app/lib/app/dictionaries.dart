@@ -151,14 +151,14 @@ class Dictionaries {
   String? languageNow(String word, {required Iterable<String> song, String? line}) {
     final g = _guessNow;
     if (g == null || !_latin.hasMatch(word) || _hangul.hasMatch(word)) return null;
-    return g.word(word, line: line ?? word, song: g.song(song));
+    return g.word(word, line: line ?? word, song: g.song(song), around: song.toList());
   }
 
   /// The language to read a whole [line] aloud in: 'es' for a Spanish one, else null (the letters tell).
   String? voiceNow(String line, {required Iterable<String> song}) {
     final g = _guessNow;
     if (g == null || !_latin.hasMatch(line) || _hangul.hasMatch(line)) return null;
-    return g.line(line, song: g.song(song)) == 'es' ? 'es' : null;
+    return g.line(line, song: g.song(song), around: song.toList()) == 'es' ? 'es' : null;
   }
 
   /// The other language a word also has a card in, for a switch on its card: once and pie are in

@@ -175,6 +175,7 @@ Respond only with JSON: {"lines":[{"i":0,"t":"...","r":"..."},{"i":1,"copy":true
 Write every field in ${target.englishName}, whatever language the lyric is in: an English lyric is still explained in ${target.englishName}. Only the quoted expressions and the example sentence stay in the lyric's language.
 Quote original expressions as they appear in the lyric.
 Pick at most 3 key expressions, ranked by learning value (slang and idioms first).
+The learner is learning the song's language, not ${target.englishName}: never pick an expression that is already in ${target.englishName}. When a line mixes languages (a Korean line with English words in it), pick only from the words in the other language.
 When an expression is profane or a slur, say so plainly and give a mild equivalent; do not repeat it in the example sentence.
 Respond only with JSON:
 {"expressions":[{"phrase":"...","meaning":"..."}],"structure":"one line","usage":"when to use it","example":"an example sentence"}''';
@@ -187,7 +188,14 @@ Respond only with JSON:
 
   /// An explanation kept from before (QA #143) written in another language than [target]'s
   /// script, e.g. an English line explained in English for a Korean reader: asked for again.
-  static bool explanationInOtherLanguage(Explanation e, String target) {
+  static bool explanationInOtherLanguage(Explanation e, String target, {String line = ''}) {
+    // A Korean (Japanese, Chinese) line explained to a reader of a Latin-script language through
+    // its English words only (QA #143: "미쳐 난 flipping 마치 fried eggs" → "flipping").
+    final asian = RegExp('[぀-ヿ㐀-鿿가-힣]');
+    if (!const {'ko', 'ja', 'zh'}.contains(target) && asian.hasMatch(line) && e.expressions.isNotEmpty &&
+        e.expressions.every((x) => !asian.hasMatch(x.phrase))) {
+      return true;
+    }
     final script = switch (target) {
       'ko' => RegExp('[가-힣]'),
       'ja' => RegExp('[぀-ヿ一-鿿]'),

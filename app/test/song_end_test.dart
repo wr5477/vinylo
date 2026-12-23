@@ -206,6 +206,23 @@ void main() {
     expect([r.songID, r.play], [second.id, true]);
   });
 
+  // QA #142 (iPhone + Apple Music): back from another app, the last report is from before leaving,
+  // so the worked-out position ran to the end and the song went back to 0:00.
+  test('back from another app, the end is not caught on a report from before leaving', () async {
+    await setUpModel();
+    m.updateSettings((s) => s.repeat = SongRepeat.one);
+    m.debugReport(at(59.2));
+    m.handleLifecycle(AppLifecycleState.paused);
+    m.handleLifecycle(AppLifecycleState.resumed);
+    expect(m.catchSongEnd(song), isFalse);
+    expect(m.checkSongEnd(), isFalse);
+    expect(source.calls, isNot(contains('seek 0.0')));
+    // The music app reports again: its end counts once more.
+    await Future<void>.delayed(const Duration(milliseconds: 2));
+    m.debugReport(at(59.3));
+    expect(m.catchSongEnd(song), isTrue);
+  });
+
   // QA #70: 한 곡 반복 starts the song over on any screen, not only with its lyrics on top.
   test('한 곡 반복: caught without the player too; not while tap sync records it', () async {
     await setUpModel();

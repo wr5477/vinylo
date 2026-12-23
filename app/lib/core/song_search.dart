@@ -170,7 +170,11 @@ class SongSearch {
     // The artist may be written in another script there (더콰이엇 / The Quiett): the title alone,
     // kept when the title and the length (within [sameLength] s) agree.
     final byTitle = await _try(() => lrclib(withoutFeat(song.title)));
-    return [for (final h in byTitle ?? const <SongHit>[]) if (sameByLength(song, h)) h];
+    final same = [for (final h in byTitle ?? const <SongHit>[]) if (sameByLength(song, h)) h];
+    if (same.isNotEmpty || (song.album ?? '').isEmpty) return same;
+    // A common title brings other songs first (Joyride): the title with the album (QA #143).
+    final byAlbum = await _try(() => lrclib('${withoutFeat(song.title)} ${song.album!.replaceAll(RegExp(r'\s+-\s+(EP|Single)$', caseSensitive: false), '')}'));
+    return [for (final h in byAlbum ?? const <SongHit>[]) if (sameByLength(song, h)) h];
   }
 
   /// How far two lengths of the same recording may be apart, in seconds.
@@ -184,6 +188,13 @@ class SongSearch {
     final x = a.duration, y = b.duration;
     if (x == null || y == null || (x - y).abs() > sameLength) return false;
     if (_asian.hasMatch(a.artist) == _asian.hasMatch(b.artist)) return false;
+    // Two albums named in the same script that differ are two songs: CORTIS' "JoyRide" (COLOR
+    // OUTSIDE THE LINES) is not Garrett Adair's "Joyride" (Joyride), 1 s apart (QA #143).
+    String album(String? x) => TrackNormalizer.normalize((x ?? '').replaceAll(RegExp(r'\s+-\s+(EP|Single)$', caseSensitive: false), ''));
+    final albumA = album(a.album), albumB = album(b.album);
+    if (albumA.isNotEmpty && albumB.isNotEmpty && _asian.hasMatch(albumA) == _asian.hasMatch(albumB) && !albumA.contains(albumB) && !albumB.contains(albumA)) {
+      return false;
+    }
     String titleOf(String key) => key.split('|').first;
     final titles = {for (final k in a.keys) titleOf(k)}..remove('');
     return b.keys.map(titleOf).any(titles.contains);

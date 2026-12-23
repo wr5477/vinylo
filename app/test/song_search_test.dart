@@ -11,12 +11,12 @@ import 'package:lyrics_translator/core/song_search.dart';
 import 'package:lyrics_translator/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Map<String, Object?> lr(int id, String title, String artist, double d, {bool synced = true, bool plain = true, bool instrumental = false}) => {
-      'id': id, 'trackName': title, 'artistName': artist, 'albumName': '', 'duration': d,
+Map<String, Object?> lr(int id, String title, String artist, double d, {bool synced = true, bool plain = true, bool instrumental = false, String album = ''}) => {
+      'id': id, 'trackName': title, 'artistName': artist, 'albumName': album, 'duration': d,
       'instrumental': instrumental, 'hasPlainLyrics': plain, 'hasSyncedLyrics': synced,
     };
-Map<String, Object?> it(String title, String artist, int ms) =>
-    {'trackName': title, 'artistName': artist, 'trackTimeMillis': ms, 'artworkUrl100': 'https://x.test/a/100x100bb.jpg'};
+Map<String, Object?> it(String title, String artist, int ms, {String? album}) =>
+    {'trackName': title, 'artistName': artist, 'trackTimeMillis': ms, 'artworkUrl100': 'https://x.test/a/100x100bb.jpg', 'collectionName': ?album};
 
 void main() {
   final asked = <Uri>[];
@@ -207,6 +207,17 @@ void main() {
     // Two Latin names that differ stay two songs, however close their lengths.
     expect(SongSearch.sameByLength(const SongHit(title: 'Yellow', artist: 'Katherine Ho', duration: 249), const SongHit(title: 'YELLOW', artist: 'Yellow Generation', duration: 248)),
         isFalse);
+  });
+
+  // QA #143: "joyride" brought Garrett Adair's Joyride (2:36) as CORTIS' JoyRide (2:37).
+  test('the same title and length in another script is not the song when the albums differ; the album finds it', () async {
+    final r = await search([
+      lr(1, 'Joyride', 'Garrett Adair', 156, album: 'Joyride'),
+    ], [it('JoyRide', '코르티스', 157700, album: 'COLOR OUTSIDE THE LINES - EP')], byName: {
+      'JoyRide COLOR OUTSIDE THE LINES': [lr(2, 'JOYRIDE', 'CORTIS', 158, album: 'COLOR OUTSIDE THE LINES')],
+    }).search('joyride');
+    final cortis = r.hits.firstWhere((h) => h.artist == '코르티스');
+    expect(cortis.lrclibID, 2);
   });
 
   test('one service down still gives the other; both down is a failure', () async {

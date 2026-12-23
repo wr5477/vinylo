@@ -4,6 +4,10 @@ import 'i18n_strings.dart';
 /// Korean and doubles as its key, so a missing translation falls back to Korean.
 class I18n {
   static String lang = 'ko';
+
+  /// The SUIT font has no accented letters (ñ, á, ş, ğ), which would each come from another font:
+  /// Spanish and Turkish use the phone's own.
+  static String? get suit => const ['es', 'tr'].contains(lang) ? null : 'SUIT';
 }
 
 /// Translates a UI string. Numbers and names go in [args] and replace `{0}`, `{1}`… in the template.

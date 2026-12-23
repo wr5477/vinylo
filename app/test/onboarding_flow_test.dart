@@ -195,6 +195,52 @@ void main() {
     expect(m.collection.translationText(m.collection.songs.single.id, 0, 'en'), d.lines.first.translation);
   });
 
+  testWidgets('a phone in Spanish starts in Spanish, and a small one with large text fits it', (tester) async {
+    final m = await model();
+    await start(tester, m, phone: 'es', size: const Size(320, 568), text: 1.3);
+    await tap(tester, find.text('Empezar'));
+    expect((m.settings.uiLanguage, m.settings.targetLanguage), ('es', 'es'));
+    await tap(tester, find.text('Casi nada'));
+    await tap(tester, find.text('Siguiente'));
+    expect((m.settings.studiesKorean, m.settings.uiLanguage), (true, 'es'));
+    await tap(tester, find.text('Omitir').hitTestable());
+    await tap(tester, find.text('Omitir').hitTestable());
+    final d = demo('ko');
+    await tap(tester, find.text(d.lines[d.spotlight].text));
+    await tester.tapAt(const Offset(160, 5));
+    await settle(tester);
+    await tap(tester, find.text('Responde 3 preguntas y conquístala'));
+    await quiz(tester, d);
+    await tap(tester, find.text('Continuar'));
+    await tap(tester, find.text('Omitir').hitTestable());
+    await tap(tester, find.text('Omitir').hitTestable());
+    await tap(tester, find.text('Quizá después'));
+    expect(find.byType(MainTabView), findsOneWidget);
+  });
+
+  testWidgets('a phone in Turkish starts in Turkish, and a small one with large text fits it', (tester) async {
+    final m = await model();
+    await start(tester, m, phone: 'tr', size: const Size(320, 568), text: 1.3);
+    await tap(tester, find.text('Başla'));
+    expect((m.settings.uiLanguage, m.settings.targetLanguage), ('tr', 'tr'));
+    await tap(tester, find.text('Neredeyse hiç'));
+    await tap(tester, find.text('İleri'));
+    expect((m.settings.studiesKorean, m.settings.uiLanguage), (true, 'tr'));
+    await tap(tester, find.text('Atla').hitTestable());
+    await tap(tester, find.text('Atla').hitTestable());
+    final d = demo('ko');
+    await tap(tester, find.text(d.lines[d.spotlight].text));
+    await tester.tapAt(const Offset(160, 5));
+    await settle(tester);
+    await tap(tester, find.text('3 soruyu cevapla, şarkıyı fethet'));
+    await quiz(tester, d);
+    await tap(tester, find.text('Devam et'));
+    await tap(tester, find.text('Atla').hitTestable());
+    await tap(tester, find.text('Atla').hitTestable());
+    await tap(tester, find.text('Belki sonra'));
+    expect(find.byType(MainTabView), findsOneWidget);
+  });
+
   testWidgets('two misses show the answer and the quiz goes on', (tester) async {
     final m = await model();
     final d = demo('en'), q = d.quiz.first;

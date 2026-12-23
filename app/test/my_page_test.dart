@@ -156,4 +156,24 @@ void main() {
     await settle(tester);
     expect(find.text('Not ready'), findsOneWidget);
   });
+
+  testWidgets('the settings offer Español, and are in Spanish', (tester) async {
+    final m = await open(tester, lang: 'es');
+    m.openSettings();
+    await settle(tester);
+    await tester.scrollUntilVisible(find.text('Idioma'), 80, scrollable: find.byType(Scrollable).hitTestable().first);
+    await tester.tap(find.text('Idioma'));
+    await settle(tester);
+    expect(find.text('Idioma de la app · App language'), findsOneWidget);
+  });
+
+  testWidgets('the settings offer Türkçe, and are in Turkish', (tester) async {
+    final m = await open(tester, lang: 'tr');
+    m.openSettings();
+    await settle(tester);
+    await tester.scrollUntilVisible(find.text('Dil'), 80, scrollable: find.byType(Scrollable).hitTestable().first);
+    await tester.tap(find.text('Dil'));
+    await settle(tester);
+    expect(find.text('Uygulama dili · App language'), findsOneWidget);
+  });
 }

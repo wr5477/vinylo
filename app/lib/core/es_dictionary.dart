@@ -298,12 +298,17 @@ class EsDict {
     // a comma or a full stop ends a phrase
     bool open(int i) => !RegExp(r'[,.;:!?…]["”)]*$').hasMatch(words[i]);
     (String, List<int>)? best;
+    var length = 0;
     for (var i = index < 8 ? 0 : index - 8; i <= index; i++) {
       if (toks[i].isEmpty) continue;
-      final heads = {toks[i], ...bases(i), for (final b in bases(i)) '${b}se'};
+      // "me doy cuenta" is darse cuenta, "da cuenta de" is dar cuenta de
+      final self = (i > 0 && const {'me', 'te', 'se', 'nos', 'os'}.contains(toks[i - 1])) ||
+          readings(toks[i]).any((r) => r.parts.skip(1).any((p) => RegExp(r'^(me|te|se|nos|os)\(').hasMatch(p)));
+      final heads = {toks[i], ...bases(i), if (self) for (final b in bases(i)) '${b}se'};
       for (final h in heads) {
         for (final ws in _byFirst[h] ?? const <List<String>>[]) {
-          if (best != null && ws.length <= best.$1.split(' ').length) break;
+          final n = ws.length * 2 + (_reflexive.hasMatch(h) ? 3 : 0);
+          if (n <= length) break;
           final idx = [i];
           var at = i, ok = true;
           for (final want in ws.skip(1)) {
@@ -315,7 +320,10 @@ class EsDict {
             }
             idx.add(at = j);
           }
-          if (ok && idx.contains(index)) best = (ws.join(' '), idx);
+          if (ok && idx.contains(index)) {
+            best = (ws.join(' '), idx);
+            length = n;
+          }
         }
       }
     }

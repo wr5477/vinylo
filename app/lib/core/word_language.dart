@@ -19,6 +19,8 @@ class WordLanguage {
   static final _accent = RegExp('[áéíóú]');
   static final _foreign = RegExp('[àâãäåæçèêëìîïòôõöøùûýÿœß]');
 
+  static const _sounds = {'la', 'na', 'da', 'ba', 'pa', 'ra', 'ta', 'du', 'do', 'oh', 'ooh', 'ah', 'eh', 'uh', 'ay', 'ey', 'hey', 'yeah', 'woah', 'mm', 'hmm'};
+
   static List<String> _tokens(String text) =>
       [for (final m in _word.allMatches(text.toLowerCase().replaceAll('’', "'"))) m[0]!];
 
@@ -36,7 +38,10 @@ class WordLanguage {
   /// The sum over the different words of [text]: "no, no, no" counts once.
   double _score(String text) {
     var sum = _spanishOnly.hasMatch(text) ? 2.0 : 0.0;
-    for (final w in _tokens(text).toSet()) {
+    final words = _tokens(text).toSet();
+    // "la la la", "na na, hey": sounds, not the Spanish article
+    if (words.every(_sounds.contains)) return sum;
+    for (final w in words) {
       sum += _lean(w);
     }
     return sum;

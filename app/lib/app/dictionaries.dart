@@ -182,7 +182,9 @@ class Dictionaries {
   Future<WordLanguage> _loadGuess() async {
     try {
       final b = await _read('assets/dict/es_en_words.json.gz');
-      return _guessNow = await Isolate.run(() => WordLanguage.fromJson(decodeDictionary(b)));
+      final g = await Isolate.run(() => WordLanguage.fromJson(decodeDictionary(b)));
+      _guessNow = g;
+      return g;
     } catch (_) {
       _guess = null;
       rethrow;
@@ -192,7 +194,9 @@ class Dictionaries {
   Future<EsDict> _loadEs() async {
     try {
       final b = await _read('assets/dict/es_ko.json.gz');
-      return _esNow = await Isolate.run(() => EsDict.fromJson(decodeDictionary(b)));
+      final d = await Isolate.run(() => EsDict.fromJson(decodeDictionary(b)));
+      _esNow = d;
+      return d;
     } catch (_) {
       _es = null;
       rethrow;

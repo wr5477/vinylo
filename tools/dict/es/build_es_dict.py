@@ -151,7 +151,8 @@ def main(src):
         return index[text]
 
     lab('')
-    for l, fs in sorted(by_lemma.items()):
+    # the commoner word first: the app reads a form two words share (luces) that way
+    for l, fs in sorted(by_lemma.items(), key=lambda x: (freq.get(x[0], 99999), x[0])):
         verb = re.search('(ar|er|ir|ír)$', l) and ('verb' in pos_of.get(l, []) or 'v' in [p for p, _ in cur.get(l, [])])
         names = conjugate.paradigm(l, set(fs)) if verb else {}
         row = []

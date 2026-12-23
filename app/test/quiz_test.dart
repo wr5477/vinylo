@@ -63,7 +63,7 @@ class _FakeEar implements Listening {
   final level = ValueNotifier<double>(0);
 
   @override
-  Future<bool> start(String line, {List<String> hints = const [], required OnHeard onHeard, required VoidCallback onLost}) async {
+  Future<bool> start(String line, {String? language, List<String> hints = const [], required OnHeard onHeard, required VoidCallback onLost}) async {
     starts++;
     on = true;
     _heard = onHeard;

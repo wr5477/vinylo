@@ -116,7 +116,7 @@
 - 출처: `@langle/ja-ko`(위키낱말사전 뜻 + AI가 쓴 뜻), `@langle/ja`(JMdict 읽는 법·품사·빈도), JMdict의 숙어 목록. 모두 CC BY-SA 4.0. 단어 나누기는 mecab-ipadic(NAIST 라이선스).
   기초사전은 쓰지 못했어요(클라우드에서 막혀 있었음).
 - AI가 쓰거나 고친 뜻은 `ja_ko.json.gz`에서 항목 끝이 1이에요. 화면에는 표시하지 않아요. 고친 목록은 `tools/dict/ja/ja_reviewed.tsv`, `ja_fixes.tsv`, `ja_idioms.tsv`에 있어요.
-- 검수: 자주 쓰는 5,000개는 Opus가 모두, 나머지 약 29,000개는 Haiku가 모두 봤어요. 숙어는 Opus가 쓰고 다른 Opus가 확인했어요. 지시문은 `tools/dict/ja/review/`.
+- 검수: 자주 쓰는 5,000개는 Opus가 모두, 나머지 약 29,000개는 Haiku와 Sonnet이 차례로 모두 봤어요. 숙어는 Opus가 쓰고 다른 Opus가 확인했어요. 지시문은 `tools/dict/ja/review/`.
 - 단어 나누기: 원본 MeCab과 98% 넘게 같아요(직접 지은 80줄). `会え+なかっ+た`는 한 단어로 묶고 기본형과 활용(부정 · 과거)을 보여줘요. 코드는 `app/lib/core/japanese.dart`, 파이썬 쪽은 `ja_analyze.py`이고 둘은 같이 고쳐야 해요.
 - 한자만 있는 줄은 곡 전체에 가나가 있으면 일본어로 봐요.
 - 발음은 폰 내장 일본어 음성(ja-JP)이고, 한자 단어는 읽는 법으로 읽어요.

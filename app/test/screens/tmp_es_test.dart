@@ -72,7 +72,7 @@ void main() {
     final model = AppModel.test(collection: snap, settings: (AppSettings()..hasOnboarded = true..uiLanguage = 'es'..targetLanguage = 'es'), prefs: prefs, baseDir: Directory.systemTemp.createTempSync());
     await tester.pumpWidget(RepaintBoundary(key: const ValueKey('shot'), child: LyricsTranslatorApp(model: model)));
     await shot(tester, '01_home_carousel');
-    await tester.tap(find.bySemanticsLabel('Ver en cuadrícula'));
+    model.updateSettings((s) => s.libraryLayout = LibraryLayout.list);
     await tester.pump(const Duration(milliseconds: 400));
     await shot(tester, '02_home_grid');
     final first = snap.songsNewestFirst.first;

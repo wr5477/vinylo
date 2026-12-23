@@ -1092,8 +1092,12 @@ class AppModel extends ChangeNotifier {
 
   // ── Explanations (RQ-11) ──
 
-  Explanation? cachedExplanation(String songID, int index) =>
-      collection.explanation(songID, index, targetFor(songID).code)?.explanation;
+  Explanation? cachedExplanation(String songID, int index) {
+    final target = targetFor(songID).code;
+    final e = collection.explanation(songID, index, target)?.explanation;
+    // One kept in the wrong language (QA #143) is asked for again.
+    return e == null || Prompts.explanationInOtherLanguage(e, target) ? null : e;
+  }
 
   Future<Explanation> explain(String songID, int index, {TranslationEngine? engine}) async {
     if (engine == null) {

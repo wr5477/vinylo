@@ -210,6 +210,14 @@ void main() {
       expect(AudioMatch.judge(haru, apple('Haru Haru', 'Vandebo & Anir', 235)), AudioVerdict.wrong);
     });
 
+    test('애매 ③: the title search\'s first with the very same title, even when LRCLIB\'s length is far (QA #143)', () {
+      // CORTIS "JoyRide": 157.7 s on Apple Music, 172 s kept on LRCLIB for the same lyrics.
+      expect(AudioMatch.judge(const TrackKey(title: 'JOYRIDE', artist: 'CORTIS'), apple('JoyRide', '코르티스', 157.7), top: true, lyricsLength: 172), AudioVerdict.unsure);
+      // Not the first, or another version: still out.
+      expect(AudioMatch.judge(const TrackKey(title: 'JOYRIDE', artist: 'CORTIS'), apple('JoyRide', '코르티스', 157.7), lyricsLength: 172), AudioVerdict.wrong);
+      expect(AudioMatch.judge(const TrackKey(title: 'JOYRIDE', artist: 'CORTIS'), apple('JoyRide (Remix)', '코르티스', 140), top: true, lyricsLength: 172), AudioVerdict.wrong);
+    });
+
     test('제외: far lengths, another song\'s live version; the song\'s own acoustic one is asked about', () {
       expect(AudioMatch.judge(haru, apple('Haru Haru (Trance Remix) [Mixed]', 'BIGBANG', 152), lyricsLength: 256), AudioVerdict.wrong);
       expect(AudioMatch.judge(const TrackKey(title: 'Red Sunset', artist: 'BIGBANG'), apple('붉은 노을 (Live)', '엠씨 더 맥스', 336), top: true), AudioVerdict.wrong);

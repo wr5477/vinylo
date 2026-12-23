@@ -89,8 +89,9 @@ class SongResults {
 /// song gets its LRCLIB page; the top songs LRCLIB's answer missed are looked up once more by title
 /// and artist. Songs whose names hold every word typed, the artist included, come first.
 ///
-/// Only song names are fetched. LRCLIB's v2 search says whether a track has lyrics but does not
-/// send them; v1 does, so there is no fallback to it. The user opens the page and takes the lyrics.
+/// The search fetches song names only: LRCLIB's v2 search says whether a track has lyrics but does
+/// not send them. Since QA #31/#38 (2026-12-23) a picked song's lyrics come straight from LRCLIB
+/// ([lyricsOf]) instead of the user taking them on its page.
 class SongSearch {
   final http.Client client;
 
@@ -135,7 +136,9 @@ class SongSearch {
     return more == null || topSongs(q, more).isEmpty ? hits : more;
   }
 
-  Future<SongResults> search(String query, {double? duration}) async {
+  /// [early] gets the list before the songs LRCLIB's answer missed are looked up (QA #126): the
+  /// same songs in the same order, some still without their lyrics badge.
+  Future<SongResults> search(String query, {double? duration, void Function(SongResults)? early}) async {
     final q = plainQuotes(query.trim());
     if (q.isEmpty) return const SongResults([]);
     final cacheKey = '${q.toLowerCase()}|${duration?.round()}';
@@ -150,7 +153,8 @@ class SongSearch {
     if (lr != null && it != null) {
       // The best-known songs LRCLIB's answer missed: asked by "title artist", which finds them.
       final have = {for (final h in lr) h.key};
-      final missing = topSongs(q, it).where((h) => !have.contains(h.key)).take(maxLookups);
+      final missing = topSongs(q, it).where((h) => !have.contains(h.key)).take(maxLookups).toList();
+      if (missing.isNotEmpty) early?.call(merge(q, lr, it, duration: duration));
       for (final hits in await Future.wait([for (final h in missing) _lookup(h)])) {
         more.addAll(hits);
       }
@@ -159,6 +163,35 @@ class SongSearch {
     // A half-failed search is tried again next time.
     if (lr != null && it != null) _cache[cacheKey] = results;
     return results;
+  }
+
+  /// [song] with its LRCLIB upload: as it is when it has one, else looked up (the time-tagged
+  /// upload first); null when LRCLIB has none.
+  Future<SongHit?> withLyricsPage(SongHit song) async {
+    if (song.lrclibID != null) return song;
+    final found = await _lookup(song);
+    if (found.isEmpty) return null;
+    return found.firstWhere((h) => h.synced, orElse: () => found.first);
+  }
+
+  /// The lyrics of LRCLIB upload [id]: the time-tagged ones when it has them, else the plain ones;
+  /// null when it has none or cannot be reached (QA #31/#38).
+  Future<String?> lyricsOf(int id) async {
+    try {
+      final r = await client
+          .get(Uri.https('lrclib.net', '/api/get/$id'), headers: {'User-Agent': 'Vinylo (song search)'})
+          .timeout(const Duration(seconds: 6));
+      if (r.statusCode != 200) return null;
+      final m = jsonDecode(utf8.decode(r.bodyBytes));
+      if (m is! Map) return null;
+      for (final k in const ['syncedLyrics', 'plainLyrics']) {
+        final v = m[k];
+        if (v is String && v.trim().isNotEmpty) return v.trim();
+      }
+      return null;
+    } catch (_) {
+      return null;
+    }
   }
 
   /// LRCLIB's uploads of [song] (same title and artist), or none.

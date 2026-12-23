@@ -37,6 +37,28 @@ void main() {
     expect(asked.firstWhere((u) => u.host == 'lrclib.net').path, '/api/v2/search');
   });
 
+  test('QA #126: the list comes first, then the lookups; QA #31/#38: lyrics straight from LRCLIB', () async {
+    final s = search([lr(1, 'YELLOW', 'Yellow Generation', 248)], [it('Yellow', 'Coldplay', 269000)], byName: {
+      'Yellow Coldplay': [lr(10, 'Yellow', 'Coldplay', 270)],
+    });
+    SongResults? first;
+    final r = await s.search('Yellow', early: (x) => first = x);
+    expect([for (final h in first!.hits) (h.title, h.lrclibID)], [('Yellow', null), ('YELLOW', 1)]);
+    expect([for (final h in r.hits) (h.title, h.lrclibID)], [('Yellow', 10), ('YELLOW', 1)]);
+    expect((await s.withLyricsPage(first!.hits.first))?.lrclibID, 10);
+
+    final got = SongSearch(client: MockClient((r) async {
+      final id = r.url.pathSegments.last;
+      final body = switch (id) {
+        '1' => {'syncedLyrics': '[00:01.00] a', 'plainLyrics': 'a'},
+        '2' => {'syncedLyrics': null, 'plainLyrics': 'b'},
+        _ => {'syncedLyrics': null, 'plainLyrics': null},
+      };
+      return http.Response.bytes(utf8.encode(jsonEncode(body)), r.url.path == '/api/get/$id' ? 200 : 404);
+    }));
+    expect([await got.lyricsOf(1), await got.lyricsOf(2), await got.lyricsOf(3)], ['[00:01.00] a', 'b', null]);
+  });
+
   test('iTunes order: the well-known song first with its cover, LRCLIB page found by title and artist', () async {
     // LRCLIB answers "Yellow" with lesser-known songs; asked "Yellow Coldplay" it has Coldplay's.
     final r = await search([

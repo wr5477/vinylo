@@ -91,7 +91,8 @@ class _AddSongViewState extends State<AddSongView> {
             const SizedBox(height: 16),
             LyricsInput(
               controller: _lyrics,
-              showSearch: _title.text.trim().isNotEmpty || _artist.text.trim().isNotEmpty,
+              // "인터넷에서 찾기" once both names are typed (QA #31/#38).
+              showSearch: _title.text.trim().isNotEmpty && _artist.text.trim().isNotEmpty,
               searchTitle: _title.text,
               searchArtist: _artist.text,
               onSearch: _searchWeb,

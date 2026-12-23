@@ -557,7 +557,7 @@ class LyricsGuideView extends StatelessWidget {
 }
 
 
-/// "곡명 – 아티스트  가사 검색 ↗": opens the in-app lyrics search for the song being typed. In the
+/// "곡명 – 아티스트  인터넷에서 찾기 ↗" (was "가사 검색"): opens the in-app lyrics search for the song being typed. In the
 /// brand color (as "가사 있음" in the song search) until it has been opened for these names.
 class LyricsSearchChip extends StatelessWidget {
   final String title, artist;
@@ -585,7 +585,7 @@ class LyricsSearchChip extends StatelessWidget {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Flexible(child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: s(opened ? t.textSecondary : t.brandInk))),
               const SizedBox(width: 4),
-              Text(tr('가사 검색'), style: s(opened ? t.textPrimary : t.brandInk)),
+              Text(tr('인터넷에서 찾기'), style: s(opened ? t.textPrimary : t.brandInk)),
               const SizedBox(width: 4),
               Icon(Icons.north_east, size: 20, color: opened ? t.textPrimary : t.brandInk),
             ]),
@@ -640,11 +640,13 @@ class LyricsInput extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           Text(tr('가사'), style: _s(12, FontWeight.w700, t.textTertiary, -0.24, 16)),
-          InkWell(
-            onTap: () => showLyricsGuide(context),
-            child: Text(tr('가사는 어떻게 불러오나요?'),
-                style: _s(12, FontWeight.w700, t.textPrimary, -0.24, 16).copyWith(decoration: TextDecoration.underline)),
-          ),
+          // The how-to guide is off while lyrics come straight from the search (QA #31/#38,
+          // 2026-12-23); kept for when taking lyrics by hand comes back.
+          // InkWell(
+          //   onTap: () => showLyricsGuide(context),
+          //   child: Text(tr('가사는 어떻게 불러오나요?'),
+          //       style: _s(12, FontWeight.w700, t.textPrimary, -0.24, 16).copyWith(decoration: TextDecoration.underline)),
+          // ),
         ]),
         const SizedBox(height: 6),
         if (showSearch) ...[

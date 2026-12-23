@@ -236,11 +236,13 @@ class DateDivider extends StatelessWidget {
 
   static const _english = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   static const _spanish = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  static const _turkish = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 
   /// On its own, as a heading. Inside a Spanish date the month is written small: "3 de mayo".
   static String monthName(int month) => switch (I18n.lang) {
         'en' => _english[month - 1],
         'es' => _spanish[month - 1],
+        'tr' => _turkish[month - 1],
         _ => tr('{0}월', [month]),
       };
 

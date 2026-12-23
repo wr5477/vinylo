@@ -113,4 +113,11 @@ void main() {
     expect(find.text('Hoy'), findsOneWidget);
   });
 
+  testWidgets('fits a narrow phone in Turkish with large text', (tester) async {
+    await open(tester, saved: [1, 2, 3], lang: 'tr', text: 1.5);
+    await tester.tap(find.text('En yeni'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bugün'), findsOneWidget);
+  });
+
 }

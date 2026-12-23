@@ -148,6 +148,7 @@ class _CollectionCalendarState extends State<CollectionCalendar> {
 String _dayName(DateTime d) => switch (I18n.lang) {
       'en' => '${DateDivider.monthName(d.month)} ${d.day}',
       'es' => '${d.day} de ${DateDivider.monthName(d.month).toLowerCase()}',
+      'tr' => '${d.day} ${DateDivider.monthName(d.month)}',
       _ => tr('{0}월 {1}일', [d.month, d.day]),
     };
 

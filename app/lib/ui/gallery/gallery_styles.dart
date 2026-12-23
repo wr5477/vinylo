@@ -59,6 +59,7 @@ const _gold = Color(0xFFE3B341);
 String galleryDate(DateTime d) => switch (I18n.lang) {
       'en' => '${DateDivider.monthName(d.month).substring(0, 3)} ${d.day}, ${d.year}',
       'es' => '${d.day} ${DateDivider.monthName(d.month).substring(0, 3).toLowerCase()} ${d.year}',
+      'tr' => '${d.day} ${DateDivider.monthName(d.month).substring(0, 3)} ${d.year}',
       _ => '${d.year}.${d.month.toString().padLeft(2, '0')}.${d.day.toString().padLeft(2, '0')}',
     };
 

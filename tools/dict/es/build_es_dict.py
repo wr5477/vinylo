@@ -1,0 +1,231 @@
+"""Builds the Spanish -> Korean word cards (QA #129): app/assets/dict/es_ko.json.gz, es_levels.json.gz and
+es_en_words.json.gz, all under CC BY-SA 4.0. See README.md for the sources.
+
+  python3 tools/dict/es/build_es_dict.py <folder with the unpacked npm packages es/ and es-ko/>
+(needs: pip install wordfreq)
+"""
+import gzip
+import json
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+HERE = Path(__file__).parent
+sys.path.insert(0, str(HERE))
+import conjugate  # noqa: E402
+from wordfreq import top_n_list, zipf_frequency  # noqa: E402
+
+OUT = HERE.parents[2] / 'app/assets/dict'
+POS = {'noun': 'n', 'verb': 'v', 'reflexive': 'v', 'adjective': 'a', 'adverb': 'd', 'pronoun': 'pn', 'preposition': 'p',
+       'conjunction': 'c', 'determiner': 'dt', 'numeral': 'nu', 'interjection': 'i', 'proper noun': 'np', 'particle': 'p'}
+KO = {'n': '명사', 'v': '동사', 'a': '형용사', 'd': '부사', 'pn': '대명사', 'p': '전치사', 'c': '접속사', 'dt': '한정사',
+      'nu': '수사', 'i': '감탄사', 'np': '고유명사'}
+# Feminine nouns said with "el" (el agua): they begin with a stressed a.
+EL_FEM = set('agua alma arma águila ala alba área arca arpa aula ave habla hacha hada hambre ancla ansia asma ama'.split())
+
+
+def read(p):
+    return json.loads(Path(p).read_text(encoding='utf-8'))
+
+
+def tidy(m):
+    m = re.sub(r'\([^()]*(부록|Capacidad|Que está|Propio de|Proteger|Aplicar|Forma del)[^()]*(\([^()]*\))?[^()]*\)', '', m)
+    m = re.sub(r'<[^>]*>|\[[^\]]*\]|\(\+[^)]*\)', '', m).replace('...', '~').replace('…', '~').replace('∼', '~')
+    m = re.sub(r"\s+", ' ', re.sub(r'\s*[;；]\s*', ', ', m)).strip(" .,:'")
+    # a long list of near-synonyms: the first three
+    if '(' not in m and m.count(',') > 2:
+        m = ', '.join(x.strip() for x in m.split(',')[:3])
+    return m
+
+
+def curated():
+    out = {}
+    for line in (HERE / 'curated.txt').read_text(encoding='utf-8').splitlines():
+        if not line.strip() or line[0] == '#':
+            continue
+        w, rest = line.split(' = ', 1)
+        assert w not in out, w
+        senses = []
+        for part in rest.split(' ; '):
+            pos, ms = part.split(': ', 1)
+            assert pos in KO, line
+            senses.append((pos, [m.strip() for m in ms.split(' | ')]))
+        out[w] = senses
+    return out
+
+
+def senses_of(entry):
+    """[[pos, meanings]] in the data's order; a repeated meaning is dropped."""
+    out, seen = {}, set()
+    for s in entry[0]:
+        m = tidy(s[1])
+        words = [x.strip() for x in m.split(',')]
+        if not m or not re.search('[가-힣]', m) or len(m) > 60 or all(x in seen for x in words):
+            continue
+        seen.update(words)
+        out.setdefault(POS.get(s[0], ''), []).append(m)
+    return list(out.items())
+
+
+def main(src):
+    es, esko = Path(src) / 'es/package', Path(src) / 'es-ko/package'
+    raw, cur = read(esko / 'dict-1.json'), curated()
+    freq = {w: i for i, w in enumerate(read(es / 'freq.json'))}
+    gender = {w: g for g, ws in read(es / 'gender.json').items() for w in ws}
+    pos_of = read(es / 'pos.json')
+    lemmas = {}
+    for p in sorted((es / 'lemmas').glob('dict-*.json')):
+        lemmas.update(read(p))
+    fixes = read(HERE / 'readings.json')
+    dropped = set(fixes['drop'])
+
+    # ── entries
+    entries, count = {}, Counter()
+    for w in sorted(set(raw) | set(cur)):
+        if w in dropped or (len(w) == 1 and w not in cur):
+            continue
+        senses = cur.get(w) or senses_of(raw[w])
+        if not senses:
+            continue
+        # the data often leaves out the part of speech: the Spanish word list has it
+        known = [POS[p] for p in pos_of.get(w, []) if p in POS]
+        senses = [(p or next((k for k in known), ''), ms) for p, ms in senses]
+        poss = list(dict.fromkeys(p for p, _ in senses if p))[:2]
+        meanings = list(dict.fromkeys(m for _, ms in senses for m in ms))[:6]
+        if ' ' in w:
+            label = '숙어'
+        else:
+            label = '/'.join(KO[p] for p in poss)
+        e = {'p': label, 'm': meanings}
+        if ' ' not in w and 'n' in poss:
+            g = gender.get(w)
+            if g:
+                e['g'] = 'el (여성)' if w in EL_FEM else {'m': 'el', 'f': 'la', 'mf': 'el/la', 'fm': 'la/el'}[g]
+        # who wrote the meaning: 2 AI for this app, 1 AI in the source package (or AI put it in order), none a Wiktionary
+        s = 2 if w in cur else 1 if raw[w][1] == 3 else 0
+        if s:
+            e['s'] = s
+        count[s] += 1
+        entries[w] = e
+
+    # ── forms -> base forms
+    by_lemma = {}
+    for f, ls in lemmas.items():
+        for l in ls if isinstance(ls, list) else [ls]:
+            if l in entries and f != l:
+                by_lemma.setdefault(l, []).append(f)
+    clitic = re.compile(r'(?:me|te|se|nos|os|lo|la|los|las|le|les)$')
+    labels, forms, total = [], {}, 0
+    index = {}
+
+    def lab(text):
+        if text not in index:
+            index[text] = len(labels)
+            labels.append(text)
+        return index[text]
+
+    lab('')
+    for l, fs in sorted(by_lemma.items()):
+        verb = re.search('(ar|er|ir|ír)$', l) and ('verb' in pos_of.get(l, []) or 'v' in [p for p, _ in cur.get(l, [])])
+        names = conjugate.paradigm(l, set(fs)) if verb else {}
+        row = []
+        for f in sorted(fs):
+            if ' ' in f or f in dropped:
+                continue
+            if f in names:
+                t = conjugate.label(names[f])
+            elif f in conjugate.EXTRA and conjugate.EXTRA[f][0] == l:
+                t = conjugate.EXTRA[f][1]
+            elif verb:
+                if clitic.search(f) and f not in entries:
+                    continue  # dámelo: the app takes the pronouns off itself (EsDict)
+                t = ''
+            elif f in (l + 's', l + 'es') or (l.endswith('z') and f == l[:-1] + 'ces') or f.translate(str.maketrans('áéíóú', 'aeiou')) == l.translate(str.maketrans('áéíóú', 'aeiou')) + 'es':
+                t = '복수'
+            elif l.endswith('o') and f == l[:-1] + 'a':
+                t = '여성'
+            elif l.endswith('o') and f == l[:-1] + 'as':
+                t = '여성 복수'
+            elif re.search(r'(it|cit|ill)[oa]s?$', f):
+                t = '작고 귀여운 말'
+            elif re.search(r'ísim[oa]s?$', f):
+                t = '아주 ~한'
+            else:
+                t = ''
+            # rare words' rare forms stay out: the phone keeps the whole list in memory
+            if freq.get(l, 99999) > 4000 and f not in entries and zipf_frequency(f, 'es', wordlist='large') == 0:
+                continue
+            row.append(f'{f} {lab(t)}' if t else f)
+        if row:
+            total += len(row)
+            forms[l] = ','.join(row)
+
+    dic = {'v': 1, 'e': entries, 'f': forms, 'l': labels, 'first': fixes['first'], 'verb': fixes['verb'], 'sung': fixes['sung']}
+    write('es_ko', dic)
+
+    # ── levels: only by how often the word is used (the mean place in speech/news and in wordfreq)
+    words = [w for w in entries if ' ' not in w]
+    wf = {w: i for i, w in enumerate(top_n_list('es', 60000, wordlist='large'))}
+
+    def place(w):
+        a, b = freq.get(w), wf.get(w)
+        if a is None and b is None:
+            return 90000
+        a, b = 40000 if a is None else a, 60000 if b is None else b
+        return (a * a * b) ** (1 / 3)  # freq counts all forms of a word together: it weighs double
+
+    steps = [(1000, 1), (2200, 6), (4500, 11), (8000, 16), (13500, 21), (len(words), 26)]
+    levels, start = {}, 0
+    ranked = sorted(words, key=lambda w: (place(w), w))
+    for end, lv in steps:
+        for i, w in enumerate(ranked[start:end]):
+            levels[w] = lv + i * 5 // max(1, len(ranked[start:end]))
+        start = end
+    for f, ls in ((f, l) for l in fixes['same_level'] for f in fixes['same_level'][l]):
+        if f in levels and ls in levels:
+            levels[f] = levels[ls]
+    # an idiom is a little harder than its hardest word
+    base = {}
+    for l, row in forms.items():
+        for f in row.split(','):
+            base.setdefault(f.split(' ')[0], l)
+    for w in entries:
+        if ' ' in w:
+            levels[w] = min(30, 3 + max(levels.get(x) or levels.get(base.get(x, ''), 8) for x in w.split()))
+    write('es_levels', levels)
+
+    # ── words that tell Spanish from English: how common each is in both (zipf x 10)
+    guess = {}
+    for lang in ('es', 'en'):
+        for w in top_n_list(lang, 12000, wordlist='large'):
+            if re.fullmatch(r"[a-záéíóúüñ']+", w):
+                a, b = (round(10 * zipf_frequency(w, x, wordlist='large')) for x in ('es', 'en'))
+                if abs(a - b) >= 3 or max(a, b) >= 45:
+                    guess[w] = a * 100 + b
+    # common words of the languages Spanish is mistaken for
+    other = set()
+    for lang in ('pt', 'it', 'fr', 'ca'):
+        for w in top_n_list(lang, 250):
+            if len(w) > 1 and zipf_frequency(w, 'es') < 4.6 and zipf_frequency(w, 'en') < 4.6 and zipf_frequency(w, lang) >= 5:
+                other.add(w)
+    write('es_en_words', {'w': guess, 'x': sorted(other)})
+
+    single = [w for w in entries if ' ' not in w]
+    print(f'words {len(single)}, phrases {len(entries) - len(single)}, forms {total}, labels {len(labels)}')
+    print(f'meanings: AI for this app {count[2]}, AI in the package {count[1]}, Wiktionary {count[0]}')
+    print(f'guess words {len(guess)}, other languages {len(other)}')
+    for n in (1000, 3000, 5000, 10000):
+        ws = [w for w in top_n_list('es', n, wordlist='large') if re.fullmatch('[a-záéíóúüñ]+', w)]
+        hit = [w for w in ws if w in entries or w in base]
+        print(f'top {n} written forms covered: {len(hit) / len(ws):.1%}', [w for w in ws if w not in entries and w not in base][:40] if n < 5000 else '')
+
+
+def write(name, obj):
+    data = gzip.compress(json.dumps(obj, ensure_ascii=False, separators=(',', ':')).encode(), 9, mtime=0)
+    (OUT / f'{name}.json.gz').write_bytes(data)
+    print(name, len(data) // 1024, 'KB')
+
+
+if __name__ == '__main__':
+    main(sys.argv[1])

@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'dictionary.dart';
+import 'japanese.dart';
 import 'models.dart';
 import 'reading.dart';
 
@@ -46,7 +47,10 @@ class QuizWord {
 
   /// The idiom the word is part of in its line: it is then asked as the idiom, not alone.
   final QuizIdiom? idiom;
-  const QuizWord({required this.headword, required this.pos, required this.meanings, this.level, this.content = true, this.idiom});
+
+  /// How a Japanese word with kanji is read: きみ for 君.
+  final String? reading;
+  const QuizWord({required this.headword, required this.pos, required this.meanings, this.level, this.content = true, this.idiom, this.reading});
 
   static const _contentPos = {'명사', '동사', '형용사', '부사', '명사/동사', '동사/명사', 'n', 'v', 'adj', 'adv'};
 
@@ -68,11 +72,34 @@ typedef QuizLookup = QuizWord? Function(String word, String? translation, [Strin
 /// One space-separated piece of a line: the word and the punctuation around it.
 class QuizToken {
   final String prefix, word, suffix;
-  const QuizToken(this.prefix, this.word, this.suffix);
+
+  /// Written right after the piece before it, as Japanese is; see [glue].
+  final bool glued;
+  const QuizToken(this.prefix, this.word, this.suffix, {this.glued = false});
+
+  /// The space between two pieces of a line that is written without one (JaQuiz). It counts as a
+  /// space wherever a line is split, and is never shown.
+  static const glue = '\u200A';
+
+  static List<QuizToken> split(String line) => [
+        for (final m in RegExp(r'(\s*)(\S+)').allMatches(line.trim())) QuizToken.of(m[2]!, glued: m[1] == glue),
+      ];
+
+  static String join(Iterable<QuizToken> tokens) {
+    final out = StringBuffer();
+    for (final (i, t) in tokens.indexed) {
+      if (i > 0) out.write(t.glued ? glue : ' ');
+      out.write(t.raw);
+    }
+    return out.toString();
+  }
+
+  /// A line as it is written, without the glue.
+  static String shown(String line) => line.replaceAll(glue, '');
 
   static final _edges = RegExp(r"^([^\p{L}\p{N}'’]*)(.*?)([^\p{L}\p{N}]*)$", unicode: true);
 
-  factory QuizToken.of(String raw) {
+  factory QuizToken.of(String raw, {bool glued = false}) {
     final m = _edges.firstMatch(raw)!;
     var word = m[2]!, suffix = m[3]!;
     // thinkin' keeps its apostrophe.
@@ -80,7 +107,7 @@ class QuizToken {
       word += suffix[0];
       suffix = suffix.substring(1);
     }
-    return QuizToken(m[1]!, word, suffix);
+    return QuizToken(m[1]!, word, suffix, glued: glued);
   }
 
   bool get isWord => RegExp(r'[\p{L}\p{N}]', unicode: true).hasMatch(word);
@@ -148,7 +175,10 @@ class QuizQuestion {
   });
 
   bool get isFill => slots.isNotEmpty;
-  String get line => tokens.map((t) => t.raw).join(' ');
+  String get line => QuizToken.shown(parted);
+
+  /// The line with its pieces apart, also where it is written without spaces; see [QuizToken.glue].
+  String get parted => QuizToken.join(tokens);
   List<String> get slotWords => [for (final i in slots) tokens[i].word];
 
   /// By the words, not by which chip was tapped: a line can hold the same word twice.
@@ -199,10 +229,11 @@ class QuizQuestion {
   }
 
   /// The line up to token [i], for telling 걸다 from 걷다.
-  static String textUpTo(List<QuizToken> tokens, int i) => [for (final t in tokens.take(i)) '${t.raw} '].join();
+  static String textUpTo(List<QuizToken> tokens, int i) => 
+      [for (final (k, t) in tokens.take(i).indexed) '${t.raw}${k + 1 < tokens.length && tokens[k + 1].glued ? QuizToken.glue : ' '}'].join();
 
   /// The line after token [i], for idioms that end later (give it up).
-  static String textAfter(List<QuizToken> tokens, int i) => [for (final t in tokens.skip(i + 1)) t.raw].join(' ');
+  static String textAfter(List<QuizToken> tokens, int i) => QuizToken.join(tokens.skip(i + 1));
 
   /// The chips a spoken answer names, in order: a blank takes its word or the whole line said.
   /// At most one chip for each slot, and none of the [used].
@@ -211,11 +242,11 @@ class QuizQuestion {
     final picked = <int>[];
     if (chips.any(QuizBuilder._cjk.hasMatch)) {
       // Recognizers space Korean their own way, so the sounds are read as one string.
-      final all = QuizBuilder.clean(said);
+      final all = QuizBuilder.ear(said);
       for (var at = 0; at < all.length;) {
         final fits = [
           for (final i in free)
-            if (QuizBuilder.clean(chips[i]) case final c when c.isNotEmpty && all.startsWith(c, at)) i,
+            if (QuizBuilder.ear(chips[i]) case final c when c.isNotEmpty && all.startsWith(c, at)) i,
         ]..sort((a, b) => chips[b].length.compareTo(chips[a].length));
         if (fits.isEmpty) {
           at++;
@@ -223,7 +254,7 @@ class QuizQuestion {
         }
         free.remove(fits.first);
         picked.add(fits.first);
-        at += QuizBuilder.clean(chips[fits.first]).length;
+        at += QuizBuilder.ear(chips[fits.first]).length;
       }
     } else {
       for (final w in said.split(RegExp(r'\s+')).map(QuizBuilder.clean).where((w) => w.isNotEmpty)) {
@@ -267,7 +298,7 @@ class QuizQuestion {
   /// placed by hand: speech goes on from them, and a full set of them only gives way to another full
   /// set.
   ({List<int> chips, bool right, bool near}) hear(String said, {List<int> kept = const []}) {
-    final words = said.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+    final words = QuizBuilder.saidWords(said);
     final begun = kept.isNotEmpty && kept.length < slots.length;
     final base = begun ? kept : const <int>[];
     final room = slots.length - base.length;
@@ -309,6 +340,14 @@ class QuizQuestion {
     List<String> words(String s) => s.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
     if (!QuizBuilder._cjk.hasMatch(said)) return words(said).skip(words(old).length).join(' ');
     var skip = QuizBuilder.clean(old).length;
+    if (!QuizBuilder._hangul.hasMatch(said) && hasJapaneseLetters(said)) {
+      // Japanese comes without spaces: letter by letter.
+      var at = 0;
+      while (at < said.length && skip > 0) {
+        skip -= QuizBuilder.clean(said[at++]).length;
+      }
+      return said.substring(at).trim();
+    }
     return words(said).skipWhile((w) {
       if (skip <= 0) return false;
       skip -= QuizBuilder.clean(w).length;
@@ -396,7 +435,8 @@ class QuizBuilder {
   static final _cjk = RegExp(r'[가-힣ぁ-ヿ一-鿿]');
 
   static final _adLib = RegExp(
-      r"^(o+h*|u+h+|a+h+|e+h+|h+a+h*|h+e+y+|y+e+a*h*|y+a+h*|l+a+h*|n+a+h*|d+a+h*|wh?o+a*h*|w+ee+|m+|hm+|a+y+|huh|woo+|ta|doo+|ooh+|아+|예+|야+|[오우워어]+|음+|헤이|라+|나나+)$");
+      r"^(o+h*|u+h+|a+h+|e+h+|h+a+h*|h+e+y+|y+e+a*h*|y+a+h*|l+a+h*|n+a+h*|d+a+h*|wh?o+a*h*|w+ee+|m+|hm+|a+y+|huh|woo+|ta|doo+|ooh+|아+|예+|야+|[오우워어]+|음+|헤이|라+|나나+"
+      r"|[あア][ぁァあアーっッ]*|[おオ][ぉォおオーっッ]*|[うウ][ぅゥうウーっッ]*|[えエ][ぇェえエーっッ]*|[いイ][ぇェ][いイぇェーっッ]*|ら[らー]+|ラ[ラー]+|な[なー]+|ナ[ナー]+|へい|ヘイ|わお|ワオ|ふー|フー)$");
 
   /// "oh", "yeah", "la-la-la", "uh-huh", 워어: sung, but nothing to learn.
   static bool adLib(String w) {
@@ -406,7 +446,8 @@ class QuizBuilder {
 
   static final _rude = RegExp(r"^(mother|bull)?(fuck|shit)|^(bitch|pussy|cunt|whore|slut|bastard|nigg|faggot|goddamn|dickhead)"
       r"|^(ass|asses|\w*asshole|dumbass|badass|dick|dicks|cock|fag|damn|hoe|hoes|tits)$"
-      r'|[씨시]발|씨팔|좆|존나|개새끼|새끼|병신|지랄|미친[년놈]|썅');
+      r'|[씨시]발|씨팔|좆|존나|개새끼|새끼|병신|지랄|미친[년놈]|썅'
+      r'|クソ|糞|死ね|殺すぞ|ファック|ビッチ|セックス|^くそ|^しね$');
 
   /// A swear word: shown in its line, never an answer or a choice. "f**k" is one too.
   static bool rude(String w) => RegExp(r'\p{L}\*+', unicode: true).hasMatch(w) || _rude.hasMatch(clean(w));
@@ -417,7 +458,23 @@ class QuizBuilder {
   static String fold(String s) => s.trim().toLowerCase().replaceAll('’', "'");
   static bool same(String a, String b) => fold(a) == fold(b);
 
-  static bool _long(String w) => clean(w).length >= (_cjk.hasMatch(w) ? 2 : 3);
+  static final _kanji = RegExp(r'[㐀-鿿々]');
+
+  /// Long enough to ask about: one kanji is a word already (夢).
+  static bool _long(String w) => _kanji.hasMatch(w) || clean(w).length >= (_cjk.hasMatch(w) ? 2 : 3);
+
+  /// Japanese told apart and by sound, from the phone's dictionary once a Japanese song's quiz has read
+  /// it (quiz_words.dart).
+  static ({List<String> Function(String said) words, String Function(String text) sound})? japanese;
+
+  static bool _isJa(String s) => !_hangul.hasMatch(s) && hasJapaneseLetters(s);
+
+  /// What is compared of words heard: their letters, or the kana of Japanese (君 and きみ are one).
+  static String ear(String s) => japanese != null && _isJa(s) ? clean(japanese!.sound(s)) : clean(s);
+
+  /// What was said, word by word; Japanese comes without spaces.
+  static List<String> saidWords(String said) =>
+      japanese != null && _isJa(said) ? japanese!.words(said) : said.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
 
   /// Lines that can carry a question: unique texts (repeated choruses count once) with at least
   /// three words, one of them more than a filler.
@@ -432,7 +489,19 @@ class QuizBuilder {
     ];
   }
 
-  static bool canQuiz(List<LyricLine> lines) => eligibleLines(lines).length >= 3;
+  static bool canQuiz(List<LyricLine> lines) => eligibleLines(lines).length >= 3 || _japaneseEnough(lines);
+
+  /// A Japanese song is split only when its quiz opens, so before that its lines are judged by length:
+  /// ten letters are three words or more.
+  static bool _japaneseEnough(List<LyricLine> lines) {
+    if (!lines.any((l) => hasJapaneseLetters(l.text))) return false;
+    final song = [for (final l in lines) l.text];
+    return {
+          for (final l in lines)
+            if (clean(l.text).length >= 10 && isJapaneseLine(l.text, song)) clean(l.text),
+        }.length >=
+        4;
+  }
 
   /// The questions of one stage, 1 to [levels]. [target] is the language the user reads: words
   /// already in it are not asked. [readings] are the lines' 발음: a line whose reading doesn't pair
@@ -611,15 +680,15 @@ class QuizBuilder {
   /// on purpose: a word that sounds about right counts, unless it is another of the choices
   /// ([others]) said plainly.
   static List<int> heardIn(List<String> want, String said, {List<String> others = const []}) {
-    final words = [for (final w in want) clean(w)];
-    final plain = {for (final o in others) clean(o)};
+    final words = [for (final w in want) ear(w)];
+    final plain = {for (final o in others) ear(o)};
     final korean = words.any(_cjk.hasMatch);
     // Recognizers space Korean their own way, so there the sounds are read as one string.
     final text = [
       for (final w in said.split(RegExp(r'\s+')))
         if (clean(_numbers[w] ?? w) case final c when c.isNotEmpty) c,
     ];
-    final joined = text.join();
+    final joined = japanese != null && _isJa(said) ? ear(said) : text.join();
     bool fits(String w, String heard) => w == heard || !plain.contains(heard) && soundsLike(w, heard);
 
     /// Where [w] first ends at or after [at], in words (or letters, for Korean).
@@ -751,6 +820,9 @@ class _Line {
   /// The same with the ad-libs, for putting the whole line together: its translation says them.
   late final List<int> allWords = sung(tokens, adLibs: true);
 
+  /// Japanese: fewer, longer words to a line than English.
+  late final bool japanese = QuizBuilder._isJa(src.text);
+
   late final bool rude = tokens.any((t) => QuizBuilder.rude(t.word));
 
   static List<int> sung(List<QuizToken> tokens, {bool adLibs = false}) {
@@ -818,7 +890,7 @@ class _Maker {
   void _read() {
     final eligible = QuizBuilder.eligibleLines(all);
     final tokens = {
-      for (final l in all) l.index: [for (final p in l.text.trim().split(RegExp(r'\s+'))) QuizToken.of(p)],
+      for (final l in all) l.index: QuizToken.split(l.text),
     };
     if (eligible.where((l) => tokens[l.index]!.any((t) => t.isWord && _isForeign(t.word))).length < 3) _anyWord = true;
 
@@ -1023,14 +1095,14 @@ class _Maker {
 
   bool _canBlank(_Line l, int n) => l.pairable && l.words.length >= n + 2;
   bool _canHalf(_Line l, int words) =>
-      l.foreign > 0.5 && l.whole && !l.rude && l.pairable && l.words.length >= words && _hasTranslation(l);
+      l.foreign > 0.5 && l.whole && !l.rude && l.pairable && l.words.length >= (l.japanese ? 4 : words) && _hasTranslation(l);
   bool _canBuild(_Line l) => l.foreign > 0.5 && l.whole && !l.rude && l.allWords.length <= 7 && _hasTranslation(l);
   bool _canSpeak(_Line l) =>
       l.foreign == 1 &&
       l.whole &&
       !l.rude &&
       l.words.length <= 8 &&
-      l.words.every((i) => QuizBuilder._latin.hasMatch(l.tokens[i].word) || QuizBuilder._hangul.hasMatch(l.tokens[i].word));
+      l.words.every((i) => QuizBuilder._latin.hasMatch(l.tokens[i].word) || QuizBuilder._hangul.hasMatch(l.tokens[i].word) || l.japanese);
 
   /// Everything of kind [k] the song can ask, with its Lv.: the same key is the same question to the
   /// learner (a word in several lines, two words of one line).
@@ -1304,7 +1376,9 @@ class _Maker {
     for (final MapEntry(key: w, value: v) in vocab.entries) {
       if (inLine.contains(w) || (v.info != null && heads.contains(v.info!.headword))) continue;
       cost[v.shown] = [
-            for (final (i, a) in answers.indexed) (infos[i]?.pos == v.info?.pos ? 0.0 : 3.0) + (a.length - v.shown.length).abs(),
+            for (final (i, a) in answers.indexed) (infos[i]?.pos == v.info?.pos ? 0.0 : 3.0) + (a.length - v.shown.length).abs() +
+                // 夢を with 空を, so that the particle doesn't tell
+                (l.japanese && a[a.length - 1] != v.shown[v.shown.length - 1] ? 1.5 : 0),
           ].reduce(min) +
           r.nextDouble() * 2;
     }
@@ -1313,6 +1387,12 @@ class _Maker {
       for (final f in const ['heart', 'night', 'dream', 'light', 'time', 'love']) {
         if (out.length >= count) break;
         if (!inLine.contains(f) && !out.contains(f)) out.add(f);
+      }
+    }
+    if (l.japanese) {
+      for (final f in const ['心が', '夢を', '空に', '光が', '風に', '夜は']) {
+        if (out.length >= count) break;
+        if (!inLine.contains(f) && !answers.any((a) => a.startsWith(f[0])) && !out.any((o) => o.startsWith(f[0]))) out.add(f);
       }
     }
     return out;
@@ -1349,7 +1429,7 @@ class _Maker {
       );
 
   QuizQuestion _askHalf(_Line l, (int, int)? lv) {
-    final n = min(level == 1 ? 3 : 4, l.words.length - 3);
+    final n = min(level == 1 ? 3 : 4, l.words.length - (l.japanese ? 2 : 3));
     final slots = l.words.sublist(l.words.length - n);
     return _fillIn(QuizKind.half, l, slots, _others(l, [for (final i in slots) l.tokens[i].word], n == 2 || level == 3 ? 1 : 0), lv: lv);
   }
@@ -1494,7 +1574,7 @@ class _Maker {
       if (out.length == 2) break;
       final ws = x.text.trim().split(RegExp(r'\s+')).where((w) => QuizToken.of(w).isWord && !QuizBuilder.adLib(QuizToken.of(w).word));
       if (ws.isEmpty) continue;
-      out.insert(0, x.text.trim());
+      out.insert(0, QuizToken.shown(x.text.trim()));
     }
     return out;
   }
@@ -1507,7 +1587,7 @@ class _Maker {
     ];
     if (others.isEmpty) return null;
     others.sort((a, b) => (a.words.length - l.words.length).abs().compareTo((b.words.length - l.words.length).abs()));
-    return others[r.nextInt(min(3, others.length))].src.text.trim();
+    return QuizToken.shown(others[r.nextInt(min(3, others.length))].src.text.trim());
   }
 
   QuizQuestion? _next() => _best(
@@ -1520,7 +1600,7 @@ class _Maker {
     final decoy = _nextDecoy(l);
     if (decoy == null) return null;
     l.used++;
-    final answer = l.src.text.trim();
+    final answer = QuizToken.shown(l.src.text.trim());
     return QuizQuestion(
       kind: QuizKind.next,
       lineIndex: l.src.index,
@@ -1571,7 +1651,7 @@ class _Maker {
 
   /// A word on a pairs board: Korean in its dictionary form (보니 → 보다, 친구들이 → 친구), so that
   /// it matches a meaning and not its endings (QA, 2026-12-22).
-  static String _pairWord(String shown, QuizWord info) => QuizBuilder._hangul.hasMatch(shown) ? info.headword : shown;
+  static String _pairWord(String shown, QuizWord info) => QuizBuilder._hangul.hasMatch(shown) || QuizBuilder._isJa(shown) ? info.headword : shown;
 
   /// Four words with their meanings: the ones this stage has asked, then others plain in their lines.
   QuizQuestion? _pairs() {

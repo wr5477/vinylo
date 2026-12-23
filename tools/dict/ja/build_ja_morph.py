@@ -11,7 +11,7 @@ of MB; here
 
 {"ids": [feature of each id], "c": [[[ending, reading, id, cost added], …], …] (first = base form),
  "t": [costs], "m": base64 of n*n places in t, "u": {kind: [[id, cost], …]} for unknown words,
- "w": "stem\\treading or empty\\tclass cost class cost…" lines}
+ "w": "stem\\treading (empty: as the stem, -: none, 来る)\\tclass cost class cost…" lines}
 """
 import base64, bisect, collections, csv, glob, gzip, json, os, statistics, sys
 
@@ -20,8 +20,8 @@ from ja_analyze import hira
 src, langle, dest = sys.argv[1:4]
 known = {k for f in glob.glob(f'{langle}/*/dict-*.json') for k in json.load(open(f, encoding='utf-8'))}
 
-# words that win over a far commoner reading: し+たい, and 届け! (reach) as an order
-OUT = {('したう', '動詞'), ('届け', '名詞')}
+# words that win over a far commoner reading: し+たい, 届け! (reach) as an order, 眩しい
+OUT = {('したう', '動詞'), ('届け', '名詞'), ('眩い', '形容詞')}
 
 rows = []
 for f in sorted(glob.glob(f'{src}/*.csv')):
@@ -115,7 +115,7 @@ for shape, ps in groups.items():
     classes.append([[e[0], e[1], new[e[2]], add[k]] for k, e in enumerate(shape)])
     for stem, sread, _, cost in ps:
         item = (len(classes) - 1, cost)
-        lst = lines[(stem, '' if sread == stem else sread)]
+        lst = lines[(stem, '' if sread == stem else sread or '-')]
         if item not in lst:
             lst.append(item)
 

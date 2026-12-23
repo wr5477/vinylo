@@ -44,7 +44,7 @@ class Morph:
         for line in d['w'].split('\n'):
             stem, reading, rest = line.split('\t')
             nums = [int(x) for x in rest.split(' ')]
-            self.words.setdefault(stem, []).extend((reading or stem, nums[i], nums[i + 1]) for i in range(0, len(nums), 2))
+            self.words.setdefault(stem, []).extend(('' if reading == '-' else reading or stem, nums[i], nums[i + 1]) for i in range(0, len(nums), 2))
         self.longest = max(map(len, self.words))
 
     def conn(self, a, b):

@@ -25,7 +25,7 @@ jobs:
           c = TTCollection(glob.glob('/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc')[0])
           f = next(x for x in c.fonts if 'JP' in x['name'].getDebugName(1))
           f.save('$RUNNER_TEMP/ja.otf')"
-          flutter test test/ja_dictionary_test.dart test/ja_word_card_test.dart --dart-define=SHOTS=$RUNNER_TEMP/shots --dart-define=JAFONT=$RUNNER_TEMP/ja.otf
+          flutter test test/ja_dictionary_test.dart test/ja_word_card_test.dart test/ja_quiz_test.dart --dart-define=SHOTS=$RUNNER_TEMP/shots --dart-define=JAFONT=$RUNNER_TEMP/ja.otf
       - if: always()
         run: flutter test
       - if: always()

@@ -39,9 +39,12 @@ class JaToken {
   /// The dictionary form (会え -> 会える) and its reading; the reading is empty for an unknown word.
   final String base, reading;
 
+  /// How it is said as it stands here (あえ for 会え); empty for an unknown word.
+  final String sound;
+
   /// Part of speech, two more details of it, the kind of inflection, the form: 動詞, 自立, *, 一段, 連用形.
   final List<String> feature;
-  const JaToken(this.surface, this.start, this.base, this.reading, this.feature);
+  const JaToken(this.surface, this.start, this.base, this.reading, this.sound, this.feature);
 
   int get end => start + surface.length;
   String get pos => feature[0];
@@ -142,15 +145,15 @@ class JaMorph {
         final stem = text.substring(i, i + k);
         for (final line in _words[stem] ?? const <String>[]) {
           final t = line.indexOf('\t');
-          final reading = t == 0 ? stem : line.substring(0, t);
+          final reading = t == 0 ? stem : (t == 1 && line[0] == '-' ? '' : line.substring(0, t));
           final nums = line.substring(t + 1).split(' ');
           for (var x = 0; x < nums.length; x += 2) {
             final forms = _classes[int.parse(nums[x])];
             final cost = int.parse(nums[x + 1]);
-            for (final (end, _, id, more) in forms) {
+            for (final (end, sound, id, more) in forms) {
               if (k + end.length == 0 || !text.startsWith(end, i + k)) continue;
               found = true;
-              add(i + k + end.length, id, cost + more, () => JaToken(stem + end, i, stem + forms[0].$1, reading + forms[0].$2, _ids[id]));
+              add(i + k + end.length, id, cost + more, () => JaToken(stem + end, i, stem + forms[0].$1, reading + forms[0].$2, reading + sound, _ids[id]));
             }
           }
         }
@@ -164,7 +167,7 @@ class JaMorph {
         for (final e in lengths) {
           final s = text.substring(i, e);
           for (final (id, cost) in _unknown[kind]!) {
-            add(e, id, cost, () => JaToken(s, i, s, '', _ids[id]));
+            add(e, id, cost, () => JaToken(s, i, s, '', '', _ids[id]));
           }
         }
       }
@@ -283,7 +286,7 @@ class JaDict {
   JaLine line(String text) {
     final kept = _lines.remove(text);
     if (kept != null) return _lines[text] = kept;
-    if (_lines.length > 20) _lines.remove(_lines.keys.first);
+    if (_lines.length > 60) _lines.remove(_lines.keys.first);
     final t = morph.tokens(text);
     final words = _join(t);
     return _lines[text] = JaLine(t, words, _phrasesOf(t, {for (final w in words) w.first}));
@@ -555,7 +558,8 @@ class JaDict {
 
   static int? _lineIndex(List<String> meanings, String? translation) {
     if (translation == null || translation.isEmpty) return null;
-    final i = meanings.indexWhere((m) => koreanMeaningIn(m, translation));
+    // "(비·눈이) 내리다", "그립다, 정겹다": what is in brackets isn't the meaning, and each part of it counts
+    final i = meanings.indexWhere((m) => koreanMeaningIn(m.replaceAll(RegExp(r'\([^)]*\)|,'), ' '), translation));
     return i < 0 ? null : i;
   }
 
@@ -608,6 +612,30 @@ class JaDict {
           for (final (i, x) in l.words.indexed)
             if (x.first <= last && x.last >= first) i - at
         ]);
+  }
+
+  // ── For the quiz ──
+
+  /// The word a piece of [text] (from [start] to [end]: 君に) is about: the first that isn't a particle.
+  JaWord? headIn(String text, int start, int end) {
+    final here = line(text).words.where((w) => w.start < end && w.end > start);
+    return here.where((w) => w.kind != 'p').firstOrNull ?? here.firstOrNull;
+  }
+
+  /// The card of the word at [offset] itself, whatever phrase it is in.
+  DictCard? wordCard(String text, int offset, {String? translation}) {
+    final w = line(text).wordAt(offset);
+    if (w == null) return null;
+    final (keys, forms) = _lookup(w);
+    return keys.isEmpty ? null : _entryCard(keys, w.surface, forms, translation);
+  }
+
+  /// The phrase the word at [offset] is in, and where it is in [text].
+  (JaPhrase, int, int)? phraseAt(String text, int offset) {
+    final l = line(text), w = l.wordAt(offset);
+    if (w == null) return null;
+    final found = _phraseAt(w, l);
+    return found == null ? null : (found.$1, l.tokens[found.$2].start, l.tokens[found.$3].end);
   }
 
   DictCard _entryCard(List<String> keys, String word, List<String> forms, String? translation) {

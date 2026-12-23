@@ -17,6 +17,8 @@ import '../app/speech.dart';
 import '../app/theme.dart';
 import '../core/collection.dart' show ShelfEntry;
 import '../core/energy.dart';
+import '../core/japanese.dart';
+import '../core/japanese_quiz.dart';
 import '../core/models.dart';
 import '../core/quiz.dart';
 import '../core/reading.dart';
@@ -115,6 +117,14 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   /// 발음 of a whole line by its text, for lines shown as text (J's lines and choices).
   Map<String, String> lineReadings = {};
   String? _readingOfLine(String text) => showReading ? lineReadings[QuizBuilder.clean(text)] : null;
+  /// 발음 of a word or a choice; a Japanese one in its dictionary form has none in the song's lines.
+  String? _wordReading(String word) {
+    final own = wordReadings[QuizBuilder.fold(word)];
+    if (own != null || wordReadings.isEmpty || target != 'ko' || _spoken(word) == null) return own;
+    final ja = Dictionaries.instance.jaNow;
+    return ja == null ? null : JaQuiz(ja).reading(word);
+  }
+
   List<String> _hints = const []; // the song's lines, which the microphone then expects
 
   @override
@@ -126,8 +136,11 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
 
   Future<void> _start() async {
     final model = context.readModel;
-    final lines = model.collection.linesFor(widget.songID);
-    readings = model.readingsFor(widget.songID);
+    // Japanese lines come parted into words (QA #129); the others as they are.
+    final text = await quizText(model.collection.linesFor(widget.songID), model.readingsFor(widget.songID), target);
+    if (!mounted) return;
+    final lines = text.lines;
+    readings = text.readings;
     for (final l in lines) {
       final reading = readings[l.index];
       if (reading == null) continue;
@@ -135,7 +148,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
         wordReadings.putIfAbsent(QuizBuilder.fold(QuizToken.of(w.word).word), () => QuizToken.of(w.reading).word);
       }
     }
-    _hints = {for (final l in lines) if (l.text.trim().isNotEmpty) l.text.trim()}.toList();
+    _hints = {for (final l in lines) if (l.text.trim().isNotEmpty) QuizToken.shown(l.text.trim())}.toList();
     lineReadings = {
       for (final l in lines)
         QuizBuilder.clean(l.text): ?readings[l.index],
@@ -231,7 +244,13 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     }
   }
 
-  bool _canDictate(QuizQuestion q) => q.isFill && Dictionaries.covers(q.line, 'ko');
+  bool _canDictate(QuizQuestion q) => q.isFill && (Dictionaries.covers(q.line, 'ko') || _spoken(q.line) != null);
+
+  /// 'ja' for a Japanese line or word of the song, else null: its letters tell the voice.
+  String? _spoken(String text) => isJapaneseLine(text, _hints) ? 'ja' : null;
+
+  /// Whether a word of the song has a card: one a dictionary covers, or a Japanese one read in Korean.
+  bool _hasCard(String word) => Dictionaries.covers(word, target) || target == 'ko' && _spoken(word) != null;
 
   /// Points the microphone at the question on screen, or rests it when there is nothing to hear.
   Future<void> _tune() async {
@@ -248,6 +267,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     _heardNow = _stale = '';
     final ok = await Listening.instance.start(
       q.line,
+      language: _spoken(q.line),
       hints: _hints,
       onHeard: (texts, settled) {
         if (here()) _hear(texts, settled);
@@ -803,8 +823,33 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
 
   /// The small dictionary card for a word of the question. [of] is the other language's side of
   /// the line, which picks the meaning.
-  void _card(String word, String before, Offset at, {required String? of, required int index}) => showWordCard(context,
-      at: at, word: word, before: before, target: target, translation: of, songID: widget.songID, index: index, compact: true);
+  void _card(String word, String before, Offset at, {required String? of, required int index}) {
+    if (target == 'ko' && _spoken(word) != null) return _japaneseCard(word, QuizToken.shown(before), at, of: of, index: index);
+    showWordCard(context,
+        at: at, word: word, before: QuizToken.shown(before), target: target, translation: of, songID: widget.songID, index: index, compact: true);
+  }
+
+  /// The card of a Japanese piece (君に): of its word, read in the line.
+  Future<void> _japaneseCard(String piece, String before, Offset at, {required String? of, required int index}) async {
+    final text = q.line.startsWith('$before$piece') ? q.line : '$before$piece';
+    final JaWord? word;
+    try {
+      word = (await Dictionaries.instance.ja()).headIn(text, before.length, before.length + piece.length);
+    } catch (_) {
+      return;
+    }
+    if (!mounted || word == null) return;
+    await showWordCard(context,
+        at: at,
+        word: word.surface,
+        target: target,
+        translation: of,
+        songID: widget.songID,
+        index: index,
+        compact: true,
+        language: 'ja',
+        cards: Dictionaries.instance.japaneseCard(text, word.start));
+  }
 
   /// The translation, the asked words coloured in it; each of its words opens its card too.
   Widget _translation(AppTheme t, QuizQuestion q, TextStyle style) => _Words(
@@ -837,7 +882,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
                     ],
                   ]),
                 ),
-                SayButton(q.before.join('\n'), voice: _voice, size: 22, color: t.textPrimary),
+                SayButton(q.before.join('\n'), voice: _voice, language: _spoken(q.before.join('\n')), size: 22, color: t.textPrimary),
               ]),
             ),
             const SizedBox(height: 10),
@@ -862,7 +907,8 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
             _PairsBoard(
               pairs: q.pairs,
               voice: _voice,
-              readings: showReading ? wordReadings : const {},
+              language: _spoken,
+              readings: showReading ? {...wordReadings, for (final (w, _) in q.pairs) QuizBuilder.fold(w): ?_wordReading(w)} : const {},
               rng: widget.rng,
               over: answered,
               // The board is finished either way, so a slip doesn't bring all of it back.
@@ -874,7 +920,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
               final big = Text(q.prompt,
                   style: TextStyle(fontSize: 30, height: 38 / 30, fontWeight: FontWeight.w800, letterSpacing: -0.6, color: t.textPrimary));
               final i = _asked.firstOrNull;
-              if (i == null || !Dictionaries.covers(q.prompt, target)) return big;
+              if (i == null || !_hasCard(q.prompt)) return big;
               return Align(
                 alignment: Alignment.centerLeft,
                 child: GestureDetector(
@@ -884,8 +930,8 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
                 ),
               );
             }),
-            if (showReading && wordReadings[QuizBuilder.fold(q.prompt)] != null)
-              Text(wordReadings[QuizBuilder.fold(q.prompt)]!, style: TextStyle(fontSize: 14, color: t.textTertiary)),
+            if (showReading && _wordReading(q.prompt) != null)
+              Text(_wordReading(q.prompt)!, style: TextStyle(fontSize: 14, color: t.textTertiary)),
             const SizedBox(height: 10),
             _boldLine(t, q),
             const SizedBox(height: 28),
@@ -908,7 +954,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(child: _sentence(t, q)),
               if (!answered)
-                SayButton(q.line, voice: _voice, size: 24, color: t.textPrimary),
+                SayButton(q.line, voice: _voice, language: _spoken(q.line), size: 24, color: t.textPrimary),
             ]),
             const SizedBox(height: 40),
             if (!answered) _speakPanel(t),
@@ -922,7 +968,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
         excludeSemantics: true,
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
-          onTap: () => Speech.instance.say(text, voice: _voice),
+          onTap: () => Speech.instance.say(text, voice: _voice, language: _spoken(text)),
           child: Container(
             height: 88,
             padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -955,7 +1001,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
           decoration: BoxDecoration(color: t.brand.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(99)),
           padding: const EdgeInsets.only(right: 14),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            SayButton(text, voice: _voice, size: 28, color: t.brandInk),
+            SayButton(text, voice: _voice, language: _spoken(text), size: 28, color: t.brandInk),
             Text(tr('다시 듣기'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.brandInk)),
           ]),
         ),
@@ -975,7 +1021,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
 
   /// The question's line, some words marked, every word opening its card.
   Widget _lyric(QuizQuestion q, {required TextStyle style, required bool Function(int token) mark, TextStyle? markStyle}) => _Words(
-        q.line,
+        q.parted,
         style: style,
         marks: [
           for (final (i, w) in q.tokens.indexed)
@@ -984,13 +1030,14 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
         ],
         markStyle: markStyle,
         target: target,
+        hasCard: _hasCard,
         onTap: (w, before, at) => _card(w, before, at, of: q.translation, index: q.lineIndex),
       );
 
   /// The line's 발음, word by word, or null when it is off or doesn't pair.
   List<WordReading>? _lineReading(QuizQuestion q) {
     final r = showReading ? readings[q.lineIndex] : null;
-    final parts = r == null ? null : splitReading(q.line, r);
+    final parts = r == null ? null : splitReading(q.parted, r);
     return parts?.length == q.tokens.length ? parts : null;
   }
 
@@ -1024,7 +1071,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
 
   Widget _lineWord(AppTheme t, QuizQuestion q, int i, TextStyle style) {
     final word = q.tokens[i].raw;
-    if (!Dictionaries.covers(word, target)) return Text(word, style: style);
+    if (!_hasCard(word)) return Text(word, style: style);
     return GestureDetector(
       onTapUp: (d) => _card(word, QuizQuestion.textUpTo(q.tokens, i), d.globalPosition, of: q.translation, index: q.lineIndex),
       child: Text(word,
@@ -1039,7 +1086,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   String _blankReading(QuizQuestion q, int n, String ofAnswer) {
     final shown = _shownAt(q, n);
     if (!answered || shown == null) return '';
-    return QuizBuilder.same(shown, q.slotWords[n]) ? ofAnswer : wordReadings[QuizBuilder.fold(shown)] ?? '';
+    return QuizBuilder.same(shown, q.slotWords[n]) ? ofAnswer : _wordReading(shown) ?? '';
   }
 
   /// Every blank starts the same width, so it doesn't tell the word's length. Tapping a filled one
@@ -1123,7 +1170,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
       for (final (i, c) in q.chips.indexed)
         _Chip(
           c,
-          reading: showReading ? wordReadings[QuizBuilder.fold(c)] : null,
+          reading: showReading ? _wordReading(c) : null,
           look: answered
               ? (inBlanks
                   ? (placed.contains(i) ? _ChipLook.gone : _ChipLook.dim)
@@ -1213,7 +1260,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   void _prepareVoice() {
     if (finished || run!.done) return;
     final text = speakingKinds.contains(q.kind) ? q.line : _speakable;
-    if (text != null && (speakingKinds.contains(q.kind) || Dictionaries.covers(text, 'ko'))) Speech.instance.prepare(text, _voice);
+    if (text != null && (speakingKinds.contains(q.kind) || Dictionaries.covers(text, 'ko'))) Speech.instance.prepare(text, _voice, language: _spoken(text));
     _readAloud();
   }
 
@@ -1223,7 +1270,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     final text = q.kind == QuizKind.next ? q.before.join('\n') : q.line;
     final step = run!.step;
     Future<void>.delayed(const Duration(milliseconds: 350), () {
-      if (mounted && !finished && run?.step == step && !answered) Speech.instance.say(text, voice: _voice);
+      if (mounted && !finished && run?.step == step && !answered) Speech.instance.say(text, voice: _voice, language: _spoken(text));
     });
   }
 
@@ -1285,6 +1332,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
           // Nothing is saved to the word book by itself.
           onSave: () => model.toggleWord(info.headword, info.meanings.take(2).join(', '), songID: widget.songID, index: q.lineIndex),
           saved: model.collection.isWordSaved(info.headword),
+          language: _spoken(shown),
         );
     return Container(
       color: Color.alphaBlend(ok ? t.brand.withValues(alpha: 0.16) : _wrong.withValues(alpha: 0.14), t.background),
@@ -1306,8 +1354,8 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
               ),
             ),
           ),
-          if (speakable != null && Dictionaries.covers(speakable, 'ko'))
-            SayButton(speakable, voice: _voice, color: ink, visualDensity: VisualDensity.compact),
+          if (speakable != null && (Dictionaries.covers(speakable, 'ko') || _spoken(speakable) != null))
+            SayButton(speakable, voice: _voice, language: _spoken(speakable), color: ink, visualDensity: VisualDensity.compact),
           // The line to the saved lines, right or wrong (QA #33).
           if (q.lineIndex >= 0)
             Builder(builder: (_) {
@@ -1531,7 +1579,10 @@ class _Words extends StatefulWidget {
   final TextStyle? markStyle;
   final String target;
   final void Function(String word, String before, Offset at) onTap;
-  const _Words(this.text, {required this.style, this.marks = const [], this.markStyle, required this.target, required this.onTap});
+
+  /// Which words can be tapped; left out, those a dictionary covers.
+  final bool Function(String word)? hasCard;
+  const _Words(this.text, {required this.style, this.marks = const [], this.markStyle, required this.target, this.hasCard, required this.onTap});
 
   @override
   State<_Words> createState() => _WordsState();
@@ -1563,11 +1614,11 @@ class _WordsState extends State<_Words> {
     final spans = <InlineSpan>[];
     var at = 0;
     for (final m in RegExp(r'\S+').allMatches(text)) {
-      if (m.start > at) spans.add(TextSpan(text: text.substring(at, m.start)));
+      if (m.start > at) spans.add(TextSpan(text: QuizToken.shown(text.substring(at, m.start))));
       at = m.end;
       final word = m[0]!, before = text.substring(0, m.start);
       TapGestureRecognizer? tap;
-      if (Dictionaries.covers(word, widget.target)) {
+      if (widget.hasCard?.call(word) ?? Dictionaries.covers(word, widget.target)) {
         _recognizers.add(tap = TapGestureRecognizer()..onTapUp = (d) => widget.onTap(word, before, d.globalPosition));
       }
       // A mark is a part of one word: "기억을" of "기억을,".
@@ -1668,7 +1719,8 @@ class _FocusWord extends StatelessWidget {
   final QuizWord info;
   final VoidCallback? onSave;
   final bool saved;
-  const _FocusWord({required this.word, required this.info, required this.onSave, required this.saved});
+  final String? language;
+  const _FocusWord({required this.word, required this.info, required this.onSave, required this.saved, this.language});
 
   @override
   Widget build(BuildContext context) {
@@ -1683,7 +1735,8 @@ class _FocusWord extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
               Text(form, style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w700, color: t.textPrimary)),
-              LevelChip(info.headword),
+              if (info.reading case final reading?) Text(reading, style: TextStyle(fontSize: 13, height: 18 / 13, color: t.textSecondary)),
+              LevelChip(info.headword, language: language),
             ]),
             const SizedBox(height: 2),
             Text(info.meanings.take(2).join(', '), style: TextStyle(fontSize: 14, height: 20 / 14, color: t.textSecondary)),
@@ -1713,7 +1766,10 @@ class _PairsBoard extends StatefulWidget {
 
   /// Looked at again: every pair is already made.
   final bool over;
-  const _PairsBoard({required this.pairs, required this.readings, this.rng, this.over = false, required this.onDone, this.voice = Voice.f1});
+  const _PairsBoard({required this.pairs, required this.readings, this.rng, this.over = false, required this.onDone, this.voice = Voice.f1, this.language});
+
+  /// The language to say a word in, when its letters don't tell.
+  final String? Function(String word)? language;
 
   @override
   State<_PairsBoard> createState() => _PairsBoardState();
@@ -1739,7 +1795,7 @@ class _PairsBoardState extends State<_PairsBoard> {
         done.add(word!);
         Haptics.success();
         // The word in the language being learned, said as its pair is made.
-        Speech.instance.say(widget.pairs[word!].$1, voice: widget.voice);
+        Speech.instance.say(widget.pairs[word!].$1, voice: widget.voice, language: widget.language?.call(widget.pairs[word!].$1));
       } else {
         miss = (word!, meaning!);
         slips++;

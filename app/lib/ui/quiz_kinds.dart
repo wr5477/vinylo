@@ -159,11 +159,12 @@ class _KindSongRow extends StatelessWidget {
     }
     final target = model.targetFor(song.id).code;
     return _measured['${song.id} $target'] ??= () async {
-      final lines = model.collection.linesFor(song.id);
+      final text = await quizText(model.collection.linesFor(song.id), model.readingsFor(song.id), target);
+      final lines = text.lines;
       return QuizBuilder.bands(
         lines: lines,
         translations: model.translationsFor(song.id),
-        readings: model.readingsFor(song.id),
+        readings: text.readings,
         lookup: await words(lines, target),
         target: target,
       );

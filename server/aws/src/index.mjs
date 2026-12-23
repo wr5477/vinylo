@@ -256,7 +256,9 @@ async function redeem(event, now) {
   const code = couponCode(body.code);
   const who = await reporter(event, now);
   const signedIn = !who.startsWith('anon#');
-  if (!(await db.countReport(`coupon#${who}`, today(now), COUPON_TRIES_PER_DAY, now))) throw new HttpError(429, 'too many tries today');
+  // An energy coupon can be used again and again (2026-12-23): it does not count as a try.
+  const energyCoupon = (await db.getCoupon(code))?.energy === true;
+  if (!energyCoupon && !(await db.countReport(`coupon#${who}`, today(now), COUPON_TRIES_PER_DAY, now))) throw new HttpError(429, 'too many tries today');
   if (signedIn) {
     const p = await db.getProfile(who);
     if (!p) throw new HttpError(404, 'not registered');
@@ -269,7 +271,7 @@ async function redeem(event, now) {
     return reply(status, { error: r.error });
   }
   const p = signedIn ? await db.getProfile(who) : null;
-  return reply(200, { coins: r.coins, coinBalance: p?.coinBalance ?? null });
+  return reply(200, { coins: r.coins, coinBalance: p?.coinBalance ?? null, energy: r.energy ?? null });
 }
 
 /** "이 곡 맞아요?" answered (docs/audio_matching.md §3). */

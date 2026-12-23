@@ -1630,6 +1630,13 @@ class AppModel extends ChangeNotifier {
     if (!accountApi.isConfigured) return tr('지금은 쿠폰을 쓸 수 없어요.');
     try {
       final j = await accountApi.redeemCoupon(c, token: _serverToken, device: _installID, have: _serverToken == null ? wallet.coins : null);
+      // An energy coupon (2026-12-23): the energy on the phone fills up.
+      if (j['energy'] == 'full') {
+        _energy.give(Energy.max, DateTime.now());
+        _saveEnergy();
+        showBanner(AppBanner(tr('쿠폰으로 에너지를 가득 채웠어요.')));
+        return null;
+      }
       final coins = (j['coins'] as num?)?.toInt() ?? 0;
       if (_serverToken == null) {
         wallet.addCoupon(coins);
@@ -2797,7 +2804,13 @@ class AppModel extends ChangeNotifier {
   }
 
   /// The library suggests connecting a music app until access is granted or the card is closed.
-  bool get showMusicAppPrompt => MusicApp.supported && !musicAppAccess && !(prefs.getBool(_musicPromptKey) ?? false);
+  /// On iOS only Apple Music can be followed: no prompt for someone who said in onboarding that
+  /// they listen elsewhere (Spotify, …).
+  bool get showMusicAppPrompt =>
+      MusicApp.supported &&
+      !musicAppAccess &&
+      !(prefs.getBool(_musicPromptKey) ?? false) &&
+      !(Platform.isIOS && musicService != null && musicService != MusicService.appleMusic);
   static const _musicPromptKey = 'musicApp.promptDismissed.v1';
 
   void dismissMusicAppPrompt() {

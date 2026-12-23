@@ -407,7 +407,17 @@ class _LineDetailViewState extends State<LineDetailView> {
               padding: const EdgeInsets.fromLTRB(6, 9, 6, 0),
               child: Container(width: 4, height: 4, decoration: BoxDecoration(color: t.textSecondary, shape: BoxShape.circle)),
             ),
-            Expanded(child: SelectableText(e.example, style: _body(t))),
+            // Its words open the word card too, as the line's do.
+            Expanded(
+              child: TappableLine(
+                text: e.example,
+                style: _body(t),
+                target: context.model.targetFor(widget.songID).code,
+                translation: null,
+                songID: widget.songID,
+                index: widget.index,
+              ),
+            ),
           ]),
         ),
     ]);

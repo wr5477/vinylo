@@ -822,6 +822,7 @@ class StreakGoalPicker extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           _StreakDots(days: days),
+                          if (Wallet.streakRewardsOn) ...[
                           const SizedBox(height: 8),
                           Row(
                             children: [
@@ -835,6 +836,7 @@ class StreakGoalPicker extends StatelessWidget {
                               ),
                             ],
                           ),
+                          ],
                         ],
                       ),
                     ),

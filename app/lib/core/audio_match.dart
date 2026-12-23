@@ -69,8 +69,13 @@ class AudioMatch {
   /// is the first song of the music app's search by the title alone.
   static AudioVerdict judge(TrackKey song, TrackKey audio, {double? lyricsLength, bool top = false}) {
     final fit = length(lyricsLength ?? song.duration, audio.duration);
-    if (fit == LengthFit.far) return AudioVerdict.wrong;
     final ta = TrackNormalizer.normalize(song.title), tb = TrackNormalizer.normalize(audio.title);
+    if (fit == LengthFit.far) {
+      // ③ the search's first by the title alone, with the same title and version: plays and is
+      // asked about. LRCLIB can keep a length well off its own lyrics (CORTIS "JoyRide": 172 s
+      // for a 158 s song, QA #143).
+      return top && ta.isNotEmpty && ta == tb && _sameVersion(song.title, audio.title) ? AudioVerdict.unsure : AudioVerdict.wrong;
+    }
     final aa = _artist(song.artist), ab = _artist(audio.artist);
     final sameTitle = sameName(ta, tb), sameArtist = sameName(aa, ab);
     final title = similarName(ta, tb), artist = similarName(aa, ab);

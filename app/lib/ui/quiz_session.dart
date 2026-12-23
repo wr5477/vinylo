@@ -824,7 +824,10 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   /// The small dictionary card for a word of the question. [of] is the other language's side of
   /// the line, which picks the meaning.
   void _card(String word, String before, Offset at, {required String? of, required int index}) {
-    if (target == 'ko' && _spoken(word) != null) return _japaneseCard(word, QuizToken.shown(before), at, of: of, index: index);
+    if (target == 'ko' && _spoken(word) != null) {
+      unawaited(_japaneseCard(word, QuizToken.shown(before), at, of: of, index: index));
+      return;
+    }
     showWordCard(context,
         at: at, word: word, before: QuizToken.shown(before), target: target, translation: of, songID: widget.songID, index: index, compact: true);
   }

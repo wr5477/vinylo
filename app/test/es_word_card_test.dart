@@ -180,7 +180,7 @@ void main() {
     await t.pumpAndSettle();
     await close(t);
     await open(t, 'es', 0, 'once');
-    expect(find.byIcon(Icons.star_outline_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(2)); // the tab bar's and the card's
     await t.tap(find.byIcon(Icons.star_outline_rounded).last);
     await t.pumpAndSettle();
     expect([for (final x in m.collection.words) if (x.text == 'once') x.lang], ['en', 'es']);

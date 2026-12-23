@@ -13,8 +13,8 @@ import 'say_button.dart';
 
 /// The line in the line sheet with its words tappable for a dictionary card (QA #124, mockup A).
 /// Only words the dictionaries cover are tappable: Korean words in a song translated into
-/// English, English words in a song translated into Korean. A Japanese line translated into Korean is
-/// split into its words first (QA #129). Other lines stay selectable text.
+/// English, English and Spanish words in a song translated into Korean. A Japanese line translated into
+/// Korean is split into its words first (QA #129). Other lines stay selectable text.
 class TappableLine extends StatefulWidget {
   final String text;
   final TextStyle style;
@@ -257,7 +257,21 @@ Future<void> showWordCard(
   String? language,
 }) {
   before ??= textBefore(context.model.collection.linesFor(songID).where((l) => l.index == index).firstOrNull?.text, word);
-  final future = cards ?? Dictionaries.instance.cardMaker(word, target, before: before, after: after, language: language);
+  final dicts = Dictionaries.instance;
+  // Spanish or English, for a word in Latin letters (QA #129): from the song, the line and the word.
+  final song = [for (final l in context.model.collection.linesFor(songID)) l.text];
+  final line = after != null ? '${before ?? ''} $word $after' : context.model.collection.line(songID, index)?.text;
+  final latin = Dictionaries.latinWord(word);
+  // The quiz also opens cards on the translation's words: those are Korean or English as before.
+  final inSong = song.isNotEmpty && line != null && line.contains(word.trim());
+  final guessed = latin && inSong ? dicts.languageOf(word, song: song, line: line) : null;
+  Future<DictCard? Function(String? context)> make(String? l) => dicts.cardMaker(word, target, before: before, after: after, language: l);
+  final future = cards ?? (guessed == null ? make(language) : guessed.then(make));
+  final other = guessed?.then((l) async {
+    if (l == null) return null;
+    final o = await dicts.otherLanguage(word, l, song: song);
+    return o == null ? null : (language: o, make: () => make(o));
+  });
   if (onPhrase != null) {
     future.then((make) {
       final span = make(translation)?.span ?? const <int>[];
@@ -289,7 +303,7 @@ Future<void> showWordCard(
           bottom: below ? null : size.height - at.dy + 18,
           child: ConstrainedBox(
             constraints: BoxConstraints(maxHeight: room.clamp(120.0, size.height)),
-            child: _WordCard(future: future, word: word, target: target, translation: translation, songID: songID, index: index, explanation: explanation, compact: compact, language: language),
+            child: _WordCard(future: future, other: other, word: word, target: target, translation: translation, songID: songID, index: index, explanation: explanation, compact: compact, language: language),
           ),
         ),
       ]);
@@ -302,7 +316,7 @@ Future<void> showWordCard(
 class LevelChip extends StatelessWidget {
   final String word;
 
-  /// 'ja' for a Japanese word; else the letters tell.
+  /// 'es' for a Spanish word, 'ja' for a Japanese one; else its letters tell.
   final String? language;
   const LevelChip(this.word, {super.key, this.language});
 
@@ -333,22 +347,23 @@ String? savedMeaning(DictCard? card) => card == null || card.meanings.isEmpty ? 
 /// The dictionary meaning for a one-word expression of the explanation (its star in the line
 /// sheet), so "hour" saved there reads the same as from the word card. Null for a longer phrase
 /// or a word no dictionary covers.
-Future<({String headword, String meaning})?> dictionaryEntry(String phrase, String target, String? context, {String? line, Iterable<String> song = const []}) async {
+Future<({String headword, String meaning, String lang})?> dictionaryEntry(String phrase, String target, String? context, {String? line, Iterable<String> song = const []}) async {
   final w = phrase.trim();
   if (target == 'ko' && isJapaneseLine(w, [w, ?line, ...song])) {
     try {
       final card = (await Dictionaries.instance.cardMaker(w, target, language: 'ja'))(context);
       final m = savedMeaning(card);
-      return card == null || m == null ? null : (headword: card.headword, meaning: m);
+      return card == null || m == null ? null : (headword: card.headword, meaning: m, lang: 'ja');
     } catch (_) {
       return null;
     }
   }
   if (w.isEmpty || w.contains(RegExp(r'\s')) || !Dictionaries.covers(w, target)) return null;
   try {
-    final card = (await Dictionaries.instance.cardMaker(w, target, before: textBefore(line, w)))(context);
+    final language = await Dictionaries.instance.languageOf(w, song: song, line: line);
+    final card = (await Dictionaries.instance.cardMaker(w, target, before: textBefore(line, w), language: language))(context);
     final m = savedMeaning(card);
-    return card == null || m == null ? null : (headword: card.headword, meaning: m);
+    return card == null || m == null ? null : (headword: card.headword, meaning: m, lang: card.language ?? SavedWord.scriptLanguage(card.headword) ?? 'en');
   } catch (_) {
     return null;
   }
@@ -380,8 +395,13 @@ Expression? wordLineMeaning(Explanation? e, String word, String? headword) {
   return null;
 }
 
+typedef _OtherCard = ({String language, Future<DictCard? Function(String? context)> Function() make});
+
 class _WordCard extends StatefulWidget {
   final Future<DictCard? Function(String? context)> future;
+
+  /// The other language's card for the word, when it has one: once is Spanish and English.
+  final Future<_OtherCard?>? other;
   final String word;
   final String target;
   final String? translation;
@@ -392,7 +412,7 @@ class _WordCard extends StatefulWidget {
   final String? language;
 
   const _WordCard(
-      {required this.future, required this.word, this.target = '', required this.translation, required this.songID, required this.index, required this.explanation, this.compact = false, this.language});
+      {required this.future, this.other, required this.word, this.target = '', required this.translation, required this.songID, required this.index, required this.explanation, this.compact = false, this.language});
 
   @override
   State<_WordCard> createState() => _WordCardState();
@@ -405,13 +425,16 @@ class _WordCardState extends State<_WordCard> {
   /// Words tapped under "more", each opening its own card in this one; back returns.
   final List<(String, Future<DictCard? Function(String? context)>)> _opened = [];
 
-  Future<DictCard? Function(String? context)> get future => _opened.isEmpty ? widget.future : _opened.last.$2;
+  /// The card switched to the other language, or null for the one it opened with.
+  Future<DictCard? Function(String? context)>? _switched;
+
+  Future<DictCard? Function(String? context)> get future => _opened.isEmpty ? _switched ?? widget.future : _opened.last.$2;
   String get word => _opened.isEmpty ? widget.word : _opened.last.$1;
   String? get translation => _opened.isEmpty ? widget.translation : null;
   ValueListenable<Explanation?> get explanation => _opened.isEmpty ? widget.explanation : noExplanation;
 
-  void _open(String headword) => setState(() {
-        _opened.add((headword, Dictionaries.instance.cardMaker(headword, widget.target, language: widget.language)));
+  void _open(String headword, String? language) => setState(() {
+        _opened.add((headword, Dictionaries.instance.cardMaker(headword, widget.target, language: language ?? widget.language)));
         _more = false;
       });
 
@@ -452,7 +475,7 @@ class _WordCardState extends State<_WordCard> {
       child: Padding(
         padding: compact ? const EdgeInsets.fromLTRB(14, 6, 4, 10) : const EdgeInsets.fromLTRB(16, 12, 8, 14),
         child: FutureBuilder<DictCard? Function(String?)>(
-          key: ValueKey(_opened.length),
+          key: ValueKey((_opened.length, _switched != null)),
           future: future,
           builder: (context, snap) {
             if (snap.connectionState != ConnectionState.done) {
@@ -484,7 +507,9 @@ class _WordCardState extends State<_WordCard> {
     final sameWord = inLine != null && _norm(inLine.phrase) == _norm(card?.word ?? word);
     // The word book keeps the dictionary's meaning; the explanation's only when the dictionary has none.
     final meaning = savedMeaning(card) ?? inLine?.meaning;
-    final saved = model.collection.isWordSaved(headword);
+    // null when only the explanation knows the word
+    final lang = card == null ? SavedWord.scriptLanguage(headword) : card.language ?? SavedWord.scriptLanguage(headword) ?? 'en';
+    final saved = model.collection.isWordSaved(headword, lang: lang);
     final small = TextStyle(fontSize: 13, height: 18 / 13, color: t.textTertiary);
     final body = TextStyle(fontSize: 15, height: 21 / 15, letterSpacing: -0.2, color: t.textPrimary);
     final String? build;
@@ -501,7 +526,7 @@ class _WordCardState extends State<_WordCard> {
     // a word under "more", tapped for its own card
     Widget tapWord(String h, String m) => InkWell(
           key: ValueKey('word-card-open-$h'),
-          onTap: () => _open(h),
+          onTap: () => _open(h, card?.language),
           child: Padding(
             padding: const EdgeInsets.only(top: 3, right: 8, bottom: 3),
             child: Text.rich(TextSpan(children: [
@@ -528,7 +553,7 @@ class _WordCardState extends State<_WordCard> {
               if (card?.reading case final reading? when reading != headword)
                 Padding(padding: const EdgeInsets.only(bottom: 3), child: Text(reading, style: small.copyWith(color: t.textSecondary))),
               if (card != null && card.pos.isNotEmpty)
-                Padding(padding: const EdgeInsets.only(bottom: 3), child: Text(posLabel(card.pos), style: small)),
+                Padding(padding: const EdgeInsets.only(bottom: 3), child: Text(card.article == null ? posLabel(card.pos) : '${posLabel(card.pos)} · ${card.article}', style: small)),
               Padding(padding: const EdgeInsets.only(bottom: 3), child: LevelChip(headword, language: card?.language)),
             ]),
           ),
@@ -539,7 +564,7 @@ class _WordCardState extends State<_WordCard> {
           IconButton(
             tooltip: saved ? tr('단어장에서 빼기') : tr('단어장에 저장'),
             icon: Icon(saved ? Icons.star_rounded : Icons.star_outline_rounded, size: 24, color: saved ? t.brand : t.textTertiary),
-            onPressed: () => model.toggleWord(headword, meaning, kind: WordKind.word, songID: songID, index: index),
+            onPressed: () => model.toggleWord(headword, meaning, kind: WordKind.word, songID: songID, index: index, lang: lang),
           ),
       ]),
       if (build != null && !compact) Padding(padding: const EdgeInsets.only(top: 2, right: 8), child: Text(build, style: small)),
@@ -604,6 +629,34 @@ class _WordCardState extends State<_WordCard> {
           ],
         ],
       ],
+      // A word both languages have, in a Spanish or mixed song: its card in the other one.
+      if (widget.other != null && _opened.isEmpty)
+        FutureBuilder<_OtherCard?>(
+          future: widget.other,
+          builder: (context, snap) {
+            final other = snap.data;
+            if (other == null) return const SizedBox.shrink();
+            final toSpanish = (other.language == 'es') == (_switched == null);
+            return TextButton(
+              key: const ValueKey('word-card-language'),
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                minimumSize: const Size(0, 32),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                foregroundColor: t.textSecondary,
+              ),
+              onPressed: () => setState(() {
+                _switched = _switched == null ? other.make() : null;
+                _more = false;
+              }),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(Icons.swap_horiz_rounded, size: 18, color: t.textSecondary),
+                const SizedBox(width: 4),
+                Text(toSpanish ? tr('스페인어 뜻 보기') : tr('영어 뜻 보기'), style: small.copyWith(color: t.textSecondary, fontWeight: FontWeight.w600)),
+              ]),
+            );
+          },
+        ),
       // The dictionary first, then what this line makes of the word.
       if (inLine != null && !compact)
         Container(

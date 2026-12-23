@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../core/dictionary.dart';
+import '../core/es_dictionary.dart';
+import '../core/word_language.dart';
 import '../core/japanese.dart';
 
 /// The word-card dictionaries in assets/dict, read on first use and kept (QA #124).
@@ -21,13 +23,23 @@ class Dictionaries {
   JaDict? _jaNow;
   Future<Map<String, int>>? _jaLevels;
   Map<String, int>? _jaLevelsNow;
+  // Spanish (QA #129): its dictionary and levels, read only once a song has a Spanish word.
+  Future<EsDict>? _es;
+  EsDict? _esNow;
+  Future<Map<String, int>>? _esLevels;
+  Map<String, int>? _esLevelsNow;
+  Future<WordLanguage>? _guess;
+  WordLanguage? _guessNow;
 
   /// Tests hand in dictionaries already read, as the isolate that reads the assets does not run
   /// inside a widget test's fake time.
   @visibleForTesting
-  void useForTests({KoDict? ko, EnDict? en, JaDict? ja, Map<String, int>? jaLevels}) {
+  void useForTests({KoDict? ko, EnDict? en, EsDict? es, WordLanguage? guess, Map<String, int>? esLevels, JaDict? ja, Map<String, int>? jaLevels}) {
     if (ko != null) _ko = Future.value(ko);
     if (en != null) _en = Future.value(en);
+    if (es != null) _es = Future.value(_esNow = es);
+    if (guess != null) _guess = Future.value(_guessNow = guess);
+    if (esLevels != null) _esLevels = Future.value(_esLevelsNow = esLevels);
     if (ja != null) _ja = Future.value(_jaNow = ja);
     if (jaLevels != null) _jaLevels = Future.value(_jaLevelsNow = jaLevels);
   }
@@ -39,6 +51,8 @@ class Dictionaries {
   /// Korean): Korean words open the Korean-English card, English words the English-Korean one.
   /// Both, whichever way the song is translated: a K-pop line mixes the two, and a learner of
   /// either language wants both words.
+  static bool latinWord(String word) => _latin.hasMatch(word) && !_hangul.hasMatch(word);
+
   static bool covers(String word, String target) =>
       (target == 'en' || target == 'ko') && (_hangul.hasMatch(word) || _latin.hasMatch(word));
 
@@ -47,7 +61,8 @@ class Dictionaries {
   /// dictionary covers the word or none has a reading of it. [before] is the line's text up to the
   /// word: it tells 걸다 (기대 걸어) from 걷다 (길을 걸어). With [after], the text after it, an English
   /// word in a phrase (give you up) gets the phrase's card.
-  /// With [language] 'ja' the word is a Japanese one on its own; one in a line has [japaneseCard].
+  /// [language] ('es', 'en') says how to read a word in Latin letters; see [languageOf]. Left out, it
+  /// is read as English. With 'ja' the word is a Japanese one on its own; one in a line has [japaneseCard].
   Future<DictCard? Function(String? context)> cardMaker(String word, String target, {String? before, String? after, String? language}) async {
     if (language == 'ja' && target == 'ko') {
       final d = await ja();
@@ -57,6 +72,11 @@ class Dictionaries {
     if (_hangul.hasMatch(word)) {
       final d = await ko();
       return (c) => d.card(word, translation: c, before: before, after: after);
+    }
+    if (language == 'es') {
+      final d = await es();
+      // an English word in a Spanish line (baby) that the Spanish dictionary lacks: its English card
+      if (d.has(word) || word.contains(' ')) return (c) => d.card(word, translation: c, before: after == null ? null : before, after: after);
     }
     final d = await en();
     return (c) => d.card(word, translation: c, before: after == null ? null : before, after: after);
@@ -69,6 +89,10 @@ class Dictionaries {
   Future<int?> level(String word, {String? language}) async {
     if (_isJapanese(word, language)) return _levelJa(await (_jaLevels ??= _loadLevels('ja')), word);
     final ko = _hangul.hasMatch(word);
+    if (!ko && language == 'es') {
+      final d = await es();
+      if (d.levelIn(await (_esLevels ??= _loadLevels('es')), word) case final l?) return l;
+    }
     final map = await (ko ? (_koLevels ??= _loadLevels('ko')) : (_enLevels ??= _loadLevels('en')));
     return levelIn(map, word, korean: ko);
   }
@@ -77,6 +101,10 @@ class Dictionaries {
   int? levelNow(String word, {String? language}) {
     if (_isJapanese(word, language)) return _jaLevelsNow == null ? null : _levelJa(_jaLevelsNow!, word);
     final ko = _hangul.hasMatch(word);
+    if (!ko && language == 'es') {
+      if (_esNow == null || _esLevelsNow == null) return null;
+      if (_esNow!.levelIn(_esLevelsNow!, word) case final l?) return l;
+    }
     final map = ko ? _koLevelsNow : _enLevelsNow;
     return map == null ? null : levelIn(map, word, korean: ko);
   }
@@ -131,6 +159,8 @@ class Dictionaries {
         _koLevelsNow = m;
       } else if (lang == 'ja') {
         _jaLevelsNow = m;
+      } else if (lang == 'es') {
+        _esLevelsNow = m;
       } else {
         _enLevelsNow = m;
       }
@@ -140,9 +170,81 @@ class Dictionaries {
         _koLevels = null;
       } else if (lang == 'ja') {
         _jaLevels = null;
+      } else if (lang == 'es') {
+        _esLevels = null;
       } else {
         _enLevels = null;
       }
+      rethrow;
+    }
+  }
+
+  // ── Spanish or English ──
+
+  /// The language of a word in Latin letters, 'es' or 'en', from the [song]'s lines and the [line] it
+  /// is in; see [WordLanguage]. Null for a Korean word or when the word list can't be read.
+  Future<String?> languageOf(String word, {required Iterable<String> song, String? line}) async {
+    if (!_latin.hasMatch(word)) return null;
+    try {
+      await guess();
+    } catch (_) {
+      return null;
+    }
+    return languageNow(word, song: song, line: line);
+  }
+
+  /// [languageOf] when the word list has been read already, else null.
+  String? languageNow(String word, {required Iterable<String> song, String? line}) {
+    final g = _guessNow;
+    if (g == null || !_latin.hasMatch(word) || _hangul.hasMatch(word)) return null;
+    return g.word(word, line: line ?? word, song: g.song(song), around: song.toList());
+  }
+
+  /// The language to read a whole [line] aloud in: 'es' for a Spanish one, else null (the letters tell).
+  String? voiceNow(String line, {required Iterable<String> song}) {
+    final g = _guessNow;
+    if (g == null || !_latin.hasMatch(line) || _hangul.hasMatch(line)) return null;
+    return g.line(line, song: g.song(song), around: song.toList()) == 'es' ? 'es' : null;
+  }
+
+  /// The other language a word also has a card in, for a switch on its card: once and pie are in
+  /// both. Only in songs that are not plainly English, whose cards stay as they are.
+  Future<String?> otherLanguage(String word, String language, {required Iterable<String> song}) async {
+    try {
+      if (language == 'es') return (await en()).key(word) == null ? null : 'en';
+      final l = (await guess()).song(song);
+      if (l != null && l != 'es') return null;
+      // a song too short or mixed: only with some Spanish in it
+      if (l == null && !song.any((s) => _guessNow!.line(s, song: null) == 'es')) return null;
+      return (await es()).has(word) ? 'es' : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<WordLanguage> guess() => _guess ??= _loadGuess();
+  Future<EsDict> es() => _es ??= _loadEs();
+
+  Future<WordLanguage> _loadGuess() async {
+    try {
+      final b = await _read('assets/dict/es_en_words.json.gz');
+      final g = await Isolate.run(() => WordLanguage.fromJson(decodeDictionary(b)));
+      _guessNow = g;
+      return g;
+    } catch (_) {
+      _guess = null;
+      rethrow;
+    }
+  }
+
+  Future<EsDict> _loadEs() async {
+    try {
+      final b = await _read('assets/dict/es_ko.json.gz');
+      final d = await Isolate.run(() => EsDict.fromJson(decodeDictionary(b)));
+      _esNow = d;
+      return d;
+    } catch (_) {
+      _es = null;
       rethrow;
     }
   }

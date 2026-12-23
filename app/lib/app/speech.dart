@@ -47,17 +47,20 @@ class Speech {
   static final _hangul = RegExp(r'[가-힣]'), _kana = RegExp(r'[ぁ-ゖァ-ヺ]');
 
   /// The voice for [text]: Korean for Hangul, Japanese for kana or when [language] says 'ja' (a word of
-  /// kanji only may be Chinese), else English.
-  static String languageOf(String text, [String? language]) =>
-      _hangul.hasMatch(text) ? 'ko-KR' : (language == 'ja' || _kana.hasMatch(text) ? 'ja-JP' : 'en-US');
+  /// kanji only may be Chinese), else [language] ('es') when it is known, else English.
+  static String languageOf(String text, [String? language]) => _hangul.hasMatch(text)
+      ? 'ko-KR'
+      : language == 'ja' || _kana.hasMatch(text)
+          ? 'ja-JP'
+          : (language == 'es' ? 'es-ES' : 'en-US');
 
-  /// The natural voice reads Korean and English; Japanese is read by the phone's own.
+  /// The natural voice reads Korean, English and Spanish; Japanese is read by the phone's own.
   static bool _natural(String text, String? language) => languageOf(text, language) != 'ja-JP';
 
   /// Makes the sound of [text] ahead, so that it plays at once. Nothing with the phone's own voice.
   void prepare(String text, Voice voice, {String? language}) {
     final w = text.trim();
-    if (w.isNotEmpty && _natural(w, language)) unawaited(NaturalVoice.instance.make(w, voice));
+    if (w.isNotEmpty && _natural(w, language)) unawaited(NaturalVoice.instance.make(w, voice, language: language));
   }
 
   /// Speaks [text]; a word spoken while another is still sounding cuts it off. [onSound] comes when
@@ -73,7 +76,7 @@ class Speech {
           sounding.value = null;
           await _hush();
         }
-        final wav = await NaturalVoice.instance.make(w, voice, wanted: true).timeout(_patience, onTimeout: () => null);
+        final wav = await NaturalVoice.instance.make(w, voice, wanted: true, language: language).timeout(_patience, onTimeout: () => null);
         if (turn != _turn) return;
         if (wav != null) {
           speaking.value = true;

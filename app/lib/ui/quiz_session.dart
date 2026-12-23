@@ -120,7 +120,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   /// 발음 of a word or a choice; a Japanese one in its dictionary form has none in the song's lines.
   String? _wordReading(String word) {
     final own = wordReadings[QuizBuilder.fold(word)];
-    if (own != null || wordReadings.isEmpty || target != 'ko' || _spoken(word) == null) return own;
+    if (own != null || wordReadings.isEmpty || target != 'ko' || !_isJapanese(word)) return own;
     final ja = Dictionaries.instance.jaNow;
     return ja == null ? null : JaQuiz(ja).reading(word);
   }
@@ -244,13 +244,10 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     }
   }
 
-  bool _canDictate(QuizQuestion q) => q.isFill && (Dictionaries.covers(q.line, 'ko') || _spoken(q.line) != null);
-
-  /// 'ja' for a Japanese line or word of the song, else null: its letters tell the voice.
-  String? _spoken(String text) => isJapaneseLine(text, _hints) ? 'ja' : null;
+  bool _canDictate(QuizQuestion q) => q.isFill && (Dictionaries.covers(q.line, 'ko') || _isJapanese(q.line));
 
   /// Whether a word of the song has a card: one a dictionary covers, or a Japanese one read in Korean.
-  bool _hasCard(String word) => Dictionaries.covers(word, target) || target == 'ko' && _spoken(word) != null;
+  bool _hasCard(String word) => Dictionaries.covers(word, target) || target == 'ko' && _isJapanese(word);
 
   /// Points the microphone at the question on screen, or rests it when there is nothing to hear.
   Future<void> _tune() async {
@@ -824,7 +821,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   /// The small dictionary card for a word of the question. [of] is the other language's side of
   /// the line, which picks the meaning.
   void _card(String word, String before, Offset at, {required String? of, required int index}) {
-    if (target == 'ko' && _spoken(word) != null) {
+    if (target == 'ko' && _isJapanese(word)) {
       unawaited(_japaneseCard(word, QuizToken.shown(before), at, of: of, index: index));
       return;
     }
@@ -1256,6 +1253,14 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     return cards.length == 1 ? q.tokens[cards.first].word : q.line;
   }
 
+  /// The language a word of the quiz is saved in: the dictionary that explained it tells.
+  static String _wordLang(QuizWord info) => info.language ?? SavedWord.scriptLanguage(info.headword) ?? 'en';
+
+  bool _isJapanese(String text) => isJapaneseLine(text, _hints);
+
+  /// 'es' or 'ja' for a Spanish or Japanese line or word of the song, else null: its letters tell the voice.
+  String? _spoken(String text) => _isJapanese(text) ? 'ja' : Dictionaries.instance.voiceNow(text, song: _hints);
+
   /// The two voices take turns, question by question; one question keeps its voice.
   Voice get _voice => _step.isEven ? Voice.f1 : Voice.m2;
 
@@ -1333,9 +1338,9 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
           word: shown,
           info: info,
           // Nothing is saved to the word book by itself.
-          onSave: () => model.toggleWord(info.headword, info.meanings.take(2).join(', '), songID: widget.songID, index: q.lineIndex),
-          saved: model.collection.isWordSaved(info.headword),
-          language: _spoken(shown),
+          onSave: () => model.toggleWord(info.headword, info.meanings.take(2).join(', '), songID: widget.songID, index: q.lineIndex, lang: _wordLang(info)),
+          saved: model.collection.isWordSaved(info.headword, lang: _wordLang(info)),
+          language: info.language,
         );
     return Container(
       color: Color.alphaBlend(ok ? t.brand.withValues(alpha: 0.16) : _wrong.withValues(alpha: 0.14), t.background),
@@ -1357,7 +1362,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
               ),
             ),
           ),
-          if (speakable != null && (Dictionaries.covers(speakable, 'ko') || _spoken(speakable) != null))
+          if (speakable != null && (Dictionaries.covers(speakable, 'ko') || _isJapanese(speakable)))
             SayButton(speakable, voice: _voice, language: _spoken(speakable), color: ink, visualDensity: VisualDensity.compact),
           // The line to the saved lines, right or wrong (QA #33).
           if (q.lineIndex >= 0)

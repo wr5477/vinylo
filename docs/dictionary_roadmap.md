@@ -124,3 +124,14 @@
   조각 사이에는 화면에 안 보이는 표시(`QuizToken.glue`)만 넣어서, 줄은 원래대로 띄어쓰기 없이 보여요. 말하기는 소리(가나)로 비교해서 한자로 적히든 가나로 적히든 맞아요.
   일본어 줄의 발음은 한 조각씩 우리 사전으로 만들어요. 코드는 `app/lib/core/japanese_quiz.dart`, `app/lib/app/quiz_words.dart`.
 - 남은 일: 실제 폰에서 소리와 말하기 확인, 실제 가사로 못 찾는 단어 재기.
+
+## 스페인어 → 한국어 (2026-12-23, QA #129)
+
+- 파일: `app/assets/dict/es_ko.json.gz`(사전), `es_levels.json.gz`(레벨), `es_en_words.json.gz`(스페인어·영어 구분).
+  만드는 법, 출처, 라이선스, AI 검수 범위는 `tools/dict/es/README.md`에 있어요.
+- 스페인어인지 영어인지 (`app/lib/core/word_language.dart`): 곡 전체 → 줄 → 단어 순서로 봐요. 단어마다 두 언어에서
+  얼마나 흔한지를 더해서 정하고, 애매하면 곡 언어를 따라요. 곡 언어와 다르다고 하려면 더 확실해야 해요.
+  포르투갈어·이탈리아어·프랑스어 곡은 전과 같이 영어 카드예요.
+- 단어 찾기 (`app/lib/core/es_dictionary.dart`): 활용형(quiero → querer), 붙은 대명사(dámelo = dar + me + lo),
+  구어 줄임(pa' → para), 악센트 없이 쓴 말(corazon), 겹치는 꼴은 앞 단어와 줄 번역으로 골라요(te amo → amar).
+- 두 언어에 다 있는 단어는 카드에서 다른 언어 뜻으로 바꿔 볼 수 있어요. 영어 곡에는 나오지 않아요.

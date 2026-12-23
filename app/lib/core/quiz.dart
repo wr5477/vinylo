@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'dictionary.dart';
 import 'japanese.dart';
+import 'llm.dart' show LanguageGuess;
 import 'models.dart';
 import 'reading.dart';
 
@@ -50,7 +51,10 @@ class QuizWord {
 
   /// How a Japanese word with kanji is read: きみ for 君.
   final String? reading;
-  const QuizWord({required this.headword, required this.pos, required this.meanings, this.level, this.content = true, this.idiom, this.reading});
+
+  /// The word's language when its letters don't tell: 'es', 'ja'; else null.
+  final String? language;
+  const QuizWord({required this.headword, required this.pos, required this.meanings, this.level, this.content = true, this.idiom, this.reading, this.language});
 
   static const _contentPos = {'명사', '동사', '형용사', '부사', '명사/동사', '동사/명사', 'n', 'v', 'adj', 'adv'};
 
@@ -429,13 +433,31 @@ class QuizBuilder {
     "won't", "ain't", "didn't", "doesn't", "'cause", 'cause', 'been', 'did', 'does', 'will', 'would', 'could', 'should',
   };
 
+  /// Spanish small words, not worth a blank of their own (QA #129): articles, pronouns, prepositions,
+  /// and the forms of ser, estar, haber, ir and tener that every line has.
+  static const _esStop = {
+    'los', 'las', 'una', 'uno', 'unos', 'unas', 'del', 'con', 'sin', 'por', 'para', 'pero', 'que', 'qué', 'como', 'cómo', 'cuando',
+    'cuándo', 'donde', 'dónde', 'quien', 'quién', 'porque', 'pues', 'sino', 'aunque', 'mientras', 'entre', 'sobre', 'desde', 'hasta', 'hacia',
+    'muy', 'más', 'mas', 'tan', 'aún', 'así', 'aquí', 'ahí', 'allí', 'allá', 'acá', 'también', 'tampoco', 'solo', 'sólo',
+    'ella', 'ellos', 'ellas', 'nos', 'les', 'mis', 'tus', 'sus', 'mío', 'mía', 'tuyo', 'tuya', 'suyo', 'suya', 'usted', 'ustedes', 'nosotros',
+    'este', 'esta', 'esto', 'estos', 'estas', 'ese', 'esa', 'eso', 'esos', 'esas', 'aquel', 'aquella', 'algo', 'nada', 'cada', 'otro', 'otra',
+    'todo', 'toda', 'todos', 'todas', 'soy', 'eres', 'son', 'era', 'eras', 'eran', 'fue', 'fui', 'ser', 'sea', 'estoy', 'está', 'estás', 'están',
+    'estar', 'hay', 'has', 'han', 'haya', 'había', 'voy', 'vas', 'van', 'tengo', 'tienes', 'tiene', 'conmigo', 'contigo',
+    "pa'", "to'", "na'", "pa'l", 'pal', 'toy',
+  };
+
+  /// Of these, the ones English doesn't use as words worth asking: for text whose language isn't known.
+  static final _esOnlyStop = _esStop.difference(const {'son', 'sin', 'era', 'solo', 'tan', 'sea', 'has', 'van', 'pal', 'toy', 'mas', 'entre', 'nada', 'mis'});
+
+  static bool _small(String folded) => _stop.contains(folded) || _esOnlyStop.contains(folded);
+
   static final _word = RegExp(r"[\p{L}][\p{L}'’]*", unicode: true);
   static final _latin = RegExp(r'[A-Za-zÀ-ɏ]');
   static final _hangul = RegExp(r'[가-힣]');
   static final _cjk = RegExp(r'[가-힣ぁ-ヿ一-鿿]');
 
   static final _adLib = RegExp(
-      r"^(o+h*|u+h+|a+h+|e+h+|h+a+h*|h+e+y+|y+e+a*h*|y+a+h*|l+a+h*|n+a+h*|d+a+h*|wh?o+a*h*|w+ee+|m+|hm+|a+y+|huh|woo+|ta|doo+|ooh+|아+|예+|야+|[오우워어]+|음+|헤이|라+|나나+"
+      r"^(o+h*|u+h+|a+h+|e+h+|h+a+h*|h+e+y+|y+e+a*h*|y+a+h*|l+a+h*|n+a+h*|d+a+h*|wh?o+a*h*|w+ee+|m+|hm+|a+y+|huh|woo+|ta|doo+|ooh+|uo+h*|wuh+|yah+|ey+|epa+|(ja){2,}|(je){2,}|(ji){2,}|aj[aá]|[pb]?r{2,}a*h*|skrt+|auu+|아+|예+|야+|[오우워어]+|음+|헤이|라+|나나+"
       r"|[あア][ぁァあアーっッ]*|[おオ][ぉォおオーっッ]*|[うウ][ぅゥうウーっッ]*|[えエ][ぇェえエーっッ]*|[いイ][ぇェ][いイぇェーっッ]*|ら[らー]+|ラ[ラー]+|な[なー]+|ナ[ナー]+|へい|ヘイ|わお|ワオ|ふー|フー)$");
 
   /// "oh", "yeah", "la-la-la", "uh-huh", 워어: sung, but nothing to learn.
@@ -446,6 +468,10 @@ class QuizBuilder {
 
   static final _rude = RegExp(r"^(mother|bull)?(fuck|shit)|^(bitch|pussy|cunt|whore|slut|bastard|nigg|faggot|goddamn|dickhead)"
       r"|^(ass|asses|\w*asshole|dumbass|badass|dick|dicks|cock|fag|damn|hoe|hoes|tits)$"
+      // Spanish
+      r'|^(hijue?puta\w*|hijoputa|put[ao]s?|put(ada|azo|ón|ona|ear)\w*|mierdas?|coño|cabr[oó]n|cabron(a|as|es)|chinga\w*|chingue\w*|ching[oó]n\w*'
+      r'|pendej\w+|vergas?|verg[oó]n|pinches?|culos?|culer[oa]s?|culito|joder|jod(e|a|an|en|ido|ida|idos|idas|iendo|ete)|foll(ar|ando|amos|arte|arme|ada)|maric(a|as|ón|ones)'
+      r'|bellac\w+|bellaque\w+|bichos?|pollas?|tetas?|nalgas?|carajos?|malparid\w+|gonorrea|cojones|mamada|mamag[uü]evo|zorras?|perras?|singar|chichar|huevón|güevón|huevones)$'
       r'|[씨시]발|씨팔|좆|존나|개새끼|새끼|병신|지랄|미친[년놈]|썅'
       r'|クソ|糞|死ね|殺すぞ|ファック|ビッチ|セックス|^くそ|^しね$');
 
@@ -483,7 +509,7 @@ class QuizBuilder {
     return [
       for (final l in lines)
         if (l.text.trim().split(RegExp(r'\s+')).length >= 3 &&
-            _word.allMatches(l.text).any((m) => _long(m[0]!) && !_stop.contains(fold(m[0]!))) &&
+            _word.allMatches(l.text).any((m) => _long(m[0]!) && !_small(fold(m[0]!))) &&
             seen.add(clean(l.text)))
           l,
     ];
@@ -664,7 +690,7 @@ class QuizBuilder {
   /// small one, any of them will do. [heard] are places in [want].
   static bool someOf(List<String> want, Iterable<int> heard) {
     if (heard.isEmpty) return false;
-    bool real(String w) => _long(w) && !_stop.contains(fold(w)) && !adLib(w);
+    bool real(String w) => _long(w) && !_small(fold(w)) && !adLib(w);
     return !want.any(real) || heard.any((n) => real(want[n]));
   }
 
@@ -879,6 +905,9 @@ class _Maker {
 
   late final bool _songIsCjk = all.where((l) => QuizBuilder._cjk.hasMatch(l.text)).length * 4 >= all.length;
 
+  /// For a song no dictionary is there for: with one, each word knows its language.
+  late final bool _spanishSong = LanguageGuess.songLanguage(all.map((l) => l.text)) == 'es';
+
   bool _isForeign(String w) {
     if (_anyWord) return true;
     if (target == 'ko') return !QuizBuilder._hangul.hasMatch(w);
@@ -993,6 +1022,7 @@ class _Maker {
         }
         if (inIdiom.contains(i)) continue;
         if (lookup != null && (info == null || !info.content)) continue;
+        if ((info == null ? _spanishSong : info.language == 'es') && QuizBuilder._esStop.contains(QuizBuilder.fold(t.word))) continue;
         content.add(i);
         if (info != null) infos[i] = info;
         final clear = info != null &&
@@ -1384,7 +1414,9 @@ class _Maker {
     }
     final out = (cost.keys.toList()..sort((a, b) => cost[a]!.compareTo(cost[b]!))).take(count).toList();
     if (answers.every((a) => QuizBuilder._latin.hasMatch(a))) {
-      for (final f in const ['heart', 'night', 'dream', 'light', 'time', 'love']) {
+      // Words of the line's own language: no "heart" beside corazón.
+      final spanish = l.infos.isEmpty ? _spanishSong : l.infos.values.where((x) => x.language == 'es').length * 2 >= l.infos.length;
+      for (final f in spanish ? const ['corazón', 'noche', 'sueño', 'cielo', 'tiempo', 'amor'] : const ['heart', 'night', 'dream', 'light', 'time', 'love']) {
         if (out.length >= count) break;
         if (!inLine.contains(f) && !out.contains(f)) out.add(f);
       }

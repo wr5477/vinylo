@@ -276,6 +276,12 @@ void _addDictionaryLicenses() {
             'English editions) via kaikki.org, CC BY-SA 4.0; FrequencyWords by Hermit Dave, from OpenSubtitles 2018, CC BY-SA 4.0; '
             'Leipzig Corpora Collection, CC BY 4.0; Tatoeba, CC BY 2.0 FR. Many of the Korean meanings were written or revised by '
             'AI (Claude).'),
+        const LicenseEntryWithLineBreaks(['Langle (Spanish -> Korean word cards)'],
+            'The Spanish-Korean dictionary is made from @langle/es and @langle/es-ko (github.com/stkhat/langle), changed and '
+            'extended, and is under CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0). Their sources: Wiktionary (English, '
+            'Spanish and Korean editions) via kaikki.org, CC BY-SA 4.0; FrequencyWords by Hermit Dave, from OpenSubtitles 2018, '
+            'CC BY-SA 4.0; Leipzig Corpora Collection, CC BY 4.0; UD Spanish AnCora, CC BY 4.0; UD Spanish GSD, CC BY-SA 4.0; '
+            'Tatoeba, CC BY 2.0 FR. Many of the Korean meanings were written or revised by AI (Claude).'),
       ]));
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(const ['mecab-ipadic (Japanese word splitter)'],

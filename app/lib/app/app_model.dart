@@ -1003,7 +1003,7 @@ class AppModel extends ChangeNotifier {
 
   /// Word book star (QA #124) for a word or expression seen in a song's line. The line and its
   /// translation are kept with the entry. Returns the new saved state.
-  bool toggleWord(String text, String meaning, {WordKind kind = WordKind.word, String? songID, int? index}) {
+  bool toggleWord(String text, String meaning, {WordKind kind = WordKind.word, String? songID, int? index, String? lang}) {
     final line = songID != null && index != null ? collection.line(songID, index)?.text : null;
     final translation = songID != null && index != null && !translationSkipped(songID)
         ? collection.translationText(songID, index, targetFor(songID).code)
@@ -1019,7 +1019,8 @@ class AppModel extends ChangeNotifier {
         line: line,
         lineTranslation: translation,
         songTitle: song?.title,
-        artist: song?.artist)));
+        artist: song?.artist,
+        lang: lang)));
     Haptics.light();
     return saved;
   }
@@ -1027,7 +1028,7 @@ class AppModel extends ChangeNotifier {
   /// Puts back an entry removed from the word book (undo), as it was.
   void restoreWord(SavedWord w) {
     _mutate((s) {
-      if (!s.isWordSaved(w.text)) s.toggleWord(w);
+      if (!s.isWordSaved(w.text, lang: w.language)) s.toggleWord(w);
     });
   }
 

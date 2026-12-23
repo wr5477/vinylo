@@ -151,6 +151,7 @@ class JaQuiz {
       content: const {'n', 'v', 'adj', 'adv'}.contains(card.pos) && !_light.contains(card.headword),
       idiom: idiom,
       reading: card.reading == card.headword ? null : card.reading,
+      language: 'ja',
     );
   }
 }

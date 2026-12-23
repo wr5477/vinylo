@@ -16,7 +16,7 @@ class SayButton extends StatefulWidget {
   final Color color;
   final VisualDensity? visualDensity;
 
-  /// 'ja' for Japanese; else the letters tell.
+  /// 'es' for Spanish, 'ja' for Japanese; else the letters tell.
   final String? language;
   const SayButton(this.text, {super.key, this.voice, this.size = 22, required this.color, this.visualDensity, this.language});
 

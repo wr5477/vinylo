@@ -114,7 +114,11 @@ class CollectionSnapshot {
   bool isSaved(String songID, int index) => _idx.saved.contains('$songID\u0000$index');
 
   /// Whether this word or expression is in the word book (QA #124).
-  bool isWordSaved(String text) => _idx.words.contains(SavedWord.keyOf(text));
+  /// [lang] ('en', 'es', …) tells English once from Spanish once; without it either counts.
+  bool isWordSaved(String text, {String? lang}) {
+    final key = SavedWord.keyOf(text);
+    return _idx.words[key]?.any((w) => w.isFor(key, lang)) ?? false;
+  }
 
   Stats get stats => Stats(songs.length, songs.where((s) => s.isConquered).length, phrases.length);
 
@@ -224,7 +228,9 @@ class CollectionSnapshot {
   /// Word book star (QA #124): saves [word], or removes the entry with the same text. Returns the
   /// new saved state.
   bool toggleWord(SavedWord word) {
-    final i = words.indexWhere((w) => w.key == word.key);
+    // the entry of its own language first, then one whose language isn't known
+    var i = words.indexWhere((w) => w.key == word.key && w.language == word.language);
+    if (i < 0) i = words.indexWhere((w) => w.isFor(word.key, word.language));
     touch();
     if (i >= 0) {
       words.removeAt(i);
@@ -276,7 +282,7 @@ class _Index {
   final translated = <String, Set<int>>{};
   final explanation = <String, ExplanationRecord>{};
   final saved = <String>{};
-  final words = <String>{};
+  final words = <String, List<SavedWord>>{};
 
   _Index(CollectionSnapshot c) {
     for (final s in c.songs) {
@@ -303,7 +309,7 @@ class _Index {
       saved.add('${p.songID}\u0000${p.index}');
     }
     for (final w in c.words) {
-      words.add(w.key);
+      (words[w.key] ??= []).add(w);
     }
   }
 }
@@ -443,7 +449,7 @@ class CollectionMerger {
     }
 
     for (final w in incoming.words) {
-      if (!base.words.any((b) => b.key == w.key)) {
+      if (!base.words.any((b) => b.isFor(w.key, w.language))) {
         base.words.add(w);
         report.wordsAdded += 1;
       }

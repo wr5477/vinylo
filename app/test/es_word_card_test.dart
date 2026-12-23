@@ -7,7 +7,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lyrics_translator/app/app_model.dart';
 import 'package:lyrics_translator/app/dictionaries.dart';
-import 'package:lyrics_translator/app/quiz_words.dart';
 import 'package:lyrics_translator/app/speech.dart';
 import 'package:lyrics_translator/app/theme.dart';
 import 'package:lyrics_translator/core/collection.dart';
@@ -174,22 +173,6 @@ void main() {
     expect(w.meaning, contains('원하다'));
     expect(w.line, _es[2]);
     expect(Dictionaries.instance.languageNow(w.text, song: _es, line: w.line), 'es');
-  });
-
-  test('the quiz reads Spanish words from the Spanish dictionary, English ones as before', () async {
-    TestWidgetsFlutterBinding.ensureInitialized();
-    Dictionaries.instance.useForTests(en: en, es: es, guess: guess, esLevels: levels);
-    final spanish = (await quizLookup(lines('es', _es), 'ko'))!;
-    final once = spanish('once', null, 'Son las ', ' y no llegas')!;
-    expect(once.meanings.first, contains('열하나'));
-    final want = spanish('quiero', '너를 사랑해', 'Te ', ' y no sé por qué')!;
-    expect((want.headword, want.content), ('querer', true));
-    expect(spanish('stay', null, 'I only want you to ', ' with me')!.headword, 'stay');
-    final english = (await quizLookup(lines('en', _en), 'ko'))!;
-    expect(english('sin', null, 'and it was a ', ' to leave you')!.meanings, en.card('sin')!.meanings);
-    expect(Dictionaries.instance.voiceNow(_es[0], song: _es), 'es');
-    expect(Dictionaries.instance.voiceNow(_es[5], song: _es), isNull);
-    expect(Dictionaries.instance.voiceNow(_en[0], song: _en), isNull);
   });
 
   test('voices', () {

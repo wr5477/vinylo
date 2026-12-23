@@ -15,7 +15,7 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - if: always()
-        run: flutter test test/es_word_language_test.dart test/es_dictionary_test.dart test/es_word_card_test.dart --dart-define=SHOTS=$RUNNER_TEMP/shots
+        run: flutter test test/es_word_language_test.dart test/es_dictionary_test.dart test/es_word_card_test.dart test/es_quiz_test.dart --dart-define=SHOTS=$RUNNER_TEMP/shots
       - if: always()
         run: flutter test
       - if: always()

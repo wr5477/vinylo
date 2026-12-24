@@ -16,6 +16,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - run: |
+          ls -d /Applications/Xcode*.app
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | grep -vi beta | sort -V | tail -1)"
+          xcodebuild -version && swift --version && xcodebuild -showsdks | grep -i ios
+        working-directory: .
+
       - uses: subosito/flutter-action@v2
         with:
           channel: stable

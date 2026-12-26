@@ -46,7 +46,7 @@ void main() {
 
   List<LyricLine> lines(String id, List<String> text) => [for (final (i, t) in text.indexed) LyricLine(songID: id, index: i, text: t)];
 
-  Future<AppModel> app(WidgetTester t) async {
+  Future<AppModel> app(WidgetTester t, {String ui = 'en'}) async {
     if (shots.isNotEmpty) {
       await t.runAsync(() async {
         final suit = FontLoader('SUIT');
@@ -71,7 +71,7 @@ void main() {
       collection: CollectionSnapshot(lines: [...lines('es', _es), ...lines('en', _en)]),
       settings: AppSettings()
         ..hasOnboarded = true
-        ..uiLanguage = 'en',
+        ..uiLanguage = ui,
       prefs: await SharedPreferences.getInstance(),
       baseDir: Directory.systemTemp.createTempSync(),
     );
@@ -167,7 +167,7 @@ void main() {
 
   testWidgets('read in Korean: the Korean card, as before', (t) async {
     addTearDown(() => I18n.lang = 'ko');
-    await app(t);
+    await app(t, ui: 'ko');
     await open(t, 'es', 2, 'quiero', target: 'ko');
     expect(find.text('quiero → querer · 현재 · 나'), findsOneWidget);
     expect(containing('원하다'), findsOneWidget);

@@ -19,7 +19,7 @@ def bare(s):
 
 def pieces(gloss, verb):
     """The gloss's near-synonyms, each a few words, or nothing for a definition."""
-    out = []
+    out, gloss = [], gloss.replace('’', "'")
     for part in bare(re.sub(r'\[[^\]]*\]', '', gloss)).split(';'):
         if NOTE.search(part):
             continue

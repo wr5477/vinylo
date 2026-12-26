@@ -1,0 +1,20 @@
+# Temporary: the Flutter tests of feature/es-en-word-cards.
+name: Tests (temporary)
+on:
+  push:
+    branches: ['feature/es-en-word-cards']
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.7
+          cache: true
+      - run: flutter pub get
+      - run: flutter test

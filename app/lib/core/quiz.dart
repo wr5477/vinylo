@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'dictionary.dart';
+import 'english_match.dart';
 import 'japanese.dart';
 import 'llm.dart' show LanguageGuess;
 import 'models.dart';
@@ -55,6 +56,16 @@ class QuizWord {
   /// The word's language when its letters don't tell: 'es', 'ja'; else null.
   final String? language;
   const QuizWord({required this.headword, required this.pos, required this.meanings, this.level, this.content = true, this.idiom, this.reading, this.language});
+
+  /// A word of the reader's own language, never asked: baby in a Spanish song read in English.
+  const QuizWord.own(String word, String this.language)
+      : headword = word,
+        pos = '',
+        meanings = const [],
+        level = null,
+        content = false,
+        idiom = null,
+        reading = null;
 
   static const _contentPos = {'명사', '동사', '형용사', '부사', '명사/동사', '동사/명사', 'n', 'v', 'adj', 'adv'};
 
@@ -662,9 +673,14 @@ class QuizBuilder {
 
   /// Where the translation says the word: the piece of it (with its particle) that holds one of
   /// the [meanings], as (start, end). Null for a free translation, which is about half of them.
-  static (int, int)? meaningSpan(String translation, List<String> meanings) {
+  /// [language] is the word's: a Spanish one's English meanings are found in any form (miss, missed).
+  static (int, int)? meaningSpan(String translation, List<String> meanings, {String? language}) {
     final korean = _hangul.hasMatch(translation);
     for (final meaning in meanings) {
+      if (language == 'es' && !korean) {
+        if (englishMeaningSpan(meaning, translation) case final span?) return span;
+        continue;
+      }
       for (final m in RegExp(r'\S+').allMatches(translation)) {
         final piece = m[0]!;
         final bool hit;
@@ -883,6 +899,8 @@ class _Maker {
   final Map<int, String> translations, readings;
   final Set<int> saved, explained;
   QuizLookup? lookup;
+  /// The lookup as it was given, to tell the words of the reader's own language.
+  final QuizLookup? _words;
   final String target;
   final int level;
   final Random r;
@@ -896,7 +914,8 @@ class _Maker {
   late final SongTraits traits;
 
   _Maker(List<LyricLine> source, this.translations, this.readings, this.saved, this.explained, this.lookup, this.target, this.level, this.r)
-      : all = [...source]..sort((a, b) => a.index.compareTo(b.index)) {
+      : _words = lookup,
+        all = [...source]..sort((a, b) => a.index.compareTo(b.index)) {
     _read();
   }
 
@@ -908,11 +927,11 @@ class _Maker {
   /// For a song no dictionary is there for: with one, each word knows its language.
   late final bool _spanishSong = LanguageGuess.songLanguage(all.map((l) => l.text)) == 'es';
 
-  bool _isForeign(String w) {
+  bool _isForeign(String w, [String? before, String? after]) {
     if (_anyWord) return true;
     if (target == 'ko') return !QuizBuilder._hangul.hasMatch(w);
     // An English reader of a K-pop line knows its English half; French into English stays.
-    if (target == 'en') return QuizBuilder._cjk.hasMatch(w) || !_songIsCjk;
+    if (target == 'en') return QuizBuilder._cjk.hasMatch(w) || !_songIsCjk && _words?.call(w, null, before, after)?.language != 'en';
     return true;
   }
 
@@ -1013,7 +1032,7 @@ class _Maker {
             idioms.add((idiom: idiom, places: places));
             inIdiom.addAll(places);
             final k = QuizBuilder.fold(idiom.key);
-            final said = translation != null && QuizBuilder.meaningSpan(translation, idiom.meanings) != null;
+            final said = translation != null && QuizBuilder.meaningSpan(translation, idiom.meanings, language: info!.language) != null;
             if (vocab[k] == null || (said && !vocab[k]!.said)) {
               vocab[k] = _Vocab(idiom.key, QuizWord(headword: idiom.key, pos: '숙어', meanings: idiom.meanings, level: idiom.level), said);
             }
@@ -1028,7 +1047,7 @@ class _Maker {
         final clear = info != null &&
             translation != null &&
             info.meanings.isNotEmpty &&
-            QuizBuilder.meaningSpan(translation, [info.meanings.first]) != null;
+            QuizBuilder.meaningSpan(translation, [info.meanings.first], language: info.language) != null;
         if (clear) said.add(i);
         final k = QuizBuilder.fold(t.word);
         // Of a word's lines, one whose translation shows the meaning speaks for it.
@@ -1045,7 +1064,7 @@ class _Maker {
             (explained.contains(l.index) ? 1 : 0) +
             min(content.length, 4) * 0.5,
         content,
-        words.isEmpty ? 0 : words.where((t) => _isForeign(t.word)).length / words.length,
+        words.isEmpty ? 0 : [for (final (i, t) in ts.indexed) if (t.isWord && _isForeign(t.word, QuizQuestion.textUpTo(ts, i), QuizQuestion.textAfter(ts, i))) i].length / words.length,
         reading == null || splitReading(l.text, reading) != null,
         infos,
         said,

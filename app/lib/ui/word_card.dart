@@ -13,7 +13,7 @@ import 'say_button.dart';
 
 /// The line in the line sheet with its words tappable for a dictionary card (QA #124, mockup A).
 /// Only words the dictionaries cover are tappable: Korean words in a song translated into
-/// English, English and Spanish words in a song translated into Korean. A Japanese line translated into
+/// English, English and Spanish words in a song translated into Korean or English. A Japanese line translated into
 /// Korean is split into its words first (QA #129). Other lines stay selectable text.
 class TappableLine extends StatefulWidget {
   final String text;
@@ -269,7 +269,7 @@ Future<void> showWordCard(
   final future = cards ?? (guessed == null ? make(language) : guessed.then(make));
   final other = guessed?.then((l) async {
     if (l == null) return null;
-    final o = await dicts.otherLanguage(word, l, song: song);
+    final o = await dicts.otherLanguage(word, l, song: song, target: target);
     return o == null ? null : (language: o, make: () => make(o));
   });
   if (onPhrase != null) {
@@ -459,7 +459,7 @@ class _WordCardState extends State<_WordCard> {
         'det' => tr('관형사'),
         'int' => tr('감탄사'),
         'pt' => tr('조사'),
-        _ => pos, // the English dictionary already names it in Korean
+        _ => pos, // the English and Spanish dictionaries already name it
       };
 
   static String _norm(String s) => s.toLowerCase().replaceAll('’', "'").replaceAll(RegExp(r"[^\p{L}\p{N}']", unicode: true), '');

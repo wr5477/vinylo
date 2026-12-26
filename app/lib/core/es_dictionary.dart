@@ -1,9 +1,12 @@
 import 'dictionary.dart';
+import 'english_match.dart';
+import 'es_english.dart';
 
 /// Word cards for Spanish songs: Spanish -> Korean (QA #129). The dictionary is built offline by
 /// tools/dict/es and shipped as gzip JSON in assets/dict. Spanish bends its words a lot, so a sung
 /// word is first led back to the one in the dictionary: quiero -> querer, dámelo -> dar + me + lo,
 /// pa' -> para, enamorao -> enamorado -> enamorar.
+/// For a reader of English the same dictionary has English meanings; see es_english.dart.
 
 /// One way to read a sung word.
 class EsReading {
@@ -45,9 +48,13 @@ class EsDict {
   /// translation shows the phrase's meaning.
   final Set<String> _weak;
 
-  EsDict._(this.entries, this.forms, this._first, this._verb, this._sung, this._weak);
+  /// The meanings are English, and so are the cards.
+  final bool english;
 
-  factory EsDict.fromJson(Map<String, dynamic> d) {
+  EsDict._(this.entries, this.forms, this._first, this._verb, this._sung, this._weak, this.english);
+
+  /// [english]: the meanings of es_en.json.gz, to go with the words of es_ko.json.gz ([d]).
+  factory EsDict.fromJson(Map<String, dynamic> d, {Map<String, dynamic>? english}) {
     final labels = [for (final l in d['l'] as List) l as String];
     final forms = <String, List<(String, String)>>{};
     (d['f'] as Map<String, dynamic>).forEach((lemma, row) {
@@ -58,12 +65,13 @@ class EsDict {
     });
     Set<String> strings(Object? l) => {for (final x in (l ?? const []) as List) x as String};
     return EsDict._(
-      d['e'] as Map<String, dynamic>,
+      english == null ? d['e'] as Map<String, dynamic> : esEntriesInEnglish(d['e'] as Map<String, dynamic>, english),
       forms,
       {for (final MapEntry(:key, :value) in (d['first'] as Map<String, dynamic>).entries) key: [for (final x in value as List) x as String]},
       strings(d['verb']),
       (d['sung'] as Map<String, dynamic>).cast<String, String>(),
       strings(d['weak']),
+      english != null,
     );
   }
 
@@ -89,6 +97,9 @@ class EsDict {
 
   bool _known(String w) => entries.containsKey(w) || forms.containsKey(w);
   String _pos(String w) => (entries[w] as Map?)?['p'] as String? ?? '';
+
+  /// A word's part of speech as the dictionary has it, in Korean whatever the cards' language.
+  String kind(String headword) => _pos(headword);
   static final _infinitive = RegExp(r'(ar|er|ir|ír)$');
   bool _isVerb(String w) => _infinitive.hasMatch(w) && _pos(w).contains('동사');
 
@@ -234,7 +245,7 @@ class EsDict {
   static const _have = {'he', 'has', 'ha', 'hemos', 'han', 'había', 'habías', 'habían', 'haber', 'habré', 'habría', 'haya', 'hayas', 'hubiera', 'hubieras'};
 
   /// [readings], with the one the line means first: te amo is amar, un beso is beso; then by the
-  /// line's Korean translation.
+  /// line's translation.
   List<EsReading> read(String word, {String? translation, String? before}) {
     final all = readings(word);
     if (all.length < 2) return all;
@@ -260,11 +271,14 @@ class EsDict {
       }
     }
     if ((pick == null || pick < 0) && translation != null && translation.isNotEmpty) {
-      pick = all.indexWhere((r) => _meanings(r.headword).any((m) => koreanMeaningIn(m, translation)));
+      pick = all.indexWhere((r) => _meanings(r.headword).any((m) => _says(m, translation)));
     }
     if (pick == null || pick <= 0) return all;
     return [all[pick], for (final (i, r) in all.indexed) if (i != pick) r];
   }
+
+  /// Whether the line's translation says the meaning.
+  bool _says(String meaning, String translation) => english ? englishMeaningIn(meaning, translation) : koreanMeaningIn(meaning, translation);
 
   List<String> _meanings(String w) => [for (final m in ((entries[w] as Map?)?['m'] as List? ?? const [])) m as String];
 
@@ -350,7 +364,7 @@ class EsDict {
       final pre = split(before);
       if (phraseAt([...pre, word.trim(), ...split(after)], pre.length) case (final k, final idx)) {
         final meanings = _meanings(k);
-        final shown = translation != null && meanings.any((m) => koreanMeaningIn(m, translation));
+        final shown = translation != null && meanings.any((m) => _says(m, translation));
         if (shown || !_weak.contains(k)) {
           final own = all.isEmpty ? null : (all.first.headword, _meanings(all.first.headword).first);
           return _phrase(_shown(word), k, translation, own: own, span: [for (final i in idx) i - pre.length]);
@@ -364,10 +378,10 @@ class EsDict {
     return DictCard(
       word: _shown(word),
       headword: r.headword,
-      parts: r.parts,
-      form: r.form.isEmpty ? null : r.form,
-      pos: _pos(r.headword),
-      article: (entries[r.headword] as Map)['g'] as String?,
+      parts: english ? [for (final p in r.parts) esPartInEnglish(p)] : r.parts,
+      form: r.form.isEmpty ? null : (english ? esFormInEnglish(r.form) : r.form),
+      pos: english ? esPosInEnglish(_pos(r.headword)) : _pos(r.headword),
+      article: switch ((entries[r.headword] as Map)['g'] as String?) { final g? when english => esArticleInEnglish(g), final g => g },
       meanings: meanings,
       lineIndex: _lineIndex(meanings, translation),
       idiom: idiom,
@@ -379,14 +393,14 @@ class EsDict {
   DictCard _phrase(String word, String key, String? translation, {(String, String)? own, List<int> span = const []}) {
     final meanings = _meanings(key);
     return DictCard(
-        word: word, headword: key, parts: const [], pos: '숙어', meanings: meanings, lineIndex: _lineIndex(meanings, translation), own: own, span: span, language: 'es');
+        word: word, headword: key, parts: const [], pos: english ? esPosInEnglish('숙어') : '숙어', meanings: meanings, lineIndex: _lineIndex(meanings, translation), own: own, span: span, language: 'es');
   }
 
   static String _shown(String word) => word.replaceAll(RegExp(r"[^\p{L}'’]", unicode: true), '');
 
-  static int? _lineIndex(List<String> meanings, String? translation) {
+  int? _lineIndex(List<String> meanings, String? translation) {
     if (translation == null || translation.isEmpty) return null;
-    final i = meanings.indexWhere((m) => koreanMeaningIn(m, translation));
+    final i = meanings.indexWhere((m) => _says(m, translation));
     return i < 0 ? null : i;
   }
 

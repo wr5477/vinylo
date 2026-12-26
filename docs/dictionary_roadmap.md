@@ -135,3 +135,12 @@
 - 단어 찾기 (`app/lib/core/es_dictionary.dart`): 활용형(quiero → querer), 붙은 대명사(dámelo = dar + me + lo),
   구어 줄임(pa' → para), 악센트 없이 쓴 말(corazon), 겹치는 꼴은 앞 단어와 줄 번역으로 골라요(te amo → amar).
 - 두 언어에 다 있는 단어는 카드에서 다른 언어 뜻으로 바꿔 볼 수 있어요. 영어 곡에는 나오지 않아요.
+
+## 영어 → 스페인어 (2026-12-26, QA #129 5번)
+
+- 파일: `app/assets/dict/en_es.json.gz` (스페인어 뜻만, 1.2MB). 영어 단어·활용형·숙어·레벨은 `en_ko`, `en_levels`를 같이 써요.
+  만드는 법, 출처, AI 범위는 `tools/dict/en_es/README.md`에 있어요.
+- 사전은 "단어의 언어 + 번역 언어"로 골라요. 영어 단어 + 스페인어 번역 → `en_es`. 스페인어로 번역한 곡에서는 영어 단어만 눌려요.
+- `app/lib/core/en_spanish.dart`: 두 파일을 합치고 품사와 활용 이름을 스페인어로 바꿔요.
+- `app/lib/core/spanish_match.dart`: 번역 줄에서 스페인어 뜻을 찾아요. 활용형(me rindo → rendirse), 악센트, 붙은 대명사(dámelo), 복수·여성형을 알아봐요.
+- K-pop과 일본어 곡을 스페인어로 볼 때: 한국어·일본어 단어 카드는 아직 없고, 퀴즈는 전처럼 뜻 없이 나와요.

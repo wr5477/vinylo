@@ -5,6 +5,7 @@ import 'japanese.dart';
 import 'llm.dart' show LanguageGuess;
 import 'models.dart';
 import 'reading.dart';
+import 'spanish_match.dart';
 
 /// The kinds of question (Notion "퀴즈 아이디어"). All are answered by tapping, or by
 /// saying the line; none asks to type.
@@ -56,7 +57,8 @@ class QuizWord {
   final String? language;
   const QuizWord({required this.headword, required this.pos, required this.meanings, this.level, this.content = true, this.idiom, this.reading, this.language});
 
-  static const _contentPos = {'명사', '동사', '형용사', '부사', '명사/동사', '동사/명사', 'n', 'v', 'adj', 'adv'};
+  static const _contentPos = {'명사', '동사', '형용사', '부사', '명사/동사', '동사/명사', 'n', 'v', 'adj', 'adv', //
+    'sustantivo', 'verbo', 'adjetivo', 'adverbio', 'sustantivo/verbo', 'verbo/sustantivo'};
 
   factory QuizWord.of(DictCard card, int? level, {QuizIdiom? idiom}) => QuizWord(
         headword: card.headword,
@@ -65,7 +67,7 @@ class QuizWord {
         level: level,
         idiom: idiom,
         // "newed", "trued": a past form of an adjective is a slip of the word list, not a word.
-        content: _contentPos.contains(card.pos) && !(card.pos == '형용사' && (card.form ?? '').contains('과거')),
+        content: _contentPos.contains(card.pos) && !((card.pos == '형용사' || card.pos == 'adjetivo') && (card.form ?? '').contains(RegExp('과거|pasado'))),
       );
 }
 
@@ -662,9 +664,14 @@ class QuizBuilder {
 
   /// Where the translation says the word: the piece of it (with its particle) that holds one of
   /// the [meanings], as (start, end). Null for a free translation, which is about half of them.
-  static (int, int)? meaningSpan(String translation, List<String> meanings) {
+  /// With [target] 'es' the meanings are Spanish, found in any form (rendirse, me rindo).
+  static (int, int)? meaningSpan(String translation, List<String> meanings, {String? target}) {
     final korean = _hangul.hasMatch(translation);
     for (final meaning in meanings) {
+      if (target == 'es' && !korean) {
+        if (spanishMeaningSpan(meaning, translation) case final span?) return span;
+        continue;
+      }
       for (final m in RegExp(r'\S+').allMatches(translation)) {
         final piece = m[0]!;
         final bool hit;
@@ -913,6 +920,8 @@ class _Maker {
     if (target == 'ko') return !QuizBuilder._hangul.hasMatch(w);
     // An English reader of a K-pop line knows its English half; French into English stays.
     if (target == 'en') return QuizBuilder._cjk.hasMatch(w) || !_songIsCjk;
+    // A reader of Spanish knows the Spanish half of a song that mixes the two.
+    if (target == 'es') return lookup?.call(w, null)?.language != 'es';
     return true;
   }
 
@@ -1013,7 +1022,7 @@ class _Maker {
             idioms.add((idiom: idiom, places: places));
             inIdiom.addAll(places);
             final k = QuizBuilder.fold(idiom.key);
-            final said = translation != null && QuizBuilder.meaningSpan(translation, idiom.meanings) != null;
+            final said = translation != null && QuizBuilder.meaningSpan(translation, idiom.meanings, target: target) != null;
             if (vocab[k] == null || (said && !vocab[k]!.said)) {
               vocab[k] = _Vocab(idiom.key, QuizWord(headword: idiom.key, pos: '숙어', meanings: idiom.meanings, level: idiom.level), said);
             }
@@ -1028,7 +1037,7 @@ class _Maker {
         final clear = info != null &&
             translation != null &&
             info.meanings.isNotEmpty &&
-            QuizBuilder.meaningSpan(translation, [info.meanings.first]) != null;
+            QuizBuilder.meaningSpan(translation, [info.meanings.first], target: target) != null;
         if (clear) said.add(i);
         final k = QuizBuilder.fold(t.word);
         // Of a word's lines, one whose translation shows the meaning speaks for it.
@@ -1058,7 +1067,7 @@ class _Maker {
   /// A word as a chip: without the capital that says "I open the line".
   String show(String w) {
     if (RegExp(r"^I(['’]|$)").hasMatch(w) || _names.contains(QuizBuilder.fold(w))) return w;
-    if (lookup?.call(w, null)?.pos == '고유명사') return w;
+    if (const {'고유명사', 'nombre propio'}.contains(lookup?.call(w, null)?.pos)) return w;
     return w.toLowerCase();
   }
 

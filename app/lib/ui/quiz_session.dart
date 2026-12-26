@@ -247,7 +247,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   bool _canDictate(QuizQuestion q) => q.isFill && (Dictionaries.covers(q.line, 'ko') || _isJapanese(q.line));
 
   /// Whether a word of the song has a card: one a dictionary covers, or a Japanese one read in Korean.
-  bool _hasCard(String word) => Dictionaries.covers(word, target) || target == 'ko' && _isJapanese(word);
+  bool _hasCard(String word) => Dictionaries.instance.opens(word, target, song: _hints, line: q.line) || target == 'ko' && _isJapanese(word);
 
   /// Points the microphone at the question on screen, or rests it when there is nothing to hear.
   Future<void> _tune() async {
@@ -857,6 +857,8 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
         style: style,
         marks: _answerSpans,
         target: target,
+        // a Spanish translation's words have no card
+        hasCard: target == 'es' ? (_) => false : null,
         onTap: (w, before, at) => _card(w, before, at, of: q.line, index: q.lineIndex),
       );
 
@@ -1290,12 +1292,12 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     if (tr == null) return const [];
     // An idiom: where the translation says its meaning (M).
     if (q.idiomMeanings.isNotEmpty) {
-      final span = QuizBuilder.meaningSpan(tr, q.idiomMeanings);
+      final span = QuizBuilder.meaningSpan(tr, q.idiomMeanings, target: target);
       return span == null ? const [] : [span];
     }
     final spans = <(int, int)>[];
     for (final i in _asked) {
-      final span = switch (_info(i)) { final info? => QuizBuilder.meaningSpan(tr, info.meanings), _ => null };
+      final span = switch (_info(i)) { final info? => QuizBuilder.meaningSpan(tr, info.meanings, target: target), _ => null };
       if (span == null) return const [];
       // Two asked words met in one place of the translation would look like one marked (QA, 12/22).
       if (spans.any((o) => o.$1 < span.$2 && span.$1 < o.$2)) return const [];

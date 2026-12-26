@@ -43,18 +43,22 @@ Future<QuizLookup?> quizLookup(List<LyricLine> lines, String target) async {
   final song = [for (final l in lines) QuizToken.shown(l.text)];
   final hangul = RegExp(r'[가-힣]').stringMatch(text), latin = RegExp(r'[A-Za-z]').stringMatch(text);
   final dicts = Dictionaries.instance;
+  // Read in Spanish, only an English song has meanings: a K-pop or Japanese one is asked by its lines, as before.
+  if (target == 'es' && song.where((l) => RegExp('[가-힣ぁ-ヿ一-鿿]').hasMatch(l)).length * 4 >= song.length) return null;
   final useKo = hangul != null && Dictionaries.covers(hangul, target);
   final useEn = latin != null && Dictionaries.covers(latin, target);
   final useJa = target == 'ko' && song.any((l) => isJapaneseLine(l, song));
   if (!useKo && !useEn && !useJa) return null;
   try {
     final ko = useKo ? await dicts.ko() : null;
-    final en = useEn ? await dicts.en() : null;
+    final en = useEn ? await dicts.en(target) : null;
     final ja = useJa ? JaQuiz(await dicts.ja()) : null;
     if (useJa) await dicts.level('の');
     // A song with Spanish in it: those words from the Spanish dictionary (QA #129).
     if (useEn) await dicts.guess().then<void>((_) {}, onError: (Object _) {});
-    final es = useEn && song.any((l) => dicts.voiceNow(l, song: song) == 'es') ? await dicts.es() : null;
+    // Nor has a Spanish song meanings for a reader of Spanish.
+    if (target == 'es' && (!dicts.guessRead || dicts.songNow(song) == 'es')) return null;
+    final es = useEn && target != 'es' && song.any((l) => dicts.voiceNow(l, song: song) == 'es') ? await dicts.es() : null;
     if (es != null) await dicts.level('a', language: 'es');
     // Read once here, so that levelNow below has them.
     if (useKo) await dicts.level('가');
@@ -67,6 +71,10 @@ Future<QuizLookup?> quizLookup(List<LyricLine> lines, String target) async {
           final korean = RegExp(r'[가-힣]').hasMatch(word);
           if (es != null && !korean && dicts.languageNow(word, song: song, line: '${before ?? ''} $word ${after ?? ''}') == 'es' && es.has(word)) {
             return _spanish(es, word, translation, before, after);
+          }
+          // A Spanish word in a song read in Spanish: the reader's own, never asked.
+          if (target == 'es' && !korean && dicts.languageNow(word, song: song, line: '${before ?? ''} $word ${after ?? ''}') == 'es') {
+            return QuizWord(headword: word, pos: '', meanings: const [], content: false, language: 'es');
           }
           final card = korean ? ko?.card(word, translation: translation, before: before) : en?.card(word, translation: translation);
           if (card == null || card.meanings.isEmpty) return null;

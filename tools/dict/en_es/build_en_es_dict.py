@@ -50,6 +50,7 @@ def form_name(ko):
             left = left.replace(key, '').replace('단수', '') if key in ('1인칭', '2인칭', '3인칭') else left.replace(key, '')
             if es not in out:
                 out.append(es)
+    out.sort(key=lambda x: x != 'pasado')  # held: pasado · participio
     return ' · '.join(out[:3]) or 'variante'
 
 
@@ -87,7 +88,7 @@ def main(src):
     for line in (HERE / 'wiktionary.tsv').read_text(encoding='utf-8').splitlines():
         w, written, kinds, ms = line.split('\t')
         wikt[w] = (written, [k for k in kinds.split(',') if k], [m for m in ms.split(' | ') if m])
-    ai = {**read(HERE / 'written_rare.txt'), **read(HERE / 'written_common.txt'), **read(HERE / 'fixes.txt')}
+    ai = {**read(HERE / 'written_rare.txt'), **read(HERE / 'written_common.txt'), **read(HERE / 'reviewed.txt')}
     for w, ms in ai.items():
         assert w in app, w
         assert not problems(w, ms), (w, ms)
@@ -167,7 +168,7 @@ def main(src):
             ms2 = sorted(ms, key=lambda m: is_verb(m) != verb)
             if ms2 != ms:
                 out[w] = (ms2, out[b][1] if b in out else 0)
-        elif depth_missing(app, w):
+        if w not in out and b not in out:  # a form of a form: the app looks one base up
             out[w] = (ms, 0)
     for w, v in app.items():
         if meanings(w) and (v.get('m') or w in out):
@@ -182,13 +183,7 @@ def main(src):
     print(f'words {len([w for w in ok if " " not in w])}, phrases {len([w for w in ok if " " in w])}; own meanings {len(out)}')
     print('who wrote them (2 AI for this app, 1 AI in the package, 0 Wiktionary or a name):', Counter(x[1] for x in out.values()))
     print('missing', len(missing), missing[:40])
-    Path('/tmp/w/missing.txt').write_text('\n'.join(missing))
 
-
-def depth_missing(app, w):
-    """The app looks one base up: a form of a form needs the meanings on itself."""
-    b = app[w].get('b')
-    return b in app and not app[b].get('m') and bool(app[b].get('b'))
 
 
 if __name__ == '__main__':

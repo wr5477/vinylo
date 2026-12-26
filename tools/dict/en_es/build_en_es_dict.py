@@ -123,6 +123,8 @@ def main(src):
         written, kinds, ms = wikt.get(w, ('', [], []))
         ms = [m for m in (tidy(m) for m in ms) if m]
         if pos not in ('고유명사', '약어'):
+            if not written:
+                ms = [m[0].lower() + m[1:] if m[1:2].islower() else m for m in ms]
             return (ms[:3], 0) if ms else (None, 0)
         ko = ' '.join(app[w].get('m') or [])
         kinds = kinds or [k for k, r in (('apellido', '성씨|성$'), ('nombre', '이름|애칭')) if re.search(r, ko)]

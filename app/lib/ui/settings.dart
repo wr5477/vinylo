@@ -435,7 +435,7 @@ class _SettingsViewState extends State<SettingsView> {
             ..._engines(model),
             const SizedBox(height: 10),
           ]),
-          _group('language', tr('언어'), Language.named(s.uiLanguage).nativeName, [
+          _group('language', tr('언어'), '${Language.named(s.uiLanguage).nativeName} · ${s.studiesKorean ? tr('한국어') : tr('영어')}', [
             ListTile(
               leading: Icon(Icons.language, color: t.textSecondary),
               // The English word stays visible so a user can always find the way back.
@@ -450,6 +450,14 @@ class _SettingsViewState extends State<SettingsView> {
                 style: TextStyle(fontSize: 12, color: t.textTertiary),
               ),
               trailing: _languageMenu(s.uiLanguage, Language.uiLanguages, model.setLanguage),
+            ),
+            // 배울 언어 (2026-12-27): the songs recommended are in it. English or Korean for now.
+            ListTile(
+              leading: Icon(Icons.music_note_rounded, color: t.textSecondary),
+              title: Text(tr('배울 언어'), style: TextStyle(color: t.textPrimary)),
+              subtitle: Text(tr('이 언어로 된 노래를 추천해요'), style: TextStyle(fontSize: 12, color: t.textTertiary)),
+              trailing: _languageMenu(s.studiesKorean ? 'ko' : 'en', const [Language.english, Language.korean],
+                  (v) => model.updateSettings((x) => x.studiesKorean = v == 'ko')),
             ),
           ]),
           _group('lyrics', tr('가사 기본 설정'), s.showReading ? tr('발음 켬') : tr('발음 끔'), [

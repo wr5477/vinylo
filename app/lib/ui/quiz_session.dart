@@ -87,6 +87,13 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   /// The line's words said so far (speaking questions), as places in its tokens.
   Set<int> sung = {};
   bool _hearing = false;
+
+  /// The question's own reading is still to come or sounding (J, L): the microphone waits until
+  /// it is over, as listening at the same time cuts the sound off on the phone (QA #147).
+  bool _voicePending = false;
+
+  /// Taps on L's sound before 가사 보기: slow first, then the usual speed (QA #148).
+  int _heardTaps = 0;
   static const _empty = -1; // a place in [placed] whose word was taken out again
   List<int> _kept = const []; // chips placed by hand, that speech goes on from
   String _heardNow = '', _stale = ''; // what was heard, and how much of it was before an edit
@@ -131,6 +138,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    Speech.instance.speaking.addListener(_onSpeaking);
     WidgetsBinding.instance.addPostFrameCallback((_) => _start());
   }
 
@@ -209,6 +217,8 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   }
 
   void _clear() {
+    _heardTaps = 0;
+    _voicePending = false;
     placed = [];
     option = null;
     right = null;
@@ -225,6 +235,9 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
 
   @override
   void dispose() {
+    Speech.instance.speaking.removeListener(_onSpeaking);
+    _speechTimer?.cancel();
+    _voiceTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _pause?.cancel();
     _cheerTimer?.cancel();
@@ -249,11 +262,36 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   /// Whether a word of the song has a card: one a dictionary covers, or a Japanese one read in Korean.
   bool _hasCard(String word) => Dictionaries.instance.opens(word, target, song: _hints, line: q.line) || target == 'ko' && _isJapanese(word);
 
+  /// A sound starts or ends: the microphone steps aside for it, and comes back after (QA #147).
+  void _onSpeaking() {
+    _soundPlaying = Speech.instance.speaking.value;
+    _speechTimer?.cancel();
+    // A sound that never says it ended lets the microphone back after [voiceWait].
+    if (_soundPlaying) {
+      _speechTimer = Timer(voiceWait, () {
+        _soundPlaying = false;
+        if (mounted) _tune();
+      });
+    }
+    if (mounted) _tune();
+  }
+
+  bool _soundPlaying = false;
+  Timer? _speechTimer;
+
   /// Points the microphone at the question on screen, or rests it when there is nothing to hear.
   Future<void> _tune() async {
     if (!mounted) return;
     final run = this.run;
     final open = run != null && !finished && _back == null && !run.done && !answered;
+    // A sound playing (the line read aloud, a sound button): the microphone rests until it ends.
+    if (open && (_voicePending || _soundPlaying)) {
+      if (_hearing) {
+        _hearing = false;
+        Listening.instance.stop();
+      }
+      return;
+    }
     if (!open || !(_speaks ? !speakOff : micOn && _canDictate(q))) {
       _hearing = false;
       return micOn ? Listening.instance.rest() : Listening.instance.stop();
@@ -884,7 +922,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
                     ],
                   ]),
                 ),
-                SayButton(q.before.join('\n'), voice: _voice, language: _spoken(q.before.join('\n')), size: 22, color: t.textPrimary),
+                SayButton(q.before.join('\n'), voice: _voice, language: _spoken(q.before.join('\n')), size: 22, color: t.textPrimary, slowFirst: true),
               ]),
             ),
             const SizedBox(height: 10),
@@ -956,7 +994,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(child: _sentence(t, q)),
               if (!answered)
-                SayButton(q.line, voice: _voice, language: _spoken(q.line), size: 24, color: t.textPrimary),
+                SayButton(q.line, voice: _voice, language: _spoken(q.line), size: 24, color: t.textPrimary, slowFirst: readAloudKinds.contains(q.kind)),
             ]),
             const SizedBox(height: 40),
             if (!answered) _speakPanel(t),
@@ -970,7 +1008,8 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
         excludeSemantics: true,
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
-          onTap: () => Speech.instance.say(text, voice: _voice, language: _spoken(text)),
+          // Heard again: slow, then the usual speed, by turns (QA #148).
+          onTap: () => Speech.instance.say(text, voice: _voice, language: _spoken(text), slow: (_heardTaps++).isEven),
           child: Container(
             height: 88,
             padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -1003,7 +1042,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
           decoration: BoxDecoration(color: t.brand.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(99)),
           padding: const EdgeInsets.only(right: 14),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            SayButton(text, voice: _voice, language: _spoken(text), size: 28, color: t.brandInk),
+            SayButton(text, voice: _voice, language: _spoken(text), size: 28, color: t.brandInk, slowFirst: true),
             Text(tr('다시 듣기'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.brandInk)),
           ]),
         ),
@@ -1274,15 +1313,32 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     _readAloud();
   }
 
+  /// The longest the microphone waits for the line read aloud (QA #147).
+  static const voiceWait = Duration(seconds: 8);
+
   /// J, K and L read their line (J: the two before it) as soon as they are shown (QA, 2026-12-22).
   void _readAloud() {
     if (finished || run!.done || _back != null || !readAloudKinds.contains(q.kind)) return;
     final text = q.kind == QuizKind.next ? q.before.join('\n') : q.line;
     final step = run!.step;
-    Future<void>.delayed(const Duration(milliseconds: 350), () {
-      if (mounted && !finished && run?.step == step && !answered) Speech.instance.say(text, voice: _voice, language: _spoken(text));
+    _voicePending = true;
+    void done() {
+      if (!mounted || run?.step != step || !_voicePending) return;
+      _voiceTimer?.cancel();
+      _voicePending = false;
+      _tune();
+    }
+
+    // Never waits for ever: a voice that does not come back leaves the microphone to it.
+    _voiceTimer?.cancel();
+    _voiceTimer = Timer(voiceWait, done);
+    Future<void>.delayed(const Duration(milliseconds: 350), () async {
+      if (mounted && !finished && run?.step == step && !answered) await Speech.instance.say(text, voice: _voice, language: _spoken(text));
+      done();
     });
   }
+
+  Timer? _voiceTimer;
 
   /// Where the translation says the asked words, when the dictionary can tell for every one of
   /// them, each in a place of its own. Marking only some would leave the others to guess, so then

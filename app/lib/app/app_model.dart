@@ -3046,11 +3046,11 @@ class AppModel extends ChangeNotifier {
       _recommendCache.clear();
       _recommendVersion = collection.version;
     }
-    final lang = after == null ? (settings.studiesKorean ? 'ko' : 'en') : (_hangul.hasMatch('${after.title}${collection.lines.where((l) => l.songID == after.id).take(8).map((l) => l.text).join()}') ? 'ko' : 'en');
+    // Always in the language being learned (배울 언어), whatever [after] is in (2026-12-27).
+    final lang = settings.studiesKorean ? 'ko' : 'en';
     return _recommendCache['${after?.id}:$limit:$lang'] ??= Recommender.pick([for (final s in Recommender.fresh(shelves, DateTime.now())) if (s.lang == lang) s], collection, after: after, limit: limit);
   }
 
-  static final _hangul = RegExp('[가-힣]');
   (int, bool, int?, String, int)? _shelvesAt;
   List<CuratedShelf> _suggested = const [];
 

@@ -16,7 +16,7 @@ class _Fake extends NaturalVoice {
   @override
   bool get ready => true;
   @override
-  Future<Uint8List?> make(String text, Voice voice, {bool wanted = false, String? language}) async {
+  Future<Uint8List?> make(String text, Voice voice, {bool wanted = false, String? language, bool slow = false}) async {
     asked.add((text, voice, wanted));
     return works ? Uint8List.fromList([voice.speaker]) : null;
   }

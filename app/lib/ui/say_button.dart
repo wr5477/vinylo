@@ -18,7 +18,11 @@ class SayButton extends StatefulWidget {
 
   /// 'es' for Spanish, 'ja' for Japanese; else the letters tell.
   final String? language;
-  const SayButton(this.text, {super.key, this.voice, this.size = 22, required this.color, this.visualDensity, this.language});
+
+  /// Taps take turns between the usual speed and a slow one (QA #148); [slowFirst] starts slow, for
+  /// a line that was just read aloud.
+  final bool slowFirst;
+  const SayButton(this.text, {super.key, this.voice, this.size = 22, required this.color, this.visualDensity, this.language, this.slowFirst = false});
 
   @override
   State<SayButton> createState() => _SayButtonState();
@@ -46,7 +50,7 @@ class _SayButtonState extends State<SayButton> {
     _prepare();
   }
 
-  void _prepare() => Speech.instance.prepare(widget.text, _voice, language: widget.language);
+  void _prepare() => Speech.instance.prepare(widget.text, _voice, language: widget.language, slow: widget.slowFirst);
 
   @override
   void dispose() {
@@ -56,12 +60,13 @@ class _SayButtonState extends State<SayButton> {
 
   Future<void> _say() async {
     final tap = ++_taps, voice = _voice;
+    final slow = tap.isOdd == widget.slowFirst;
     setState(() => _waiting = tap);
     void here() {
       if (mounted && _waiting == tap) setState(() => _waiting = 0);
     }
 
-    final said = Speech.instance.say(widget.text, voice: voice, language: widget.language, onSound: here);
+    final said = Speech.instance.say(widget.text, voice: voice, language: widget.language, onSound: here, slow: slow);
     if (widget.voice == null) {
       _turn = _next = voice.other;
       _prepare();

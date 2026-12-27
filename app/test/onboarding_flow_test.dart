@@ -109,7 +109,10 @@ void main() {
     final m = await model();
     await start(tester, m);
     await tap(tester, find.text('시작하기'));
-    expect(find.text(keepWords('어떤 노래로 공부할래요?')), findsOneWidget);
+    expect(find.text(keepWords('어떤 언어로 앱을 쓸래요?')), findsOneWidget);
+    await tap(tester, find.text('한국어'));
+    await tap(tester, find.text('다음'));
+    expect(find.text(keepWords('어떤 언어를 배울래요?')), findsOneWidget);
     await tap(tester, find.text('거의 못 읽어요'));
     await tap(tester, find.text('다음'));
     expect(m.settings.showReading, isTrue, reason: 'hardly reads English: 발음 is on');
@@ -165,7 +168,7 @@ void main() {
     final m = await model();
     await start(tester, m);
     await tap(tester, find.text('시작하기'));
-    for (var i = 0; i < 4; i++) {
+    for (var i = 0; i < 5; i++) {
       await tap(tester, find.text('건너뛰기').hitTestable());
     }
     // The demo skipped: straight to the goal.
@@ -181,7 +184,8 @@ void main() {
     await start(tester, m, phone: 'en');
     await tap(tester, find.text('Get started').evaluate().isEmpty ? find.text(tr('시작하기')) : find.text('Get started'));
     expect(m.settings.uiLanguage, 'en');
-    expect(tester.getTopLeft(find.text('K-pop')).dy, lessThan(tester.getTopLeft(find.text('English songs')).dy));
+    await tap(tester, find.text(tr('다음')));
+    expect(tester.getTopLeft(find.text(tr('한국어'))).dy, lessThan(tester.getTopLeft(find.text(tr('영어'))).dy));
     await tap(tester, find.text(tr('다음')));
     expect(m.settings.studiesKorean, isTrue);
     await tap(tester, find.text(tr('건너뛰기')).hitTestable());
@@ -200,6 +204,7 @@ void main() {
     await start(tester, m, phone: 'es', size: const Size(320, 568), text: 1.3);
     await tap(tester, find.text('Empezar'));
     expect((m.settings.uiLanguage, m.settings.targetLanguage), ('es', 'es'));
+    await tap(tester, find.text('Siguiente'));
     await tap(tester, find.text('Casi nada'));
     await tap(tester, find.text('Siguiente'));
     expect((m.settings.studiesKorean, m.settings.uiLanguage), (true, 'es'));
@@ -223,6 +228,7 @@ void main() {
     await start(tester, m, phone: 'tr', size: const Size(320, 568), text: 1.3);
     await tap(tester, find.text('Başla'));
     expect((m.settings.uiLanguage, m.settings.targetLanguage), ('tr', 'tr'));
+    await tap(tester, find.text('İleri'));
     await tap(tester, find.text('Neredeyse hiç'));
     await tap(tester, find.text('İleri'));
     expect((m.settings.studiesKorean, m.settings.uiLanguage), (true, 'tr'));
@@ -262,6 +268,7 @@ void main() {
       final m = await model();
       await start(tester, m, size: size, text: text);
       await tap(tester, find.text('시작하기'));
+      await tap(tester, find.text('다음'));
       await tap(tester, find.text('거의 못 읽어요'));
       await tap(tester, find.text('다음'));
       await tap(tester, find.text('건너뛰기').hitTestable());

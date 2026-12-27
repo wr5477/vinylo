@@ -58,14 +58,15 @@ class Speech {
   static bool _natural(String text, String? language) => languageOf(text, language) != 'ja-JP';
 
   /// Makes the sound of [text] ahead, so that it plays at once. Nothing with the phone's own voice.
-  void prepare(String text, Voice voice, {String? language}) {
+  void prepare(String text, Voice voice, {String? language, bool slow = false}) {
     final w = text.trim();
-    if (w.isNotEmpty && _natural(w, language)) unawaited(NaturalVoice.instance.make(w, voice, language: language));
+    if (w.isNotEmpty && _natural(w, language)) unawaited(NaturalVoice.instance.make(w, voice, language: language, slow: slow));
   }
 
   /// Speaks [text]; a word spoken while another is still sounding cuts it off. [onSound] comes when
   /// the wait is over.
-  Future<void> say(String text, {Voice voice = Voice.f1, String? language, VoidCallback? onSound}) async {
+  /// [slow]: slower, for a line heard again (QA #148).
+  Future<void> say(String text, {Voice voice = Voice.f1, String? language, VoidCallback? onSound, bool slow = false}) async {
     final w = text.trim();
     if (w.isEmpty) return;
     final turn = ++_turn;
@@ -76,7 +77,7 @@ class Speech {
           sounding.value = null;
           await _hush();
         }
-        final wav = await NaturalVoice.instance.make(w, voice, wanted: true, language: language).timeout(_patience, onTimeout: () => null);
+        final wav = await NaturalVoice.instance.make(w, voice, wanted: true, language: language, slow: slow).timeout(_patience, onTimeout: () => null);
         if (turn != _turn) return;
         if (wav != null) {
           speaking.value = true;
@@ -97,6 +98,8 @@ class Speech {
       await _setUp();
       await _hush();
       await _engine.setLanguage(languageOf(w, language));
+      final normal = defaultTargetPlatform == TargetPlatform.iOS ? 0.45 : 0.5;
+      await _engine.setSpeechRate(slow ? normal * 0.7 : normal);
       await _engine.speak(w, focus: true);
     } catch (e) {
       debugPrint('speech: $e');

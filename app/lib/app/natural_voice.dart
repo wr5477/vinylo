@@ -71,8 +71,9 @@ class _Job {
   bool wanted; // the user is waiting for it, not only prepared
   final done = Completer<Uint8List?>();
   final String? language;
-  _Job(this.text, this.voice, this.wanted, this.language);
-  (String, Voice, String?) get key => (text, voice, language);
+  final bool slow;
+  _Job(this.text, this.voice, this.wanted, this.language, this.slow);
+  (String, Voice, String?, bool) get key => (text, voice, language, slow);
 }
 
 /// Makes speech on the phone, one text at a time, in an isolate of its own. The last few sounds stay
@@ -88,7 +89,7 @@ class NaturalVoice {
   static const _kept = 12, _ahead = 3;
   static const _idle = Duration(minutes: 2);
 
-  final _sounds = <(String, Voice, String?), _Job>{}; // the oldest first
+  final _sounds = <(String, Voice, String?, bool), _Job>{}; // the oldest first
   final _queue = <_Job>[];
   _Job? _current;
   SendPort? _worker;
@@ -98,14 +99,18 @@ class NaturalVoice {
 
   bool get ready => !_broken && VoiceModel.baseDir != null;
 
+  /// How fast a slow reading goes (QA #148, "말이 너무 빠르다").
+  static const slowSpeed = 0.7;
+
   /// [text] as a WAV file, or null when it couldn't be made. What the user waits for goes first.
   /// [language] ('es') when the letters alone don't tell it.
-  Future<Uint8List?> make(String text, Voice voice, {bool wanted = false, String? language}) {
+  /// [slow]: at [slowSpeed], for a line heard again (QA #148).
+  Future<Uint8List?> make(String text, Voice voice, {bool wanted = false, String? language, bool slow = false}) {
     if (!ready) return Future.value();
-    final key = (text, voice, language);
+    final key = (text, voice, language, slow);
     var job = _sounds.remove(key);
     if (job == null) {
-      job = _Job(text, voice, wanted, language);
+      job = _Job(text, voice, wanted, language, slow);
       _queue.add(job);
     }
     _sounds[key] = job;
@@ -145,7 +150,7 @@ class NaturalVoice {
 
   void _send() {
     final job = _current;
-    if (job != null) _worker!.send((job.text, job.voice.speaker, languageOf(job.text, job.language)));
+    if (job != null) _worker!.send((job.text, job.voice.speaker, languageOf(job.text, job.language), job.slow ? slowSpeed : 1.0));
   }
 
   void _start() {
@@ -243,11 +248,11 @@ class NaturalVoice {
         jobs.close();
         return;
       }
-      final (text, speaker, language) = m as (String, int, String);
+      final (text, speaker, language, speed) = m as (String, int, String, double);
       final clock = Stopwatch()..start();
       final a = tts.generateWithConfig(
         text: text,
-        config: sherpa.OfflineTtsGenerationConfig(sid: speaker, numSteps: _steps, extra: {'lang': language}),
+        config: sherpa.OfflineTtsGenerationConfig(sid: speaker, numSteps: _steps, speed: speed, extra: {'lang': language}),
       );
       // Only the time: the text may be a lyric.
       debugPrint('natural voice: speaker $speaker, ${clock.elapsedMilliseconds} ms');

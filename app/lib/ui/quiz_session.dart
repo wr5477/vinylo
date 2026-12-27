@@ -1290,12 +1290,12 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     if (tr == null) return const [];
     // An idiom: where the translation says its meaning (M).
     if (q.idiomMeanings.isNotEmpty) {
-      final span = QuizBuilder.meaningSpan(tr, q.idiomMeanings);
+      final span = QuizBuilder.meaningSpan(tr, q.idiomMeanings, language: _spoken(q.line));
       return span == null ? const [] : [span];
     }
     final spans = <(int, int)>[];
     for (final i in _asked) {
-      final span = switch (_info(i)) { final info? => QuizBuilder.meaningSpan(tr, info.meanings), _ => null };
+      final span = switch (_info(i)) { final info? => QuizBuilder.meaningSpan(tr, info.meanings, language: info.language), _ => null };
       if (span == null) return const [];
       // Two asked words met in one place of the translation would look like one marked (QA, 12/22).
       if (spans.any((o) => o.$1 < span.$2 && span.$1 < o.$2)) return const [];

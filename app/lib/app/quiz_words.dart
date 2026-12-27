@@ -54,11 +54,14 @@ Future<QuizLookup?> quizLookup(List<LyricLine> lines, String target) async {
     if (useJa) await dicts.level('の');
     // A song with Spanish in it: those words from the Spanish dictionary (QA #129).
     if (useEn) await dicts.guess().then<void>((_) {}, onError: (Object _) {});
-    final es = useEn && song.any((l) => dicts.voiceNow(l, song: song) == 'es') ? await dicts.es() : null;
+    final es = useEn && song.any((l) => dicts.voiceNow(l, song: song) == 'es') ? await dicts.es(target) : null;
     if (es != null) await dicts.level('a', language: 'es');
     // Read once here, so that levelNow below has them.
     if (useKo) await dicts.level('가');
     if (useEn) await dicts.level('a');
+    // An English reader of a Spanish song knows its English words. A K-pop song goes by its letters.
+    final koreanSong = song.where((l) => RegExp(r'[가-힣]').hasMatch(l)).length * 4 >= song.length;
+    final ownEnglish = es != null && target == 'en' && !koreanSong;
     final known = <(String, String?, String?, String?), QuizWord?>{};
     return (word, translation, [before, after]) => known.putIfAbsent((QuizBuilder.fold(word), translation, before, after), () {
           if (ja != null && hasJapaneseLetters(word) && !RegExp(r'[가-힣]').hasMatch(word)) {
@@ -67,6 +70,9 @@ Future<QuizLookup?> quizLookup(List<LyricLine> lines, String target) async {
           final korean = RegExp(r'[가-힣]').hasMatch(word);
           if (es != null && !korean && dicts.languageNow(word, song: song, line: '${before ?? ''} $word ${after ?? ''}') == 'es' && es.has(word)) {
             return _spanish(es, word, translation, before, after);
+          }
+          if (ownEnglish && !korean) {
+            return dicts.languageNow(word, song: song, line: '${before ?? ''} $word ${after ?? ''}') == 'en' ? QuizWord.own(word, 'en') : null;
           }
           final card = korean ? ko?.card(word, translation: translation, before: before) : en?.card(word, translation: translation);
           if (card == null || card.meanings.isEmpty) return null;
@@ -103,11 +109,13 @@ QuizWord? _spanish(EsDict es, String word, String? translation, String? before, 
   final own = phrase == null ? inLine! : es.card(r.first.headword, translation: translation)!;
   return QuizWord(
     headword: own.headword,
-    pos: own.pos,
+    pos: es.kind(own.headword),
     meanings: own.meanings,
     level: level(own.headword),
     language: 'es',
-    content: RegExp('명사|동사|형용사|부사').hasMatch(own.pos.replaceAll('대명사', '')) && !RegExp('전치사|한정사').hasMatch(own.pos),
+    // baby, sexy, normal: the same word in English gives its own meaning away
+    content: !(es.english && own.meanings.first.toLowerCase().split(', ').contains(own.headword)) &&
+        RegExp('명사|동사|형용사|부사').hasMatch(es.kind(own.headword).replaceAll('대명사', '')) && !RegExp('전치사|한정사').hasMatch(es.kind(own.headword)),
     idiom: phrase == null ? null : (key: phrase.headword, meanings: phrase.meanings, span: phrase.span, level: level(phrase.headword)),
   );
 }

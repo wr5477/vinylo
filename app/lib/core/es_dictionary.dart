@@ -115,6 +115,15 @@ class EsDict {
     if (full != null && full != bare) {
       return [for (final r in _direct(full)) EsReading(r.headword, parts: r.parts, form: ['$full의 줄임', if (r.form.isNotEmpty) r.form].join(' · '))];
     }
+    // pa'bajo, pa'cá, pa'mí: para and the word it is written onto
+    if (RegExp(r"^pa'(?=.)").hasMatch(w)) {
+      final rest = w.substring(3);
+      // pa'bajo is abajo, not bajo
+      for (final k in [if (const {'bajo', 'fuera', 'dentro'}.contains(rest)) 'a$rest', rest, 'a$rest', 'ade$rest']) {
+        final out = k.length > 1 && _known(k) ? _direct(k) : const <EsReading>[];
+        if (out.isNotEmpty) return [for (final r in out) EsReading(r.headword, parts: r.parts, form: 'para $k의 줄임')];
+      }
+    }
     for (final k in _spellings(w, bare)) {
       final out = _direct(k);
       if (out.isNotEmpty) return out;
@@ -131,12 +140,17 @@ class EsDict {
         final t = v.replaceAll("'", c);
         if (_known(t)) yield t;
         if (_bare[t] case final b?) yield b;
+        final plain = unaccent(t); // usté' -> usted, ciudá' -> ciudad
+        if (plain != t && _known(plain)) yield plain;
       }
     }
     yield bare;
     // cansao -> cansado, perdío -> perdido
     final m = RegExp(r'^(.+)(ao|aos|ío|íos|ía)$').firstMatch(bare);
     if (m != null) yield '${m[1]}${const {'ao': 'ado', 'aos': 'ados', 'ío': 'ido', 'íos': 'idos', 'ía': 'ida'}[m[2]]}';
+    // pegaíto -> pegadito -> pegado
+    final small = RegExp(r'^(.+)a[ií]t([oa]s?)$').firstMatch(bare);
+    if (small != null) yield '${small[1]}adit${small[2]}';
     if (_bare[bare] case final b?) yield b;
     // nooo -> no, bebééé -> bebé
     final short = bare.replaceAllMapped(RegExp(r'(.)\1{2,}'), (x) => x[1]!);
@@ -197,11 +211,15 @@ class EsDict {
         form = '';
       } else {
         // a command, or -ndo; vámonos has lost the s of vamos
-        for (final k in {stem, b, if (tail.first == 'nos') '${b}s'}) {
+        // (detente: detén; contame: contá, as they say vos in Argentina)
+        for (final k in {stem, b, if (tail.first == 'nos') '${b}s', ?_bare[b]}) {
           final order = _first[k];
           final hits = [
             for (final (lemma, f) in forms[k] ?? const <(String, String)>[])
-              if (_isVerb(lemma) && (f.contains('명령') || f.contains('~하면서') || f.contains('접속법'))) (lemma, f),
+              // decime, mentime: vos again, whose decí is spelled as the past's
+              if (_isVerb(lemma) && k.endsWith('í') && k.length > 2 && RegExp(r'(er|ir|ír)$').hasMatch(lemma))
+                (lemma, '명령 · 너')
+              else if (_isVerb(lemma) && (f.contains('명령') || f.contains('~하면서') || f.contains('접속법'))) (lemma, f),
           ];
           if (hits.isEmpty) continue;
           final best = order == null ? hits.first : (hits.toList()..sort((x, y) => _rank(order, x.$1) - _rank(order, y.$1))).first;
@@ -229,6 +247,7 @@ class EsDict {
       for (final t in ['$s${m[3]}', '${s}o', '${s}a', '${s}e', s]) {
         for (final k in [t, ?_bare[t]]) {
           if (entries.containsKey(k)) return EsReading(k, form: form);
+          if (k.endsWith('o') && forms[k]?.firstOrNull?.$2 == '과거분사') return EsReading(forms[k]!.first.$1, form: form); // mojadito -> mojar
         }
       }
     }

@@ -447,7 +447,8 @@ class JaDict {
           } else if ((x.surface == 'て' || x.surface == 'で') && last) {
             out.add('~하고, ~해서');
           } else if (x.surface == 'に') {
-            out.last = '~하지 않고'; // ず + に
+            // ず + に; a に after anything else is no form
+            if (out.isNotEmpty && out.last == '부정') out.last = '~하지 않고';
           } else if (x.surface == 'さ') {
             out.add('~함');
           }

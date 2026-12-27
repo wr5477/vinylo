@@ -38,7 +38,8 @@ def variants(s, cls):
     out = {s}
     for _ in range(2):
         for x in list(out):
-            m = re.match(r'(.*)([eoiu])([^aeiouáéíóú]*(?:u(?=$))?)$', x)
+            # the u of segu-, distingu-, delinqu- is only written: the vowel that changes is before it
+            m = re.match(r'(.*)([eoiu])([^aeiouáéíóú]*[gq]u)$', x) or re.match(r'(.*)([eoiu])([^aeiouáéíóú]*)$', x)
             if m:
                 a, v, b = m.groups()
                 for n in {'e': ('ie', 'i'), 'o': ('ue', 'u', 'hue'), 'i': ('ie', 'í'), 'u': ('ue', 'ú')}[v]:
@@ -115,7 +116,7 @@ def paradigm(verb, known):
                 put(v[:-len(tail)] + f.replace('en', 'én').replace('on', 'ón'), 82)
         put(s + {'ar': 'ad', 'er': 'ed', 'ir': 'id'}[cls], 85)
     # participles
-    irregular = {'hecho', 'dicho', 'puesto', 'visto', 'escrito', 'roto', 'muerto', 'vuelto', 'abierto', 'cubierto', 'suelto', 'frito', 'impreso', 'resuelto'}
+    irregular = {'hecho', 'dicho', 'puesto', 'visto', 'escrito', 'roto', 'muerto', 'vuelto', 'scrito', 'scripto', 'abierto', 'cubierto', 'suelto', 'frito', 'impreso', 'resuelto'}
     parts = [s + ('ado' if cls == 'ar' else 'ido'), s + 'ído'] + [f for f in known if any(f.endswith(x) for x in irregular)]
     for p in parts:
         put(p, PART)
@@ -126,7 +127,38 @@ def paradigm(verb, known):
             put(x + e, GER)
     if verb == 'ir':
         put('yendo', GER)
+    # vos (Argentina …): tenés, mirá. Only a form that is nothing else, so sentí stays the past
+    for e, code in {'ar': (('ás', 12), ('á', 82)), 'er': (('és', 12), ('é', 82)), 'ir': (('ís', 12), ('í', 82))}[cls]:
+        if s + e not in got:
+            put(s + e, code)
+    # accents of old spelling: fué, dió, vió
+    for old, new in {'fué': 'fue', 'fuí': 'fui', 'dió': 'dio', 'vió': 'vio', 'ví': 'vi'}.items():
+        if new in got and old not in got:
+            for code in got[new]:
+                put(old, code)
     return got
+
+
+def regular(verb):
+    """Every form of a regular verb, for the sung verbs the word list lacks: perrear, stalkear, janguear."""
+    s, cls = verb[:-2], verb[-2:]
+    base = {'ar': AR, 'er': ER, 'ir': IR}[cls]
+    soft = s
+    if cls == 'ar':
+        for end, new in (('c', 'qu'), ('gu', 'gü'), ('g', 'gu'), ('z', 'c')):
+            if s.endswith(end):
+                soft = s[:-len(end)] + new
+                break
+    out = set()
+    for t in (1, 2, 3, 6):
+        out |= {(soft if e[0] in 'eé' and cls == 'ar' else s) + e for e in base[t].split()}
+    out |= {verb + e for e in FUT + COND}
+    they = s + ('aron' if cls == 'ar' else 'ieron')
+    out |= {they[:-3] + 'ra' + e for e in ('', 's', 'n')} | {they[:-4] + they[-4].translate(ACC) + 'ramos'}
+    part = s + ('ado' if cls == 'ar' else 'ido')
+    out |= {part, part[:-1] + 'a', part + 's', part[:-1] + 'as', s + ('ando' if cls == 'ar' else 'iendo')}
+    out |= {s + e for e in {'ar': ('ás', 'á'), 'er': ('és', 'é'), 'ir': ('ís', 'í')}[cls]}
+    return out - {verb}
 
 
 def label(codes):

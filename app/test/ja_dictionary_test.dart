@@ -103,6 +103,16 @@ void main() {
     }
   });
 
+  test('words of songs', () {
+    for (final w in ['木漏れ日', '今宵', '星屑', '未練', '終焉', '残響', '咲き誇る', 'ときめく', 'ひらひら', '切なさ', '儚い', 'エグい', 'バズる', '路地裏', '歩幅']) {
+      expect(ja.card(w)?.headword, w, reason: w);
+    }
+    expect(card('儚く散った花びら', '儚')!.headword, '儚い');
+    expect(card('あの動画がバズった', 'バズ')!.headword, 'バズる');
+    // に after anything but ず once threw
+    expect(() => ja.line('そんなさに 食べさに 高いに'), returnsNormally);
+  });
+
   test('levels 1 to 30, common words low', () {
     expect(levels.values.every((l) => l is int && l >= 1 && l <= 30), isTrue);
     expect(levels['行く'] as int, lessThan(levels['切ない'] as int));

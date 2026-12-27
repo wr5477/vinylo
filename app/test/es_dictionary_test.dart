@@ -50,6 +50,22 @@ void main() {
     heads.forEach((w, h) => expect(card(w).headword, h, reason: w));
   });
 
+  test('words of Latin songs: slang, vos, pa’ written onto a word, -aíto', () {
+    const heads = {
+      'troca': 'troca', 'chabón': 'chabón', 'perreaste': 'perrear', 'janguear': 'janguear', 'jangueando': 'janguear', 'bebecita': 'bebecita', 'mulata': 'mulata',
+      'sigue': 'seguir', 'siguió': 'seguir', 'sígueme': 'seguir', 'siguiéndote': 'seguir', 'detente': 'detener', 'inscrito': 'inscribir', 'ilusionaste': 'ilusionar',
+      'tenés': 'tener', 'mirá': 'mirar', 'contame': 'contar', 'decime': 'decir', 'mentime': 'mentir', 'acordate': 'acordar',
+      "pa'bajo": 'abajo', "pa'cá": 'acá', "pa'trás": 'atrás', "pa'mí": 'mí', "ciudá'": 'ciudad', "usté'": 'usted', "tamo'": 'estar', 'apretaíta': 'apretado',
+    };
+    heads.forEach((w, h) => expect(card(w).headword, h, reason: w));
+    expect(card('sigue').form, '현재 · 그·당신 / 명령 · 너');
+    expect(card('decime').form, '명령 · 너');
+    expect(card('sentí').form, '과거 · 나');
+    expect(card('modo', before: 'Ni', after: '').headword, 'ni modo');
+    // word for word: de una | mujer
+    expect(card('una', before: 'de', after: 'mujer').headword, 'una');
+  });
+
   test('words English has too', () {
     expect(card('once').meanings.first, contains('열하나'));
     expect(card('pie').meanings.first, '발');

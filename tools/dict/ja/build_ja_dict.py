@@ -4,7 +4,7 @@
 
 Sources (npm packages, CC BY-SA 4.0): @langle/ja-ko has the Korean meanings (Wiktionary, and AI where it has none; the
 number after an entry's senses tells which), @langle/ja the readings, parts of speech, spellings and frequency order (JMdict).
-Over them, in this order: ja_reviewed.tsv (all words checked by AI, 2026-12-23), ja_fixes.tsv (common and grammar words,
+Over them, in this order: ja_added.tsv (words song lyrics use that the package lacked, 2026-12-27), ja_reviewed.tsv (all words checked by AI, 2026-12-23), ja_fixes.tsv (common and grammar words,
 by AI), ja_idioms.tsv (phrases of JMdict, Korean by AI).
 
 ja_ko.json.gz: {"e": {word: [reading or "", part of speech, "meaning/meaning", kinds, 1 if AI wrote it]},
@@ -59,6 +59,11 @@ e = {}
 for w, (senses, source) in korean.items():
     if w in entries and (ms := clean(senses)):
         e[w] = [entries[w][2][0], POS[senses[0][0]], ms, 1 if source == 3 else 0]
+own_reading = {}
+for w, pos, meaning, reading, by_ai in rows('ja_added.tsv'):
+    if w not in e:
+        own_reading[w] = reading or (entries[w][2][0] if w in entries else w)
+        e[w] = [own_reading[w], pos, meaning.split('/'), int(by_ai)]
 dropped = set()
 for w, pos, meaning, _ in rows('ja_reviewed.tsv'):
     if meaning == '-':
@@ -87,6 +92,10 @@ for w, v in e.items():
         if s != w and w not in aliases[s]:
             aliases[s].append(w)
 
+# an added word comes after those that were there: あさがた stays 朝型
+for ws in aliases.values():
+    ws.sort(key=lambda w: w in own_reading)
+
 # phrases: from the list, and entries of the word source that are phrases with a particle inside
 idioms = {}
 for w, reading, kind, meaning, *other in rows('ja_idioms.tsv'):
@@ -94,7 +103,7 @@ for w, reading, kind, meaning, *other in rows('ja_idioms.tsv'):
 for w in list(e):
     toks = m.tokens(bare(w))
     inside = any(t[5].startswith(('助詞', '助動詞')) for t in toks[1:-1] or [])
-    if e[w][1] == '표현' and len(toks) > 1 or (inside and len(toks) > 2 and 'exp' in entries.get(w, [0, 0, 0, []])[3]):
+    if e[w][1] in ('표현', '숙어') and len(toks) > 1 or (inside and len(toks) > 2 and 'exp' in entries.get(w, [0, 0, 0, []])[3]):
         v = e.pop(w)
         idioms.setdefault(bare(w), [v[0], '표현' if v[1] == '표현' else '숙어', '/'.join(v[2]), [s for s in entries.get(w, [[]])[0]]])
 ilist = []

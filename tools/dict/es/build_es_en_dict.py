@@ -17,6 +17,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
+from build_es_dict import added  # noqa: E402
 from es_en_glosses import meanings  # noqa: E402
 
 OUT = HERE.parents[2] / 'app/assets/dict'
@@ -32,11 +33,10 @@ def main(src):
     raw = {}
     for f in sorted((Path(src) / 'es-en/package').glob('dict-*.json')):
         raw.update(json.loads(f.read_text(encoding='utf-8')))
-    reviewed = {}
+    reviewed = {w: en for w, (_, en, _, _) in added().items() if en}
     for line in (HERE / 'es_en_reviewed.txt').read_text(encoding='utf-8').splitlines():
         if line and line[0] != '#':
             w, ms = line.split(' = ', 1)
-            assert w not in reviewed, w
             reviewed[w] = ms.split(' | ')
     package_ai = set((HERE / 'es_en_package_ai.txt').read_text(encoding='utf-8').splitlines())
     unknown = set(reviewed) - set(entries)
@@ -74,7 +74,7 @@ def check(w, e, ms):
             return 'letters'
         if m.startswith('to ') and e['p'] == '동사' and ', to ' in m:
             return 'one "to" for each meaning'
-    if e['p'] == '동사' and not ms[0].startswith('to ') and w not in ('hay', 'water'):
+    if e['p'] == '동사' and not ms[0].startswith('to ') and w not in ('hay', 'water') and not e['p'].startswith('숙어'):
         return 'a verb without "to"'
     if re.search('속어', ' '.join(e['m'])) and not re.search(r'속어음', ' '.join(e['m'])) and not re.search(r'slang|vulgar|slur|derogatory|offensive|informal|pejorative|colloquial', ' '.join(ms)):
         return 'the Korean says slang'

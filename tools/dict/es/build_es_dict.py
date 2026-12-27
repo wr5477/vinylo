@@ -24,6 +24,9 @@ KO = {'n': '명사', 'v': '동사', 'a': '형용사', 'd': '부사', 'pn': '대�
 # Feminine nouns said with "el" (el agua): they begin with a stressed a.
 EL_FEM = set('agua alma arma águila ala alba área arca arpa aula ave habla hacha hada hambre ancla ansia asma ama'.split())
 
+# regular verbs of songs that other writing hardly has
+SUNG = set('perrear janguear guayar frontear menear besuquear coquetear tatuar'.split())
+
 
 def read(p):
     return json.loads(Path(p).read_text(encoding='utf-8'))
@@ -56,6 +59,34 @@ def written(name):
             assert pos in KO or pos == 'ph', line
             senses.append((pos, [m.strip() for m in ms.split(' | ')]))
         out[w] = senses
+    return out
+
+
+def added():
+    """added.tsv: word -> (Korean senses, English meanings, level or None, who wrote it)."""
+    out = {}
+    for line in (HERE / 'added.tsv').read_text(encoding='utf-8').splitlines():
+        if not line or line[0] == '#':
+            continue
+        w, ko, en, level, s = line.split('\t')
+        assert w not in out, w
+        senses = [(pos, ms.split(' | ')) for pos, ms in (x.split(': ', 1) for x in ko.split(' ; '))]
+        out[w] = (senses, en.split(' | ') if en else [], int(level) if level else None, int(s))
+    return out
+
+
+def bent(w, poss):
+    """The forms of an added word the word list doesn't have: perrear -> perreaste, turro -> turras."""
+    if 'v' in poss and re.search('(ar|er|ir)$', w):
+        return conjugate.regular(w)
+    if not poss & {'n', 'a'} or not re.search('[a-zñ]$', w):
+        return set()
+    plural = w[:-1] + 'ces' if w.endswith('z') else w[:-2] + 'ones' if w.endswith('ón') else w + 'es' if w[-1] in 'dlrnj' else w + 's' if w[-1] in 'aeiou' else None
+    out = {plural} if plural else set()
+    if w.endswith('o') and ('a' in poss or w.endswith('ero')):
+        out |= {w[:-1] + 'a', w[:-1] + 'as'}
+    if w.endswith('ón'):
+        out |= {w[:-2] + 'ona', w[:-2] + 'onas'}
     return out
 
 
@@ -93,7 +124,10 @@ def senses_of(entry):
 
 def main(src):
     es, esko = Path(src) / 'es/package', Path(src) / 'es-ko/package'
-    raw, cur = read(esko / 'dict-1.json'), {**written('curated.txt'), **written('reviewed.txt')}
+    raw, more = read(esko / 'dict-1.json'), added()
+    cur = {**{w: x[0] for w, x in more.items()}, **written('curated.txt'), **written('reviewed.txt')}
+    for w in more:
+        raw.setdefault(w, [[], None])
     freq = {w: i for i, w in enumerate(read(es / 'freq.json'))}
     gender = {w: g for g, ws in read(es / 'gender.json').items() for w in ws}
     pos_of = read(es / 'pos.json')
@@ -131,7 +165,7 @@ def main(src):
             if g:
                 e['g'] = 'el (여성)' if w in EL_FEM else {'m': 'el', 'f': 'la', 'mf': 'el/la', 'fm': 'la/el'}[g]
         # who wrote the meaning: 2 AI for this app, 1 AI in the source package (or AI put it in order), none a Wiktionary
-        s = 2 if w in cur else 1 if raw[w][1] == 3 else 0
+        s = more[w][3] if w in more else 2 if w in cur else 1 if raw[w][1] == 3 else 0
         if s:
             e['s'] = s
         count[s] += 1
@@ -143,6 +177,18 @@ def main(src):
         for l in ls if isinstance(ls, list) else [ls]:
             if l in entries and f != l:
                 by_lemma.setdefault(l, []).append(f)
+    sung = set(more)
+    for w, (senses, *_) in more.items():
+        if ' ' in w or w not in entries:
+            continue
+        made = bent(w, {p for p, _ in senses})
+        if len(by_lemma.get(w, [])) < 4 or (len(made) > 20 and set(by_lemma[w]) <= made):  # perrear: some of its forms were there
+            by_lemma[w] = sorted({*by_lemma.get(w, []), *made} - {w})
+    # verbs written for this app earlier, whose forms the word list lacks as well (janguear)
+    for w in entries:
+        if ' ' not in w and '동사' in entries[w]['p'] and re.search('(ar|er|ir)$', w) and (len(by_lemma.get(w, [])) < 4 or w in SUNG):
+            by_lemma[w] = sorted({*by_lemma.get(w, []), *conjugate.regular(w)})
+            sung.add(w)
     clitic = re.compile(r'(?:me|te|se|nos|os|lo|la|los|las|le|les)$')
     labels, forms, total = [], {}, 0
     index = {}
@@ -183,7 +229,9 @@ def main(src):
             else:
                 t = ''
             # rare words' rare forms stay out: the phone keeps the whole list in memory
-            if freq.get(l, 99999) > 4000 and f not in entries and zipf_frequency(f, 'es', wordlist='large') == 0:
+            # (but a song says te ilusionaste: of verbs only the forms nobody sings, -ais, -are, -ase)
+            rare = not verb or freq.get(l, 99999) > 12000 or re.search('([aeáé]is|[ai]e?re[sn]?|[áé]remos|[ae]se[sn]?|[áé]semos)$', f)
+            if l not in sung and freq.get(l, 99999) > 4000 and rare and f not in entries and zipf_frequency(f, 'es', wordlist='large') == 0:
                 continue
             row.append(f'{f} {lab(t)}' if t else f)
         if row:
@@ -222,6 +270,9 @@ def main(src):
     for f, ls in ((f, l) for l in fixes['same_level'] for f in fixes['same_level'][l]):
         if f in levels and ls in levels:
             levels[f] = levels[ls]
+    for w, (_, _, level, _) in more.items():
+        if level and w in entries:
+            levels[w] = level
     # words songs use far more than other writing does (perreo)
     for w, l in fixes['level'].items():
         if w in entries:
@@ -234,7 +285,7 @@ def main(src):
         for f in row.split(','):
             base.setdefault(f.split(' ')[0], l)
     for w in entries:
-        if ' ' in w and w not in fixes['level']:
+        if ' ' in w and w not in fixes['level'] and not (w in more and more[w][2]):
             levels[w] = int(judged[w]) if w in judged else min(30, 3 + max(levels.get(x) or levels.get(base.get(x, ''), 8) for x in w.split()))
     write('es_levels', levels)
 

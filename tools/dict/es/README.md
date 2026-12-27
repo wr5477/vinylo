@@ -9,6 +9,7 @@
 | `conjugate.py` | 활용형에 한국어 이름을 붙여요 (quiero → 현재 · 나) |
 | `curated.txt` | 이 앱을 위해 AI(Claude)가 쓴 뜻 |
 | `reviewed.txt` | AI 검수에서 바뀐 뜻과 뺀 항목. `curated.txt`보다 우선해요 |
+| `added.tsv` | 2026-12-27에 더한 단어·숙어 약 8,000개 (한국어·영어 뜻, 레벨). 아래 "가사로 재고 늘리기" |
 | `readings.json` | 겹치는 꼴의 순서, 구어 줄임(pa' → para), 먼저 띄우지 않을 숙어 |
 
 ## 출처와 라이선스
@@ -51,3 +52,12 @@
   사람(스페인어 가능자)의 확인은 받지 않았어요.
 - 앱: 품사·활용 이름은 `app/lib/core/es_english.dart`가 영어로 바꾸고, 줄 번역에서 뜻 찾기(miss → missed)는
   `app/lib/core/english_match.dart`가 해요.
+
+# 가사로 재고 늘리기 (2026-12-27)
+
+- 재는 법: `flutter test test/dict_coverage_test.dart --dart-define=LYRICS=<폴더>`. 폴더에 `es.jsonl`(`tools/dict/lyrics_fetch.py es <폴더>`로
+  LRCLIB에서 받은 가사)이나 `es.txt`(한 줄에 가사 한 줄)를 두면, 앱의 찾기 코드로 몇 %를 찾는지와 못 찾은 단어 목록을 써요.
+- **이번 숫자는 진짜 가사로 잰 것이 아니에요.** 작업한 곳에서 LRCLIB가 막혀 있어서, AI가 노래 말투로 새로 지은 줄로 쟀어요.
+- 더한 것(`added.tsv`): `@langle/es-ko` 2026.1225.0에 새로 생긴 단어 가운데 자주 쓰는 것(Sonnet이 모두 읽고 고침)과,
+  중남미 속어·노래 표현(Opus가 씀). 사람의 확인은 받지 않았어요.
+- 규칙: 아르헨티나식 활용(tenés, mirá, contame), sigue·siguió 이름 붙이기, pa'bajo → abajo, apretaíta → apretado, ciudá' → ciudad.

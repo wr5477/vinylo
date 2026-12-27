@@ -287,6 +287,12 @@ void _addDictionaryLicenses() {
             'extracted by kaikki.org and packaged as @langle/es-en (github.com/stkhat/langle), changed and extended, with the words '
             'and forms of the Spanish-Korean dictionary above. It is under CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0). '
             'AI (Claude) picked and shortened the meanings, and wrote about a third of them.'),
+        const LicenseEntryWithLineBreaks(['Wiktionary, Langle (English -> Spanish word cards)'],
+            'The English-Spanish dictionary is made from the Spanish translations of the English Wiktionary and the English entries '
+            'of the Spanish one, by their contributors, extracted by kaikki.org and packaged as @langle/en-es '
+            '(github.com/stkhat/langle), changed and extended, with the words and forms of the English-Korean dictionary above. It is '
+            'under CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0). About half of its meanings, and nearly all of the common '
+            "words', were written by AI (Claude)."),
       ]));
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(const ['mecab-ipadic (Japanese word splitter)'],

@@ -697,7 +697,12 @@ class EnDict {
   /// is a key with a space: {p: 숙어, m: meanings, h: how it is written when not as the key
   /// (used to), x: words that may not follow it (look up | at)}.
   final Map<String, dynamic> entries;
-  EnDict(this.entries);
+
+  /// The part of speech a phrase's card names, and how a meaning is found in the line's translation:
+  /// Korean, unless the meanings are in another language (en_spanish.dart).
+  final String phrase;
+  final bool Function(String meaning, String translation) meaningIn;
+  EnDict(this.entries, {this.phrase = '숙어', this.meaningIn = koreanMeaningIn});
 
   static final _letters = RegExp(r"[^a-z']");
   static const _clitics = ["n't", "'re", "'ll", "'ve", "'d", "'m", "'s"];
@@ -845,7 +850,7 @@ class EnDict {
             word: word.replaceAll(RegExp(r"[^\p{L}'’]", unicode: true), ''),
             headword: (e['h'] as String?) ?? k,
             parts: const [],
-            pos: (e['p'] as String?) ?? '숙어',
+            pos: (e['p'] as String?) ?? phrase,
             meanings: meanings,
             lineIndex: _lineIndex(meanings, translation),
             // the tapped word's own meaning, under "more": give · 주다
@@ -877,9 +882,9 @@ class EnDict {
     );
   }
 
-  static int? _lineIndex(List<String> meanings, String? translation) {
+  int? _lineIndex(List<String> meanings, String? translation) {
     if (translation == null || translation.isEmpty) return null;
-    final i = meanings.indexWhere((m) => koreanMeaningIn(m, translation));
+    final i = meanings.indexWhere((m) => meaningIn(m, translation));
     return i < 0 ? null : i;
   }
 }

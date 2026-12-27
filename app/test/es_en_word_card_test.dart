@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart' hide Route;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -8,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lyrics_translator/app/app_model.dart';
 import 'package:lyrics_translator/app/dictionaries.dart';
 import 'package:lyrics_translator/app/i18n.dart';
+import 'package:lyrics_translator/app/quiz_words.dart';
 import 'package:lyrics_translator/app/theme.dart';
 import 'package:lyrics_translator/core/collection.dart';
 import 'package:lyrics_translator/core/dictionary.dart';
@@ -27,6 +29,7 @@ const _es = [
   'Son las once y no llegas', 'camino sin ti por la calle', 'Te quiero y no sé por qué', 'dámelo todo esta noche', 'Sin embargo te espero',
   'I only want you to stay with me', 'y bailo solo en la cocina', 'No, no, no',
 ];
+const _ko = ['너를 사랑해 정말로', 'Baby come back to me', '하늘을 보며 걸어가', '너만 기다려 오늘도'];
 const _en = ['I was only here once before', 'and it was a sin to leave you', 'Now I bake a pie for the two of us', 'and the rain is on the window'];
 
 void main() {
@@ -68,7 +71,7 @@ void main() {
     addTearDown(t.view.reset);
     SharedPreferences.setMockInitialValues({});
     final m = AppModel.test(
-      collection: CollectionSnapshot(lines: [...lines('es', _es), ...lines('en', _en)]),
+      collection: CollectionSnapshot(lines: [...lines('es', _es), ...lines('en', _en), ...lines('ko', _ko)]),
       settings: AppSettings()
         ..hasOnboarded = true
         ..uiLanguage = ui,
@@ -163,6 +166,50 @@ void main() {
     // a one-word expression of the explanation saves the same
     final d = await dictionaryEntry('quiero', 'en', null, line: _es[2], song: _es);
     expect(d, (headword: 'querer', meaning: 'to want, to love', lang: 'es'));
+  });
+
+  testWidgets("read in English: Spanish and Korean words tap, the reader's own English ones do not", (t) async {
+    addTearDown(() => I18n.lang = 'ko');
+    await app(t);
+    Future<List<String>> tappable(String song, int index, {String target = 'en'}) async {
+      final text = {'en': _en, 'es': _es, 'ko': _ko}[song]![index];
+      final key = GlobalKey();
+      final overlay = Navigator.of(t.element(find.byType(Scaffold).first), rootNavigator: true).overlay!;
+      final entry = OverlayEntry(
+          builder: (_) => Material(key: key, child: TappableLine(text: text, style: const TextStyle(fontSize: 18), target: target, translation: null, songID: song, index: index)));
+      overlay.insert(entry);
+      await t.pumpAndSettle();
+      final out = <String>[];
+      for (final r in t.widgetList<RichText>(find.descendant(of: find.byKey(key), matching: find.byType(RichText)))) {
+        r.text.visitChildren((s) {
+          if (s is TextSpan && s.recognizer is TapGestureRecognizer) out.add(s.text!);
+          return true;
+        });
+      }
+      entry.remove();
+      await t.pumpAndSettle();
+      return out;
+    }
+
+    expect(await tappable('es', 2), _es[2].split(' '));
+    expect(await tappable('es', 5), isEmpty); // the English line of the Spanish song
+    expect(await tappable('en', 0), isEmpty);
+    expect(await tappable('ko', 0), _ko[0].split(' '));
+    expect(await tappable('ko', 1), isEmpty);
+    // read in Korean both open a card, as before
+    expect(await tappable('ko', 1, target: 'ko'), _ko[1].split(' '));
+    expect(await tappable('es', 5, target: 'ko'), _es[5].split(' '));
+  });
+
+  test('no Korean meaning for an English word read in English', () async {
+    Dictionaries.instance.useForTests(en: en, es: es, esEnglish: esEnglish, guess: guess, esLevels: levels);
+    for (final l in [null, 'en', 'es']) {
+      expect((await Dictionaries.instance.cardMaker('window', 'en', language: l))(null), isNull, reason: '$l');
+    }
+    expect((await Dictionaries.instance.cardMaker('window', 'ko'))(null)!.meanings.first, matches(hangul));
+    expect(await dictionaryEntry('window', 'en', null, line: _en[3], song: _en), isNull);
+    // the quiz of an English song read in English has no meanings to ask
+    expect(await quizLookup(lines('en', _en), 'en'), isNull);
   });
 
   testWidgets('read in Korean: the Korean card, as before', (t) async {

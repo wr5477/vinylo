@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../core/dictionary.dart';
+import '../core/en_spanish.dart';
 import '../core/es_dictionary.dart';
 import '../core/word_language.dart';
 import '../core/japanese.dart';
@@ -15,6 +16,8 @@ class Dictionaries {
 
   Future<KoDict>? _ko;
   Future<EnDict>? _en;
+  // English with Spanish meanings (en_es), for songs translated into Spanish.
+  Future<EnDict>? _enSpanish;
   Future<Map<String, int>>? _enLevels, _koLevels;
   Map<String, int>? _enLevelsNow, _koLevelsNow;
 
@@ -37,12 +40,14 @@ class Dictionaries {
   /// Tests hand in dictionaries already read, as the isolate that reads the assets does not run
   /// inside a widget test's fake time.
   @visibleForTesting
-  void useForTests({KoDict? ko, EnDict? en, EsDict? es, EsDict? esEnglish, WordLanguage? guess, Map<String, int>? esLevels, JaDict? ja, Map<String, int>? jaLevels}) {
+  void useForTests({KoDict? ko, EnDict? en, EnDict? enSpanish, EsDict? es, EsDict? esEnglish, WordLanguage? guess, Map<String, int>? enLevels, Map<String, int>? esLevels, JaDict? ja, Map<String, int>? jaLevels}) {
     if (ko != null) _ko = Future.value(ko);
     if (en != null) _en = Future.value(en);
+    if (enSpanish != null) _enSpanish = Future.value(enSpanish);
     if (es != null) _es = Future.value(_esNow = es);
     if (esEnglish != null) _esEnglish = Future.value(_esEnglishNow = esEnglish);
     if (guess != null) _guess = Future.value(_guessNow = guess);
+    if (enLevels != null) _enLevels = Future.value(_enLevelsNow = enLevels);
     if (esLevels != null) _esLevels = Future.value(_esLevelsNow = esLevels);
     if (ja != null) _ja = Future.value(_jaNow = ja);
     if (jaLevels != null) _jaLevels = Future.value(_jaLevelsNow = jaLevels);
@@ -51,14 +56,24 @@ class Dictionaries {
   static final _hangul = RegExp(r'[가-힣]');
   static final _latin = RegExp(r'[A-Za-z]');
 
-  /// Whether a lyric word gets a card when lines are translated into `target` (English or
-  /// Korean): Korean words open the Korean-English card, English words the English-Korean one.
-  /// Both, whichever way the song is translated: a K-pop line mixes the two, and a learner of
-  /// either language wants both words.
   static bool latinWord(String word) => _latin.hasMatch(word) && !_hangul.hasMatch(word);
 
+  /// Whether there may be a card for a lyric word when lines are translated into `target`: Korean words open
+  /// the Korean-English card, words in Latin letters one in the target language. Into Korean both do: a K-pop
+  /// line mixes the two. Into English or Spanish the reader's own words have none; see [opens].
   static bool covers(String word, String target) =>
-      (target == 'en' || target == 'ko') && (_hangul.hasMatch(word) || _latin.hasMatch(word));
+      (target == 'en' || target == 'ko') && (_hangul.hasMatch(word) || _latin.hasMatch(word)) || target == 'es' && latinWord(word);
+
+  /// Whether a word of a [song]'s [line] opens a card: one [covers] says a dictionary is there for. Of the
+  /// words in Latin letters only the English ones have one in a song translated into Spanish, and only the
+  /// Spanish ones in a song translated into English; which those are is known once [guess] has been read,
+  /// and until then none does.
+  bool opens(String word, String target, {required Iterable<String> song, String? line}) =>
+      covers(word, target) && (target == 'ko' || !latinWord(word) || languageNow(word, song: song, line: line) == (target == 'es' ? 'en' : 'es'));
+  bool get guessRead => _guessNow != null;
+
+  /// The language a whole [song] is in, when it is clearly one; see [WordLanguage.song].
+  String? songNow(Iterable<String> song) => _guessNow?.song(song);
 
   /// Makes the card for a word once its dictionary is read. The card is made again with more
   /// context (the line's translation, then its explanation) as that arrives; null when no
@@ -77,12 +92,14 @@ class Dictionaries {
       final d = await ko();
       return (c) => d.card(word, translation: c, before: before, after: after);
     }
+    if (language == 'es' && target == 'es') return (_) => null; // the reader's own language
     if (language == 'es') {
       final d = await es(target);
       // an English word in a Spanish line (baby) that the Spanish dictionary lacks: its English card
       if (d.has(word) || word.contains(' ')) return (c) => d.card(word, translation: c, before: after == null ? null : before, after: after);
     }
-    final d = await en();
+    if (target == 'en') return (_) => null; // an English word, or a Spanish one the dictionary lacks
+    final d = await en(target);
     return (c) => d.card(word, translation: c, before: after == null ? null : before, after: after);
   }
 
@@ -214,10 +231,10 @@ class Dictionaries {
 
   /// The other language a word also has a card in, for a switch on its card: once and pie are in
   /// both. Only in songs that are not plainly English, whose cards stay as they are.
-  /// For a song translated into English a Spanish word has no other card: the English one is Korean.
+  /// For a song translated into English or Spanish a word has one card at most, in that language.
   Future<String?> otherLanguage(String word, String language, {required Iterable<String> song, String target = 'ko'}) async {
     try {
-      if (language == 'es' && target == 'en') return null;
+      if (target != 'ko') return null;
       if (language == 'es') return (await en()).key(word) == null ? null : 'en';
       final l = (await guess()).song(song);
       if (l != null && l != 'es') return null;
@@ -271,7 +288,9 @@ class Dictionaries {
   }
 
   Future<KoDict> ko() => _ko ??= _loadKo();
-  Future<EnDict> en() => _en ??= _loadEn();
+
+  /// The English dictionary with its meanings in [target]: Spanish for 'es', else Korean.
+  Future<EnDict> en([String target = 'ko']) => target == 'es' ? _enSpanish ??= _loadEnSpanish() : _en ??= _loadEn();
 
   // A failed read is not kept, so the next tap tries again.
   Future<KoDict> _loadKo() async {
@@ -290,6 +309,16 @@ class Dictionaries {
       return await Isolate.run(() => EnDict(decodeDictionary(b)));
     } catch (_) {
       _en = null;
+      rethrow;
+    }
+  }
+
+  Future<EnDict> _loadEnSpanish() async {
+    try {
+      final words = await _read('assets/dict/en_ko.json.gz'), meanings = await _read('assets/dict/en_es.json.gz');
+      return await Isolate.run(() => enDictInSpanish(decodeDictionary(words), decodeDictionary(meanings)));
+    } catch (_) {
+      _enSpanish = null;
       rethrow;
     }
   }

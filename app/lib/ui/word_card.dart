@@ -13,7 +13,8 @@ import 'say_button.dart';
 
 /// The line in the line sheet with its words tappable for a dictionary card (QA #124, mockup A).
 /// Only words the dictionaries cover are tappable: Korean words in a song translated into
-/// English, English and Spanish words in a song translated into Korean or English. A Japanese line translated into
+/// English, English and Spanish words in a song translated into Korean, Spanish words in one translated into
+/// English, English words in one translated into Spanish. A Japanese line translated into
 /// Korean is split into its words first (QA #129). Other lines stay selectable text.
 class TappableLine extends StatefulWidget {
   final String text;
@@ -71,7 +72,8 @@ class _TappableLineState extends State<TappableLine> {
     if (_japanese) return _buildJapanese(context);
     final parts = [widget.text, widget.after];
     final words = [for (final p in parts) _word.allMatches(p).toList()];
-    if (widget.gap == null && !words.expand((w) => w).any((m) => Dictionaries.covers(m[0]!, widget.target))) {
+    _readGuess();
+    if (widget.gap == null && !words.expand((w) => w).any((m) => _opens(m[0]!))) {
       return SelectableText(widget.text, style: widget.style);
     }
     for (final r in _recognizers) {
@@ -91,7 +93,7 @@ class _TappableLineState extends State<TappableLine> {
         if (m.start > at) spans.add(TextSpan(text: text.substring(at, m.start)));
         final w = m[0]!;
         final k = i++;
-        if (Dictionaries.covers(w, widget.target)) {
+        if (_opens(w)) {
           final r = TapGestureRecognizer()..onTapUp = (d) => _tap(k, w, before, after, d.globalPosition);
           _recognizers.add(r);
           spans.add(TextSpan(
@@ -112,6 +114,22 @@ class _TappableLineState extends State<TappableLine> {
       if (at < text.length) spans.add(TextSpan(text: text.substring(at)));
     }
     return Text.rich(TextSpan(style: widget.style, children: spans));
+  }
+
+  /// Whether a word of the line has a card; see [Dictionaries.opens].
+  bool _opens(String word) => Dictionaries.covers(word, widget.target) && (widget.target == 'ko' || !Dictionaries.latinWord(word) || Dictionaries.instance.opens(word, widget.target, song: _song, line: '${widget.text} ${widget.after}'));
+  List<String> get _song => [for (final l in context.model.collection.linesFor(widget.songID)) l.text];
+
+  /// Translated into Spanish or English, the line's English words are told from its Spanish ones first.
+  void _readGuess() {
+    if (!const {'es', 'en'}.contains(widget.target) || Dictionaries.instance.guessRead || _reading) return;
+    if (!RegExp('[A-Za-z]').hasMatch('${widget.text}${widget.after}')) return;
+    _reading = true;
+    Dictionaries.instance.guess().then((_) {
+      if (mounted) setState(() {});
+    }, onError: (Object _) {
+      _reading = false; // plain text; drawn again, it tries again
+    });
   }
 
   // ── Japanese ──
@@ -459,7 +477,7 @@ class _WordCardState extends State<_WordCard> {
         'det' => tr('관형사'),
         'int' => tr('감탄사'),
         'pt' => tr('조사'),
-        _ => pos, // the English and Spanish dictionaries already name it
+        _ => pos, // the English and Spanish dictionaries already name it, in the language of their meanings
       };
 
   static String _norm(String s) => s.toLowerCase().replaceAll('’', "'").replaceAll(RegExp(r"[^\p{L}\p{N}']", unicode: true), '');

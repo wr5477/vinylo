@@ -31,7 +31,7 @@ def problems(word, meanings):
             out.append(f'grammar, not a meaning: {m!r}')
         if re.match(r'^〜?[をにがはの](?=[一-鿿])', plain) and not re.match(r'^〜[にがはのを]', plain) or re.match(r'^〜を(?!使|通|求|越|除|含|過)[一-鿿]{1,2}[うくぐすつぬぶむる]$', plain):
             out.append(f'a particle in front: {m!r}')
-        if re.search(r'(ます|ました)$', plain) and not re.search(r'(ございます|おめでとうございます|申し上げます|いただきます|願います|ざいました|励ます|覚ます|冷ます|済ます|ごまます|増ます|悩ます|澄ます|騙ます|だます|ごまかします|しています|お願いします|します)$', plain):
+        if re.search(r'(ます|ました)$', plain) and not re.search(r'(ございます|おめでとうございます|申し上げます|いただきます|願います|ざいました|励ます|騙す|覚ます|冷ます|済ます|ごまます|増ます|悩ます|澄ます|騙ます|だます|なりすます|ごまかします|しています|お願いします|します)$', plain):
             out.append(f'not the dictionary form: {m!r}')
     return out
 

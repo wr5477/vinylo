@@ -247,6 +247,7 @@ class MediaSessionBridge(private val context: Context, messenger: BinaryMessenge
      */
     private companion object {
         const val SPOTIFY = "com.spotify.music"
+        const val APPLE_MUSIC = "com.apple.android.music"
     }
 
     /**
@@ -294,7 +295,9 @@ class MediaSessionBridge(private val context: Context, messenger: BinaryMessenge
     private fun playFromSearch(query: String, title: String?, artist: String?, album: String?, pkg: String?, only: Boolean, result: MethodChannel.Result) {
         val extras = searchExtras(query, title, artist, album)
         val c = current
-        if (c != null && (pkg == null || c.packageName == pkg) &&
+        // Apple Music's session says it plays from search but does nothing (7.1, 12/2026): its
+        // intent instead.
+        if (c != null && (pkg == null || c.packageName == pkg) && c.packageName != APPLE_MUSIC &&
             (c.playbackState?.actions ?: 0L) and PlaybackState.ACTION_PLAY_FROM_SEARCH != 0L) {
             c.transportControls.playFromSearch(query, extras)
             return result.success("session")

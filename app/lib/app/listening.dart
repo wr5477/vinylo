@@ -21,6 +21,21 @@ class Listening {
   Listening._() {
     _ear.setMethodCallHandler(_fromEar);
     Speech.instance.speaking.addListener(_hush);
+    Speech.instance.beforeSound = _clearForSound;
+  }
+
+  /// The microphone stops hearing before a sound plays, so it doesn't cut it (QA #147).
+  Future<void> _clearForSound() async {
+    if (_native) {
+      _unmute?.cancel();
+      await _ear.invokeMethod('mute', {'on': true}).catchError((_) => null);
+    } else if (_onHeard != null && _stt.isListening) {
+      _again?.cancel();
+      await _stt.cancel();
+    } else {
+      return;
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 120));
   }
 
   /// Replaced in tests.

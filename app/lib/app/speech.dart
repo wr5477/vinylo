@@ -24,6 +24,13 @@ class Speech {
   /// True while a word sounds, so that the quiz's microphone doesn't take it for the user's.
   final speaking = ValueNotifier(false);
 
+  /// From the tap to the end of the sound, its making included: the microphone keeps away from it
+  /// all that time (QA #147, 2026-12-28).
+  final busy = ValueNotifier(false);
+
+  /// Run right before a sound starts, so that the microphone is off before it, not after.
+  Future<void> Function()? beforeSound;
+
   /// What is sounding now, trimmed, so that its button can show it plays (QA, 2026-12-22).
   final sounding = ValueNotifier<String?>(null);
   int _turn = 0;
@@ -70,6 +77,7 @@ class Speech {
     final w = text.trim();
     if (w.isEmpty) return;
     final turn = ++_turn;
+    busy.value = true;
     try {
       if (NaturalVoice.instance.ready && _natural(w, language)) {
         if (speaking.value) {
@@ -80,6 +88,8 @@ class Speech {
         final wav = await NaturalVoice.instance.make(w, voice, wanted: true, language: language, slow: slow).timeout(_patience, onTimeout: () => null);
         if (turn != _turn) return;
         if (wav != null) {
+          await beforeSound?.call();
+          if (turn != _turn) return;
           speaking.value = true;
           sounding.value = w;
           onSound?.call();
@@ -92,6 +102,8 @@ class Speech {
           }
         }
       }
+      await beforeSound?.call();
+      if (turn != _turn) return;
       speaking.value = true;
       sounding.value = w;
       onSound?.call();
@@ -107,6 +119,7 @@ class Speech {
       if (turn == _turn) {
         speaking.value = false;
         sounding.value = null;
+        busy.value = false;
       }
     }
   }

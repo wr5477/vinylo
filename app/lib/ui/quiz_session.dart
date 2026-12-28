@@ -93,7 +93,6 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   bool _voicePending = false;
 
   /// Taps on L's sound before 가사 보기: slow first, then the usual speed (QA #148).
-  int _heardTaps = 0;
   static const _empty = -1; // a place in [placed] whose word was taken out again
   List<int> _kept = const []; // chips placed by hand, that speech goes on from
   String _heardNow = '', _stale = ''; // what was heard, and how much of it was before an edit
@@ -138,7 +137,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    Speech.instance.speaking.addListener(_onSpeaking);
+    Speech.instance.busy.addListener(_onSpeaking);
     WidgetsBinding.instance.addPostFrameCallback((_) => _start());
   }
 
@@ -217,7 +216,6 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   }
 
   void _clear() {
-    _heardTaps = 0;
     _voicePending = false;
     placed = [];
     option = null;
@@ -235,7 +233,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
 
   @override
   void dispose() {
-    Speech.instance.speaking.removeListener(_onSpeaking);
+    Speech.instance.busy.removeListener(_onSpeaking);
     _speechTimer?.cancel();
     _voiceTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
@@ -264,7 +262,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
 
   /// A sound starts or ends: the microphone steps aside for it, and comes back after (QA #147).
   void _onSpeaking() {
-    _soundPlaying = Speech.instance.speaking.value;
+    _soundPlaying = Speech.instance.busy.value;
     _speechTimer?.cancel();
     // A sound that never says it ended lets the microphone back after [voiceWait].
     if (_soundPlaying) {
@@ -285,7 +283,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     final run = this.run;
     final open = run != null && !finished && _back == null && !run.done && !answered;
     // A sound playing (the line read aloud, a sound button): the microphone rests until it ends.
-    if (open && (_voicePending || _soundPlaying)) {
+    if (_voicePending || _soundPlaying) {
       if (_hearing) {
         _hearing = false;
         Listening.instance.stop();
@@ -922,7 +920,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
                     ],
                   ]),
                 ),
-                SayButton(q.before.join('\n'), voice: _voice, language: _spoken(q.before.join('\n')), size: 22, color: t.textPrimary, slowFirst: true),
+                SpeedButtons(q.before.join('\n'), voice: _voice, language: _spoken(q.before.join('\n')), size: 22, color: t.textPrimary),
               ]),
             ),
             const SizedBox(height: 10),
@@ -994,7 +992,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(child: _sentence(t, q)),
               if (!answered)
-                SayButton(q.line, voice: _voice, language: _spoken(q.line), size: 24, color: t.textPrimary, slowFirst: readAloudKinds.contains(q.kind)),
+                SpeedButtons(q.line, voice: _voice, language: _spoken(q.line), size: 24, color: t.textPrimary),
             ]),
             const SizedBox(height: 40),
             if (!answered) _speakPanel(t),
@@ -1008,8 +1006,8 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
         excludeSemantics: true,
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
-          // Heard again: slow, then the usual speed, by turns (QA #148).
-          onTap: () => Speech.instance.say(text, voice: _voice, language: _spoken(text), slow: (_heardTaps++).isEven),
+          // Heard again at the usual speed; the turtle beside it is the slow one (QA #148).
+          onTap: () => Speech.instance.say(text, voice: _voice, language: _spoken(text)),
           child: Container(
             height: 88,
             padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -1029,6 +1027,8 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
                     child: SoundWave(color: t.brandInk, height: 40, bars: 15, playing: now != null && now == text.trim()),
                   ),
                 ),
+                const SizedBox(width: 8),
+                SayButton(text, voice: _voice, language: _spoken(text), size: 26, color: t.brandInk, emoji: '🐢', tooltip: tr('천천히 듣기'), slow: true),
               ]),
             ),
           ),
@@ -1042,7 +1042,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
           decoration: BoxDecoration(color: t.brand.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(99)),
           padding: const EdgeInsets.only(right: 14),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            SayButton(text, voice: _voice, language: _spoken(text), size: 28, color: t.brandInk, slowFirst: true),
+            SpeedButtons(text, voice: _voice, language: _spoken(text), size: 26, color: t.brandInk),
             Text(tr('다시 듣기'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.brandInk)),
           ]),
         ),

@@ -592,6 +592,8 @@ class JaDict {
     'え': 'う', 'け': 'く', 'げ': 'ぐ', 'せ': 'す', 'て': 'つ', 'ね': 'ぬ', 'べ': 'ぶ', 'め': 'む', 'れ': 'る',
   };
 
+  static const _toU = {'い': 'う', 'き': 'く', 'ぎ': 'ぐ', 'し': 'す', 'ち': 'つ', 'に': 'ぬ', 'び': 'ぶ', 'み': 'む', 'り': 'る'};
+
   (List<String>, List<String>) _lookup(JaWord w) {
     var keys = find(w.base, reading: w.reading, kind: w.kind);
     // a lone か or い is a piece of a sound or a word cut short, not a mosquito or a rank
@@ -607,6 +609,14 @@ class JaDict {
         }
       }
     }
+    // 夢を抱え, 花が咲き: the splitter takes the verb for a noun; ヤメ, キレ
+    if (keys.isEmpty && w.kind == 'n' && w.surface == w.base && w.surface.length > 1 && _kanji.hasMatch(w.surface)) {
+      final end = w.surface[w.surface.length - 1], stem = w.surface.substring(0, w.surface.length - 1);
+      for (final v in ['${w.surface}る', if (_toU[end] case final u?) '$stem$u']) {
+        final verb = find(v, kind: 'v');
+        if (verb.isNotEmpty && entries[verb.first]!.kinds.contains('v')) return (verb, const []);
+      }
+    }
     // アナタ, ココロ, セカイ: a word of our own written like a foreign one
     if (keys.isEmpty && w.surface.length >= (_plainKata.contains(w.surface) ? 2 : 3) && RegExp(r'^[ァ-ヺー]+$').hasMatch(w.surface)) {
       final own = find(_toHira(w.surface));
@@ -616,7 +626,8 @@ class JaDict {
   }
 
   /// Two letters are mostly a sound or a piece of a word (ラク, スネ); these are words.
-  static const _plainKata = {'コト', 'カゲ', 'ウソ', 'ヒト', 'モノ', 'トキ', 'キミ', 'ボク', 'オレ', 'ココ', 'ソレ', 'コレ', 'アレ', 'ドコ', 'ユメ', 'ソラ'};
+  static const _plainKata = {'コト', 'カゲ', 'ウソ', 'ヒト', 'モノ', 'トキ', 'キミ', 'ボク', 'オレ', 'ココ', 'ソレ', 'コレ', 'アレ', 'ドコ', 'ユメ', 'ソラ', 'ヤミ', 'ナゾ', 'ハデ', 'ナゼ', 'ムネ', 'カベ', //
+    'イマ', 'クツ', 'オト', 'ウチ', 'ソコ', 'コノ', 'ソノ', 'アノ', 'ハナ', 'ツメ', 'ウタ', 'ヨル', 'アサ', 'コエ', 'カゼ', 'フリ', 'ダメ', 'ワケ', 'モウ', 'マダ', 'ホラ', 'コイ', 'アイ', 'スキ'};
   static String _toHira(String s) => String.fromCharCodes([for (final c in s.runes) c >= 0x30A1 && c <= 0x30F6 ? c - 0x60 : c]);
 
   /// Whether a tap on [w] finds something.

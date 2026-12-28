@@ -21,7 +21,9 @@ src, langle, dest = sys.argv[1:4]
 known = {k for f in glob.glob(f'{langle}/*/dict-*.json') for k in json.load(open(f, encoding='utf-8'))}
 
 # words that win over a far commoner reading: し+たい, 届け! (reach) as an order, 眩い (まばゆい)
-OUT = {('したう', '動詞'), ('届け', '名詞'), ('眩く', '動詞')}
+OUT = {('したう', '動詞'), ('届け', '名詞'), ('眩く', '動詞'),
+       # old adjectives whose bare stem looks like something else now: くち, とも, おぞ
+       *((w, '形容詞') for w in 'くちい おぞい わろい たゆい だいじない ともい 幽い 著い うい しるい'.split()), ('いむ', '動詞'), ('そむ', '動詞'), ('ひむ', '動詞'), ('しむ', '動詞'), ('目と', '名詞')}
 
 rows = []
 for f in sorted(glob.glob(f'{src}/*.csv')):

@@ -15,7 +15,7 @@ import 'say_button.dart';
 /// The line in the line sheet with its words tappable for a dictionary card (QA #124, mockup A).
 /// Only words the dictionaries cover are tappable: Korean words in a song translated into
 /// English, English and Spanish words in a song translated into Korean, Spanish words in one translated into
-/// English, English words in one translated into Spanish or Japanese. A Japanese line translated into
+/// English, English words in one translated into Spanish, Korean and English words in one translated into Japanese. A Japanese line translated into
 /// Korean is split into its words first (QA #129). Other lines stay selectable text.
 class TappableLine extends StatefulWidget {
   final String text;

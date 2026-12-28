@@ -6,7 +6,12 @@ import 'dictionary.dart';
 import 'spanish_match.dart';
 
 /// [english] is ko_en.json.gz, [spanish] ko_es.json.gz; see tools/dict/ko_es/build_ko_es_dict.py.
-KoDict koDictInSpanish(Map<String, dynamic> english, Map<String, dynamic> spanish) {
+KoDict koDictInSpanish(Map<String, dynamic> english, Map<String, dynamic> spanish) =>
+    koDictWithMeanings(english, spanish, phrase: 'expresión', meaningIn: _meaningIn);
+
+/// The Korean cards with other meanings: [spanish], or those of another language in the same shape (ko_japanese.dart).
+KoDict koDictWithMeanings(Map<String, dynamic> english, Map<String, dynamic> spanish,
+    {required String phrase, required bool Function(String meaning, String translation) meaningIn}) {
   /// "2amar|=//hora" -> [[amar, amar], [hora]]: "=" repeats the meaning before it.
   List<List<String>> read(String s) => [
         for (final g in s.substring(1).split('//'))
@@ -49,8 +54,8 @@ KoDict koDictInSpanish(Map<String, dynamic> english, Map<String, dynamic> spanis
           ],
       },
     },
-    phrase: 'expresión',
-    meaningIn: _meaningIn,
+    phrase: phrase,
+    meaningIn: meaningIn,
   );
 }
 

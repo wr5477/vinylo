@@ -7,6 +7,7 @@ import '../core/dictionary.dart';
 import '../core/en_japanese.dart';
 import '../core/en_spanish.dart';
 import '../core/es_dictionary.dart';
+import '../core/ko_japanese.dart';
 import '../core/ko_spanish.dart';
 import '../core/word_language.dart';
 import '../core/japanese.dart';
@@ -20,6 +21,8 @@ class Dictionaries {
   Future<KoDict>? _ko;
   // Korean with Spanish meanings (ko_es), for songs translated into Spanish.
   Future<KoDict>? _koSpanish;
+  // Korean with Japanese meanings (ko_ja), for songs translated into Japanese.
+  Future<KoDict>? _koJapanese;
   Future<EnDict>? _en;
   // English with Spanish meanings (en_es), for songs translated into Spanish.
   Future<EnDict>? _enSpanish;
@@ -47,9 +50,10 @@ class Dictionaries {
   /// Tests hand in dictionaries already read, as the isolate that reads the assets does not run
   /// inside a widget test's fake time.
   @visibleForTesting
-  void useForTests({KoDict? ko, KoDict? koSpanish, Map<String, int>? koLevels, EnDict? en, EnDict? enSpanish, EnDict? enJapanese, EsDict? es, EsDict? esEnglish, WordLanguage? guess, Map<String, int>? enLevels, Map<String, int>? esLevels, JaDict? ja, Map<String, int>? jaLevels}) {
+  void useForTests({KoDict? ko, KoDict? koSpanish, KoDict? koJapanese, Map<String, int>? koLevels, EnDict? en, EnDict? enSpanish, EnDict? enJapanese, EsDict? es, EsDict? esEnglish, WordLanguage? guess, Map<String, int>? enLevels, Map<String, int>? esLevels, JaDict? ja, Map<String, int>? jaLevels}) {
     if (ko != null) _ko = Future.value(ko);
     if (koSpanish != null) _koSpanish = Future.value(koSpanish);
+    if (koJapanese != null) _koJapanese = Future.value(koJapanese);
     if (koLevels != null) _koLevels = Future.value(_koLevelsNow = koLevels);
     if (en != null) _en = Future.value(en);
     if (enSpanish != null) _enSpanish = Future.value(enSpanish);
@@ -70,10 +74,9 @@ class Dictionaries {
 
   /// Whether there may be a card for a lyric word when lines are translated into `target`: Korean words open
   /// the Korean-English card, or the Korean-Spanish one into Spanish, words in Latin letters one in the target language. Into Korean both do: a K-pop
-  /// line mixes the two. Into English or Spanish the reader's own words have none; see [opens]. Into Japanese the
-  /// English words have one.
+  /// line mixes the two, and into Japanese too. Into English or Spanish the reader's own words have none; see [opens].
   static bool covers(String word, String target) =>
-      const {'en', 'ko', 'es'}.contains(target) && (_hangul.hasMatch(word) || _latin.hasMatch(word)) || target == 'ja' && latinWord(word);
+      const {'en', 'ko', 'es', 'ja'}.contains(target) && (_hangul.hasMatch(word) || _latin.hasMatch(word));
 
   /// Whether a word of a [song]'s [line] opens a card: one [covers] says a dictionary is there for. Of the
   /// words in Latin letters only the English ones have one in a song translated into Spanish or Japanese, and only the
@@ -101,6 +104,7 @@ class Dictionaries {
     if (!covers(word, target)) return (_) => null;
     if (_hangul.hasMatch(word)) {
       final d = await ko(target);
+      if (target == 'ja') return (c) => koEndingsInJapanese(d.card(word, translation: c, before: before, after: after));
       return (c) => d.card(word, translation: c, before: before, after: after);
     }
     // the reader's own language, or one without a dictionary in it
@@ -313,8 +317,12 @@ class Dictionaries {
     }
   }
 
-  /// The Korean dictionary with its meanings in [target]: Spanish for 'es', else English.
-  Future<KoDict> ko([String target = 'en']) => target == 'es' ? _koSpanish ??= _loadKoSpanish() : _ko ??= _loadKo();
+  /// The Korean dictionary with its meanings in [target]: Spanish for 'es', Japanese for 'ja', else English.
+  Future<KoDict> ko([String target = 'en']) => switch (target) {
+        'es' => _koSpanish ??= _loadKoSpanish(),
+        'ja' => _koJapanese ??= _loadKoJapanese(),
+        _ => _ko ??= _loadKo(),
+      };
 
   /// The English dictionary with its meanings in [target]: Spanish for 'es', Japanese for 'ja', else Korean.
   Future<EnDict> en([String target = 'ko']) => switch (target) {
@@ -340,6 +348,17 @@ class Dictionaries {
       return await Isolate.run(() => koDictInSpanish(decodeDictionary(words), decodeDictionary(meanings)));
     } catch (_) {
       _koSpanish = null;
+      rethrow;
+    }
+  }
+
+  Future<KoDict> _loadKoJapanese() async {
+    try {
+      final words = await _read('assets/dict/ko_en.json.gz'), meanings = await _read('assets/dict/ko_ja.json.gz');
+      await japaneseMeanings();
+      return await Isolate.run(() => koDictInJapanese(decodeDictionary(words), decodeDictionary(meanings)));
+    } catch (_) {
+      _koJapanese = null;
       rethrow;
     }
   }

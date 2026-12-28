@@ -199,9 +199,6 @@
    "detener",
    "detentar"
   ],
-  "hay": [
-   "hay"
-  ],
   "roja": [
    "rojo"
   ],
@@ -303,6 +300,22 @@
   "cuesta": [
    "costar",
    "cuesta"
+  ],
+  "vacia": [
+   "vacío"
+  ],
+  "efímera": [
+   "efímero"
+  ],
+  "puesta": [
+   "puesto",
+   "poner"
+  ],
+  "mano": [
+   "mano"
+  ],
+  "sumo": [
+   "sumo"
   ]
  },
  "verb": [
@@ -1371,7 +1384,10 @@
   "ya está",
   "lo demás",
   "por mi cuenta",
-  "para qué"
+  "para qué",
+  "querer decir",
+  "para empezar",
+  "ir tirando"
  ],
  "level": {
   "mami": 6,

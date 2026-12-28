@@ -340,6 +340,8 @@ class JaDict {
         }
       case '形容詞':
         if (!_has(x.base) && _has('${x.surface}い')) return ('${x.surface}い', '');
+        // 丸暗記: 丸, not 丸い; 遠すぎる, 怖さ, 儚げ are of the adjective
+        if (x.form == 'ガル接続' && _has(x.surface) && !(next != null && RegExp('^(さ|げ|すぎ|過ぎ|がり|がる|がら|そう|み|め|っ|ぇ|え)').hasMatch(next.surface))) return (x.surface, '');
       case '名詞' when x.surface == 'した' && i > 0 && t[i - 1].end == x.start && t[i - 1].pos != '助詞':
         return ('する', ''); // 溢した, not under
       default:
@@ -523,7 +525,9 @@ class JaDict {
       if (k == rest.length - 1 && !want.startsWith('=') ? x.base != want || x.form.startsWith('仮定縮約') : x.surface != (want.startsWith('=') ? want.substring(1) : want)) return null;
     }
     // なの, 그래? ends what is said: not 小さいなのに, なのは
-    if (t[i].surface == 'な' && rest.length == 1 && rest[0] == 'の' && end + 1 < t.length && t[end + 1].pos == '助詞' && !const {'ね', 'よ', 'さ'}.contains(t[end + 1].surface)) return null;
+    if (t[i].surface == 'な' && rest.length == 1 && rest[0] == 'の' && end + 1 < t.length && t[end + 1].start == t[end].end && t[end + 1].pos != '記号' && !const {'ね', 'よ', 'さ'}.contains(t[end + 1].surface)) return null;
+    // そうさ is no そうする
+    if (t[end].base == 'する' && t[end].surface == 'さ' && (end + 1 >= t.length || !const {'せ', 'れ', 'せる', 'れる'}.contains(t[end + 1].surface))) return null;
     return end;
   }
 

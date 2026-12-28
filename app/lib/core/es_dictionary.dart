@@ -378,6 +378,8 @@ class EsDict {
   String _writtenIn(String tok) {
     final bare = tok.replaceAll("'", '');
     if (bare.isEmpty) return tok;
+    // the card of toa is todo's, but the phrase has toda la noche
+    if (const {'toa': 'toda', 'toas': 'todas', 'tos': 'todos', 'tós': 'todos'}[bare] case final all?) return all;
     if (_sung[tok] ?? _sung[bare] case final full?) return full;
     if (tok == bare && _known(tok)) return tok;
     return _spellings(tok, bare).firstWhere(_known, orElse: () => tok);

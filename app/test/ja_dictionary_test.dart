@@ -92,6 +92,56 @@ void main() {
     expect(ja.card('気になる')!.meanings, isNotEmpty);
   });
 
+  test('a phrase as songs have it: no particle, another one, an adverb inside, another spelling', () {
+    for (final (line, word, phrase) in [
+      ('そっと背中押してくれた', '背中', '背中を押す'),
+      ('嘘ついて笑った', '嘘', '嘘をつく'),
+      ('声も出ない夜', '声', null),
+      ('もう一度手を繋ごう', '手', '手をつなぐ'),
+      ('涙こらえて歩いた', '涙', '涙をこらえる'),
+      ('私の目を見て話して', '目', '目を見る'),
+      ('ずっと知りたいという気持ち', 'という', null), // not といい
+      ('小さいなのに強い', 'な', null),
+      ('そうさ、帰ろう', 'そう', null),
+      ('わけもなく寂しい', 'わけ', 'わけもなく'),
+    ]) {
+      final l = ja.line(line), at = line.indexOf(word);
+      final w = l.wordAt(at)!;
+      final here = [for (final p in l.phrases) if (p.$2 <= w.last && p.$3 >= w.first) p.$1.text];
+      if (phrase == null) {
+        expect(here, isNot(anyOf(contains('といい'), contains('なの'), contains('そうする'), contains('声が出る'))), reason: line);
+      } else {
+        expect(here.map((p) => ja.phrases[p]!.meanings.first), contains(ja.phrases[phrase]!.meanings.first), reason: line);
+      }
+    }
+  });
+
+  test('adjectives in every form, words the splitter lacked, readings of songs', () {
+    for (final (line, word, head) in [
+      ('駅が遠すぎる', '遠', '遠い'),
+      ('優しければいいのに', '優し', '優しい'),
+      ('美しき朝', '美し', '美しい'),
+      ('別れの怖さを知った', '怖', '怖い'),
+      ('遅すぎたメール', '遅', '遅い'),
+      ('丸暗記した歌', '丸', '丸'),
+      ('デカい夢だね', 'デカ', 'デカい'),
+      ('一人でニヤけている', 'ニヤ', 'ニヤける'),
+      ('傘を抱え走った', '抱え', '抱える'),
+      ('彼女が涙した日', '涙', '涙'),
+      ('ドキッとした', 'した', 'する'),
+      ('眩い朝日', '眩', '眩い'),
+      ('推しに会える', '推し', '推し'),
+      ('ひみつの箱', 'ひみつ', null),
+    ]) {
+      final c = card(line, word);
+      expect(c, isNotNull, reason: line);
+      if (head != null) expect(c!.headword, head, reason: line);
+    }
+    for (final (line, word, reading) in [('この街の夜', '街', 'まち'), ('あの頃の歌', '頃', 'ころ'), ('隣で笑う', '笑う', 'わらう'), ('君を抱くよ', '抱く', 'だく')]) {
+      expect(card(line, word)!.reading, reading, reason: line);
+    }
+  });
+
   test('every entry, spelling and phrase can be opened', () {
     for (final MapEntry(:key, :value) in ja.entries.entries) {
       expect(value.meanings, isNot(contains('')), reason: key);
@@ -121,6 +171,13 @@ void main() {
     expect(levels.values.every((l) => l is int && l >= 1 && l <= 30), isTrue);
     expect(levels['行く'] as int, lessThan(levels['切ない'] as int));
     expect(levels['気になる'], isNotNull);
+    expect(levels['手をつなぐ'], levels['手を繋ぐ']); // one phrase, two spellings
+    // phrases are spread over all the levels, about as many on each
+    final n = List.filled(31, 0);
+    for (final p in ja.phrases.keys) {
+      n[levels[p] as int]++;
+    }
+    expect(n.skip(1).every((x) => x > 80 && x < 200), isTrue, reason: '$n');
   });
 
   test('kanji only is Japanese in a song with kana, not in a Chinese one', () {

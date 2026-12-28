@@ -7,71 +7,56 @@ import 'package:lyrics_translator/core/japanese_meaning.dart';
 
 // Temporary: how many words of made-up lines have their meaning marked in the translation.
 const _pairs = '''
-I can't stop thinking about you|君のことを考えずにはいられない
-You broke my heart in the summer|夏に君は私の心を壊した
-Tell me that you love me|愛してると言って
-We could run away tonight|今夜二人で逃げ出せる
-I was lost until you found me|君が見つけてくれるまで迷子だった
-Hold me close and don't let go|強く抱きしめて離さないで
-The city lights are shining bright|街の明かりがまぶしく輝いている
-I keep your picture by my bed|君の写真をベッドのそばに置いている
-She's walking down an empty street|彼女は誰もいない通りを歩いている
-Every time I close my eyes I see your face|目を閉じるたびに君の顔が見える
-Nothing's gonna change my mind|何があっても気持ちは変わらない
-Wake me up before you leave|出て行く前に起こして
-We're never getting back together|私たちはもう二度とよりを戻さない
-I need a little more time|もう少し時間が必要だ
-You make me feel alive|君といると生きている気がする
-Don't be afraid of the dark|暗闇を怖がらないで
-My mama told me not to cry|ママは泣くなと言った
-I'm falling in love again|また恋に落ちている
-Turn the music up and dance|音楽の音を上げて踊ろう
-The night is young and so are we|夜はまだ始まったばかりで僕らも若い
-I'm so tired of being alone|一人でいるのはもううんざりだ
-Break the chains and set me free|鎖を壊して自由にして
-Your smile is like the morning sun|君の笑顔は朝の太陽みたいだ
-I'd give you everything I have|持っているものは全部君にあげる
-Baby, what are you waiting for|ベイビー、何を待っているの
-I hear you calling my name|君が僕の名前を呼ぶ声が聞こえる
-We used to dream about the future|昔は未来を夢見ていた
-Tears are rolling down my cheeks|涙が頬を伝って流れる
-I wish you were here with me|君がここにいてくれたらいいのに
-The stars are falling from the sky|空から星が降ってくる
-You said forever but you lied|永遠だと言ったのに嘘だった
-I'm burning up, I can't breathe|体が燃えるようで息ができない
-Take my hand and follow me|手を取ってついてきて
-Money can't buy happiness|お金で幸せは買えない
-She got a brand new car|彼女は新車を手に入れた
-Remember when we were kids|子供の頃を覚えてる
-I will wait for you at the station|駅で君を待っている
-Your voice is in my head all day|一日中君の声が頭の中で響く
-It's getting cold outside|外は寒くなってきた
-Leave your worries at the door|悩みはドアのところに置いてきて
-I just wanna hold your hand|ただ君の手を握りたい
-We were too young to know|知るには若すぎた
-The truth is hard to believe|真実は信じがたい
-Come home, the rain is over|帰っておいで、雨はもうやんだ
-I'm strong enough to stand alone|一人で立てるくらい強い
-Forgive me for all my mistakes|すべての過ちを許して
-You're the only one I want|欲しいのは君だけ
-Slowly the memories fade away|思い出がゆっくり消えていく
-I lost my way in the storm|嵐の中で道に迷った
-Kiss me under the moonlight|月明かりの下でキスして
-Look at the ocean, it's so blue|海を見て、とても青いよ
-My friends all say I'm crazy|友達はみんな僕がおかしいと言う
-I'm ready to fight for us|二人のために戦う覚悟はできている
-Life is short so live it well|人生は短いから大切に生きて
-Pour me another drink|もう一杯注いで
-We made a promise long ago|ずっと前に約束をした
-The world keeps spinning around|世界は回り続ける
-You're beautiful when you laugh|笑っている君は美しい
-I'm sorry I hurt you|傷つけてごめんね
-Winter came and took you away|冬が来て君を連れ去った
-Sing with me until we fall asleep|眠りに落ちるまで一緒に歌って
-There's a fire inside my soul|魂の中に炎がある
-Drive all night to see you|君に会うために一晩中運転する
-I can't live without your touch|君に触れられずには生きていけない
-Open the window and let the light in|窓を開けて光を入れて
+I never meant to hurt you|君を傷つけるつもりはなかった
+Stars are shining over the river|川の上で星が輝いている
+You left without a word|君は何も言わずに去った
+Dancing in the rain with you|雨の中で君と踊る
+I still remember your name|今でも君の名前を覚えている
+We're chasing the same dream|僕らは同じ夢を追いかけている
+My heart is beating faster|鼓動が速くなる
+Wipe away your tears|涙を拭いて
+There is no one like you|君みたいな人はいない
+The clock keeps ticking|時計は進み続ける
+I'd rather be alone|一人でいるほうがましだ
+Whisper in my ear|耳元でささやいて
+Send me a sign|合図を送って
+The winter wind is cold|冬の風は冷たい
+We laughed until the sunrise|日の出まで笑い合った
+I found a letter in the drawer|引き出しの中に手紙を見つけた
+Stay with me tonight|今夜はそばにいて
+He's a stranger to me now|彼はもう他人だ
+Nobody can stop us|誰にも僕らは止められない
+Follow your heart wherever it goes|どこへ行こうと心に従って
+I've been waiting all my life|ずっと一生待っていた
+Your eyes are like diamonds|君の瞳はダイヤモンドみたいだ
+Let's get out of this town|この街を出よう
+I'm drowning in your love|君の愛に溺れている
+Summer nights by the sea|海辺の夏の夜
+She smiled and waved goodbye|彼女は微笑んで手を振ってさよならした
+The party is just getting started|パーティーはまだ始まったばかり
+I feel the rhythm in my bones|骨の中までリズムを感じる
+Trust me one more time|もう一度だけ信じて
+We built this house from nothing|何もないところからこの家を建てた
+Shadows dance on the wall|壁の上で影が踊る
+I'm looking for a reason|理由を探している
+Everybody knows the secret|みんな秘密を知っている
+You were my first love|君は初恋だった
+The bridge is burning behind me|後ろで橋が燃えている
+Sweet dreams, my darling|おやすみ、愛しい人
+I'm proud of who I am|自分自身を誇りに思う
+Count the days till you return|君が帰る日まで日数を数える
+Don't break your promise|約束を破らないで
+Flowers bloom in the spring|春に花が咲く
+I got lost in your eyes|君の瞳に夢中になった
+Throw your hands in the air|両手を空に上げて
+It hurts to say goodbye|さよならを言うのがつらい
+We share the same scars|僕らは同じ傷跡を分け合っている
+Tomorrow is another day|明日はまた別の日だ
+Hide your pain behind a smile|笑顔の後ろに痛みを隠して
+Sail across the ocean|海を渡って航海する
+Write your name on my skin|肌に君の名前を書いて
+Love is a losing game|愛は負けるゲーム
+Give me one good reason|ちゃんとした理由を一つ教えて
 ''';
 
 void main() {

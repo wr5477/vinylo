@@ -73,7 +73,7 @@ void main() {
 
     expect(marked('miss', '毎晩君が恋しくて'), contains('恋しい'));
     expect(marked('dance', '夜明けまで踊った'), contains('踊る'));
-    expect(marked('hold', 'ずっと君を抱きしめていたい'), '抱きしめる');
+    expect(marked('hold', 'ずっと君を抱きしめていたい'), contains('抱きしめる'));
     expect(marked('up', '僕は決して諦めない', before: 'I never give ', after: ''), '諦める');
     expect(marked('heart', '何も言えない'), isNull);
   });

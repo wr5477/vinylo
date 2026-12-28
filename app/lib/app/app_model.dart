@@ -1973,6 +1973,12 @@ class AppModel extends ChangeNotifier {
       return false;
     }
     if (!linked && playsElsewhere) return true;
+    // Apple Music for Android 7.1 lets only the system's player move it (it answers others
+    // "isn't allowed", 2026-12-28): the lyrics stay with the music.
+    if (linked && !canSeekNowPlaying) {
+      showBanner(AppBanner(tr('Apple Music은 다른 앱에서 재생 위치를 옮길 수 없게 막아 뒀어요. Apple Music이나 알림창에서 옮겨 주세요.')));
+      return false;
+    }
     if (linked && !(source?.capabilities.contains(SourceCapability.seek) ?? true)) {
       showBanner(AppBanner(tr('이 음악 앱은 구간 이동을 지원하지 않아요.')));
       return false;

@@ -5,7 +5,7 @@
 Sources (npm packages, CC BY-SA 4.0): @langle/ja-ko has the Korean meanings (Wiktionary, and AI where it has none; the
 number after an entry's senses tells which), @langle/ja the readings, parts of speech, spellings and frequency order (JMdict).
 Over them, in this order: ja_added.tsv (words song lyrics use that the package lacked, 2026-12-27), ja_reviewed.tsv (all words checked by AI, 2026-12-23), ja_fixes.tsv (common and grammar words,
-by AI), ja_idioms.tsv (phrases of JMdict, Korean by AI).
+by AI), ja_idioms.tsv (phrases of JMdict, Korean by AI), ja_lyrics.tsv (what 9,000 songs showed missing or wrong, by AI, 2026-12-29).
 
 ja_ko.json.gz: {"e": {word: [reading or "", part of speech, "meaning/meaning", kinds, 1 if AI wrote it]},
   "s": {other spelling or reading: "word word"}, "i": [[phrase, reading, 숙어 or 표현, "meaning/meaning", tokens], …]}
@@ -77,8 +77,24 @@ for r in rows('ja_fixes.tsv'):
     reading = r[3] if len(r) > 3 else entries[w][2][0] if w in entries else w
     e[w] = [reading, pos or e[w][1], meaning.split('/'), 1]
 
-for v in e.values():
+# last, what checking 9,000 songs showed (2026-12-29): '-' takes a word out, '=' keeps the meaning and changes the reading only
+for w, pos, meaning, reading, *_ in (r + [''] * 4 for r in rows('ja_lyrics.tsv')):
+    if meaning == '-':
+        e.pop(w, None)
+        dropped.add(w)
+        continue
+    old = e.get(w)
+    if meaning == '=':
+        old[0] = reading
+        continue
+    reading = reading or (old[0] if old and old[0] != w else entries[w][2][0] if w in entries else w)
+    e[w] = [reading, pos or (old[1] if old else 'n'), meaning.split('/'), 1]
+    dropped.discard(w)
+
+for w, v in e.items():
     v[2] = v[2][:3]
+    if re.search('[㐀-鿿]', v[0]):   # an added word whose reading was left out
+        v[0] = ''.join(t[4] if n == len(ts) - 1 else t[3] for ts in [m.tokens(re.sub('（.*', '', w))] for n, t in enumerate(ts)) or v[0]
 
 bare = lambda w: re.sub('（.*', '', w)
 # the usual word among those written the same: 振り | ふり

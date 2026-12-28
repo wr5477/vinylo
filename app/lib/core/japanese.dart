@@ -327,6 +327,9 @@ class JaDict {
         if (x.surface == 'なら') return ('なら', '');
       case '動詞':
         if (x.surface == 'っ') return ('って', ''); // 行かないでって
+        if (x.base == 'す' && x.surface != 'す') return ('する', '');
+        // 涙した: a verb made of a noun
+        if (x.base.length > 1 && x.base.endsWith('す') && !_has(x.base) && _has(x.base.substring(0, x.base.length - 1))) return (x.base.substring(0, x.base.length - 1), '');
         // いらない is 要る; the splitter writes both いる, and いる itself is nearly always 있다
         if (x.base == 'いる' && x.surface != 'いる' && x.feature[3].startsWith('五段') && next?.base != 'れる') return ('要る', 'いる');
         // 雪が降り始めた: 降り is 降る or 降りる
@@ -337,6 +340,8 @@ class JaDict {
         }
       case '形容詞':
         if (!_has(x.base) && _has('${x.surface}い')) return ('${x.surface}い', '');
+      case '名詞' when x.surface == 'した' && i > 0 && t[i - 1].end == x.start && t[i - 1].pos != '助詞':
+        return ('する', ''); // 溢した, not under
       default:
         // 本当は, one adverb for the splitter
         final n = x.surface.length - 1;
@@ -364,7 +369,7 @@ class JaDict {
       case '形容詞':
         return t.detail == '非自立';
       case '名詞':
-        return !te && t.detail == '接尾' && (t.feature[2] == '助動詞語幹' || t.surface == 'さ');
+        return !te && t.detail == '接尾' && (t.feature[2] == '助動詞語幹' || t.surface == 'さ' || t.surface == 'げ' && prev.pos == '形容詞');
       case '助詞':
         return !te && const {'て', 'で', 'ちゃ', 'じゃ', 'ば', 'ながら', 'つつ', 'たり', 'だり'}.contains(t.surface) && t.detail != '格助詞' ||
             // 悲しさ: read as 悲し + さ
@@ -402,7 +407,7 @@ class JaDict {
           ? (head.pos == '動詞' && base == head.surface && base != head.base ? 'n' : _kindOf(head)) // 終わり, a noun here
           : (t[i].pos == '助詞' ? 'p' : (_function(tail) ? 'd' : _kindOf(tail)));
       final from = last;
-      if (!(whole != null && _function(tail))) {
+      if (!(whole != null && _function(tail)) && head.pos != '助詞') {
         while (last + 1 < t.length && _attaches(t[last], t[last + 1])) {
           last++;
         }
@@ -429,7 +434,7 @@ class JaDict {
     'く': '~해 가다', 'くる': '~해 오다', 'おく': '~해 두다', 'とく': '~해 두다', 'ほしい': '~해 주면 좋겠다', 'そう': '~할 것 같다',
     'すぎる': '너무 ~하다', '過ぎる': '너무 ~하다', '始める': '~하기 시작하다', 'はじめる': '~하기 시작하다', '出す': '~하기 시작하다',
     'だす': '~하기 시작하다', '続ける': '계속 ~하다', 'つづける': '계속 ~하다', '終わる': '다 ~하다', '合う': '서로 ~하다', 'やすい': '~하기 쉽다',
-    'にくい': '~하기 어렵다', 'づらい': '~하기 힘들다', 'まい': '~하지 않겠다', 'さ': '~함', 'ある': '~되어 있다', 'なさる': '~하세요',
+    'にくい': '~하기 어렵다', 'づらい': '~하기 힘들다', 'まい': '~하지 않겠다', 'さ': '~함', 'げ': '~한 듯', 'ある': '~되어 있다', 'なさる': '~하세요',
     'くださる': '~해 주세요', 'がる': '~해하다', 'きる': '끝까지 ~하다', '切る': '끝까지 ~하다', 'べし': '~해야 하다',
   };
   static const _endings = {'ば': '~하면', 'ながら': '~하면서', 'つつ': '~하면서', 'たり': '~하거나', 'だり': '~하거나', 'ちゃ': '~하면'};
@@ -588,7 +593,9 @@ class JaDict {
   };
 
   (List<String>, List<String>) _lookup(JaWord w) {
-    final keys = find(w.base, reading: w.reading, kind: w.kind);
+    var keys = find(w.base, reading: w.reading, kind: w.kind);
+    // a lone か or い is a piece of a sound or a word cut short, not a mosquito or a rank
+    if (w.surface.length == 1 && w.kind == 'n' && !_kanji.hasMatch(w.surface) && keys.isNotEmpty && shown(keys.first) != w.surface) keys = const [];
     // 会える is no entry of its own in most dictionaries: 会う, can.
     if (keys.isEmpty && w.kind == 'v' && w.base.length >= 3 && w.base.endsWith('る')) {
       final u = _toGodan[w.base[w.base.length - 2]];

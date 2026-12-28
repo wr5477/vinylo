@@ -348,6 +348,12 @@ class EsDict {
 
   /// The written word a sung one stands for: pa' -> para, gracia' -> gracias, corazon -> corazón.
   String _written(String tok) {
+    if (_writtenOf.length > 2000) _writtenOf.clear();
+    return _writtenOf[tok] ??= _writtenIn(tok);
+  }
+
+  final _writtenOf = <String, String>{};
+  String _writtenIn(String tok) {
     final bare = tok.replaceAll("'", '');
     if (bare.isEmpty) return tok;
     if (_sung[tok] ?? _sung[bare] case final full?) return full;

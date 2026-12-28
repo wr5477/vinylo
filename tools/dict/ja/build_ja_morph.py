@@ -2,7 +2,7 @@
 
     python build_ja_morph.py <mecab-ipadic folder> <@langle/ja package> <out.json.gz>
 
-Source: mecab-ipadic 2.7.0-20070801 (NAIST, permissive licence: app/assets/licenses/ipadic.txt), its csv
+Words it lacks: ja_lexicon.tsv. Source: mecab-ipadic 2.7.0-20070801 (NAIST, permissive licence: app/assets/licenses/ipadic.txt), its csv
 files as the npm package mecab-ipadic-seed has them. The whole dictionary is 390,000 words and tens
 of MB; here
   - people, places and organisations are left out unless the word cards have them (the spellings of @langle/ja),
@@ -20,8 +20,8 @@ from ja_analyze import hira
 src, langle, dest = sys.argv[1:4]
 known = {k for f in glob.glob(f'{langle}/*/dict-*.json') for k in json.load(open(f, encoding='utf-8'))}
 
-# words that win over a far commoner reading: し+たい, 届け! (reach) as an order, 眩しい
-OUT = {('したう', '動詞'), ('届け', '名詞'), ('眩い', '形容詞')}
+# words that win over a far commoner reading: し+たい, 届け! (reach) as an order, 眩い (まばゆい)
+OUT = {('したう', '動詞'), ('届け', '名詞'), ('眩く', '動詞')}
 
 rows = []
 for f in sorted(glob.glob(f'{src}/*.csv')):
@@ -37,9 +37,10 @@ for f in sorted(glob.glob(f'{src}/*.csv')):
             continue
         # one block = the forms of one word (行く いく and 行く ゆく are two)
         key = (base, ctype, tuple(pos))
-        if key != last or (form in seen and not aux):
+        # (遠く and 遠くっ are one form of one word, so the spelling counts too)
+        if key != last or ((form, surf) in seen and not aux):
             block, seen, last = block + 1, set(), key
-        seen.add(form)
+        seen.add((form, surf))
         rows.append((f, block if ctype != '*' else len(rows) + 10**7, surf, lid, cost, pos, ctype, form, hira(read) if read != '*' else surf))
 
 words = collections.OrderedDict()
@@ -63,14 +64,14 @@ for forms in words.values():
     ends = [(r[2][len(stem):], r[8][len(sread):], r[3], r[4] - b[4]) for r in [b] + [x for x in forms if x is not b]]
     para.append((stem, sread, ends, b[4]))
 
-# words of today it does not have, inflected as another one is
-for word, reading, model in [('ヤバい', 'やばい', '高い'), ('やばい', 'やばい', '高い'), ('エモい', 'えもい', '高い'), ('キモい', 'きもい', '高い'), ('ダサい', 'ださい', '高い'),
-                             ('ウザい', 'うざい', '高い'), ('うざい', 'うざい', '高い'), ('エロい', 'えろい', '高い'), ('ひとりぼっち', 'ひとりぼっち', '独り'), ('独りぼっち', 'ひとりぼっち', '独り'),
-                             ('儚い', 'はかない', '高い'), ('エグい', 'えぐい', '高い'), ('えぐい', 'えぐい', '高い'), ('バズる', 'ばずる', '走る'), ('ググる', 'ぐぐる', '走る'),
-                             ('バグる', 'ばぐる', '走る'), ('ハモる', 'はもる', '走る'), ('キレる', 'きれる', '切れる'), ('モテる', 'もてる', '切れる'), ('既読', 'きどく', '独り')]:
+# words of today it does not have, inflected as another one is: ja_lexicon.tsv
+for line in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ja_lexicon.tsv'), encoding='utf-8'):
+    if not line.strip() or line[0] == '#':
+        continue
+    word, reading, model, *cost = line.rstrip('\n').split('\t')
     stem, sread, ends, _ = next(p for p in para if p[0] + p[2][0][0] == model)
     cut = len(ends[0][0])
-    para.append((word[:len(word) - cut], reading[:len(reading) - cut], ends, 5000))
+    para.append((word[:len(word) - cut], reading[:len(reading) - cut], ends, int(cost[0]) if cost else 5000))
 
 used = {0} | {e[2] for p in para for e in p[2]}
 unk = collections.defaultdict(list)

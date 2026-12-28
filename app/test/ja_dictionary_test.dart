@@ -109,6 +109,10 @@ void main() {
     }
     expect(card('儚く散った花びら', '儚')!.headword, '儚い');
     expect(card('あの動画がバズった', 'バズ')!.headword, 'バズる');
+    // our own words in katakana; a sound stays a sound
+    expect(card('アナタの声', 'アナタ')!.headword, 'あなた');
+    expect(card('ココロが痛い', 'ココロ')!.headword, '心');
+    expect(card('そんなもんじゃない', 'もん')?.headword, isNot('もんじゃ'));
     // に after anything but ず once threw
     expect(() => ja.line('そんなさに 食べさに 高いに'), returnsNormally);
   });

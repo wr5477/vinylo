@@ -9,6 +9,7 @@ import '../core/es_dictionary.dart';
 import '../core/ko_spanish.dart';
 import '../core/word_language.dart';
 import '../core/japanese.dart';
+import '../core/japanese_meaning.dart';
 
 /// The word-card dictionaries in assets/dict, read on first use and kept (QA #124).
 class Dictionaries {
@@ -147,6 +148,20 @@ class Dictionaries {
     final d = await ja();
     return (c) => d.cardAt(line, offset, translation: c);
   }
+
+  /// Reads the Japanese word splitter, by which a Japanese meaning is found in a line's Japanese translation
+  /// (japanese_meaning.dart). For every dictionary with meanings in Japanese, before its first card.
+  Future<void> japaneseMeanings() => _jaMeanings ??= () async {
+        try {
+          if (JapaneseMeaning.morph != null) return;
+          final b = await _read('assets/dict/ja_morph.json.gz');
+          JapaneseMeaning.morph = await Isolate.run(() => JaMorph.fromJson(decodeDictionary(b)));
+        } catch (_) {
+          _jaMeanings = null;
+          rethrow;
+        }
+      }();
+  Future<void>? _jaMeanings;
 
   /// The Japanese dictionary when it has been read already, else null; see [ja].
   JaDict? get jaNow => _jaNow;

@@ -28,6 +28,10 @@ class Speech {
   /// all that time (QA #147, 2026-12-28).
   final busy = ValueNotifier(false);
 
+  /// What was asked to sound and how (text, slow), from the tap to its end: its button shows it
+  /// at once, the making of the sound included (QA 12/29).
+  final pending = ValueNotifier<(String, bool)?>(null);
+
   /// Run right before a sound starts, so that the microphone is off before it, not after.
   Future<void> Function()? beforeSound;
 
@@ -73,11 +77,12 @@ class Speech {
   /// Speaks [text]; a word spoken while another is still sounding cuts it off. [onSound] comes when
   /// the wait is over.
   /// [slow]: slower, for a line heard again (QA #148).
-  Future<void> say(String text, {Voice voice = Voice.f1, String? language, VoidCallback? onSound, bool slow = false}) async {
+  Future<bool> say(String text, {Voice voice = Voice.f1, String? language, VoidCallback? onSound, bool slow = false}) async {
     final w = text.trim();
-    if (w.isEmpty) return;
+    if (w.isEmpty) return false;
     final turn = ++_turn;
     busy.value = true;
+    pending.value = (w, slow);
     try {
       if (NaturalVoice.instance.ready && _natural(w, language)) {
         if (speaking.value) {
@@ -86,24 +91,24 @@ class Speech {
           await _hush();
         }
         final wav = await NaturalVoice.instance.make(w, voice, wanted: true, language: language, slow: slow).timeout(_patience, onTimeout: () => null);
-        if (turn != _turn) return;
+        if (turn != _turn) return false;
         if (wav != null) {
           await beforeSound?.call();
-          if (turn != _turn) return;
+          if (turn != _turn) return false;
           speaking.value = true;
           sounding.value = w;
           onSound?.call();
           try {
             await _player.invokeMethod('play', wav);
-            return;
+            return true;
           } catch (e) {
             debugPrint('speech: $e');
-            if (turn != _turn) return;
+            if (turn != _turn) return false;
           }
         }
       }
       await beforeSound?.call();
-      if (turn != _turn) return;
+      if (turn != _turn) return false;
       speaking.value = true;
       sounding.value = w;
       onSound?.call();
@@ -113,13 +118,16 @@ class Speech {
       final normal = defaultTargetPlatform == TargetPlatform.iOS ? 0.45 : 0.5;
       await _engine.setSpeechRate(slow ? normal * 0.7 : normal);
       await _engine.speak(w, focus: true);
+      return true;
     } catch (e) {
       debugPrint('speech: $e');
+      return false;
     } finally {
       if (turn == _turn) {
         speaking.value = false;
         sounding.value = null;
         busy.value = false;
+        pending.value = null;
       }
     }
   }

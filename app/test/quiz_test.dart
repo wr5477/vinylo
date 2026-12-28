@@ -830,6 +830,12 @@ void main() {
       // L reads its line first, and the microphone waits for it (QA #147).
       await tester.pump(const Duration(seconds: 9));
       await tester.pump();
+      // 듣고 따라 말하기 listens only once its button is pressed (QA 12/29); 말하기 at once.
+      if (q.kind == QuizKind.echo) {
+        expect(ear.listening, isFalse);
+        await tester.tap(find.text('눌러서 말하기'));
+        await tester.pump();
+      }
       expect(ear.listening, isTrue);
       expect(find.byTooltip('말하기'), findsNothing);
       final words = [for (final i in q.sungTokens) q.tokens[i].word];

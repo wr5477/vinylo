@@ -920,7 +920,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
                     ],
                   ]),
                 ),
-                SpeedButtons(q.before.join('\n'), voice: _voice, language: _spoken(q.before.join('\n')), size: 22, color: t.textPrimary),
+                SoundButtons(q.before.join('\n'), voice: _voice, language: _spoken(q.before.join('\n')), color: t.textPrimary),
               ]),
             ),
             const SizedBox(height: 10),
@@ -992,7 +992,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(child: _sentence(t, q)),
               if (!answered)
-                SpeedButtons(q.line, voice: _voice, language: _spoken(q.line), size: 24, color: t.textPrimary),
+                SoundButtons(q.line, voice: _voice, language: _spoken(q.line), color: t.textPrimary),
             ]),
             const SizedBox(height: 40),
             if (!answered) _speakPanel(t),
@@ -1000,52 +1000,50 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
       };
 
   /// The line as a sound only (L, before 가사 보기): its wave moves while it plays, a tap plays it again.
-  Widget _heard(AppTheme t, String text) => Semantics(
-        button: true,
-        label: tr('다시 듣기'),
-        excludeSemantics: true,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          // Heard again at the usual speed; the turtle beside it is the slow one (QA #148).
-          onTap: () => Speech.instance.say(text, voice: _voice, language: _spoken(text)),
-          child: Container(
-            height: 88,
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            decoration: BoxDecoration(
-              color: t.brand.withValues(alpha: 0.12),
+  Widget _heard(AppTheme t, String text) => Row(children: [
+        Expanded(
+          child: Semantics(
+            button: true,
+            label: tr('다시 듣기'),
+            excludeSemantics: true,
+            child: InkWell(
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: t.brand.withValues(alpha: 0.5), width: 1.5),
-            ),
-            child: ValueListenableBuilder(
-              valueListenable: Speech.instance.sounding,
-              builder: (_, now, _) => Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Icon(Icons.volume_up_rounded, size: 30, color: t.brandInk),
-                const SizedBox(width: 14),
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: SoundWave(color: t.brandInk, height: 40, bars: 15, playing: now != null && now == text.trim()),
-                  ),
+              // The usual speed; the turtle beside it is the slow one (QA #148).
+              onTap: () => Speech.instance.say(text, voice: _voice, language: _spoken(text)),
+              child: Container(
+                height: 88,
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                decoration: BoxDecoration(
+                  color: t.brand.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: t.brand.withValues(alpha: 0.5), width: 1.5),
                 ),
-                const SizedBox(width: 8),
-                SayButton(text, voice: _voice, language: _spoken(text), size: 26, color: t.brandInk, emoji: '🐢', tooltip: tr('천천히 듣기'), slow: true),
-              ]),
+                // It moves from the tap on, while the sound is still being made (QA 12/29).
+                child: ValueListenableBuilder(
+                  valueListenable: Speech.instance.pending,
+                  builder: (_, now, _) => Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    Icon(Icons.volume_up_rounded, size: 30, color: t.brandInk),
+                    const SizedBox(width: 14),
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: SoundWave(color: t.brandInk, height: 40, bars: 15, playing: now != null && now.$1 == text.trim() && !now.$2),
+                      ),
+                    ),
+                  ]),
+                ),
+              ),
             ),
           ),
         ),
-      );
+        const SizedBox(width: 10),
+        SlowButton(text, voice: _voice, language: _spoken(text), color: t.brandInk, size: 88),
+      ]);
 
-  /// The line read aloud again (K).
+  /// The line read aloud again (K): one button in two, as Duolingo has it (QA 12/29).
   Widget _again(AppTheme t, String text) => Align(
         alignment: Alignment.centerLeft,
-        child: Container(
-          decoration: BoxDecoration(color: t.brand.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(99)),
-          padding: const EdgeInsets.only(right: 14),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            SpeedButtons(text, voice: _voice, language: _spoken(text), size: 26, color: t.brandInk),
-            Text(tr('다시 듣기'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.brandInk)),
-          ]),
-        ),
+        child: SoundButtons(text, voice: _voice, language: _spoken(text), color: t.brandInk, big: true),
       );
 
   /// J: the right line is then said; a wrong one is the answer.
@@ -1308,6 +1306,8 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   /// The sound is made while the question is being answered.
   void _prepareVoice() {
     if (finished || run!.done) return;
+    // 듣고 따라 말하기: the microphone waits for its button, so it never cuts the voice (QA 12/29).
+    speakOff = q.kind == QuizKind.echo;
     final text = speakingKinds.contains(q.kind) ? q.line : _speakable;
     if (text != null && (speakingKinds.contains(q.kind) || Dictionaries.covers(text, 'ko'))) Speech.instance.prepare(text, _voice, language: _spoken(text));
     _readAloud();
@@ -1333,7 +1333,11 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     _voiceTimer?.cancel();
     _voiceTimer = Timer(voiceWait, done);
     Future<void>.delayed(const Duration(milliseconds: 350), () async {
-      if (mounted && !finished && run?.step == step && !answered) await Speech.instance.say(text, voice: _voice, language: _spoken(text));
+      bool still() => mounted && !finished && run?.step == step && !answered;
+      // Once more when no sound came (the voice wasn't ready, QA 12/29).
+      if (still() && !await Speech.instance.say(text, voice: _voice, language: _spoken(text)) && still() && Speech.instance.pending.value == null) {
+        await Speech.instance.say(text, voice: _voice, language: _spoken(text));
+      }
       done();
     });
   }
@@ -1379,7 +1383,6 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     final ok = right! || pairs;
     final ink = ok ? t.brandInk : _wrong;
     final model = context.model;
-    final explained = !ok && q.lineIndex >= 0 && model.cachedExplanation(widget.songID, q.lineIndex) != null;
     final speakable = _speakable;
     final ordered = q.slots.length > 1;
     final misplaced = ordered && !ok ? {for (final n in _missed) q.slots[n]} : const <int>{};
@@ -1422,8 +1425,11 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
           ),
           if (speakable != null && (Dictionaries.covers(speakable, 'ko') || _isJapanese(speakable)))
             SayButton(speakable, voice: _voice, language: _spoken(speakable), color: ink, visualDensity: VisualDensity.compact),
-          // The line to the saved lines, right or wrong (QA #33).
-          if (q.lineIndex >= 0)
+        ]),
+        // The line to the saved lines, right or wrong (QA #33), and its explanation (QA 12/29): a
+        // row of their own, so a small phone with large text still has room for them.
+        if (q.lineIndex >= 0)
+          Wrap(spacing: 4, children: [
             Builder(builder: (_) {
               final lineSaved = model.collection.isSaved(widget.songID, q.lineIndex);
               return TextButton.icon(
@@ -1437,7 +1443,17 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
                 onPressed: () => model.toggleSaved(widget.songID, q.lineIndex),
               );
             }),
-        ]),
+            TextButton.icon(
+              style: TextButton.styleFrom(
+                foregroundColor: t.textPrimary,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                visualDensity: VisualDensity.compact,
+              ),
+              icon: const Icon(Icons.menu_book_rounded, size: 18),
+              label: Text(tr('세부 설명'), style: const TextStyle(fontSize: 13)),
+              onPressed: () => showLineDetail(context, songID: widget.songID, index: q.lineIndex, canReplay: false),
+            ),
+          ]),
         Flexible(
           child: SingleChildScrollView(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1468,13 +1484,6 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
                 Text(tr('내가 고른 답'), style: TextStyle(fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w600, color: t.textTertiary)),
                 for (final (shown, info) in picks) ...[const SizedBox(height: 6), card(shown, info)],
               ],
-              if (explained)
-                TextButton.icon(
-                  style: TextButton.styleFrom(padding: EdgeInsets.zero, foregroundColor: t.textPrimary),
-                  icon: const Icon(Icons.menu_book_rounded, size: 18),
-                  label: Text(tr('이 가사 해설 보기')),
-                  onPressed: () => showLineDetail(context, songID: widget.songID, index: q.lineIndex, canReplay: false),
-                ),
             ]),
           ),
         ),
@@ -1855,6 +1864,14 @@ class _PairsBoardState extends State<_PairsBoard> {
   int? word, meaning;
   (int, int)? miss; // shown red until the next tap
   int slips = 0;
+  int? _pop; // the pair just made, a little bigger for a moment (QA 12/29)
+  Timer? _popTimer;
+
+  @override
+  void dispose() {
+    _popTimer?.cancel();
+    super.dispose();
+  }
 
   void _tap({int? w, int? m}) {
     setState(() {
@@ -1864,6 +1881,11 @@ class _PairsBoardState extends State<_PairsBoard> {
       if (word == null || meaning == null) return;
       if (word == meaning) {
         done.add(word!);
+        _pop = word;
+        _popTimer?.cancel();
+        _popTimer = Timer(const Duration(milliseconds: 220), () {
+          if (mounted) setState(() => _pop = null);
+        });
         Haptics.success();
         // The word in the language being learned, said as its pair is made.
         Speech.instance.say(widget.pairs[word!].$1, voice: widget.voice, language: widget.language?.call(widget.pairs[word!].$1));
@@ -1879,8 +1901,9 @@ class _PairsBoardState extends State<_PairsBoard> {
 
   @override
   Widget build(BuildContext context) {
+    // A pair made turns green and stays so (QA 12/29), with a pop as it is made.
     _ChipLook look(int i, int? picked, int? missed) => done.contains(i)
-        ? _ChipLook.dim
+        ? _ChipLook.right
         : (missed == i ? _ChipLook.wrong : (picked == i ? _ChipLook.picked : _ChipLook.idle));
     return Column(children: [
       for (final (row, w) in left.indexed)
@@ -1889,18 +1912,28 @@ class _PairsBoardState extends State<_PairsBoard> {
           child: IntrinsicHeight(
             child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Expanded(
-                child: _Chip(widget.pairs[w].$1,
+                child: AnimatedScale(
+                  scale: _pop == w ? 1.07 : 1,
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutBack,
+                  child: _Chip(widget.pairs[w].$1,
                     wide: true,
                     reading: widget.readings[QuizBuilder.fold(widget.pairs[w].$1)],
                     look: look(w, word, miss?.$1),
                     onTap: done.contains(w) ? null : () => _tap(w: w)),
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: _Chip(widget.pairs[right[row]].$2,
+                child: AnimatedScale(
+                  scale: _pop == right[row] ? 1.07 : 1,
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutBack,
+                  child: _Chip(widget.pairs[right[row]].$2,
                     wide: true,
                     look: look(right[row], meaning, miss?.$2),
                     onTap: done.contains(right[row]) ? null : () => _tap(m: right[row])),
+                ),
               ),
             ]),
           ),

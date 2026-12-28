@@ -254,6 +254,11 @@ void main() {
           // L reads its line first; the microphone waits for it (QA #147).
           await t.pump(const Duration(seconds: 9));
           await t.pump();
+          // 듣고 따라 말하기 listens only once its button is pressed (QA 12/29).
+          if (kind == QuizKind.echo) {
+            await t.tap(find.text('눌러서 말하기'));
+            await t.pump();
+          }
           expect(ear.language, 'ja');
           ear.say(ja.sound(q.line)); // heard in kana only
           await t.pump();

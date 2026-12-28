@@ -1268,6 +1268,9 @@ class AppModel extends ChangeNotifier {
 
   /// The mini player above the tab bar (QA #109): on iOS only for Apple Music (chosen, or no app
   /// chosen); Android follows any music app, so it always may show.
+  /// Apple Music for Android does not move when asked to (7.1, 12/2026): no ±5 s buttons for it.
+  bool get canSeekNowPlaying => isIOS || nowPlaying?.appPackage != 'com.apple.android.music';
+
   bool get showsMiniPlayer => !Platform.isIOS || musicService == null || musicService == MusicService.appleMusic;
 
   /// The choices for this phone's country (KR: YouTube Music, Spotify, Melon, Apple Music + more).
@@ -2531,6 +2534,11 @@ class AppModel extends ChangeNotifier {
 
   /// "{앱}에서 이 곡을 찾지 못했어요" [직접 찾기].
   void _notFound(Song song, String? service) {
+    // Apple Music for Android opens the song but no longer plays it when asked (7.1, 12/2026).
+    if (!isIOS && service == MusicService.appleMusic.id) {
+      showBanner(AppBanner(tr('Apple Music에서 이 곡을 열었어요. ▶를 눌러 주세요.')));
+      return;
+    }
     final name = MusicApp.picksCatalogSong && service != MusicService.spotify.id ? 'Apple Music' : tr(MusicService.byId(service)?.label ?? '음악 앱');
     showBanner(AppBanner(tr('{0}에서 이 곡을 찾지 못했어요. 한 번만 직접 틀어 주시면 다음부터는 바로 재생해 드릴게요.', [name]),
         actionTitle: tr('직접 찾기'), onAction: () => findAudioManually(song, service)));

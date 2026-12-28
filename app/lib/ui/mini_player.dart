@@ -99,7 +99,7 @@ class _MiniPlayerState extends State<MiniPlayer> {
               ),
             ),
             const SizedBox(width: 4),
-            _skip(t, Icons.replay_5_rounded, tr('5초 뒤로'), () => _jump(model, song, position, -5)),
+            if (model.canSeekNowPlaying) _skip(t, Icons.replay_5_rounded, tr('5초 뒤로'), () => _jump(model, song, position, -5)),
             Semantics(
               button: true,
               label: playing ? tr('일시정지') : tr('재생'),
@@ -124,7 +124,7 @@ class _MiniPlayerState extends State<MiniPlayer> {
                 ),
               ),
             ),
-            _skip(t, Icons.forward_5_rounded, tr('5초 앞으로'), () => _jump(model, song, position, 5)),
+            if (model.canSeekNowPlaying) _skip(t, Icons.forward_5_rounded, tr('5초 앞으로'), () => _jump(model, song, position, 5)),
           ]),
         ),
       ]),

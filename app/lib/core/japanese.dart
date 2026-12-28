@@ -232,7 +232,7 @@ class JaDict {
   final Map<String, String> _spellings;
   final Map<String, JaPhrase> phrases;
 
-  /// first token -> the tokens after it, the last one in its base form, and the phrase.
+  /// first token -> the tokens after it, the last one in its base form (=as written), and the phrase.
   final Map<String, List<(List<String>, JaPhrase)>> _byFirst;
 
   JaDict._(this.morph, this.entries, this._spellings, this.phrases, this._byFirst);
@@ -519,8 +519,11 @@ class JaDict {
     if (end >= t.length) return null;
     for (var k = 0; k < rest.length; k++) {
       final x = t[i + 1 + k];
-      if (k == rest.length - 1 ? x.base != rest[k] || x.form.startsWith('仮定縮約') : x.surface != rest[k]) return null;
+      final want = rest[k];
+      if (k == rest.length - 1 && !want.startsWith('=') ? x.base != want || x.form.startsWith('仮定縮約') : x.surface != (want.startsWith('=') ? want.substring(1) : want)) return null;
     }
+    // なの, 그래? ends what is said: not 小さいなのに, なのは
+    if (t[i].surface == 'な' && rest.length == 1 && rest[0] == 'の' && end + 1 < t.length && t[end + 1].pos == '助詞' && !const {'ね', 'よ', 'さ'}.contains(t[end + 1].surface)) return null;
     return end;
   }
 

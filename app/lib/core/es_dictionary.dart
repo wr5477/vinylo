@@ -176,7 +176,29 @@ class EsDict {
       if (_known('${bare}s')) yield '${bare}s';
       if (_bare['${bare}s'] case final b?) yield b;
     }
+    // tú quitastes, as many say it
+    if (bare.length > 6 && bare.endsWith('stes')) yield bare.substring(0, bare.length - 1);
+    // caja'e pollo: caja de
+    final of = RegExp(r"^(.{2,})'e$").firstMatch(w)?[1];
+    if (of != null) yield of;
+    // kiero, trankila; then one letter that sounds the same: nesesito, recoje
+    if (bare.contains('k')) {
+      final c = bare.replaceAllMapped(RegExp('k([ei])'), (x) => 'qu${x[1]}').replaceAll('k', 'c');
+      yield c;
+      if (_bare[c] case final b?) yield b;
+    }
+    if (bare.length >= 6) {
+      for (var i = 0; i < bare.length; i++) {
+        for (final o in _same[bare[i]] ?? const <String>[]) {
+          final t = bare.replaceRange(i, i + 1, o);
+          if (_known(t)) yield t;
+          if (_bare[t] case final b?) yield b;
+        }
+      }
+    }
   }
+
+  static const _same = {'b': ['v'], 'v': ['b'], 's': ['c', 'z'], 'c': ['s'], 'z': ['s', 'c'], 'j': ['g'], 'g': ['j']};
 
   List<EsReading> _direct(String w) {
     final out = <EsReading>[];
@@ -374,7 +396,7 @@ class EsDict {
     final toks = [for (final w in words) token(w)];
     final cache = <int, Set<String>>{};
     final plain = [for (final t in toks) t.isEmpty ? t : _written(t)];
-    Set<String> bases(int i) => cache[i] ??= {for (final r in readings(toks[i])) if (_isVerb(r.headword)) r.headword};
+    Set<String> bases(int i) => cache[i] ??= {if (toks[i] != 'dios') for (final r in readings(toks[i])) if (_isVerb(r.headword)) r.headword}; // not decir + os
     // a comma or a full stop ends a phrase
     bool open(int i) => !RegExp(r'[,.;:!?…]["”)]*$').hasMatch(words[i]);
     (String, List<int>)? best;

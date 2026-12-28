@@ -198,6 +198,111 @@
   "detente": [
    "detener",
    "detentar"
+  ],
+  "hay": [
+   "hay"
+  ],
+  "roja": [
+   "rojo"
+  ],
+  "alta": [
+   "alto"
+  ],
+  "altas": [
+   "alto"
+  ],
+  "media": [
+   "medio"
+  ],
+  "primera": [
+   "primero"
+  ],
+  "barata": [
+   "barato"
+  ],
+  "entera": [
+   "entero"
+  ],
+  "enteras": [
+   "entero"
+  ],
+  "heridas": [
+   "herida"
+  ],
+  "manda": [
+   "mandar"
+  ],
+  "chicas": [
+   "chica"
+  ],
+  "señoras": [
+   "señora"
+  ],
+  "llamadas": [
+   "llamada"
+  ],
+  "perras": [
+   "perra"
+  ],
+  "amare": [
+   "amar"
+  ],
+  "bacana": [
+   "bacano"
+  ],
+  "montes": [
+   "monte"
+  ],
+  "pisa": [
+   "pisar"
+  ],
+  "cobre": [
+   "cobrar",
+   "cobre"
+  ],
+  "cruce": [
+   "cruzar",
+   "cruce"
+  ],
+  "fechas": [
+   "fecha"
+  ],
+  "enfrente": [
+   "enfrente"
+  ],
+  "americana": [
+   "americano"
+  ],
+  "rusa": [
+   "ruso"
+  ],
+  "bocas": [
+   "boca"
+  ],
+  "titula": [
+   "titular"
+  ],
+  "rubias": [
+   "rubia"
+  ],
+  "tenías": [
+   "tener"
+  ],
+  "loca": [
+   "loca"
+  ],
+  "tomo": [
+   "tomar"
+  ],
+  "equi'": [
+   "equipo"
+  ],
+  "pega": [
+   "pegar"
+  ],
+  "cuesta": [
+   "costar",
+   "cuesta"
   ]
  },
  "verb": [
@@ -850,7 +955,41 @@
   "taino": "taíno",
   "p'allá": "allá",
   "p'acá": "acá",
-  "p'aca": "acá"
+  "p'aca": "acá",
+  "lante": "adelante",
+  "riba": "arriba",
+  "rriba": "arriba",
+  "'tera": "entera",
+  "'tero": "entero",
+  "'tonces": "entonces",
+  "'tra": "otra",
+  "'tro": "otro",
+  "'cabo": "acabo",
+  "'toy": "estoy",
+  "'ta": "está",
+  "'tá": "está",
+  "'tás": "estás",
+  "'tamos": "estamos",
+  "'taba": "estaba",
+  "'taban": "estaban",
+  "'tan": "están",
+  "'cha": "echa",
+  "ustede": "ustedes",
+  "comadrita": "comadre",
+  "depue'": "después",
+  "naa": "nada",
+  "voa": "voy",
+  "voa'": "voy",
+  "vua": "voy",
+  "parriba": "arriba",
+  "pallá": "allá",
+  "palla": "allá",
+  "pacá": "acá",
+  "pabajo": "abajo",
+  "patra": "atrás",
+  "pafuera": "afuera",
+  "padentro": "adentro",
+  "t": "te"
  },
  "same_level": {
   "tener": [],
@@ -1223,7 +1362,16 @@
   "qué tiene",
   "qué tienes",
   "de frente",
-  "en la calle"
+  "en la calle",
+  "qué cosa",
+  "de la calle",
+  "no es nada",
+  "a saber",
+  "poner el cuerpo",
+  "ya está",
+  "lo demás",
+  "por mi cuenta",
+  "para qué"
  ],
  "level": {
   "mami": 6,

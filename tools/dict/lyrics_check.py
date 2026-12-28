@@ -5,6 +5,7 @@
     dart compile exe tool/dict_lines.dart -o /tmp/dict_lines && /tmp/dict_lines <dir>      # how the app reads every line (in app/)
     python lyrics_check.py words <dir> [a|b]     # share of words found, the missed ones -> <lang>_missed_<set>.tsv
     python lyrics_check.py groups <dir> [a|b]    # words often sung together that are no phrase yet -> <lang>_groups.tsv
+    python lyrics_check.py counts <dir>          # songs per word and phrase -> es|ja/song_counts.tsv, for the levels
 
 Lyrics stay outside the repository: only counts and words are kept.
 """
@@ -166,7 +167,22 @@ def groups(d, half):
         print(lang, len(out), 'groups')
 
 
+def counts(d, half):
+    """In how many songs each word and phrase is: es|ja/song_counts.tsv, for song_levels.py."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    for lang in ('es', 'ja'):
+        n, total = {'w': collections.Counter(), 'p': collections.Counter()}, 0
+        for a, r in load(d, lang, half):
+            total += 1
+            n['w'].update({w[3] for l in r['lines'] for w in l[1] if w[3] and (lang == 'ja' or w[4] == 'es')})
+            n['p'].update({p[0] for l in r['lines'] for p in l[2]})
+        with open(f'{here}/{lang}/song_counts.tsv', 'w', encoding='utf-8') as f:
+            f.write(f'# w word or p phrase, the headword, in how many of {total} songs. Made by lyrics_check.py counts\n')
+            for k in 'wp':
+                f.writelines(f'{k}\t{w}\t{c}\n' for w, c in sorted(n[k].items(), key=lambda x: (-x[1], x[0])))
+
+
 if __name__ == '__main__':
     what, d = sys.argv[1:3]
     half = sys.argv[3] if len(sys.argv) > 3 else None
-    {'songs': lambda: songs(d), 'words': lambda: words(d, half), 'groups': lambda: groups(d, half)}[what]()
+    {'songs': lambda: songs(d), 'words': lambda: words(d, half), 'groups': lambda: groups(d, half), 'counts': lambda: counts(d, half)}[what]()

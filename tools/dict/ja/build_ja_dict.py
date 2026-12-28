@@ -10,12 +10,14 @@ by AI), ja_idioms.tsv (phrases of JMdict, Korean by AI), ja_lyrics.tsv (what 9,0
 ja_ko.json.gz: {"e": {word: [reading or "", part of speech, "meaning/meaning", kinds, 1 if AI wrote it]},
   "s": {other spelling or reading: "word word"}, "i": [[phrase, reading, 숙어 or 표현, "meaning/meaning", tokens], …]}
 kinds: letters of what the word can be (n v a d p o), to choose between words written the same.
-A phrase's tokens are the splitter's words as written, the last one in its base form: "気 に なる".
-ja_levels.json.gz: {word: level}, by frequency, with as many words per level as the Korean file has.
+A phrase's tokens are the splitter's words as written, the last one in its base form, or with = as written: "気 に なる", "で =なきゃ".
+ja_levels.json.gz: {word: level}: see tools/dict/song_levels.py; song_counts.tsv is made by lyrics_check.py.
 """
 import collections, glob, gzip, json, os, re, sys
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import ja_analyze
+import song_levels
 from meanings import POS, clean
 
 jako, ja, morph, out = sys.argv[1:5]
@@ -77,8 +79,13 @@ for r in rows('ja_fixes.tsv'):
     reading = r[3] if len(r) > 3 else entries[w][2][0] if w in entries else w
     e[w] = [reading, pos or e[w][1], meaning.split('/'), 1]
 
-# last, what checking 9,000 songs showed (2026-12-29): '-' takes a word out, '=' keeps the meaning and changes the reading only
+# last, what checking 9,000 songs showed (2026-12-29): '-' takes a word out, '=' keeps the meaning and changes the reading only,
+# 'x' is no other spelling of anything: しょ is a piece of しょうがない, not 書
+off = set()
 for w, pos, meaning, reading, *_ in (r + [''] * 4 for r in rows('ja_lyrics.tsv')):
+    if meaning == 'x':
+        off.add(w)
+        continue
     if meaning == '-':
         e.pop(w, None)
         dropped.add(w)
@@ -108,6 +115,9 @@ for w, v in e.items():
         if s != w and w not in aliases[s]:
             aliases[s].append(w)
 
+for s in off:
+    aliases.pop(s, None)
+
 # an added word comes after those that were there: あさがた stays 朝型
 for ws in aliases.values():
     ws.sort(key=lambda w: w in own_reading)
@@ -129,39 +139,52 @@ for w, (reading, kind, meaning, other) in idioms.items():
         t = m.tokens(form)
         if len(t) < 2:
             continue
-        s = ' '.join([x[0] for x in t[:-1]] + [t[-1][2]])
+        # one that ends in an inflected form is only that form: といい is not という, でなきゃ not でない
+        s = ' '.join([x[0] for x in t[:-1]] + [t[-1][2] if t[-1][0] == t[-1][2] else '=' + t[-1][0]])
         seqs.setdefault(form, s)
     for form, s in seqs.items():
         if form == w or form not in idioms:
             ilist.append([form, '' if reading == form else reading, kind, meaning, s])
 
-# levels: the same number of words per level as in the Korean file, commonest first
-shape = [103, 110, 97, 79, 248, 163, 180, 186, 312, 270, 323, 391, 373, 439, 491, 544, 605, 673, 748, 830, 911, 1014, 1131, 1261, 2006,
-         3193, 5083, 8099, 12905, 10 ** 6]
-order = sorted(e, key=lambda w: (rank.get(w, 10 ** 7), w))
-levels, i, left = {}, 0, shape[0]
-for w in order:
-    while left == 0:
-        i += 1
-        left = shape[i]
-    lv = i + 1 if w in rank else 30
-    if bare(w) not in levels:
-        levels[bare(w)] = lv
-        left -= 1
+# levels: song_levels.py
+songs = song_levels.counts(f'{here}/song_counts.tsv')
+place = {}
+for w in e:
+    of = [rank[x] for x in (w, bare(w)) if x in rank]
+    # words the frequency list has under another spelling
+    of = of or [rank[x] for x in spell.get(bare(w), []) if x in rank]
+    place[bare(w)] = min(of + [place.get(bare(w), 10 ** 7)])
+levels = song_levels.of_words(list(place), songs['w'], place.get)
 GODAN = dict(zip('えけげせてねべめれ', 'うくぐすつぬぶむる'))
-for w in e:                      # words of ja_fixes.tsv the frequency list has under another spelling, or not at all
-    if w in rank or bare(w) in rank:
-        continue
-    near = [levels[bare(x)] for x in spell.get(w, []) if x in rank and bare(x) in levels]
-    base = w[:-2] + GODAN.get(w[-2], '?') if e[w][1] == 'v' and len(w) > 2 else ''   # 会える: a little over 会う
-    if near:
-        levels[bare(w)] = min(near)
-    elif base in rank and base in levels:
-        levels[bare(w)] = min(30, levels[base] + 3)
-for w, _, _, _, seq in ilist:   # a phrase is a little harder than its hardest word
-    of = [min([levels[bare(x)] for x in [t, *aliases.get(t, [])] if bare(x) in levels] or [0]) for t in seq.split(' ')]
-    if w not in rank:
-        levels[w] = min(30, max(of + [6]) + 3)
+for w in e:   # 会える: as 会う; キミ, ココロ: as 君, 心
+    base = w[:-2] + GODAN.get(w[-2], '?') if e[w][1] == 'v' and len(w) > 2 else ''
+    if base in e and base in levels and '할 수' in e[w][2][0]:
+        levels[bare(w)] = levels[base]
+    hira = ja_analyze.hira(w)
+    if hira != w and not re.search('[ぁ-ん㐀-鿿]', w):
+        same = [levels[bare(x)] for x in aliases.get(hira, []) + [hira] if x != w and bare(x) in levels and bare(x) in place and e.get(x) and set(e[x][2]) & set(e[w][2])]
+        if same:
+            levels[bare(w)] = min(same)
+
+
+def word_level(t):
+    return min([levels[bare(x)] for x in [t, *aliases.get(t, [])] if bare(x) in levels] or [0])
+
+
+main = {}      # every way to write a phrase has the level of the phrase
+for w, (_, _, _, other) in idioms.items():
+    for form in [w, *other]:
+        main.setdefault(form, w)
+hard, sung = {}, collections.Counter()
+for form, _, _, _, seq in ilist:
+    w = main.get(form, form)
+    of = sorted((word_level(t.lstrip('=')) for t in seq.split(' ')), reverse=True)
+    h = of[0] + .5 * sum(of[1:3]) + .2 * len(of)
+    hard[w] = min(h, hard.get(w, 99))
+    sung[w] += songs['p'].get(form, 0)
+phrase_levels = song_levels.of_phrases(list(hard), sung, hard.get)
+for form, *_ in ilist:
+    levels[form] = phrase_levels[main.get(form, form)]
 
 data = {
     'e': {w: ['' if v[0] == w else v[0], v[1], '/'.join(v[2]), kinds(w, v[1]), v[3]] for w, v in sorted(e.items())},

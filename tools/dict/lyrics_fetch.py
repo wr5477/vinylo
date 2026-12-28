@@ -3,9 +3,10 @@
     python -I lyrics_fetch.py en <dir> [count [start]]   # Billboard Hot 100 songs since 1990 (<dir>/hot-100-current.csv)
     python -I lyrics_fetch.py ko <dir>           # songs of the Korean artists listed below
     python -I lyrics_fetch.py es <dir>           # of the Spanish-singing artists; ja: of the Japanese ones
+    python -I lyrics_fetch.py wide <dir>         # es and ja, many more: the artists of lyrics_artists.txt, about 7,000 requests
 
 Writes <dir>/<lang>.jsonl, one {"artist", "track", "lyrics"} per line, and picks up where a stopped run
-left off. Lyrics stay outside the repository (copyright): only word counts made from them are kept.
+left off ("wide": wide.jsonl with "lang", "genre" and "old", a song the narrow search finds too). Lyrics stay outside the repository (copyright): only word counts made from them are kept.
 About one request per second, with LRCLIB's Retry-After honoured.
 """
 import csv, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
@@ -92,6 +93,48 @@ def get(url):
 def norm(s):
     return re.sub(r'\W+', '', s.lower())
 
+
+def wide():
+    """One worker for both languages, artists shuffled, so that a run stopped early is still even."""
+    import random
+    groups, words = [], {}
+    for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lyrics_artists.txt'), encoding='utf-8'):
+        if l.strip() and l[0] != '#':
+            la, genre, names = l.rstrip('\n').split('\t')
+            names = [n.strip() for n in names.split(';')]
+            if genre == 'words':
+                words[la] = names
+            else:
+                groups += [(la, genre, n) for n in names]
+    first = {(la, norm(n)): (la, 'first list', n) for la, t in (('es', ES_ARTISTS), ('ja', JA_ARTISTS)) for n in map(str.strip, re.split(r'[,\n]', t)) if n}
+    rest = list({(la, norm(n)): (la, g, n) for la, g, n in groups if (la, norm(n)) not in first}.values())
+    random.Random(7).shuffle(rest)
+    singers = [*first.values(), *rest]
+    # every singer once, then again with a word: the search gives only 20 songs
+    jobs = [(la, g, n, n, g == 'first list') for la, g, n in singers]
+    for k in range(4):
+        jobs += [(la, g, n, f'{n} {words[la][(i + k * 3) % len(words[la])]}', False) for i, (la, g, n) in enumerate(singers)]
+    p = f'{d}/wide.jsonl'
+    done = {(j['lang'], j['q']) for j in map(json.loads, open(p, encoding='utf-8')) if 'n' in j} if os.path.exists(p) else set()
+    few = set()   # nothing much by the name alone: no more of it
+    with open(p, 'a', encoding='utf-8') as f:
+        for i, (la, g, n, q, old) in enumerate(jobs):
+            if (la, q) in done or (la, n) in few:
+                continue
+            hits = [h for h in get('https://lrclib.net/api/search?' + urllib.parse.urlencode({'q': q})) or [] if h.get('plainLyrics')]
+            if q == n and len(hits) < 15:
+                few.add((la, n))
+            for h in hits:
+                f.write(json.dumps({'lang': la, 'genre': g, 'by': n, 'old': old, 'artist': h['artistName'], 'track': h['trackName'], 'lyrics': h['plainLyrics']}, ensure_ascii=False) + '\n')
+            f.write(json.dumps({'lang': la, 'q': q, 'n': len(hits)}, ensure_ascii=False) + '\n')
+            f.flush()
+            if i % 100 == 0:
+                print(f'  {i}/{len(jobs)}', flush=True)
+
+
+if lang == 'wide':
+    wide()
+    sys.exit()
 
 done = set()
 if os.path.exists(out_path):

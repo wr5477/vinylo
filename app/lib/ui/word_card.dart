@@ -359,9 +359,11 @@ class LevelChip extends StatelessWidget {
   }
 }
 
-/// What the word book keeps for a word: the dictionary's first two meanings ("시간, 시각"; Japanese ones "時間、時"), the
+/// What the word book keeps for a word: the dictionary's first two meanings ("시간, 시각"), the
 /// same whichever song or line it is saved from. Null when the dictionary has none.
-String? savedMeaning(DictCard? card) => card == null || card.meanings.isEmpty ? null : card.meanings.take(2).join(RegExp('[ぁ-ヺ一-鿿]').hasMatch(card.meanings.first) ? '、' : ', ');
+/// Japanese ones are parted as Japanese does: "時間、暇".
+String? savedMeaning(DictCard? card) =>
+    card == null || card.meanings.isEmpty ? null : card.meanings.take(2).join(RegExp(r'^[^가-힣]*[ぁ-ヿ一-鿿][^가-힣]*$').hasMatch(card.meanings.first) ? '、' : ', ');
 
 /// The dictionary meaning for a one-word expression of the explanation (its star in the line
 /// sheet), so "hour" saved there reads the same as from the word card. Null for a longer phrase

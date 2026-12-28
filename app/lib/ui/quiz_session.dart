@@ -894,7 +894,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
         marks: _answerSpans,
         target: target,
         // a translation's words are the reader's own: no card
-        hasCard: target == 'es' || target == 'en' ? (_) => false : null,
+        hasCard: target == 'es' || target == 'en' || target == 'ja' ? (_) => false : null,
         onTap: (w, before, at) => _card(w, before, at, of: q.line, index: q.lineIndex),
       );
 
@@ -1687,9 +1687,14 @@ class _WordsState extends State<_Words> {
       if (widget.hasCard?.call(word) ?? Dictionaries.covers(word, widget.target)) {
         _recognizers.add(tap = TapGestureRecognizer()..onTapUp = (d) => widget.onTap(word, before, d.globalPosition));
       }
-      // A mark is a part of one word: "기억을" of "기억을,".
-      final (a, b) = widget.marks.where((k) => k.$1 < m.end && k.$2 > m.start).firstOrNull ?? (m.start, m.start);
-      for (final (from, to, on) in [(m.start, max(a, m.start), false), (max(a, m.start), min(b, m.end), true), (max(m.start, min(b, m.end)), m.end, false)]) {
+      // A mark is a part of one word: "기억을" of "기억을,". A Japanese line is one "word" and may hold two.
+      final pieces = <(int, int, bool)>[];
+      var from = m.start;
+      for (final (a, b) in widget.marks.where((k) => k.$1 < m.end && k.$2 > m.start).toList()..sort((x, y) => x.$1.compareTo(y.$1))) {
+        pieces.addAll([(from, max(a, from), false), (max(a, from), min(b, m.end), true)]);
+        from = max(from, min(b, m.end));
+      }
+      for (final (from, to, on) in [...pieces, (from, m.end, false)]) {
         if (to <= from) continue;
         final base = tap == null ? const TextStyle() : link;
         spans.add(TextSpan(text: text.substring(from, to), recognizer: tap, style: on ? base.merge(marked) : base));

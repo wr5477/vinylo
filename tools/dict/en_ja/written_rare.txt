@@ -9324,7 +9324,6 @@ lala = ララ（歌声）
 lalala = ラララ（鼻歌）
 lalalala = ララララ（鼻歌）
 lalalalala = ラララララ（鼻歌）
-lalalalalalalala = ララララ（鼻歌）
 lalang = チガヤ
 lamarckian = ラマルク説の
 lamaze = ラマーズ法

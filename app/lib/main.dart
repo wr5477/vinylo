@@ -297,6 +297,14 @@ void _addDictionaryLicenses() {
             '(github.com/stkhat/langle), changed and extended, with the words and forms of the English-Korean dictionary above. It is '
             'under CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0). About half of its meanings, and nearly all of the common '
             "words', were written by AI (Claude)."),
+        const LicenseEntryWithLineBreaks(['EJDict, Wiktionary, Langle (English -> Japanese word cards)'],
+            'The English-Japanese dictionary is made from EJDict-hand by kujirahand (public domain), packaged with Japanese '
+            'translations of the English Wiktionary, by its contributors, as @langle/en-ja (github.com/stkhat/langle), changed and '
+            'extended with the help of the JMdict dictionary files, the property of the Electronic Dictionary Research and '
+            "Development Group, used in conformance with the Group's licence (edrdg.org/edrdg/licence.html), and with the "
+            'words and forms of the English-Korean dictionary above. It is under CC BY-SA 4.0 '
+            "(creativecommons.org/licenses/by-sa/4.0). Most of its meanings, among them all of the common words', were written by "
+            'AI (Claude).'),
       ]));
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(const ['mecab-ipadic (Japanese word splitter)'],

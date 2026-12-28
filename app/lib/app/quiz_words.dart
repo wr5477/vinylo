@@ -45,6 +45,8 @@ Future<QuizLookup?> quizLookup(List<LyricLine> lines, String target) async {
   final dicts = Dictionaries.instance;
   // Read in Spanish, a Japanese song has no meanings: it is asked by its lines.
   if (target == 'es' && song.where((l) => RegExp('[ぁ-ヿ一-鿿]').hasMatch(l) && !RegExp('[가-힣]').hasMatch(l)).length * 4 >= song.length) return null;
+  // Nor does a Japanese reader learn a Japanese song by its few English words.
+  if (target == 'ja' && song.where((l) => RegExp('[ぁ-ヿ]').hasMatch(l) && !RegExp('[가-힣]').hasMatch(l)).length * 4 >= song.length) return null;
   final useKo = hangul != null && Dictionaries.covers(hangul, target);
   final useEn = latin != null && Dictionaries.covers(latin, target);
   final useJa = target == 'ko' && song.any((l) => isJapaneseLine(l, song));
@@ -56,9 +58,9 @@ Future<QuizLookup?> quizLookup(List<LyricLine> lines, String target) async {
     if (useJa) await dicts.level('の');
     // A song with Spanish in it: those words from the Spanish dictionary (QA #129).
     if (useEn) await dicts.guess().then<void>((_) {}, onError: (Object _) {});
-    // Nor has a Spanish song meanings for a reader of Spanish.
-    if (target == 'es' && (useEn && !dicts.guessRead || !useKo && dicts.songNow(song) == 'es')) return null;
-    final es = useEn && target != 'es' && song.any((l) => dicts.voiceNow(l, song: song) == 'es') ? await dicts.es(target) : null;
+    // Nor has a Spanish song meanings for a reader of Spanish, or of Japanese, who has no Spanish dictionary.
+    if ((target == 'es' || target == 'ja') && (useEn && !dicts.guessRead || !useKo && dicts.songNow(song) == 'es')) return null;
+    final es = useEn && target != 'es' && target != 'ja' && song.any((l) => dicts.voiceNow(l, song: song) == 'es') ? await dicts.es(target) : null;
     if (es != null) await dicts.level('a', language: 'es');
     // An English reader gets no meanings of English words, so without Korean or Spanish there are none.
     if (target == 'en' && !useKo && es == null) return null;
@@ -80,8 +82,8 @@ Future<QuizLookup?> quizLookup(List<LyricLine> lines, String target) async {
           if (ownEnglish && !korean) {
             return dicts.languageNow(word, song: song, line: '${before ?? ''} $word ${after ?? ''}') == 'en' ? QuizWord.own(word, 'en') : null;
           }
-          // A Spanish word in a song read in Spanish: the reader's own, never asked.
-          if (target == 'es' && !korean && dicts.languageNow(word, song: song, line: '${before ?? ''} $word ${after ?? ''}') == 'es') {
+          // A Spanish word in a song read in Spanish: the reader's own, never asked. Nor is it in Japanese, without a dictionary.
+          if ((target == 'es' || target == 'ja') && !korean && dicts.languageNow(word, song: song, line: '${before ?? ''} $word ${after ?? ''}') == 'es') {
             return QuizWord.own(word, 'es');
           }
           final card = korean ? ko?.card(word, translation: translation, before: before) : en?.card(word, translation: translation);

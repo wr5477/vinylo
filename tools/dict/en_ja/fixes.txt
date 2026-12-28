@@ -1,0 +1,20 @@
+# Meanings corrected by hand over all the others, after reading the built cards (Claude Opus).
+fukk = くそっ、ちくしょう（卑語） | セックスする（卑語）
+orn = ORN（略語）
+fujin = フジン（固有名詞）
+maria's = マリアの
+ries = リース（固有名詞）
+eyeglasses = 眼鏡
+blaspheme = 神を冒とくする
+blasphemer = 冒とく者
+leftmost = 一番左の
+founded = 設立した、創立した
+felted = フェルト状の
+sawed = のこぎりで切った
+sawn = のこぎりで切った
+aitch = H（文字の名前）
+doner = ドネルケバブ
+worsted = 梳毛糸、ウーステッド
+bester = もっと良い（口語）
+scart = SCART端子（映像ケーブル）
+budweiser = バドワイザー（ビール）

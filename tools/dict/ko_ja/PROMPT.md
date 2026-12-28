@@ -38,7 +38,8 @@ Rules
    verb in the phrases named: one meaning, for that sense only.
 9. Names: people and old Korean things in their usual kanji or katakana (세종대왕 世宗大王), places as Japanese news writes them
    (서울 ソウル, 부산 釜山), brands and foreign names in katakana.
-10. No Hangul, no English words except abbreviations Japanese writes so (SNS, DVD, OK), notes only in full-width （ ）, no final 。.
+10. No Hangul (a Korean letter by its name: 기역 キヨク、ハングルの字母), no English words except abbreviations Japanese writes so (SNS,
+    DVD, OK; YouTube is ユーチューブ), notes only in full-width （ ）, no final 。.
 
 Write only the output lines, no headers. Write them yourself, line by line: no scripts or services that translate, no copying of
 the hanja or hint columns by script. Then run the checker you are given and fix what it reports until it prints OK. It also prints

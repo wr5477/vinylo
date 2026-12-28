@@ -11,6 +11,7 @@ each English one, paired by place:
 """
 import gzip
 import json
+import sys
 from collections import Counter
 from pathlib import Path
 
@@ -18,6 +19,8 @@ import check
 
 HERE = Path(__file__).parent
 DICT = HERE.parents[2] / 'app/assets/dict'
+sys.path.insert(0, str(HERE.parent / 'ko'))
+from add_song_idioms import load  # noqa: E402
 
 
 def main():
@@ -25,6 +28,7 @@ def main():
     krdict = check.read(HERE / 'krdict.txt')
     ai = {**check.read(HERE / 'written_rare.txt'), **check.read(HERE / 'written_common.txt'), **check.read(HERE / 'reviewed.txt')}
     got = {**{w: (g, 0) for w, g in krdict.items()}, **{w: (g, 2) for w, g in ai.items()}}
+    got.update({k: ([es], 2) for k, (_, _, es, _) in load().items()})  # the idioms of ko/song_idioms.tsv
     count, missing, wrong = Counter(), [], []
 
     def text(key, shape):

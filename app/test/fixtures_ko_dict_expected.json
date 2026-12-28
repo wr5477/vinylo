@@ -1209,7 +1209,13 @@
   "before": "",
   "after": "나도 웃을게",
   "translation": "Even if tears come, I'll smile",
-  "idiom": null,
+  "idiom": [
+   "눈물이 나다",
+   [
+    0,
+    1
+   ]
+  ],
   "readings": [
    {
     "lemma": "눈물",
@@ -1227,7 +1233,13 @@
   "before": "눈물이",
   "after": "웃을게",
   "translation": "Even if tears come, I'll smile",
-  "idiom": null,
+  "idiom": [
+   "눈물이 나다",
+   [
+    -1,
+    0
+   ]
+  ],
   "readings": [
    {
     "lemma": "나다",

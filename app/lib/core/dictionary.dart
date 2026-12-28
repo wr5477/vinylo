@@ -212,6 +212,16 @@ class KoDict {
   /// [literalIdiom]. From tools/dict/add_literal_idioms.py.
   final Set<String> _literal;
 
+  /// The same ready to be looked for: the idiom, its text without spaces, and apart from that its last word when
+  /// it is a verb (보고 싶다: 보고, 싶다).
+  late final List<(String, String, String?)> _texts = [
+    for (final key in _literal)
+      if (key.endsWith('다') && key.contains(' '))
+        (key, key.substring(0, key.lastIndexOf(' ')).replaceAll(_nonHangul, ''), key.substring(key.lastIndexOf(' ') + 1))
+      else
+        (key, key.replaceAll(_nonHangul, ''), null),
+  ];
+
   /// The part of speech an idiom's card names, and how a meaning is found in the line's translation when the
   /// meanings are not English (ko_spanish.dart).
   final String phrase;
@@ -326,6 +336,8 @@ class KoDict {
       if (p.role == 'b' && (cands.first.lemma == '것' || cands.first.lemma == '거')) continue;
       // a longer verb fits better: 고개를 들어올려
       if (cands.any((x) => x.lemma.length > c.lemma.length && x.score > c.score)) continue;
+      // an idiom that names no sense of its verb: the verb it is, its meaning as the translation told
+      if (p.meaning.isEmpty) return [c, for (final (k, x) in cands.indexed) if (k != i) x];
       final hs = [...c.senses];
       var hi = hs.indexWhere((h) => h.meanings.contains(p.meaning));
       if (hi < 0) {
@@ -546,8 +558,17 @@ class KoDict {
     return null;
   }
 
+  /// The idiom of either kind the tapped word is part of. One found by its text wins unless the pair reaches
+  /// further: 말도 안 돼 is 말도 안 되다, not 말이 되다.
+  (String, List<int>)? idiomIn(String word, {String? before, String? after}) {
+    final pair = idiom(word, before: before, after: after), text = literalIdiom(word, before: before, after: after);
+    if (pair == null || text == null) return pair ?? text;
+    int reach(List<int> span) => span.reduce((a, b) => a > b ? a : b) - span.reduce((a, b) => a < b ? a : b);
+    return reach(text.$2) >= reach(pair.$2) ? text : pair;
+  }
+
   /// An idiom that keeps its form (낮이나 밤이나) the tapped word is part of: the line has its text
-  /// as written, spaces aside, a verb's last 다 free to change (그저 그렇던). Its key and word
+  /// as written from the start of a word, spaces aside, a verb at its end in any form (그저 그렇던). Its key and word
   /// places as [idiom] gives them, or null.
   (String, List<int>)? literalIdiom(String word, {String? before, String? after}) {
     if (_literal.isEmpty) return null;
@@ -566,14 +587,28 @@ class KoDict {
     }
     final line = text.toString();
     (String, List<int>)? best;
-    for (final key in _literal) {
-      var k = key.replaceAll(_nonHangul, '');
-      if (k.length > 3 && k.endsWith('다')) k = k.substring(0, k.length - 1);
-      if (k.length < 3) continue;
+    void take(String key, int from, int to) {
+      final span = place.sublist(from, to).toSet().toList();
+      if (span.contains(0) && (best == null || span.length > best!.$2.length)) best = (key, span);
+    }
+
+    for (final (key, k, verb) in _texts) {
+      if (verb == null && k.length < 3 || !line.contains(k)) continue;
+      final stem = verb?.substring(0, verb.length - 1);
+      final plain = stem != null && (stem.length > 1 || const {'싶', '없', '같', '않'}.contains(stem));
       for (var i = line.indexOf(k); i >= 0; i = line.indexOf(k, i + 1)) {
-        final span = place.sublist(i, i + k.length).toSet().toList();
-        if (!span.contains(0)) continue;
-        if (best == null || span.length > best.$2.length) best = (key, span);
+        // 보고 싶다 is not in 해보고 싶어
+        if (i > 0 && place[i] == place[i - 1]) continue;
+        final end = i + k.length;
+        if (verb == null) {
+          take(key, i, end);
+          continue;
+        }
+        // the verb in any form, on its own or written together: 말도 안 돼, 말도 안되는
+        if (end >= line.length) continue;
+        final to = place.lastIndexOf(place[end]) + 1;
+        final said = line.substring(end, to);
+        if (plain && said.startsWith(stem) || analyze(said).any((c) => c.lemma == verb)) take(key, i, to);
       }
     }
     return best;
@@ -591,7 +626,7 @@ class KoDict {
       return DictCard(word: asIdiom, headword: asIdiom, parts: const [], pos: phrase, meanings: meanings, lineIndex: _lineIndex(meanings, translation));
     }
     final cands = read(word, translation: translation, before: before);
-    final ki = idiom(word, before: before, after: after) ?? literalIdiom(word, before: before, after: after);
+    final ki = idiomIn(word, before: before, after: after);
     if (ki != null && cands.isNotEmpty && !_shows(idioms[ki.$1]!, translation)) {
       final c = cands.first;
       return DictCard(
@@ -649,12 +684,15 @@ class KoDict {
     if (meaningIn != null) return false;
     final words = RegExp(r"[a-z']+").allMatches(translation.toLowerCase()).map((m) => m[0]!).toList();
     for (final m in meanings) {
-      final keys = [for (final w in RegExp(r"[a-z']+").allMatches(m.toLowerCase())) if (w[0]!.length >= 3 && !_enStop.contains(w[0])) w[0]!];
+      final keys = [for (final w in RegExp(r"[a-z']+").allMatches(m.toLowerCase())) if (w[0]!.length >= 3 && !_enStop.contains(w[0]) && !_enBlank.contains(w[0])) w[0]!];
       if (keys.isEmpty) continue;
       if (keys.every((k) => words.any((w) => w.startsWith(k.length > 4 ? k.substring(0, k.length - 1) : k)))) return true;
     }
     return false;
   }
+
+  /// Words of an idiom's English that stand for others: "miss someone" is "I miss you".
+  static const _enBlank = {'someone', "someone's", 'something', "one's", 'oneself'};
 
   /// The idiom meaning the line's translation uses, if any.
   int? _lineIndex(List<String> meanings, String? translation) {
@@ -665,7 +703,9 @@ class KoDict {
     }
     final t = translation.toLowerCase();
     final i = meanings.indexWhere((m) => t.contains(m.toLowerCase()));
-    return i < 0 ? null : i;
+    if (i >= 0) return i;
+    final b = meanings.indexWhere((m) => m.toLowerCase().split(' ').any(_enBlank.contains) && _shows([m.toLowerCase().split(' ').where((w) => !_enBlank.contains(w)).join(' ')], translation));
+    return b < 0 ? null : b;
   }
 }
 

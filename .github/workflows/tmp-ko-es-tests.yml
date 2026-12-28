@@ -1,0 +1,18 @@
+# Temporary: runs the tests for the Korean -> Spanish word cards. Removed before the branch is done.
+name: tmp ko-es tests
+on:
+  push:
+    branches: ['feature/ko-es-word-cards']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: 3.47.7, cache: true }
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test

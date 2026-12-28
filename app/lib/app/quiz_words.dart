@@ -90,7 +90,7 @@ Future<QuizLookup?> quizLookup(List<LyricLine> lines, String target) async {
           // The idiom the word is part of in its line, whatever card comes first (QA, 2026-12-22).
           QuizIdiom? idiom;
           if (korean) {
-            final found = ko?.idiom(word, before: before, after: after) ?? ko?.literalIdiom(word, before: before, after: after);
+            final found = ko?.idiomIn(word, before: before, after: after);
             if (found case (final key, final span)) {
               idiom = (key: key, meanings: ko!.idioms[key]!, span: span, level: dicts.levelNow(key));
             }

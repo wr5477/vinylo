@@ -1,0 +1,103 @@
+"""Checks the Japanese and Spanish word cards against a lot of real lyrics (docs/dictionary_roadmap.md).
+
+    python lyrics_check.py songs <dir>           # wide.jsonl of lyrics_fetch.py -> es.jsonl, ja.jsonl: one of each song,
+                                                 # "set" a (to fill from) or b (to measure with), whole singers in one
+    dart compile exe tool/dict_lines.dart -o /tmp/dict_lines && /tmp/dict_lines <dir>      # how the app reads every line (in app/)
+    python lyrics_check.py words <dir> [a|b]     # share of words found, the missed ones -> <lang>_missed_<set>.tsv
+    python lyrics_check.py groups <dir> [a|b]    # words often sung together that are no phrase yet -> <lang>_groups.tsv
+
+Lyrics stay outside the repository: only counts and words are kept.
+"""
+import collections, hashlib, json, math, re, sys
+
+KANA, KANJI, LETTER = re.compile('[ぁ-ゖァ-ヺ]'), re.compile('[㐀-鿿々]'), re.compile(r'[^\W\d_]')
+norm = lambda s: re.sub(r'[\W_]+', '', s.lower())
+
+
+def songs(d):
+    """One copy of every song: another version shares most of its lines."""
+    rows = [json.loads(l) for l in open(f'{d}/wide.jsonl', encoding='utf-8')]
+    rows = [r for r in rows if 'lyrics' in r]
+    rows.sort(key=lambda r: not r['old'])
+    for lang in ('es', 'ja'):
+        have, titles, out = {}, set(), []
+        for r in rows:
+            t = r['lyrics']
+            if r['lang'] != lang or len(t) < 80:
+                continue
+            kana, kanji, letters = len(KANA.findall(t)), len(KANJI.findall(t)), len(LETTER.findall(t))
+            if lang == 'ja' and (kana < 60 or kana < .15 * (kana + kanji) or kana + kanji < .3 * letters):
+                continue
+            if lang == 'es' and (kana + kanji > 10 or letters < 150 or not re.search(r'\b(que|el|los|una|para|por|pa)\b', t.lower())):
+                continue
+            title = norm(re.sub(r'[(\[].*|feat.*| - .*(live|remix|version|ver).*', '', r['track'].lower()))
+            lines = {norm(l) for l in t.split('\n')}
+            lines = {l for l in lines if len(l) >= (6 if lang == 'ja' else 12)}
+            if len(lines) < 5:
+                continue
+            same = collections.Counter(i for l in lines for i in have.get(l, ()))
+            if same and max(same.values()) >= .35 * len(lines):
+                continue
+            if (norm(r['artist']), title) in titles:
+                continue
+            titles.add((norm(r['artist']), title))
+            for l in lines:
+                have.setdefault(l, []).append(len(out))
+            half = 'a' if r['genre'] == 'first list' or int(hashlib.md5(norm(r['by']).encode()).hexdigest(), 16) % 100 < 40 else 'b'
+            out.append({'id': len(out), 'set': half, 'old': r['old'], 'genre': r['genre'], 'by': r['by'], 'lyrics': t})
+        with open(f'{d}/{lang}.jsonl', 'w', encoding='utf-8') as f:
+            f.writelines(json.dumps(x, ensure_ascii=False) + '\n' for x in out)
+        c = collections.Counter(x['set'] for x in out)
+        print(lang, len(out), 'songs', dict(c), 'of the first list', sum(x['old'] for x in out), dict(collections.Counter(x['genre'] for x in out)))
+
+
+def load(d, lang, half=None):
+    about = [json.loads(l) for l in open(f'{d}/{lang}.jsonl', encoding='utf-8')]
+    for row in open(f'{d}/{lang}_read.jsonl', encoding='utf-8'):
+        r = json.loads(row)
+        a = about[r['id']]
+        if (half and a['set'] != half) or (lang == 'es' and r['lang'] not in ('es', None)):
+            continue
+        yield a, r
+
+
+SOUND = re.compile(r"(?:(?:o+h*|u+h*|a+h*|e+h*|i+h*|h+a+h*|h+e+y*|y+e+a*h*|y+a+h*|l+[aeo]+h*|n+a+h*|d+[au]+h*|wh?o+a*h*|w+[aeiu]*|m+|hm+|a+y+|hu+h|ta|to+|pa|pu|ra|re|ri|ro|ru|tra|sha|bra|rra|chu|bi|di|ti|tu|ba|bo|be|go|br+|pr+|gr+|sk+rr*t*|wu+h*|yu+h*|yi+h*|ja|je|ji|jo|la|le|lo|lai|lei|ley)[-']?)+$")
+
+
+def words(d, half):
+    for lang in ('es', 'ja'):
+        found = total = names = foreign = 0
+        missed, where = collections.Counter(), collections.defaultdict(set)
+        for a, r in load(d, lang, half):
+            for text, ws, *_ in r['lines']:
+                caps = text == text.upper()
+                for w, i, key, head, kind, *_ in ws:
+                    if lang == 'es':
+                        if not key:
+                            continue
+                        if kind != 'es':
+                            foreign += 1
+                            continue
+                        if head is None and (SOUND.match(key) or len(key) < 2):
+                            continue
+                        if head is None and i and w[0] != w[0].lower() and not caps:
+                            names += 1
+                            continue
+                    elif not (KANA.search(w) or KANJI.search(w)) or head is None and re.fullmatch('[ぁぃぅぇぉっァィゥェォッーあいうえおアイウエオらラなナはハやヤわワんンルるパぱダだシャュョ]+', w):
+                        continue
+                    total += 1
+                    if head is None:
+                        missed[key.lower()] += 1
+                        where[key.lower()].add(a['id'])
+                    else:
+                        found += 1
+        print(f'{lang} {half or "all"}: {100 * found / total:.2f}% of {total} words found; kinds missed {len(missed)}; names {names}, other language {foreign}')
+        with open(f'{d}/{lang}_missed_{half or "all"}.tsv', 'w', encoding='utf-8') as f:
+            for w, c in sorted(missed.items(), key=lambda x: (-len(where[x[0]]), -x[1])):
+                f.write(f'{w}\t{c}\t{len(where[w])}\n')
+
+
+if __name__ == '__main__':
+    what, d = sys.argv[1:3]
+    half = sys.argv[3] if len(sys.argv) > 3 else None
+    {'songs': lambda: songs(d), 'words': lambda: words(d, half)}[what]()

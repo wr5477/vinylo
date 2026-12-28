@@ -201,3 +201,12 @@ LRCLIB에서 받은 가사로 쟀어요. 같은 곡의 다른 버전, 다른 언
   노래에 쓰일 만한 것을 고르고, 보고 싶다·어쩔 수 없다 같은 노래 표현을 더했어요. 뜻은 AI(Claude Opus)가 썼어요.
 - 넣기: `add_song_idioms.py`, 그다음 `tools/dict/ko_es/build_ko_es_dict.py`. 고르는 규칙은 `SONG_IDIOMS.md`.
 - 글자로 찾는 숙어는 이제 낱말 처음에서만 찾고(해보고 싶어 ≠ 보고 싶다), 끝 동사는 어떤 활용이든 찾아요(말도 안 돼).
+
+## 영어 → 일본어 (2026-12-29, QA #129)
+
+- 파일: `app/assets/dict/en_ja.json.gz` (일본어 뜻만, 1.6MB). 영어 단어·활용형·숙어·레벨은 `en_ko`, `en_levels`를 같이 써요.
+  만드는 법, 출처, AI 범위는 `tools/dict/en_ja/README.md`에 있어요.
+- 영어 단어 + 일본어 번역 → `en_ja`. 일본어로 번역한 곡에서는 영어 단어가 눌려요. 스페인어 단어는 일본어 사전이 없어서 눌리지 않아요.
+- `app/lib/core/en_japanese.dart`: 두 파일을 합치고 품사와 활용 이름을 일본어로 바꿔요. 일본어에 붙은 영어(Loveを)는 영어만 눌려요.
+- 번역 줄에서 일본어 뜻 찾기는 `app/lib/core/japanese_meaning.dart` (한→일과 같이 써요).
+- 일본어 곡은 일본어 사용자에게 전처럼 뜻 없이 퀴즈가 나와요.

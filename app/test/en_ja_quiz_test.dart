@@ -83,7 +83,8 @@ void main() {
       return s == null ? null : _tr[line].substring(s.$1, s.$2);
     }
 
-    expect(marked(0, 'give'), isNotNull);
+    final idiom = find('give', _tr[0], 'I will never ', ' up on this town')!.idiom!;
+    expect(QuizBuilder.meaningSpan(_tr[0], idiom.meanings, target: 'ja'), isNotNull); // 諦めない
     expect(marked(1, 'rain'), '雨');
     expect(marked(3, 'dancing'), startsWith('踊って'));
     expect(marked(7, 'miss'), startsWith('恋し'));

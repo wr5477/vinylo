@@ -5,7 +5,6 @@ import 'package:flutter/material.dart' hide Route;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lyrics_translator/app/app_model.dart';
 import 'package:lyrics_translator/app/dictionaries.dart';
-import 'package:lyrics_translator/app/theme.dart';
 import 'package:lyrics_translator/core/collection.dart';
 import 'package:lyrics_translator/core/dictionary.dart';
 import 'package:lyrics_translator/core/en_japanese.dart';

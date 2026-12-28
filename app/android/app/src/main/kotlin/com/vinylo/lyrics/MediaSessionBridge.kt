@@ -18,6 +18,7 @@ import android.os.SystemClock
 import android.provider.MediaStore
 import android.provider.Settings
 import android.view.KeyEvent
+import androidx.media3.session.SessionToken
 import android.service.notification.NotificationListenerService
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.EventChannel
@@ -68,7 +69,11 @@ class MediaSessionBridge(private val context: Context, messenger: BinaryMessenge
                         "pause" -> { controls.pause(); press(c, KeyEvent.KEYCODE_MEDIA_PAUSE) }
                         "next" -> press(c, KeyEvent.KEYCODE_MEDIA_NEXT)
                         "previous" -> press(c, KeyEvent.KEYCODE_MEDIA_PREVIOUS)
-                        "seek" -> controls.seekTo((call.argument<Number>("positionMs") ?: 0).toLong())
+                        "seek" -> {
+                            val ms = (call.argument<Number>("positionMs") ?: 0).toLong()
+                            controls.seekTo(ms)
+                            if (c.packageName == APPLE_MUSIC) seekByMedia3(c, ms)
+                        }
                     }
                     result.success(null)
                 }
@@ -148,6 +153,34 @@ class MediaSessionBridge(private val context: Context, messenger: BinaryMessenge
     }
 
     /** Keeps a callback on every session (except this app's) and re-picks the one to follow. */
+    /** Apple Music 7.1 takes a seek from the system's player but not the platform's from other
+     *  apps: the same seek through a Media3 controller (2026-12-28, to be confirmed). */
+    private fun seekByMedia3(c: MediaController, ms: Long) {
+        val main = Handler(Looper.getMainLooper())
+        val run = java.util.concurrent.Executor { main.post(it) }
+        try {
+            val token = SessionToken.createSessionToken(context, c.sessionToken)
+            token.addListener({
+                try {
+                    val built = androidx.media3.session.MediaController.Builder(context, token.get()).buildAsync()
+                    built.addListener({
+                        try {
+                            val m = built.get()
+                            m.seekTo(ms)
+                            main.postDelayed({ m.release() }, 2000)
+                        } catch (e: Exception) {
+                            android.util.Log.w("Vinylo", "media3 seek: $e")
+                        }
+                    }, run)
+                } catch (e: Exception) {
+                    android.util.Log.w("Vinylo", "media3 token: $e")
+                }
+            }, run)
+        } catch (e: Exception) {
+            android.util.Log.w("Vinylo", "media3: $e")
+        }
+    }
+
     /** A media key down and up, as a headset or the system's media buttons send it. */
     private fun press(c: MediaController, code: Int) {
         c.dispatchMediaButtonEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))

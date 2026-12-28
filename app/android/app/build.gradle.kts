@@ -134,5 +134,7 @@ dependencies {
     // Spotify App Remote SDK 0.8.0 (github.com/spotify/android-sdk) and the serializer it uses.
     implementation(files("libs/spotify-app-remote-release-0.8.0.aar"))
     implementation("com.google.code.gson:gson:2.11.0")
+    // A Media3 controller for apps that ignore the platform's seek from other apps (Apple Music 7.1).
+    implementation("androidx.media3:media3-session:1.8.0")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

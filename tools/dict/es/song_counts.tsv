@@ -9,7 +9,7 @@ w	a	11066
 w	el	11025
 w	en	10587
 w	me	10244
-w	te	9110
+w	te	9114
 w	un	8952
 w	mi	8909
 w	lo	8792
@@ -20,15 +20,15 @@ w	por	8412
 w	querer	8391
 w	con	8023
 w	estar	7921
-w	para	7553
+w	para	7540
 w	tu	7490
 w	si	7453
 w	tener	7442
-w	haber	7351
 w	todo	7095
 w	decir	6955
 w	hacer	6947
 w	los	6709
+w	haber	6614
 w	saber	6609
 w	ya	6391
 w	una	6357
@@ -77,8 +77,8 @@ w	llegar	2953
 w	noche	2935
 w	aquí	2931
 w	quedar	2931
-w	tiempo	2925
 w	mirar	2907
+w	tiempo	2898
 w	seguir	2895
 w	poner	2856
 w	nos	2840
@@ -113,6 +113,7 @@ w	esa	1943
 w	donde	1938
 w	andar	1925
 w	mejor	1910
+w	hay	1905
 w	pedir	1903
 w	muy	1889
 w	llorar	1852
@@ -199,13 +200,13 @@ w	meter	1044
 w	les	1035
 w	antes	1034
 w	hombre	1028
+w	boca	1025
 w	empezar	1021
 w	preguntar	1021
 w	subir	1012
 w	tirar	1011
 w	quitar	1008
 w	cama	1002
-w	boca	990
 w	recordar	974
 w	eh	972
 w	soñar	968
@@ -214,8 +215,8 @@ w	luna	962
 w	pena	958
 w	mientras	957
 w	bueno	956
-w	enamorar	955
 w	él	953
+w	enamorar	946
 w	mil	946
 w	mente	943
 w	mover	941
@@ -249,6 +250,7 @@ w	ganar	836
 w	yeah	836
 w	despertar	833
 w	jurar	831
+w	primero	829
 w	final	815
 w	necesitar	804
 w	oye	794
@@ -310,6 +312,7 @@ w	algún	654
 w	falta	653
 w	uh	648
 w	faltar	645
+w	mandar	645
 w	viejo	645
 w	mentira	642
 w	dale	640
@@ -338,6 +341,7 @@ w	calor	593
 w	perdido	592
 w	vuelta	591
 w	alguno	588
+w	medio	588
 w	nosotros	588
 w	fuerte	586
 w	mala	586
@@ -360,7 +364,6 @@ w	suerte	565
 w	pagar	564
 w	sobre	564
 w	par	559
-w	mandar	555
 w	puerta	555
 w	ninguno	553
 w	pasado	553
@@ -370,6 +373,7 @@ w	manera	547
 w	sonrisa	546
 w	negro	543
 w	regresar	541
+w	entero	536
 w	forma	531
 w	loca	531
 w	cariño	528
@@ -388,6 +392,7 @@ w	pelo	511
 w	bello	510
 w	abrazar	509
 w	casi	508
+w	herida	505
 w	amiga	504
 w	problema	501
 w	cuánto	494
@@ -407,10 +412,8 @@ w	foto	482
 w	cerrar	481
 w	hijo	481
 w	entonces	480
-w	enterar	479
 w	pecho	479
 w	ropa	477
-w	primero	475
 w	todavía	474
 w	adiós	466
 w	paz	462
@@ -437,13 +440,11 @@ w	fiesta	438
 w	flow	438
 w	partir	437
 w	vacío	437
-w	enamorado	436
 w	fallar	435
 w	dulce	433
 w	gozar	431
 w	culpa	429
 w	hacia	429
-w	señor	429
 w	cerca	428
 w	alegría	427
 w	fuerza	427
@@ -451,42 +452,43 @@ w	gracias	427
 w	tranquilo	427
 w	seguro	425
 w	abajo	424
+w	alto	424
 w	rosa	424
 w	pronto	423
 w	negar	420
 w	ritmo	419
 w	vender	419
-w	perro	418
-w	medio	417
+w	cruzar	418
 w	música	417
+w	señor	417
 w	sonreír	417
+w	enamorado	415
 w	sombra	415
 w	curar	412
 w	puta	410
 w	servir	409
-w	diablo	408
 w	bonito	407
 w	muerto	407
-w	cruzar	406
 w	joder	405
 w	mierda	404
 w	usted	404
 w	contra	401
 w	marchar	399
-w	hecho	398
 w	pobre	397
 w	extraño	396
+w	diablo	395
 w	encantar	394
 w	realidad	394
 w	rato	392
 w	canto	390
 w	error	389
+w	hecho	389
 w	preferir	388
 w	perdón	386
-w	primera	386
 w	engañar	384
 w	suelo	383
 w	cansar	380
+w	perro	380
 w	repetir	380
 w	regalar	379
 w	santo	379
@@ -537,6 +539,7 @@ w	tristeza	335
 w	oscuro	333
 w	azul	331
 w	convertir	331
+w	costar	331
 w	hermoso	331
 w	padre	331
 w	papel	331
@@ -546,7 +549,6 @@ w	placer	330
 w	demás	328
 w	dueño	327
 w	persona	327
-w	herido	325
 w	duda	324
 w	eterno	324
 w	familia	324
@@ -594,15 +596,13 @@ w	nomás	294
 w	segundo	294
 w	caliente	293
 w	infierno	293
-w	montar	293
 w	fondo	292
 w	novio	291
 w	nube	291
 w	río	291
 w	adelante	290
-w	alto	290
-w	entero	290
 w	viaje	290
+w	rojo	289
 w	tras	288
 w	espejo	287
 w	gastar	287
@@ -615,7 +615,7 @@ w	peor	283
 w	salvar	281
 w	alcanzar	280
 w	detrás	280
-w	herida	279
+w	montar	279
 w	probar	279
 w	ala	278
 w	allí	278
@@ -630,6 +630,7 @@ w	provocar	274
 w	verde	274
 w	compa	273
 w	brindar	272
+w	chica	272
 w	ángel	272
 w	llover	271
 w	viajar	271
@@ -650,7 +651,6 @@ w	tiro	262
 w	tonto	262
 w	descubrir	261
 w	vestir	261
-w	costar	260
 w	papá	260
 w	serio	260
 w	leer	259
@@ -660,7 +660,6 @@ w	cuidado	257
 w	roto	257
 w	habitación	256
 w	modo	255
-w	chico	254
 w	equivocar	253
 w	imposible	252
 w	tema	252
@@ -706,7 +705,6 @@ w	pintar	234
 w	mesa	233
 w	negra	233
 w	palo	233
-w	rojo	233
 w	semana	233
 w	uoh	233
 w	arena	232
@@ -721,6 +719,7 @@ w	banda	228
 w	pana	228
 w	salida	228
 w	saltar	226
+w	enterar	225
 w	peso	225
 w	propio	225
 w	gata	224
@@ -736,6 +735,7 @@ w	estilo	221
 w	guitarra	221
 w	lastimar	221
 w	mostrar	221
+w	pisar	221
 w	pista	221
 w	rápido	221
 w	ahogar	220
@@ -756,7 +756,6 @@ w	chingar	214
 w	ofrecer	214
 w	responder	214
 w	cadena	213
-w	chica	213
 w	cinco	213
 w	veneno	213
 w	dj	212
@@ -784,7 +783,6 @@ w	pendiente	206
 w	primer	206
 w	sal	206
 w	verso	205
-w	pisar	204
 w	causar	203
 w	despedir	203
 w	mitad	203
@@ -800,6 +798,7 @@ w	morena	201
 w	muchacho	201
 w	rezar	201
 w	bar	200
+w	chico	200
 w	importante	200
 w	jardín	200
 w	justo	200
@@ -868,13 +867,13 @@ w	amargo	180
 w	aventura	180
 w	confundir	180
 w	movimiento	180
+w	puesto	180
 w	sino	180
 w	doble	179
 w	pal	179
 w	atención	178
 w	enredar	178
 w	idea	177
-w	media	177
 w	primavera	177
 w	rica	177
 w	seis	177
@@ -953,9 +952,9 @@ w	presión	159
 w	prohibido	159
 w	suficiente	159
 w	arreglar	158
+w	llamada	158
 w	mamar	158
 w	blanca	157
-w	flaco	157
 w	interesar	157
 w	sitio	157
 w	tormenta	157
@@ -1005,10 +1004,9 @@ w	preocupar	149
 w	rencor	149
 w	amistad	148
 w	sentado	148
-w	tumbar	148
-w	alta	147
 w	dañar	147
 w	moda	147
+w	perra	147
 w	reconocer	147
 w	simple	147
 w	zapato	147
@@ -1020,6 +1018,7 @@ w	alegrar	145
 w	carita	145
 w	caro	145
 w	coche	145
+w	flaco	145
 w	mai	145
 w	precio	145
 w	princesa	145
@@ -1028,6 +1027,7 @@ w	resistir	145
 w	son	145
 w	vecino	145
 w	chocar	144
+w	cobrar	144
 w	comparar	144
 w	defender	144
 w	directo	144
@@ -1048,6 +1048,7 @@ w	despedida	140
 w	frenar	140
 w	jefe	140
 w	seco	140
+w	tumbar	140
 w	bendición	139
 w	bicho	139
 w	eternidad	139
@@ -1077,6 +1078,7 @@ w	carne	134
 w	mojado	134
 w	rabia	134
 w	resultar	134
+w	señora	134
 w	amarrar	133
 w	aroma	133
 w	celebrar	133
@@ -1084,7 +1086,6 @@ w	dominar	133
 w	hoja	133
 w	nalga	133
 w	revés	133
-w	cobrar	132
 w	cometer	132
 w	montaña	132
 w	presencia	132
@@ -1093,7 +1094,6 @@ w	arrastrar	131
 w	gota	131
 w	necesario	131
 w	superar	131
-w	tumba	131
 w	vicio	131
 w	corriente	130
 w	dama	130
@@ -1112,6 +1112,7 @@ w	sabroso	129
 w	señal	129
 w	sonido	129
 w	sufrimiento	129
+w	tumba	129
 w	vaso	129
 w	cumbia	128
 w	decisión	128
@@ -1141,7 +1142,6 @@ w	norte	125
 w	país	125
 w	radio	125
 w	destrozar	124
-w	enfrentar	124
 w	libro	124
 w	navegar	124
 w	presentar	124
@@ -1159,6 +1159,7 @@ w	resolver	122
 w	sanar	122
 w	argentino	121
 w	armar	121
+w	booty	121
 w	cartera	121
 w	causa	121
 w	divertir	121
@@ -1201,7 +1202,6 @@ w	teléfono	117
 w	botar	116
 w	centro	116
 w	guiar	116
-w	manda	116
 w	negocio	116
 w	rozar	116
 w	acelerar	115
@@ -1265,6 +1265,7 @@ w	corte	109
 w	encerrar	109
 w	estallar	109
 w	mezclar	109
+w	monte	109
 w	palma	109
 w	salvaje	109
 w	sembrar	109
@@ -1293,7 +1294,6 @@ w	encendido	106
 w	enviar	106
 w	grupo	106
 w	lamento	106
-w	llamada	106
 w	madrid	106
 w	motor	106
 w	obligar	106
@@ -1311,6 +1311,7 @@ w	milagro	105
 w	ocasión	105
 w	paciencia	105
 w	plato	105
+w	pr	105
 w	rodilla	105
 w	sobrevivir	105
 w	varios	105
@@ -1333,7 +1334,6 @@ w	favorito	103
 w	fracaso	103
 w	gordo	103
 w	hija	103
-w	perra	103
 w	pez	103
 w	pájaro	103
 w	cerrado	102
@@ -1366,7 +1366,6 @@ w	gallo	99
 w	juzgar	99
 w	peligro	99
 w	pendejo	99
-w	puesta	99
 w	regar	99
 w	sucio	99
 w	trampa	99
@@ -1377,7 +1376,6 @@ w	gracia	98
 w	marihuana	98
 w	neta	98
 w	prenda	98
-w	señora	98
 w	caja	97
 w	cena	97
 w	chupar	97
@@ -1385,6 +1383,7 @@ w	diosa	97
 w	engaño	97
 w	garganta	97
 w	guacho	97
+w	herido	97
 w	hierba	97
 w	ladrón	97
 w	liga	97
@@ -1405,7 +1404,6 @@ w	isla	96
 w	lavar	96
 w	lobo	96
 w	mariposa	96
-w	monte	96
 w	punta	96
 w	roncar	96
 w	shorty	96
@@ -1428,7 +1426,6 @@ w	construir	94
 w	dirección	94
 w	embargo	94
 w	ex	94
-w	llamado	94
 w	ocurrir	94
 w	rancho	94
 w	rodear	94
@@ -1478,7 +1475,6 @@ w	rutina	90
 w	atardecer	89
 w	blunt	89
 w	cojones	89
-w	cuesta	89
 w	nieve	89
 w	reclamar	89
 w	sombrero	89
@@ -1533,7 +1529,6 @@ w	fila	85
 w	habano	85
 w	ocho	85
 w	prisión	85
-w	puesto	85
 w	reflejar	85
 w	sorpresa	85
 w	suponer	85
@@ -1598,6 +1593,7 @@ w	sacudir	82
 w	sala	82
 w	salón	82
 w	corrido	81
+w	enfrentar	81
 w	gigante	81
 w	glock	81
 w	hueco	81
@@ -1713,7 +1709,6 @@ w	nublar	74
 w	platicar	74
 w	rescatar	74
 w	segunda	74
-w	tumbado	74
 w	viernes	74
 w	atado	73
 w	cámara	73
@@ -1822,6 +1817,7 @@ w	vencido	68
 w	amado	67
 w	amargura	67
 w	atento	67
+w	barato	67
 w	campana	67
 w	cine	67
 w	cuerno	67
@@ -1870,6 +1866,7 @@ w	envenenar	65
 w	escalera	65
 w	escondidas	65
 w	estrés	65
+w	fecha	65
 w	juventud	65
 w	latino	65
 w	preparado	65
@@ -1937,7 +1934,6 @@ w	lunar	62
 w	muah	62
 w	opinión	62
 w	receta	62
-w	roja	62
 w	rueda	62
 w	susurrar	62
 w	swing	62
@@ -1994,7 +1990,6 @@ w	desvelar	59
 w	generar	59
 w	gratis	59
 w	hechizo	59
-w	jeva	59
 w	karma	59
 w	lucero	59
 w	morra	59
@@ -2035,6 +2030,7 @@ w	tango	58
 w	vacilón	58
 w	acera	57
 w	aliviar	57
+w	americano	57
 w	bestia	57
 w	callejero	57
 w	chorro	57
@@ -2063,6 +2059,7 @@ w	aparentar	56
 w	aplauso	56
 w	apretado	56
 w	azúcar	56
+w	bacano	56
 w	campeón	56
 w	cargado	56
 w	ceder	56
@@ -2099,7 +2096,6 @@ w	celar	55
 w	confusión	55
 w	cura	55
 w	derecha	55
-w	fecha	55
 w	furia	55
 w	gang	55
 w	gas	55
@@ -2137,7 +2133,6 @@ w	humanidad	54
 w	impedir	54
 w	infeliz	54
 w	marcado	54
-w	maño	54
 w	nación	54
 w	onda	54
 w	patria	54
@@ -2196,6 +2191,7 @@ w	sordo	52
 w	sábado	52
 w	terrible	52
 w	trozo	52
+w	tumbado	52
 w	vato	52
 w	asesinar	51
 w	atormentar	51
@@ -2215,6 +2211,7 @@ w	gramo	51
 w	helado	51
 w	hierro	51
 w	humor	51
+w	jeva	51
 w	juicio	51
 w	ligero	51
 w	mago	51
@@ -2353,7 +2350,6 @@ w	seguridad	47
 w	tacón	47
 w	villa	47
 w	yankee	47
-w	barato	46
 w	bellaqueo	46
 w	collar	46
 w	complicar	46
@@ -2433,10 +2429,9 @@ w	bocina	44
 w	bombón	44
 w	cancha	44
 w	champaña	44
-w	chiquillo	44
 w	colorado	44
 w	decidido	44
-w	enchular	44
+w	enfrente	44
 w	flecha	44
 w	fundir	44
 w	humillar	44
@@ -2454,6 +2449,7 @@ w	positivo	44
 w	ramo	44
 w	rechazar	44
 w	retirar	44
+w	ruso	44
 w	sabana	44
 w	sinceridad	44
 w	sospechar	44
@@ -2514,6 +2510,7 @@ w	giro	42
 w	jevo	42
 w	jugada	42
 w	malvado	42
+w	medellín	42
 w	modelar	42
 w	morro	42
 w	motivar	42
@@ -2539,6 +2536,7 @@ w	cumpleaños	41
 w	darse	41
 w	descifrar	41
 w	distinguir	41
+w	enchular	41
 w	fabricar	41
 w	flash	41
 w	goma	41
@@ -2589,6 +2587,7 @@ w	homie	40
 w	idioma	40
 w	invisible	40
 w	liar	40
+w	llamado	40
 w	marear	40
 w	misa	40
 w	mm	40
@@ -2630,6 +2629,7 @@ w	intocable	39
 w	merengue	39
 w	química	39
 w	reino	39
+w	rubia	39
 w	ruego	39
 w	sofocar	39
 w	soñador	39
@@ -2650,6 +2650,7 @@ w	calentón	38
 w	cantina	38
 w	champagne	38
 w	chillar	38
+w	chiquillo	38
 w	cinturón	38
 w	circo	38
 w	constante	38
@@ -2698,7 +2699,6 @@ w	zorro	38
 w	aborrecer	37
 w	acusar	37
 w	armonía	37
-w	bocas	37
 w	cemento	37
 w	certeza	37
 w	cholo	37
@@ -2725,6 +2725,7 @@ w	impresionar	37
 w	injusto	37
 w	jefa	37
 w	mijo	37
+w	molly	37
 w	muestra	37
 w	nevera	37
 w	pantalones	37
@@ -2748,7 +2749,6 @@ w	vengar	37
 w	afinar	36
 w	asir	36
 w	ataque	36
-w	bacano	36
 w	balanza	36
 w	camioneta	36
 w	cana	36
@@ -2809,6 +2809,7 @@ w	depresión	35
 w	desangrar	35
 w	dirigir	35
 w	distante	35
+w	enamorao	35
 w	gasolina	35
 w	güey	35
 w	hechizar	35
@@ -2840,7 +2841,6 @@ w	aguacero	34
 w	alfa	34
 w	am	34
 w	amenazar	34
-w	americano	34
 w	avezar	34
 w	bikini	34
 w	bolero	34
@@ -2896,12 +2896,13 @@ w	serenata	34
 w	talla	34
 w	tiguere	34
 w	traficar	34
+w	tumbao	34
 w	té	34
 w	verbo	34
 w	we	34
+w	weed	34
 w	acento	33
 w	araña	33
-w	bacán	33
 w	bla	33
 w	bélico	33
 w	casco	33
@@ -3005,8 +3006,6 @@ w	publicar	32
 w	quinto	32
 w	relajado	32
 w	retroceder	32
-w	rubia	32
-w	rubio	32
 w	saborear	32
 w	salado	32
 w	separado	32
@@ -3049,6 +3048,7 @@ w	incendio	31
 w	inseguridad	31
 w	juramento	31
 w	kilómetro	31
+w	maña	31
 w	motel	31
 w	murmurar	31
 w	nacional	31
@@ -3186,7 +3186,6 @@ w	percibir	29
 w	perdurar	29
 w	perú	29
 w	pin	29
-w	pisa	29
 w	porvenir	29
 w	preocupado	29
 w	pronunciar	29
@@ -3291,7 +3290,6 @@ w	baúl	27
 w	cabalgar	27
 w	caravana	27
 w	celu	27
-w	cobre	27
 w	costilla	27
 w	cruda	27
 w	cubierto	27
@@ -3465,7 +3463,6 @@ w	chaqueta	25
 w	colmo	25
 w	completar	25
 w	contrabando	25
-w	cruce	25
 w	cruzado	25
 w	cuadrado	25
 w	cueva	25
@@ -3517,7 +3514,7 @@ w	recostar	25
 w	rendido	25
 w	reto	25
 w	ring	25
-w	ruso	25
+w	rubio	25
 w	salvador	25
 w	sepultar	25
 w	sevilla	25
@@ -3537,6 +3534,7 @@ w	anzuelo	24
 w	atorar	24
 w	averiguar	24
 w	ayo	24
+w	barcelona	24
 w	bañado	24
 w	brinco	24
 w	brutal	24
@@ -3608,6 +3606,7 @@ w	temblor	24
 w	temperatura	24
 w	textear	24
 w	tiroteo	24
+w	titular	24
 w	tranzar	24
 w	travieso	24
 w	uniforme	24
@@ -3621,14 +3620,12 @@ w	ahogado	23
 w	ahorrar	23
 w	alcance	23
 w	alemán	23
-w	americana	23
 w	aniquilar	23
 w	anterior	23
 w	aparato	23
 w	apodo	23
 w	apuesto	23
 w	arco	23
-w	barata	23
 w	boleto	23
 w	bondad	23
 w	brasil	23
@@ -3679,6 +3676,7 @@ w	legendario	23
 w	madero	23
 w	madurar	23
 w	manifestar	23
+w	maño	23
 w	muchísimo	23
 w	mujeriego	23
 w	míster	23
@@ -3714,7 +3712,6 @@ w	sueldo	23
 w	tachar	23
 w	temporal	23
 w	terco	23
-w	titular	23
 w	tornar	23
 w	traficante	23
 w	tramar	23
@@ -3979,6 +3976,7 @@ w	cucaracha	20
 w	derribar	20
 w	desnudez	20
 w	desvelado	20
+w	diablita	20
 w	dicho	20
 w	dominio	20
 w	draco	20
@@ -4053,7 +4051,6 @@ w	resonar	20
 w	rolo	20
 w	romero	20
 w	rulay	20
-w	rusa	20
 w	récord	20
 w	saga	20
 w	seso	20
@@ -4275,6 +4272,7 @@ w	evidencia	18
 w	exhibir	18
 w	filtro	18
 w	flote	18
+w	freaky	18
 w	fregar	18
 w	fulgor	18
 w	físico	18
@@ -4404,6 +4402,7 @@ w	doblado	17
 w	dominó	17
 w	eclipse	17
 w	educado	17
+w	efímero	17
 w	embuste	17
 w	embustero	17
 w	emprender	17
@@ -4700,6 +4699,7 @@ w	chulería	15
 w	cicatrizar	15
 w	cierre	15
 w	clamar	15
+w	cobre	15
 w	codiciar	15
 w	colmillo	15
 w	compe	15
@@ -5101,6 +5101,7 @@ w	credo	13
 w	creyente	13
 w	crueldad	13
 w	cubo	13
+w	cuesta	13
 w	curry	13
 w	de veras	13
 w	declaración	13
@@ -5318,6 +5319,7 @@ w	camuflaje	12
 w	canino	12
 w	capturar	12
 w	capucha	12
+w	caracas	12
 w	carmelo	12
 w	carnet	12
 w	carreta	12
@@ -5368,7 +5370,6 @@ w	dorada	12
 w	duplicar	12
 w	dálmata	12
 w	década	12
-w	efímero	12
 w	emocional	12
 w	empleado	12
 w	encabronar	12
@@ -5394,6 +5395,7 @@ w	fiero	12
 w	figurar	12
 w	filtrar	12
 w	flaite	12
+w	flaquita	12
 w	fletar	12
 w	forastero	12
 w	frescura	12
@@ -5602,6 +5604,7 @@ w	corretear	11
 w	covid	11
 w	cretino	11
 w	cromo	11
+w	cruce	11
 w	cuete	11
 w	culto	11
 w	cínico	11
@@ -5758,6 +5761,7 @@ w	puma	11
 w	puntual	11
 w	puñado	11
 w	párrafo	11
+w	quisqueya	11
 w	ramita	11
 w	rayado	11
 w	recado	11
@@ -5794,6 +5798,7 @@ w	traca	11
 w	transpirar	11
 w	trauma	11
 w	trazo	11
+w	uruguay	11
 w	utopía	11
 w	vecindad	11
 w	vocal	11
@@ -5829,6 +5834,7 @@ w	aspirina	10
 w	astronauta	10
 w	autenticar	10
 w	baboso	10
+w	bacán	10
 w	baldosa	10
 w	ballena	10
 w	bamba	10
@@ -5999,6 +6005,7 @@ w	jaleo	10
 w	jardinero	10
 w	jarro	10
 w	jeans	10
+w	jevita	10
 w	jodedor	10
 w	jodienda	10
 w	juvenil	10
@@ -6338,6 +6345,7 @@ w	graduado	9
 w	gratitud	9
 w	green	9
 w	grey	9
+w	guarachear	9
 w	gárgola	9
 w	hamaca	9
 w	hamburguesa	9
@@ -6392,6 +6400,7 @@ w	meme	9
 w	mena	9
 w	mequetrefe	9
 w	metralleta	9
+w	michoacán	9
 w	miguelito	9
 w	ministro	9
 w	miserable	9
@@ -6580,6 +6589,7 @@ w	baguette	8
 w	baja	8
 w	balde	8
 w	baloncesto	8
+w	baqueo	8
 w	bebecito	8
 w	beca	8
 w	bembé	8
@@ -6692,7 +6702,6 @@ w	empecer	8
 w	emperador	8
 w	empoderar	8
 w	enchinar	8
-w	enchulado	8
 w	encoger	8
 w	endeudar	8
 w	enfocado	8
@@ -6901,6 +6910,7 @@ w	saca	8
 w	saludable	8
 w	samba	8
 w	sancocho	8
+w	saturno	8
 w	saxo	8
 w	sector	8
 w	secuaz	8
@@ -7010,6 +7020,7 @@ w	aullido	7
 w	avaricia	7
 w	bache	7
 w	banquete	7
+w	bardero	7
 w	bardo	7
 w	barquilla	7
 w	barril	7
@@ -7098,6 +7109,7 @@ w	cultural	7
 w	cumbiero	7
 w	cuneta	7
 w	customizar	7
+w	cádiz	7
 w	cómico	7
 w	delta	7
 w	demagogo	7
@@ -7151,6 +7163,7 @@ w	encandilar	7
 w	encarcelar	7
 w	encariñar	7
 w	encelar	7
+w	enchulao	7
 w	encuerar	7
 w	encía	7
 w	endiamantado	7
@@ -7365,6 +7378,7 @@ w	pulsar	7
 w	punga	7
 w	páramo	7
 w	quid	7
+w	quillo	7
 w	quincena	7
 w	racismo	7
 w	rastrillar	7
@@ -7437,7 +7451,6 @@ w	tiradero	7
 w	tirón	7
 w	titiritero	7
 w	titubeo	7
-w	titulado	7
 w	torear	7
 w	tranca	7
 w	tranvía	7
@@ -7479,6 +7492,7 @@ w	abdominal	6
 w	abundancia	6
 w	abusivo	6
 w	acaparar	6
+w	acapulco	6
 w	achinado	6
 w	actualidad	6
 w	actualizar	6
@@ -7730,6 +7744,7 @@ w	emitir	6
 w	empinar	6
 w	encaletar	6
 w	encestar	6
+w	enchulado	6
 w	encierro	6
 w	encontrado	6
 w	enfado	6
@@ -7878,6 +7893,7 @@ w	magnético	6
 w	malevo	6
 w	malón	6
 w	mamaguevo	6
+w	manda	6
 w	mani	6
 w	maniaco	6
 w	manifiesto	6
@@ -7889,6 +7905,7 @@ w	marginal	6
 w	marisco	6
 w	maroma	6
 w	marqués	6
+w	marruecos	6
 w	mascota	6
 w	masón	6
 w	matadero	6
@@ -7980,6 +7997,7 @@ w	pincho	6
 w	pingüino	6
 w	pipi	6
 w	pipí	6
+w	pisa	6
 w	pisco	6
 w	pizca	6
 w	piñata	6
@@ -8055,9 +8073,11 @@ w	ronear	6
 w	roque	6
 w	rosca	6
 w	ruletear	6
+w	rusia	6
 w	rítmico	6
 w	saeta	6
 w	sakura	6
+w	salserín	6
 w	salucita	6
 w	sandungueo	6
 w	saquear	6
@@ -8103,6 +8123,7 @@ w	tesis	6
 w	textura	6
 w	tirador	6
 w	tirante	6
+w	titulado	6
 w	toca	6
 w	tocino	6
 w	tolete	6
@@ -8435,7 +8456,6 @@ w	dramatizar	5
 w	dualidad	5
 w	dueto	5
 w	dulzor	5
-w	efímera	5
 w	ejercitar	5
 w	embarazado	5
 w	embarazar	5
@@ -8459,6 +8479,7 @@ w	enlace	5
 w	enmarcar	5
 w	ensangrentar	5
 w	enterado	5
+w	enternecer	5
 w	entreno	5
 w	entusiasmar	5
 w	envase	5
@@ -8673,15 +8694,18 @@ w	mineral	5
 w	mirador	5
 w	mirón	5
 w	mitigar	5
+w	mitote	5
 w	mix	5
 w	molotov	5
 w	monarca	5
+w	mongolo	5
 w	morralla	5
 w	mote	5
 w	mouse	5
 w	mujercita	5
 w	multimillonario	5
 w	muslo	5
+w	nadamas	5
 w	narcotraficante	5
 w	naturalmente	5
 w	navegante	5
@@ -8718,6 +8742,7 @@ w	pacha	5
 w	palermo	5
 w	pandemia	5
 w	panela	5
+w	panticito	5
 w	paparazzi	5
 w	papita	5
 w	papu	5
@@ -8725,10 +8750,12 @@ w	pasa	5
 w	pascual	5
 w	pasivo	5
 w	pastora	5
+w	patagonia	5
 w	patata	5
 w	patera	5
 w	patilla	5
 w	payasada	5
+w	payola	5
 w	pedestal	5
 w	peje	5
 w	peliculear	5
@@ -9031,6 +9058,7 @@ w	armónica	4
 w	arpegio	4
 w	arpón	4
 w	arrear	4
+w	arrebol	4
 w	arrechera	4
 w	arriesgado	4
 w	arrinconar	4
@@ -9138,6 +9166,7 @@ w	camellar	4
 w	camisón	4
 w	campanada	4
 w	campero	4
+w	cantador	4
 w	cantimplora	4
 w	caníbal	4
 w	caoba	4
@@ -9305,6 +9334,7 @@ w	dificultar	4
 w	difuminar	4
 w	diligencia	4
 w	dimitir	4
+w	dinamarca	4
 w	diputado	4
 w	director	4
 w	dirigente	4
@@ -9392,6 +9422,7 @@ w	externo	4
 w	extravagante	4
 w	facción	4
 w	factor	4
+w	facón	4
 w	fallido	4
 w	fancy	4
 w	fanfarrón	4
@@ -9434,6 +9465,7 @@ w	gangrena	4
 w	gardenia	4
 w	gaseoso	4
 w	gasoil	4
+w	gatúbela	4
 w	gel	4
 w	gentío	4
 w	giga	4
@@ -9547,6 +9579,7 @@ w	jornal	4
 w	joroba	4
 w	jorobado	4
 w	jovencito	4
+w	júpiter	4
 w	kamikaze	4
 w	ketchup	4
 w	koala	4
@@ -9700,6 +9733,7 @@ w	patente	4
 w	patineta	4
 w	patraña	4
 w	pausar	4
+w	payador	4
 w	pc	4
 w	pea	4
 w	peatón	4
@@ -9714,6 +9748,7 @@ w	perdiz	4
 w	pergamino	4
 w	persa	4
 w	perseverante	4
+w	persignar	4
 w	pesimista	4
 w	peta	4
 w	petaca	4
@@ -9823,6 +9858,7 @@ w	retirado	4
 w	retoque	4
 w	retractar	4
 w	retrasado	4
+w	retrechera	4
 w	revolucionar	4
 w	ringtone	4
 w	rioja	4
@@ -9921,6 +9957,7 @@ w	tibieza	4
 w	tiesto	4
 w	tilín	4
 w	timbalero	4
+w	timbero	4
 w	tinaja	4
 w	tintero	4
 w	tita	4
@@ -9942,6 +9979,7 @@ w	trapecio	4
 w	trapecista	4
 w	trapiche	4
 w	trasladar	4
+w	trasparente	4
 w	trastornar	4
 w	tratado	4
 w	trazado	4
@@ -9953,6 +9991,7 @@ w	tuba	4
 w	tuco	4
 w	tula	4
 w	tulipán	4
+w	tumbadora	4
 w	tunear	4
 w	tupido	4
 w	turbulencia	4
@@ -10089,6 +10128,7 @@ w	apantallar	3
 w	apedrear	3
 w	apego	3
 w	aperitivo	3
+w	apesar	3
 w	apogeo	3
 w	aposento	3
 w	app	3
@@ -10105,6 +10145,7 @@ w	arcada	3
 w	arcadio	3
 w	arduo	3
 w	arengar	3
+w	argelia	3
 w	ariano	3
 w	arlequín	3
 w	arraigado	3
@@ -10198,6 +10239,7 @@ w	cacahuate	3
 w	cachetada	3
 w	cachiporra	3
 w	cachorrito	3
+w	cadencioso	3
 w	caderota	3
 w	cafetería	3
 w	cafre	3
@@ -10415,6 +10457,7 @@ w	democrático	3
 w	demoledor	3
 w	dental	3
 w	depravación	3
+w	derrepente	3
 w	derretido	3
 w	desacato	3
 w	desahuciar	3
@@ -10584,6 +10627,7 @@ w	favorecer	3
 w	felicitación	3
 w	feminidad	3
 w	fentanilo	3
+w	feriado	3
 w	fideo	3
 w	figurín	3
 w	filosofar	3
@@ -10685,6 +10729,7 @@ w	impacientar	3
 w	impartir	3
 w	impasible	3
 w	imperialismo	3
+w	impiedad	3
 w	implicado	3
 w	implicar	3
 w	impostor	3
@@ -10696,6 +10741,7 @@ w	inacabado	3
 w	incansablemente	3
 w	incendiario	3
 w	incoloro	3
+w	inconciente	3
 w	inconformidad	3
 w	incongruente	3
 w	incorregible	3
@@ -10746,6 +10792,7 @@ w	irrumpir	3
 w	isa	3
 w	jaca	3
 w	jacal	3
+w	jacarandá	3
 w	japo	3
 w	jaqueca	3
 w	jenga	3
@@ -10755,6 +10802,7 @@ w	jornalero	3
 w	jueza	3
 w	juidero	3
 w	jumo	3
+w	kalimba	3
 w	kappa	3
 w	karaoke	3
 w	kriptonita	3
@@ -10764,6 +10812,7 @@ w	lacito	3
 w	ladrido	3
 w	lagar	3
 w	lagarto	3
+w	lajas	3
 w	laminar	3
 w	languidecer	3
 w	lanzagranadas	3
@@ -10822,6 +10871,7 @@ w	mamadera	3
 w	mamahuevo	3
 w	mamajuana	3
 w	mamba	3
+w	mandinga	3
 w	manejador	3
 w	manglar	3
 w	manija	3
@@ -10884,6 +10934,8 @@ w	montería	3
 w	montura	3
 w	morboso	3
 w	morfar	3
+w	morichal	3
+w	mortecino	3
 w	mosquear	3
 w	mosquetero	3
 w	movilizar	3
@@ -10949,6 +11001,7 @@ w	otero	3
 w	oxidar	3
 w	oxigenar	3
 w	pabellón	3
+w	pachamama	3
 w	pacho	3
 w	padrenuestro	3
 w	pagano	3
@@ -11183,6 +11236,7 @@ w	retroceso	3
 w	reunido	3
 w	revelado	3
 w	rever	3
+w	reverdecer	3
 w	reverso	3
 w	rigor	3
 w	ristra	3
@@ -11404,6 +11458,7 @@ w	óxido	3
 w	a fuego	2
 w	a partir de	2
 w	a poco	2
+w	abakuá	2
 w	abaratar	2
 w	abarrotar	2
 w	abatir	2
@@ -11476,6 +11531,7 @@ w	alcaldía	2
 w	alcalino	2
 w	alcaloide	2
 w	aleteo	2
+w	alhelí	2
 w	aliar	2
 w	aliciente	2
 w	alimaña	2
@@ -11607,6 +11663,7 @@ w	ayudante	2
 w	ayuno	2
 w	azalea	2
 w	azor	2
+w	babalú	2
 w	babeo	2
 w	babor	2
 w	babosa	2
@@ -11628,6 +11685,7 @@ w	baranda	2
 w	barbacoa	2
 w	barbería	2
 w	barbón	2
+w	barceló	2
 w	barrabás	2
 w	barrial	2
 w	barricada	2
@@ -11673,6 +11731,7 @@ w	boro	2
 w	boza	2
 w	braguitas	2
 w	brasileño	2
+w	bravata	2
 w	braza	2
 w	brazalete	2
 w	breaker	2
@@ -11943,6 +12002,7 @@ w	cuarteta	2
 w	cuatrero	2
 w	cubeta	2
 w	cucharada	2
+w	cuesco	2
 w	cui	2
 w	cuidador	2
 w	culiado	2
@@ -11959,6 +12019,7 @@ w	cóncavo	2
 w	cósmico	2
 w	dactilar	2
 w	dadivoso	2
+w	dalái	2
 w	dan	2
 w	dancing	2
 w	debacle	2
@@ -11986,6 +12047,7 @@ w	demócrata	2
 w	dengue	2
 w	dentadura	2
 w	dentellada	2
+w	denuevo	2
 w	deplorar	2
 w	depravado	2
 w	deprimente	2
@@ -12008,6 +12070,7 @@ w	desbloqueo	2
 w	desbordante	2
 w	desconcertar	2
 w	desconexión	2
+w	descontaminar	2
 w	descontento	2
 w	descontracturar	2
 w	descripción	2
@@ -12120,6 +12183,7 @@ w	embrollo	2
 w	embrutecer	2
 w	emergente	2
 w	emo	2
+w	empalagar	2
 w	empaquetado	2
 w	empecinado	2
 w	empequeñecer	2
@@ -12306,6 +12370,7 @@ w	fiscalía	2
 w	flagelar	2
 w	flanco	2
 w	fleco	2
+w	fleje	2
 w	florentino	2
 w	fluidez	2
 w	fofo	2
@@ -12406,6 +12471,7 @@ w	gráfico	2
 w	grávido	2
 w	guachito	2
 w	guadaña	2
+w	guanábana	2
 w	guaperas	2
 w	guaraní	2
 w	guarnición	2
@@ -12440,6 +12506,7 @@ w	herrar	2
 w	hervidero	2
 w	hibernar	2
 w	higiene	2
+w	hilacha	2
 w	hilar	2
 w	hilera	2
 w	hipnosis	2
@@ -12485,6 +12552,7 @@ w	impermeable	2
 w	impertinente	2
 w	impoluto	2
 w	importunar	2
+w	impostura	2
 w	impreciso	2
 w	impresionado	2
 w	imprevisto	2
@@ -12524,6 +12592,7 @@ w	inducir	2
 w	indulto	2
 w	industrial	2
 w	inepto	2
+w	inerme	2
 w	inestabilidad	2
 w	inexperiencia	2
 w	inferioridad	2
@@ -12557,6 +12626,7 @@ w	instantáneo	2
 w	instruido	2
 w	insufrible	2
 w	insulso	2
+w	insumisión	2
 w	insurgente	2
 w	insurrecto	2
 w	intachable	2
@@ -12587,6 +12657,7 @@ w	jacinto	2
 w	jacobino	2
 w	jactar	2
 w	jaina	2
+w	jalabolas	2
 w	jalapeño	2
 w	jalear	2
 w	jefatura	2
@@ -12609,17 +12680,20 @@ w	juncal	2
 w	justificación	2
 w	justificado	2
 w	kalashnikov	2
+w	karateka	2
 w	ketamina	2
 w	kikear	2
 w	kikeo	2
 w	kill	2
 w	kilometraje	2
+w	kizomba	2
 w	kryptonita	2
 w	laboral	2
 w	lacar	2
 w	lactancia	2
 w	ladear	2
 w	lag	2
+w	lagrimear	2
 w	lameculos	2
 w	lampiño	2
 w	lance	2
@@ -12662,6 +12736,7 @@ w	lobato	2
 w	locación	2
 w	locro	2
 w	loft	2
+w	logopeda	2
 w	lolita	2
 w	longaniza	2
 w	longevo	2
@@ -12671,6 +12746,7 @@ w	loseta	2
 w	lotear	2
 w	lucrativo	2
 w	ludo	2
+w	lustrabotas	2
 w	lustro	2
 w	lycra	2
 w	lácteo	2
@@ -12703,8 +12779,10 @@ w	malentendido	2
 w	malibú	2
 w	malilla	2
 w	malote	2
+w	malpensado	2
 w	mamado	2
 w	mamalón	2
+w	mamañema	2
 w	managua	2
 w	mancebo	2
 w	manchú	2
@@ -12830,6 +12908,7 @@ w	nodo	2
 w	nodriza	2
 w	nombrado	2
 w	notario	2
+w	nubarrón	2
 w	nudista	2
 w	numerología	2
 w	nutriente	2
@@ -12848,6 +12927,7 @@ w	ocurrido	2
 w	oda	2
 w	odeón	2
 w	odiador	2
+w	ofuscar	2
 w	oki	2
 w	olmo	2
 w	olvidable	2
@@ -12891,6 +12971,7 @@ w	panadero	2
 w	pandemónium	2
 w	pando	2
 w	panorámico	2
+w	panqué	2
 w	pantaletas	2
 w	pantomima	2
 w	paquetón	2
@@ -12948,6 +13029,7 @@ w	penicilina	2
 w	penitenciario	2
 w	penitente	2
 w	pensante	2
+w	pensil	2
 w	pequeñez	2
 w	percanta	2
 w	pere	2
@@ -13235,6 +13317,7 @@ w	romanticismo	2
 w	rotular	2
 w	ruco	2
 w	rufián	2
+w	rumoroso	2
 w	rutilante	2
 w	régimen	2
 w	ría	2
@@ -13278,6 +13361,7 @@ w	semental	2
 w	sempiterno	2
 w	senil	2
 w	senior	2
+w	sensualmente	2
 w	sentadilla	2
 w	sentones	2
 w	serbio	2
@@ -13292,6 +13376,7 @@ w	seísmo	2
 w	señalado	2
 w	señoría	2
 w	siamés	2
+w	siberia	2
 w	siciliano	2
 w	sidra	2
 w	sifón	2
@@ -13309,10 +13394,12 @@ w	sinagoga	2
 w	sincronizado	2
 w	sincronía	2
 w	sindicato	2
+w	singapur	2
 w	sinrazón	2
 w	sinsentido	2
 w	sinuoso	2
 w	sipi	2
+w	siroco	2
 w	situado	2
 w	skin	2
 w	slogan	2
@@ -13360,6 +13447,7 @@ w	superdotado	2
 w	superstar	2
 w	superstición	2
 w	suprimir	2
+w	suramérica	2
 w	surf	2
 w	surreal	2
 w	surrealista	2
@@ -13641,6 +13729,7 @@ w	administración	1
 w	adobe	1
 w	adolecer	1
 w	adorador	1
+w	adormilado	1
 w	adosado	1
 w	adquirido	1
 w	adquisición	1
@@ -13836,6 +13925,7 @@ w	apadrinar	1
 w	apalabrado	1
 w	apalancar	1
 w	aparejar	1
+w	apasionamiento	1
 w	apañado	1
 w	apelación	1
 w	apelativo	1
@@ -13857,11 +13947,13 @@ w	aproximación	1
 w	aproximadamente	1
 w	apóstata	1
 w	aquéllos	1
+w	arabesco	1
 w	arana	1
 w	arbitrario	1
 w	archiduque	1
 w	archipiélago	1
 w	arcón	1
+w	ardorosamente	1
 w	arduamente	1
 w	areíto	1
 w	argelino	1
@@ -13879,6 +13971,7 @@ w	armónico	1
 w	arpillera	1
 w	arqueológico	1
 w	arraigar	1
+w	arrasador	1
 w	arrechura	1
 w	arreglista	1
 w	arrendamiento	1
@@ -13907,7 +14000,9 @@ w	asno	1
 w	asolar	1
 w	asombroso	1
 w	aspar	1
+w	aspaviento	1
 w	aspereza	1
+w	aspersión	1
 w	aspiración	1
 w	aspiradora	1
 w	asquear	1
@@ -13919,6 +14014,7 @@ w	astronómico	1
 w	asueto	1
 w	asín	1
 w	atacama	1
+w	ataviado	1
 w	atañer	1
 w	atemorizar	1
 w	aterrorizar	1
@@ -13927,6 +14023,7 @@ w	atiborrar	1
 w	atisbar	1
 w	atocha	1
 w	atole	1
+w	atomizar	1
 w	atrapasueños	1
 w	atril	1
 w	atrio	1
@@ -13985,6 +14082,7 @@ w	baca	1
 w	bacanal	1
 w	bagaje	1
 w	bailable	1
+w	bailanta	1
 w	bajeza	1
 w	bajonear	1
 w	bajío	1
@@ -14023,6 +14121,7 @@ w	batiente	1
 w	batucada	1
 w	batán	1
 w	bañista	1
+w	beatitud	1
 w	bebedero	1
 w	bebedor	1
 w	bebesito	1
@@ -14047,6 +14146,7 @@ w	bicolor	1
 w	bidón	1
 w	bienal	1
 w	bienaventurado	1
+w	bifurcar	1
 w	bilateral	1
 w	billonario	1
 w	bilongo	1
@@ -14099,6 +14199,7 @@ w	bonzo	1
 w	boquerón	1
 w	borbotón	1
 w	borrachín	1
+w	borrascoso	1
 w	bosnio	1
 w	bosta	1
 w	bot	1
@@ -14146,6 +14247,7 @@ w	bulimia	1
 w	bullying	1
 w	bumerán	1
 w	burka	1
+w	burlador	1
 w	buro	1
 w	burocrático	1
 w	báculo	1
@@ -14164,6 +14266,7 @@ w	cabildo	1
 w	cableado	1
 w	cabrales	1
 w	cacatúa	1
+w	cacerolada	1
 w	cachaco	1
 w	cachapa	1
 w	cachear	1
@@ -14192,6 +14295,7 @@ w	calumniar	1
 w	camafeo	1
 w	camarógrafo	1
 w	camba	1
+w	camerún	1
 w	caminadora	1
 w	camisilla	1
 w	camorra	1
@@ -14209,6 +14313,7 @@ w	cancerígeno	1
 w	canchero	1
 w	cancillería	1
 w	candelabro	1
+w	candilejas	1
 w	canibalismo	1
 w	canje	1
 w	canjear	1
@@ -14290,6 +14395,7 @@ w	celulosa	1
 w	cementar	1
 w	centenar	1
 w	centroamericano	1
+w	centroamérica	1
 w	centurión	1
 w	cerbatana	1
 w	cercanía	1
@@ -14297,6 +14403,7 @@ w	cercanías	1
 w	cerebelo	1
 w	cerebrito	1
 w	cerillo	1
+w	cervatillo	1
 w	cervecero	1
 w	cervecería	1
 w	cesto	1
@@ -14316,9 +14423,11 @@ w	chanta	1
 w	chapoteo	1
 w	chapuza	1
 w	charada	1
+w	charango	1
 w	charleston	1
 w	charrería	1
 w	chart	1
+w	chascarrillo	1
 w	chasis	1
 w	chaveta	1
 w	cheddar	1
@@ -14334,6 +14443,7 @@ w	chillón	1
 w	chinchilla	1
 w	chingarle	1
 w	chipotle	1
+w	chirimoya	1
 w	chirlo	1
 w	chirona	1
 w	chis	1
@@ -14386,6 +14496,7 @@ w	coach	1
 w	coagular	1
 w	cobrizo	1
 w	cochambre	1
+w	cochazo	1
 w	cochecito	1
 w	cochero	1
 w	cochinito	1
@@ -14707,6 +14818,7 @@ w	desencantar	1
 w	desenchufar	1
 w	desenfadado	1
 w	desenfrenar	1
+w	desengañado	1
 w	desentrañar	1
 w	desequilibrar	1
 w	desequilibrio	1
@@ -14729,6 +14841,7 @@ w	desleal	1
 w	deslealtad	1
 w	deslucido	1
 w	desmembrar	1
+w	desmemoriado	1
 w	desmesura	1
 w	desmesurado	1
 w	desmitificar	1
@@ -14746,6 +14859,7 @@ w	despampanante	1
 w	despensa	1
 w	desperdigado	1
 w	desperfecto	1
+w	despeñadero	1
 w	despilfarro	1
 w	desplazamiento	1
 w	desposar	1
@@ -14763,6 +14877,7 @@ w	destripar	1
 w	desubicación	1
 w	desunión	1
 w	desvencijado	1
+w	desventurado	1
 w	desvergue	1
 w	desviación	1
 w	desviado	1
@@ -14775,6 +14890,7 @@ w	determinado	1
 w	detonante	1
 w	detractor	1
 w	detrimento	1
+w	devaneo	1
 w	devastado	1
 w	devastar	1
 w	develar	1
@@ -14783,6 +14899,7 @@ w	diabético	1
 w	diagnóstico	1
 w	dial	1
 w	dicción	1
+w	dichosamente	1
 w	dictamen	1
 w	diezmar	1
 w	diferentemente	1
@@ -14838,6 +14955,7 @@ w	diésel	1
 w	dobladillo	1
 w	doblón	1
 w	docencia	1
+w	docilidad	1
 w	documentado	1
 w	dodo	1
 w	dogo	1
@@ -14887,6 +15005,7 @@ w	efluvio	1
 w	efusivo	1
 w	egipcio	1
 w	egocentrista	1
+w	egolatría	1
 w	egresado	1
 w	ególatra	1
 w	ejecutiva	1
@@ -14907,6 +15026,7 @@ w	elipse	1
 w	elle	1
 w	elocuente	1
 w	elogio	1
+w	elucubración	1
 w	elíxir	1
 w	embalaje	1
 w	embarcadero	1
@@ -14959,6 +15079,7 @@ w	encogido	1
 w	encomienda	1
 w	encorvar	1
 w	encuadrar	1
+w	encuanto	1
 w	encubridor	1
 w	encuero	1
 w	ende	1
@@ -14999,6 +15120,7 @@ w	entereza	1
 w	entidad	1
 w	entrante	1
 w	entrecejo	1
+w	entrecruzar	1
 w	entredicho	1
 w	entremezclar	1
 w	entrepierna	1
@@ -15018,6 +15140,7 @@ w	enzima	1
 w	enérgico	1
 w	enólogo	1
 w	epidural	1
+w	epigrama	1
 w	epílogo	1
 w	equidad	1
 w	equino	1
@@ -15038,6 +15161,7 @@ w	escaquear	1
 w	escarabajo	1
 w	escarchar	1
 w	escarpado	1
+w	escarpín	1
 w	escasear	1
 w	escaño	1
 w	escepticismo	1
@@ -15233,6 +15357,7 @@ w	filoteo	1
 w	filtrado	1
 w	fincar	1
 w	finiquito	1
+w	finlandia	1
 w	finés	1
 w	fiscalizar	1
 w	fisco	1
@@ -15241,11 +15366,13 @@ w	fisión	1
 w	flacidez	1
 w	flanquear	1
 w	flaqueza	1
+w	flautín	1
 w	flexionar	1
 w	flexo	1
 w	flipa	1
 w	floración	1
 w	florería	1
+w	florituras	1
 w	floro	1
 w	florín	1
 w	fluoruro	1
@@ -15287,6 +15414,7 @@ w	frete	1
 w	friqueo	1
 w	fritanga	1
 w	frizz	1
+w	fronda	1
 w	frondoso	1
 w	frontal	1
 w	fronterizo	1
@@ -15328,6 +15456,7 @@ w	gansa	1
 w	ganso	1
 w	gap	1
 w	garabatear	1
+w	garabito	1
 w	garantizado	1
 w	garata	1
 w	garbo	1
@@ -15402,6 +15531,7 @@ w	gritería	1
 w	gritón	1
 w	grulla	1
 w	grumoso	1
+w	grupero	1
 w	gruñido	1
 w	grácil	1
 w	guacamaya	1
@@ -15417,7 +15547,9 @@ w	guaynabicho	1
 w	guerrerense	1
 w	guionista	1
 w	guisado	1
+w	guitarrero	1
 w	guitarrista	1
+w	guiñol	1
 w	gulag	1
 w	gusanillo	1
 w	gusanito	1
@@ -15439,6 +15571,7 @@ w	hallaca	1
 w	hamacar	1
 w	hampón	1
 w	hamster	1
+w	harapiento	1
 w	hawaiano	1
 w	haya	1
 w	hebra	1
@@ -15497,6 +15630,7 @@ w	horroroso	1
 w	hospedaje	1
 w	hospitalidad	1
 w	hostigamiento	1
+w	huapango	1
 w	huasteco	1
 w	huesudo	1
 w	hueón	1
@@ -15544,6 +15678,7 @@ w	impetuoso	1
 w	implícito	1
 w	importe	1
 w	imposición	1
+w	imposturas	1
 w	impresor	1
 w	impro	1
 w	improductivo	1
@@ -15552,6 +15687,7 @@ w	impulsividad	1
 w	impulsivo	1
 w	impunemente	1
 w	impávido	1
+w	impúdico	1
 w	inadmisible	1
 w	inadvertido	1
 w	inaguantable	1
@@ -15703,6 +15839,7 @@ w	irrebatible	1
 w	irreconocible	1
 w	irreemplazable	1
 w	irremplazable	1
+w	irrespetar	1
 w	irreverencia	1
 w	irrevocable	1
 w	irrisorio	1
@@ -15727,6 +15864,7 @@ w	jefita	1
 w	jengibre	1
 w	jericó	1
 w	jerigonza	1
+w	jinetero	1
 w	jirafa	1
 w	jitomate	1
 w	jodedera	1
@@ -15755,6 +15893,7 @@ w	kindergarten	1
 w	káiser	1
 w	labrado	1
 w	labranza	1
+w	labriego	1
 w	laburante	1
 w	lacerante	1
 w	lacrimógeno	1
@@ -15819,6 +15958,7 @@ w	linchar	1
 w	linde	1
 w	lindero	1
 w	lineup	1
+w	linyera	1
 w	lirismo	1
 w	lirón	1
 w	lis	1
@@ -15852,6 +15992,7 @@ w	lunchera	1
 w	lupanar	1
 w	lustre	1
 w	lánguido	1
+w	límpido	1
 w	lógicamente	1
 w	lúdico	1
 w	macarra	1
@@ -15917,11 +16058,13 @@ w	mantilla	1
 w	mantón	1
 w	manualidad	1
 w	manuscrito	1
+w	mapamundi	1
 w	maquiavélico	1
 w	maquillador	1
 w	maquinación	1
 w	marabunta	1
 w	maracuyá	1
+w	mareante	1
 w	marejada	1
 w	maridar	1
 w	mariquera	1
@@ -15946,6 +16089,7 @@ w	materialismo	1
 w	maternal	1
 w	maternidad	1
 w	matinal	1
+w	matiné	1
 w	matutino	1
 w	mausoleo	1
 w	maxilofacial	1
@@ -15954,6 +16098,7 @@ w	mayorista	1
 w	mayormente	1
 w	mazamorra	1
 w	mazmorra	1
+w	mazurca	1
 w	mecanizar	1
 w	mecano	1
 w	mecedora	1
@@ -15976,6 +16121,7 @@ w	mejillón	1
 w	mejorable	1
 w	mejoría	1
 w	melatonina	1
+w	melcocha	1
 w	mellar	1
 w	melómano	1
 w	memorable	1
@@ -16026,6 +16172,7 @@ w	minibar	1
 w	minimalista	1
 w	minoría	1
 w	minucioso	1
+w	minutero	1
 w	miocardio	1
 w	miope	1
 w	miopía	1
@@ -16037,6 +16184,7 @@ w	misticismo	1
 w	mitología	1
 w	mitra	1
 w	mitómano	1
+w	mixtura	1
 w	mochilero	1
 w	modelaje	1
 w	moderado	1
@@ -16064,6 +16212,7 @@ w	monopolizar	1
 w	monstruoso	1
 w	montante	1
 w	montañero	1
+w	montra	1
 w	montés	1
 w	monóculo	1
 w	mopa	1
@@ -16112,6 +16261,7 @@ w	mus	1
 w	muscular	1
 w	musculoso	1
 w	musicalidad	1
+w	musicalización	1
 w	musicalizar	1
 w	musicalmente	1
 w	musiquilla	1
@@ -16174,6 +16324,7 @@ w	noreste	1
 w	normalizar	1
 w	normativa	1
 w	norteamericano	1
+w	norteamérica	1
 w	notero	1
 w	noticiario	1
 w	notificación	1
@@ -16191,11 +16342,13 @@ w	numeroso	1
 w	nutritivo	1
 w	némesis	1
 w	nómada	1
+w	oaxaca	1
 w	obediente	1
 w	obituario	1
 w	objetividad	1
 w	objetor	1
 w	obligatoriamente	1
+w	oblongo	1
 w	oboe	1
 w	observatorio	1
 w	obseso	1
@@ -16227,6 +16380,7 @@ w	oligarquía	1
 w	omnisciente	1
 w	oncólogo	1
 w	ondulado	1
+w	onomatopeya	1
 w	onomatopéyico	1
 w	opacidad	1
 w	opcional	1
@@ -16277,12 +16431,14 @@ w	paella	1
 w	pagafantas	1
 w	pagoda	1
 w	pajonal	1
+w	paladear	1
 w	palangana	1
 w	palazo	1
 w	palestra	1
 w	paliar	1
 w	paliativo	1
 w	palidez	1
+w	palique	1
 w	palmito	1
 w	palomero	1
 w	palto	1
@@ -16305,6 +16461,7 @@ w	papal	1
 w	papalote	1
 w	papelería	1
 w	papiro	1
+w	parabienes	1
 w	paracetamol	1
 w	paradigma	1
 w	paradisíaco	1
@@ -16332,6 +16489,7 @@ w	partícipe	1
 w	parva	1
 w	parámetro	1
 w	paréntesis	1
+w	paródico	1
 w	pasacalle	1
 w	pasamanos	1
 w	pasamontaña	1
@@ -16346,6 +16504,7 @@ w	pastizal	1
 w	paternidad	1
 w	patinador	1
 w	patinaje	1
+w	patotero	1
 w	patova	1
 w	patriarcal	1
 w	patrio	1
@@ -16361,6 +16520,7 @@ w	pavonear	1
 w	pavía	1
 w	pay	1
 w	paypal	1
+w	pebete	1
 w	pececillo	1
 w	pedagogo	1
 w	pedagogía	1
@@ -16378,6 +16538,7 @@ w	pegatina	1
 w	peinilla	1
 w	pelagatos	1
 w	pelaje	1
+w	pelambre	1
 w	pelazo	1
 w	peleadera	1
 w	peleonero	1
@@ -16386,6 +16547,7 @@ w	pelona	1
 w	pelotazo	1
 w	pelícano	1
 w	penacho	1
+w	pendejazo	1
 w	pendejismo	1
 w	pendón	1
 w	penosamente	1
@@ -16511,6 +16673,7 @@ w	popularidad	1
 w	popularmente	1
 w	por cierto	1
 w	porfin	1
+w	porfía	1
 w	pormenor	1
 w	pornografía	1
 w	poroso	1
@@ -16657,6 +16820,7 @@ w	racionamiento	1
 w	radiactivo	1
 w	radiar	1
 w	radioaficionado	1
+w	radioescucha	1
 w	ramada	1
 w	ramadán	1
 w	rampante	1
@@ -16707,6 +16871,7 @@ w	reconfortar	1
 w	reconquista	1
 w	reconsiderar	1
 w	recontar	1
+w	recoveco	1
 w	recreacional	1
 w	recreativo	1
 w	redactar	1
@@ -16747,6 +16912,7 @@ w	relegar	1
 w	religiosamente	1
 w	relojero	1
 w	relojería	1
+w	relumbrón	1
 w	remeneo	1
 w	remero	1
 w	remuneración	1
@@ -16779,6 +16945,7 @@ w	repugnar	1
 w	resarcir	1
 w	resbaladizo	1
 w	rescatador	1
+w	rescoldo	1
 w	resequedad	1
 w	reseñar	1
 w	resfriar	1
@@ -16840,6 +17007,7 @@ w	rodillazo	1
 w	rodio	1
 w	roedor	1
 w	rojinegro	1
+w	romancero	1
 w	romantizar	1
 w	romanza	1
 w	rombo	1
@@ -16893,6 +17061,7 @@ w	saladillo	1
 w	salarial	1
 w	salchicha	1
 w	saliente	1
+w	salobre	1
 w	salpicadura	1
 w	saltón	1
 w	salva	1
@@ -16966,6 +17135,7 @@ w	serenatear	1
 w	serotonina	1
 w	serrar	1
 w	servidumbre	1
+w	sesera	1
 w	setecientos	1
 w	seudónimo	1
 w	sexenio	1
@@ -17048,6 +17218,7 @@ w	soniquete	1
 w	sonograma	1
 w	sonrojo	1
 w	sonso	1
+w	sopaipilla	1
 w	sopesar	1
 w	sopetón	1
 w	soplete	1
@@ -17074,6 +17245,7 @@ w	subcontratar	1
 w	subcultura	1
 w	subdesarrollo	1
 w	subestimado	1
+w	subfusil	1
 w	subidón	1
 w	subjetivo	1
 w	sublimar	1
@@ -17168,6 +17340,7 @@ w	teledirigido	1
 w	telefonear	1
 w	telequinesis	1
 w	telera	1
+w	telescópico	1
 w	televidente	1
 w	televisivo	1
 w	televisora	1
@@ -17192,12 +17365,15 @@ w	tereré	1
 w	termita	1
 w	terno	1
 w	terracería	1
+w	terracita	1
 w	terracota	1
 w	terrateniente	1
+w	terrazo	1
 w	terrorífico	1
 w	tertulia	1
 w	testaferro	1
 w	testear	1
+w	tetero	1
 w	textil	1
 w	teólogo	1
 w	thai	1
@@ -17240,12 +17416,15 @@ w	torpedo	1
 w	torpemente	1
 w	torreón	1
 w	torso	1
+w	tortillería	1
 w	tortuoso	1
 w	torácico	1
 w	tosca	1
+w	tosquedad	1
 w	tosta	1
 w	tostadora	1
 w	touché	1
+w	tozudez	1
 w	trabajoso	1
 w	traducción	1
 w	tragafuegos	1
@@ -17265,10 +17444,12 @@ w	transitivo	1
 w	transmigración	1
 w	transmutación	1
 w	transparentar	1
+w	transparentemente	1
 w	trapeador	1
 w	traquetero	1
 w	trascendente	1
 w	trasfondo	1
+w	trashumante	1
 w	trasmisión	1
 w	trasplantar	1
 w	trastienda	1
@@ -17420,8 +17601,10 @@ w	vibrador	1
 w	vibrante	1
 w	vibrato	1
 w	victoriano	1
+w	victoriosamente	1
 w	videoclip	1
 w	vidriar	1
+w	vidrioso	1
 w	vieira	1
 w	viejazo	1
 w	vietnamita	1
@@ -17429,6 +17612,7 @@ w	vih	1
 w	villar	1
 w	vincha	1
 w	violentamente	1
+w	violáceo	1
 w	viperina	1
 w	viraje	1
 w	viralizar	1
@@ -17443,6 +17627,7 @@ w	vitalidad	1
 w	vitral	1
 w	vitrocerámica	1
 w	viudo	1
+w	vivaracho	1
 w	viñedo	1
 w	vocablo	1
 w	voilá	1
@@ -17457,6 +17642,7 @@ w	voluptuosidad	1
 w	voluta	1
 w	vomitivo	1
 w	votante	1
+w	vozarrón	1
 w	vulnerabilidad	1
 w	vulnerar	1
 w	vulva	1
@@ -17470,6 +17656,7 @@ w	yacaré	1
 w	yacimiento	1
 w	yaguareté	1
 w	yarda	1
+w	yerbabuena	1
 w	yerro	1
 w	yesquero	1
 w	yeta	1
@@ -17568,11 +17755,11 @@ p	no me importa	260
 p	no parar	256
 p	al fin	250
 p	igual que	247
-p	querer decir	236
 p	de noche	235
 p	por dentro	218
 p	de tanto	216
 p	de frente	215
+p	querer decir	215
 p	lo siento	212
 p	en verdad	204
 p	lejos de	197
@@ -17843,6 +18030,7 @@ p	al mismo tiempo	38
 p	como el viento	38
 p	dejar en paz	38
 p	los ángeles	38
+p	mi pana	38
 p	tener hambre	38
 p	cada cual	37
 p	estar pendiente	37
@@ -17964,7 +18152,6 @@ p	como sea	26
 p	de locos	26
 p	decir al oído	26
 p	en secreto	26
-p	es decir	26
 p	llegar a ser	26
 p	manos arriba	26
 p	más tarde	26
@@ -18011,6 +18198,7 @@ p	como loco	23
 p	el amor de mi vida	23
 p	en persona	23
 p	estar puesto para	23
+p	la gorra	23
 p	madre mía	23
 p	marcha atrás	23
 p	para toda la vida	23
@@ -18050,7 +18238,9 @@ p	de lo más	21
 p	de marca	21
 p	en el sofá	21
 p	en la mira	21
+p	es decir	21
 p	estar bueno	21
+p	estar jodido	21
 p	media vuelta	21
 p	morirse de ganas	21
 p	ni modo	21
@@ -18059,6 +18249,7 @@ p	pero bueno	21
 p	por todos lados	21
 p	salir adelante	21
 p	sin cojones	21
+p	una vaina	21
 p	a cada rato	20
 p	a lo loco	20
 p	a que no	20
@@ -18216,6 +18407,7 @@ p	entre la espada y la pared	14
 p	estoy puesto	14
 p	hacer como que	14
 p	hasta el piso	14
+p	la joda	14
 p	media hora	14
 p	mucho gusto	14
 p	más o menos	14
@@ -18261,6 +18453,7 @@ p	tener flow	13
 p	acabar por	12
 p	al carajo	12
 p	algunas veces	12
+p	alta gama	12
 p	casa blanca	12
 p	cien por ciento	12
 p	dar gusto	12
@@ -18316,6 +18509,7 @@ p	hacia arriba	11
 p	hasta siempre	11
 p	importar un carajo	11
 p	ir adelante	11
+p	la cagué	11
 p	los cojones	11
 p	mala fe	11
 p	me la suda	11
@@ -18379,7 +18573,6 @@ p	sin corazón	10
 p	tomar el pelo	10
 p	un vacilón	10
 p	a base de	9
-p	a decir de	9
 p	a primera vista	9
 p	a traición	9
 p	acostarse con	9
@@ -18521,6 +18714,7 @@ p	no va más	7
 p	nombre de pila	7
 p	oveja negra	7
 p	pan de cada día	7
+p	papi chulo	7
 p	para variar	7
 p	pasarlo bien	7
 p	paso atrás	7
@@ -18545,6 +18739,7 @@ p	tener calor	7
 p	tocar madera	7
 p	valer verga	7
 p	yo que tú	7
+p	a decir de	6
 p	a full	6
 p	a la perfección	6
 p	a los cuatro vientos	6
@@ -18633,6 +18828,7 @@ p	tierra firme	6
 p	todo lo contrario	6
 p	tomar el sol	6
 p	trago amargo	6
+p	una chimba	6
 p	vale verga	6
 p	valer madre	6
 p	a causa de	5
@@ -18705,11 +18901,13 @@ p	ir de mal en peor	5
 p	irse al carajo	5
 p	irse de rumba	5
 p	jalar el gatillo	5
+p	la zorra	5
 p	las malas lenguas	5
 p	lavarse las manos	5
 p	leer la mente	5
 p	luego luego	5
 p	mala gente	5
+p	mami rica	5
 p	me late	5
 p	medio mundo	5
 p	mil gracias	5
@@ -18732,6 +18930,7 @@ p	por la puerta de atrás	5
 p	por lo mismo	5
 p	por lo pronto	5
 p	quitar la ropa	5
+p	re loco	5
 p	romper a llorar	5
 p	sacar los pies	5
 p	sala de espera	5
@@ -18834,6 +19033,7 @@ p	hasta pronto	4
 p	ir de compras	4
 p	irse de este mundo	4
 p	irse de las manos	4
+p	la posta	4
 p	lista negra	4
 p	lápiz labial	4
 p	mala palabra	4
@@ -18904,6 +19104,7 @@ p	ando en la mía	3
 p	apretar el gatillo	3
 p	atravesar el corazón	3
 p	aurora boreal	3
+p	barrio bajo	3
 p	bastar y sobrar	3
 p	beber los vientos	3
 p	bellas artes	3
@@ -18943,6 +19144,7 @@ p	de baba	3
 p	de cajón	3
 p	de cojones	3
 p	de hilo	3
+p	de joda	3
 p	de mano en mano	3
 p	de ninguna manera	3
 p	de nunca acabar	3
@@ -19177,6 +19379,7 @@ p	cerrar el orto	2
 p	cheque en blanco	2
 p	chingar la madre	2
 p	chupar un huevo	2
+p	chuparse los dedos	2
 p	cirugía plástica	2
 p	clase alta	2
 p	clase obrera	2
@@ -19208,6 +19411,7 @@ p	cuerpo a tierra	2
 p	código postal	2
 p	dale gas	2
 p	dale play	2
+p	dale que va	2
 p	dar abasto	2
 p	dar bala	2
 p	dar brincos	2
@@ -19323,6 +19527,7 @@ p	juguete roto	2
 p	justicia social	2
 p	la calle está dura	2
 p	la meca	2
+p	la raja	2
 p	las apariencias engañan	2
 p	latin lover	2
 p	libertad de expresión	2
@@ -19333,7 +19538,9 @@ p	llevar la contra	2
 p	llevarse a la boca	2
 p	llueva o truene	2
 p	lo más mínimo	2
+p	mal ahí	2
 p	mal fario	2
+p	mal rollo	2
 p	mala costumbre	2
 p	malas pulgas	2
 p	mandar a la mierda	2
@@ -19342,6 +19549,7 @@ p	me cago en todo	2
 p	menú del día	2
 p	meter la cuchara	2
 p	meter mano a	2
+p	mi arma	2
 p	minuto de silencio	2
 p	mirar por encima del hombro	2
 p	molino de viento	2
@@ -19424,6 +19632,7 @@ p	subir como la espuma	2
 p	sudar la camiseta	2
 p	sudar la gota gorda	2
 p	sueño americano	2
+p	ta to	2
 p	tener calle	2
 p	tener cerebro	2
 p	tener chispa	2
@@ -19526,6 +19735,7 @@ p	al rojo vivo	1
 p	ala delta	1
 p	alabado sea dios	1
 p	alerta roja	1
+p	altas llantas	1
 p	alto el fuego	1
 p	alto mando	1
 p	andarse con rodeos	1
@@ -19556,6 +19766,7 @@ p	bata de baño	1
 p	beneficio de la duda	1
 p	bien verga	1
 p	bola de nieve	1
+p	buen rollo	1
 p	buena fe	1
 p	buena mano	1
 p	buena onda	1
@@ -19769,7 +19980,6 @@ p	estación espacial	1
 p	estado de emergencia	1
 p	estado de ánimo	1
 p	estar en su punto	1
-p	estar enchulado	1
 p	estar hasta la madre	1
 p	estar hasta los cojones	1
 p	fecha de caducidad	1
@@ -19844,6 +20054,7 @@ p	hostia puta	1
 p	huella digital	1
 p	huevo duro	1
 p	huevo frito	1
+p	hágale pues	1
 p	importar un comino	1
 p	inclinar la balanza	1
 p	irse a hacer gárgaras	1
@@ -20034,6 +20245,8 @@ p	qué puñetas	1
 p	rara vez	1
 p	rasgarse las vestiduras	1
 p	raíz cuadrada	1
+p	re loca	1
+p	re piola	1
 p	realidad virtual	1
 p	recta final	1
 p	refrescar la memoria	1
@@ -20116,6 +20329,7 @@ p	trastorno mental	1
 p	treinta y ocho	1
 p	tren de cercanías	1
 p	truco o trato	1
+p	un chin chin	1
 p	un día es un día	1
 p	una pasada	1
 p	vaca lechera	1

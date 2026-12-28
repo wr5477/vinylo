@@ -267,6 +267,10 @@ def main(src):
     for f, ls in ((f, l) for l in fixes['same_level'] for f in fixes['same_level'][l]):
         if f in levels and ls in levels:
             levels[f] = levels[ls]
+    # swear words are sung a lot, but are nothing to begin with
+    for w in fixes['rude']:
+        if w in levels:
+            levels[w] = max(levels[w], 12)
     # phrases: how early a learner meets them and how hard they are to guess (AI's judgment, 1 to 30), else their words
     judged = dict(l.split('\t') for l in (HERE / 'phrase_levels.tsv').read_text(encoding='utf-8').splitlines())
     judged.update({w: x[2] for w, x in more.items() if x[2] and ' ' in w})

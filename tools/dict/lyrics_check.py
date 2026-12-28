@@ -8,7 +8,7 @@
 
 Lyrics stay outside the repository: only counts and words are kept.
 """
-import collections, hashlib, json, math, re, sys
+import collections, gzip, hashlib, json, math, os, re, sys
 
 KANA, KANJI, LETTER = re.compile('[ぁ-ゖァ-ヺ]'), re.compile('[㐀-鿿々]'), re.compile(r'[^\W\d_]')
 norm = lambda s: re.sub(r'[\W_]+', '', s.lower())
@@ -97,7 +97,76 @@ def words(d, half):
                 f.write(f'{w}\t{c}\t{len(where[w])}\n')
 
 
+def assets():
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../app/assets/dict')
+
+
+def asset(name):
+    return json.loads(gzip.open(f'{assets()}/{name}.json.gz').read())
+
+
+def groups(d, half):
+    """Words often next to each other: how many songs, and how much oftener than by chance."""
+    for lang in ('es', 'ja'):
+        songs_of, one, total = collections.defaultdict(set), collections.Counter(), 0
+        inside = collections.Counter()
+        entries = asset(f'{lang}_ko')
+        known = {k for k in entries['e'] if ' ' in k} if lang == 'es' else {x[4].replace(' ', '') for x in entries['i']} | {x[0] for x in entries['i']} | set(entries['e']) | set(entries['s'])
+        verb = {k for k, v in entries['e'].items() if '동사' in v['p']} if lang == 'es' else None
+        for a, r in load(d, lang, half):
+            for line in r['lines']:
+                runs = [[]]
+                if lang == 'es':
+                    for w, i, key, head, kind, *_ in line[1]:
+                        if kind != 'es' or not key:
+                            runs.append([])
+                            continue
+                        x = head if head in verb and re.search('[aei]r$', head) else {'pa': 'para', "pa'": 'para', "to'": 'todo', 'to': 'todo', "na'": 'nada', 'na': 'nada'}.get(key, key)
+                        runs[-1].append((key, x, True))
+                    # a comma ends a group
+                    text, runs2 = line[0].split(), [[]]
+                    n = 0
+                    for run in runs:
+                        for y in run:
+                            runs2[-1].append(y)
+                        runs2.append([])
+                    runs = runs2
+                else:
+                    at = 0
+                    for surface, base, pos, detail in line[3]:
+                        k = line[0].find(surface, at)
+                        if k > at or pos == '記号':
+                            runs.append([])
+                        at = k + len(surface)
+                        if pos != '記号':
+                            runs[-1].append((surface, base, pos not in ('助詞', '助動詞') and detail not in ('非自立', '接尾')))
+                for run in runs:
+                    for i in range(len(run)):
+                        one[run[i][1]] += 1
+                        total += 1
+                        for n in range(2, 7 if lang == 'ja' else 6):
+                            if i + n > len(run):
+                                break
+                            g = run[i:i + n]
+                            if not any(x[2] for x in g):
+                                continue
+                            key = ' '.join([x[0] for x in g[:-1]] + [g[-1][1]]) if lang == 'ja' else ' '.join(x[1] for x in g)
+                            songs_of[key].add(a['id'])
+                            inside[key] += 1
+        out = []
+        for g, ss in songs_of.items():
+            ws = g.split(' ')
+            if len(ss) < 3 or (g if lang == 'es' else g.replace(' ', '')) in known:
+                continue
+            chance = sum(math.log((one[w] or 1) / total) for w in ws)
+            out.append((len(ss), round(math.log(inside[g] / total) - chance, 1), g))
+        out.sort(reverse=True)
+        with open(f'{d}/{lang}_groups.tsv', 'w', encoding='utf-8') as f:
+            f.writelines(f'{g}\t{n}\t{s}\n' for n, s, g in out)
+        print(lang, len(out), 'groups')
+
+
 if __name__ == '__main__':
     what, d = sys.argv[1:3]
     half = sys.argv[3] if len(sys.argv) > 3 else None
-    {'songs': lambda: songs(d), 'words': lambda: words(d, half)}[what]()
+    {'songs': lambda: songs(d), 'words': lambda: words(d, half), 'groups': lambda: groups(d, half)}[what]()

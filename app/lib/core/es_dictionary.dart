@@ -335,12 +335,31 @@ class EsDict {
   }();
 
   /// Words that may stand inside a phrase after its verb: te echo tanto de menos.
-  static const _gap = {'mucho', 'tanto', 'muy', 'ya', 'más', 'todo', 'siempre'};
+  static const _gap = {
+    'mucho', 'mucha', 'muchos', 'muchas', 'tanto', 'tanta', 'tantos', 'tantas', 'muy', 'ya', 'más', 'todo', 'toda', 'todos', 'siempre', 'nunca', //
+    'también', 'todavía', 'ni', 'ningún', 'ninguna', 'solo', 'sólo', 'hoy', 'ahora', 'yo', 'tú', 'usted', 'demasiado',
+  };
+
+  /// Whose heart it is: romper el corazón is also rompiste mi corazón.
+  static const _whose = {
+    'el': {'mi', 'tu', 'su', 'nuestro'}, 'la': {'mi', 'tu', 'su', 'nuestra'}, //
+    'los': {'mis', 'tus', 'sus', 'nuestros'}, 'las': {'mis', 'tus', 'sus', 'nuestras'},
+  };
+
+  /// The written word a sung one stands for: pa' -> para, gracia' -> gracias, corazon -> corazón.
+  String _written(String tok) {
+    final bare = tok.replaceAll("'", '');
+    if (bare.isEmpty) return tok;
+    if (_sung[tok] ?? _sung[bare] case final full?) return full;
+    if (tok == bare && _known(tok)) return tok;
+    return _spellings(tok, bare).firstWhere(_known, orElse: () => tok);
+  }
 
   static final _reflexive = RegExp(r'(ar|er|ir|ír)se$');
 
-  bool _wordOk(String want, String tok, Set<String> bases) =>
+  bool _wordOk(String want, String tok, String written, Set<String> bases) =>
       tok == want ||
+      written == want ||
       (_infinitive.hasMatch(want) && bases.contains(want)) ||
       (_reflexive.hasMatch(want) && bases.contains(want.substring(0, want.length - 2)));
 
@@ -348,6 +367,7 @@ class EsDict {
   (String, List<int>)? phraseAt(List<String> words, int index) {
     final toks = [for (final w in words) token(w)];
     final cache = <int, Set<String>>{};
+    final plain = [for (final t in toks) t.isEmpty ? t : _written(t)];
     Set<String> bases(int i) => cache[i] ??= {for (final r in readings(toks[i])) if (_isVerb(r.headword)) r.headword};
     // a comma or a full stop ends a phrase
     bool open(int i) => !RegExp(r'[,.;:!?…]["”)]*$').hasMatch(words[i]);
@@ -358,17 +378,22 @@ class EsDict {
       // "me doy cuenta" is darse cuenta, "da cuenta de" is dar cuenta de
       final self = (i > 0 && const {'me', 'te', 'se', 'nos', 'os'}.contains(toks[i - 1])) ||
           readings(toks[i]).any((r) => r.parts.skip(1).any((p) => RegExp(r'^(me|te|se|nos|os)\(').hasMatch(p)));
-      final heads = {toks[i], ...bases(i), if (self) for (final b in bases(i)) '${b}se'};
+      final heads = {toks[i], plain[i], ...bases(i), if (self) for (final b in bases(i)) '${b}se'};
       for (final h in heads) {
         for (final ws in _byFirst[h] ?? const <List<String>>[]) {
           final n = ws.length * 2 + (_reflexive.hasMatch(h) ? 3 : 0);
           if (n <= length) break;
           final idx = [i];
+          final verb = _infinitive.hasMatch(ws.first.replaceAll(RegExp(r'se$'), ''));
+          bool fits(String want, int j) =>
+              _wordOk(want, toks[j], plain[j], bases(j)) ||
+              // (ver la cara is a phrase, "ver tu cara" only seeing it)
+              (verb && ws.length > 2 && want != ws.last && ws.first != 'ver' && (_whose[want]?.contains(toks[j]) ?? false));
           var at = i, ok = true;
           for (final want in ws.skip(1)) {
             var j = at + 1;
-            if (j < toks.length && !_wordOk(want, toks[j], bases(j)) && idx.length == 1 && _infinitive.hasMatch(ws.first.replaceAll(RegExp(r'se$'), '')) && _gap.contains(toks[j])) j++;
-            if (j >= toks.length || !open(j - 1) || !_wordOk(want, toks[j], bases(j))) {
+            if (j < toks.length && !fits(want, j) && idx.length == 1 && verb && open(j - 1) && _gap.contains(plain[j])) j++;
+            if (j >= toks.length || !open(j - 1) || !fits(want, j)) {
               ok = false;
               break;
             }

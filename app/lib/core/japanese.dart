@@ -481,16 +481,18 @@ class JaDict {
       // (諦め)なければならない may start inside one
       if (!starts.contains(i) && t[i].base != 'ない') continue;
       for (final (rest, p) in _byFirst[t[i].surface] ?? const <(List<String>, JaPhrase)>[]) {
-        final end = i + rest.length;
-        if (end >= t.length) continue;
-        var ok = true;
-        for (var k = 0; k < rest.length && ok; k++) {
-          final x = t[i + 1 + k];
-          ok = k == rest.length - 1 ? x.base == rest[k] && !x.form.startsWith('仮定縮約') : x.surface == rest[k];
-        }
-        if (ok) {
+        if (_ends(t, i, rest) case final end?) {
           found.add((p, i, end));
           break; // the longest from here
+        }
+      }
+      // 背中押して, 声も聞こえない, 夢が今叶う: a phrase of a noun and a verb, sung a little otherwise
+      if (found.isEmpty || found.last.$2 != i) {
+        for (final (rest, p) in _byFirst[t[i].surface] ?? const <(List<String>, JaPhrase)>[]) {
+          if (_loosely(t, i, rest) case final end?) {
+            found.add((p, i, end));
+            break;
+          }
         }
       }
     }
@@ -504,6 +506,60 @@ class JaDict {
             return f;
           }()
     ];
+  }
+
+  /// Where the phrase of [rest] that begins at [i] ends, when it is written just as the dictionary has it.
+  static int? _ends(List<JaToken> t, int i, List<String> rest) {
+    final end = i + rest.length;
+    if (end >= t.length) return null;
+    for (var k = 0; k < rest.length; k++) {
+      final x = t[i + 1 + k];
+      if (k == rest.length - 1 ? x.base != rest[k] || x.form.startsWith('仮定縮約') : x.surface != rest[k]) return null;
+    }
+    return end;
+  }
+
+  static const _insteadOf = {'が': {'は', 'も', 'の', 'を'}, 'を': {'は', 'も', 'が'}, 'に': <String>{}, 'と': <String>{}};
+
+  /// The same for a noun, a particle and a verb or adjective (嘘 を つく) that the song has with another particle
+  /// (嘘はつかない) or none (嘘ついて), with も after it (気にもしない), an adverb between, or the verb spelled otherwise.
+  int? _loosely(List<JaToken> t, int i, List<String> rest) {
+    if (rest.length != 2 || t[i].pos != '名詞' || t[i].detail == '非自立') return null;
+    final others = _insteadOf[rest[0]];
+    if (others == null) return null;
+    bool next(int j) => j < t.length && t[j].start == t[j - 1].end;
+    var j = i + 1;
+    if (!next(j)) return null;
+    final particle = t[j].surface;
+    final same = particle == rest[0];
+    if (same || others.contains(particle) && t[j].pos == '助詞') {
+      j++;
+      if (others.isEmpty && next(j) && const {'は', 'も'}.contains(t[j].surface)) j++;
+    } else if (others.isEmpty || t[j].pos != '動詞' && t[j].pos != '形容詞') {
+      return null;
+    }
+    if (j < t.length && t[j].pos == '副詞') j++;
+    if (j >= t.length) return null;
+    final x = t[j], want = rest[1];
+    if (x.pos != '動詞' && x.pos != '形容詞' || x.form.startsWith('仮定縮約') || x.form == '文語基本形' || x.surface.startsWith('づ')) return null;
+    final can = _has(x.base) ? null : _can(x.base); // 息が切れる is not 息を切る
+    // 嘘がつけない is 嘘をつく; else が and を are two phrases (火がつく, 火をつける)
+    if (!same && (particle == 'が' || rest[0] == 'が' && particle == 'を')) return rest[0] == 'を' && can == want ? j : null;
+    return x.base == want || can == want || _sameWord(x.base, want) ? j : null;
+  }
+
+  /// 会える -> 会う.
+  static String? _can(String base) {
+    if (base.length < 2 || !base.endsWith('る')) return null;
+    final u = _toGodan[base[base.length - 2]];
+    return u == null ? null : base.substring(0, base.length - 2) + u;
+  }
+
+  /// Whether two spellings are of one word: つなぐ and 繋ぐ.
+  bool _sameWord(String a, String b) {
+    if (a.length < 2 || b.length < 2 || _kanji.hasMatch(a) && _kanji.hasMatch(b) && a[0] != b[0] && a.length != b.length) return false;
+    Set<String> of(String s) => {if (entries.containsKey(s)) s, ...?_spellings[s]?.split(' ')};
+    return of(a).intersection(of(b)).isNotEmpty;
   }
 
   // ── Looking up ──

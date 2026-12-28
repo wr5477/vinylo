@@ -152,7 +152,7 @@
 - 사전은 "단어의 언어 + 번역 언어"로 골라요. 영어 단어 + 스페인어 번역 → `en_es`. 스페인어로 번역한 곡에서는 영어 단어만 눌려요.
 - `app/lib/core/en_spanish.dart`: 두 파일을 합치고 품사와 활용 이름을 스페인어로 바꿔요.
 - `app/lib/core/spanish_match.dart`: 번역 줄에서 스페인어 뜻을 찾아요. 활용형(me rindo → rendirse), 악센트, 붙은 대명사(dámelo), 복수·여성형을 알아봐요.
-- K-pop과 일본어 곡을 스페인어로 볼 때: 한국어·일본어 단어 카드는 아직 없고, 퀴즈는 전처럼 뜻 없이 나와요.
+- 일본어 곡을 스페인어로 볼 때: 일본어 단어 카드는 아직 없고, 퀴즈는 전처럼 뜻 없이 나와요.
 
 ## 가사로 재고 늘리기: 사전 6개 (2026-12-27)
 
@@ -171,3 +171,10 @@
 - 한국어: 어미(~더라면, ~다던, ~이라며)만 더함. `tools/dict/ko/refresh_endings.py`
 - 다시 재는 법: `app/test/dict_coverage_test.dart`의 설명. 진짜 가사는 `tools/dict/lyrics_fetch.py es|ja <폴더>`로 받아요.
 - 남은 일: LRCLIB가 열리는 곳에서 진짜 가사로 재기.
+
+## 한국어 → 스페인어 (2026-12-28, QA #129)
+
+- 파일: `app/assets/dict/ko_es.json.gz` (스페인어 뜻만, 0.8MB). 단어·어미·숙어·레벨은 `ko_en`, `ko_levels`를 같이 써요.
+  만드는 법, 출처, AI 범위는 `tools/dict/ko_es/README.md`에 있어요.
+- `app/lib/core/ko_spanish.dart`가 두 파일을 합쳐요. 겹치는 꼴(걸어 = 걷다/걸다)은 스페인어 번역 줄과 앞 단어로 골라요.
+- 스페인어로 번역한 K-pop의 퀴즈도 영어로 볼 때와 같은 종류가 나와요. 섞인 영어 단어는 `en_es` 카드예요.

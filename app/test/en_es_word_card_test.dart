@@ -13,6 +13,7 @@ import 'package:lyrics_translator/core/collection.dart';
 import 'package:lyrics_translator/core/dictionary.dart';
 import 'package:lyrics_translator/core/en_spanish.dart';
 import 'package:lyrics_translator/core/es_dictionary.dart';
+import 'package:lyrics_translator/core/ko_spanish.dart';
 import 'package:lyrics_translator/core/models.dart';
 import 'package:lyrics_translator/core/word_language.dart';
 import 'package:lyrics_translator/main.dart';
@@ -31,14 +32,17 @@ const _ko = ['너를 기다리는 밤', 'Baby come back to me', '비가 내리�
 void main() {
   late EnDict en, enSpanish;
   late EsDict es;
+  late KoDict koSpanish;
   late WordLanguage guess;
-  late Map<String, int> levels;
+  late Map<String, int> levels, koLevels;
 
   setUpAll(() {
     Map<String, dynamic> read(String n) => decodeDictionary(File('assets/dict/$n.json.gz').readAsBytesSync());
     en = EnDict(read('en_ko'));
     enSpanish = enDictInSpanish(read('en_ko'), read('en_es'));
     es = EsDict.fromJson(read('es_ko'));
+    koSpanish = koDictInSpanish(read('ko_en'), read('ko_es'));
+    koLevels = read('ko_levels').map((k, v) => MapEntry(k, (v as num).toInt()));
     guess = WordLanguage.fromJson(read('es_en_words'));
     levels = read('en_levels').map((k, v) => MapEntry(k, (v as num).toInt()));
   });
@@ -61,7 +65,7 @@ void main() {
       });
       AppTheme.fontFamilyOverride = 'Roboto';
     }
-    Dictionaries.instance.useForTests(en: en, enSpanish: enSpanish, es: es, guess: guess, enLevels: levels);
+    Dictionaries.instance.useForTests(koSpanish: koSpanish, koLevels: koLevels, en: en, enSpanish: enSpanish, es: es, guess: guess, enLevels: levels);
     t.view.physicalSize = const Size(780, 1688);
     t.view.devicePixelRatio = 2;
     addTearDown(t.view.reset);
@@ -148,7 +152,7 @@ void main() {
     await shot(t, 'en_es_give');
   });
 
-  testWidgets('the line: English words tap, Spanish and Korean ones do not', (t) async {
+  testWidgets('the line: English and Korean words tap, Spanish ones do not', (t) async {
     await app(t);
     Future<List<String>> tappable(String song, int index) async {
       final text = {'en': _en, 'es': _es, 'ko': _ko}[song]![index];
@@ -174,7 +178,7 @@ void main() {
     expect(await tappable('es', 0), isEmpty);
     expect(await tappable('es', 1), containsAll(['need', 'you,']));
     expect(await tappable('es', 1), isNot(contains('amor')));
-    expect(await tappable('ko', 0), isEmpty);
+    expect(await tappable('ko', 0), ['너를', '기다리는', '밤']);
     expect(await tappable('ko', 1), ['Baby', 'come', 'back', 'to', 'me']);
   });
 
@@ -184,6 +188,20 @@ void main() {
     expect(find.textContaining('necesitar'), findsOneWidget);
     expect(find.byKey(const ValueKey('word-card-language')), findsNothing);
     noKorean(t);
+  });
+
+  testWidgets('a Korean word: its Spanish meanings, how it is built, its level and the word book', (t) async {
+    final m = await app(t);
+    await open(t, 'ko', 0, '기다리는', translation: 'La noche en que te espero');
+    expect(find.text('기다리다'), findsOneWidget);
+    expect(find.text('verbo'), findsOneWidget);
+    expect(find.textContaining('esperar'), findsWidgets);
+    expect(find.text('Lv.${koLevels['기다리다']}'), findsOneWidget);
+    await shot(t, 'ko_es_wait');
+    await t.tap(find.byIcon(Icons.star_outline_rounded).last);
+    await t.pumpAndSettle();
+    expect((m.collection.words.single.text, m.collection.words.single.lang), ('기다리다', 'ko'));
+    expect(m.collection.words.single.meaning, contains('esperar'));
   });
 
   testWidgets('read in Korean the card is as before', (t) async {

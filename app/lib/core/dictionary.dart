@@ -212,10 +212,15 @@ class KoDict {
   /// [literalIdiom]. From tools/dict/add_literal_idioms.py.
   final Set<String> _literal;
 
-  KoDict._(this.entries, this.bases, this.rests, this.aux, this.special, this.collocations, this._roles, this._skip, this._prefer, this.idioms,
-      [this._literal = const {}]);
+  /// The part of speech an idiom's card names, and how a meaning is found in the line's translation when the
+  /// meanings are not English (ko_spanish.dart).
+  final String phrase;
+  final bool Function(String meaning, String translation)? meaningIn;
 
-  factory KoDict.fromJson(Map<String, dynamic> d) {
+  KoDict._(this.entries, this.bases, this.rests, this.aux, this.special, this.collocations, this._roles, this._skip, this._prefer, this.idioms,
+      this._literal, this.phrase, this.meaningIn);
+
+  factory KoDict.fromJson(Map<String, dynamic> d, {String phrase = '숙어', bool Function(String meaning, String translation)? meaningIn}) {
     final e = <String, List<KoSense>>{};
     (d['e'] as Map<String, dynamic>).forEach((k, v) {
       e[k] = [
@@ -246,7 +251,7 @@ class KoDict {
       for (final MapEntry(:key, :value) in ((d['ki'] ?? const <String, dynamic>{}) as Map<String, dynamic>).entries)
         key: [for (final m in value as List) m as String],
     };
-    return KoDict._(e, b, r, strings(d['aux']), sp, co, roles, strings(d['cs']), strings(d['pf']), ki, strings(d['kl']));
+    return KoDict._(e, b, r, strings(d['aux']), sp, co, roles, strings(d['cs']), strings(d['pf']), ki, strings(d['kl']), phrase, meaningIn);
   }
 
   static final _nonHangul = RegExp(r'[^가-힣]');
@@ -470,7 +475,8 @@ class KoDict {
   }
 
   /// Whether an English meaning shares a word with [translation].
-  static bool Function(String) _hitter(String translation) {
+  bool Function(String) _hitter(String translation) {
+    if (meaningIn case final found?) return (m) => found(m, translation);
     final words = {for (final t in englishTokens(translation)) stemEnglish(t)};
     return (m) {
       // a long definition, not a gloss: its words match by chance
@@ -484,7 +490,7 @@ class KoDict {
 
   /// Puts the reading that the line's English translation uses first, its sense group first, and
   /// marks the meaning (the meanings keep their order).
-  static List<KoCandidate> pick(List<KoCandidate> cands, String? translation) {
+  List<KoCandidate> pick(List<KoCandidate> cands, String? translation) {
     if (translation == null || translation.isEmpty) return cands;
     final hits = _hitter(translation);
     final scored = <(int, int, KoCandidate)>[];
@@ -582,7 +588,7 @@ class KoDict {
     final asIdiom = word.trim().split(_spaces).join(' ');
     final whole = asIdiom.contains(' ') ? idioms[asIdiom] : null;
     if (whole case final meanings?) {
-      return DictCard(word: asIdiom, headword: asIdiom, parts: const [], pos: '숙어', meanings: meanings, lineIndex: _englishIndex(meanings, translation));
+      return DictCard(word: asIdiom, headword: asIdiom, parts: const [], pos: phrase, meanings: meanings, lineIndex: _lineIndex(meanings, translation));
     }
     final cands = read(word, translation: translation, before: before);
     final ki = idiom(word, before: before, after: after) ?? literalIdiom(word, before: before, after: after);
@@ -607,9 +613,9 @@ class KoDict {
         word: word.replaceAll(_nonHangul, ''),
         headword: key,
         parts: const [],
-        pos: '숙어',
+        pos: phrase,
         meanings: meanings,
-        lineIndex: _englishIndex(meanings, translation),
+        lineIndex: _lineIndex(meanings, translation),
         own: c == null ? null : (c.lemma, c.senses.first.meanings[c.line ?? 0]),
         others: c == null ? const [] : _others(c, cands),
         span: span,
@@ -637,9 +643,10 @@ class KoDict {
   /// Whether the line's English translation shows one of the idiom's meanings: the meaning as
   /// written, or each of its longer words at the start of a word of the translation (put hope in:
   /// "putting my hope in you"). A meaning of small words only (be it) has to be there as written.
-  static bool _shows(List<String> meanings, String? translation) {
+  bool _shows(List<String> meanings, String? translation) {
     if (translation == null || translation.isEmpty) return false;
-    if (_englishIndex(meanings, translation) != null) return true;
+    if (_lineIndex(meanings, translation) != null) return true;
+    if (meaningIn != null) return false;
     final words = RegExp(r"[a-z']+").allMatches(translation.toLowerCase()).map((m) => m[0]!).toList();
     for (final m in meanings) {
       final keys = [for (final w in RegExp(r"[a-z']+").allMatches(m.toLowerCase())) if (w[0]!.length >= 3 && !_enStop.contains(w[0])) w[0]!];
@@ -649,9 +656,13 @@ class KoDict {
     return false;
   }
 
-  /// The idiom meaning the line's English translation uses, if any.
-  static int? _englishIndex(List<String> meanings, String? translation) {
+  /// The idiom meaning the line's translation uses, if any.
+  int? _lineIndex(List<String> meanings, String? translation) {
     if (translation == null || translation.isEmpty) return null;
+    if (meaningIn case final found?) {
+      final i = meanings.indexWhere((m) => found(m, translation));
+      return i < 0 ? null : i;
+    }
     final t = translation.toLowerCase();
     final i = meanings.indexWhere((m) => t.contains(m.toLowerCase()));
     return i < 0 ? null : i;

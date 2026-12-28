@@ -1559,7 +1559,12 @@ class _Maker {
     );
   }
 
-  static bool _alike(String a, String b) => a.contains(b) || b.contains(a);
+  bool _alike(String a, String b) {
+    if (target != 'es') return a.contains(b) || b.contains(a);
+    // Spanish: by whole words, as ver is in verano and ir in decir
+    Set<String> words(String s) => {for (final w in s.toLowerCase().split(RegExp(r'[^\p{L}]+', unicode: true))) if (w.length > 2) w};
+    return a == b || words(a).intersection(words(b)).isNotEmpty;
+  }
 
   /// Meanings of the song's other words that this word doesn't have, each with its word.
   Map<String, (String, QuizWord)> _otherMeanings(QuizWord word, int count) {

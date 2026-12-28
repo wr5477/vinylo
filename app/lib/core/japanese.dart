@@ -544,8 +544,17 @@ class JaDict {
         }
       }
     }
+    // アナタ, ココロ, セカイ: a word of our own written like a foreign one
+    if (keys.isEmpty && w.surface.length >= (_plainKata.contains(w.surface) ? 2 : 3) && RegExp(r'^[ァ-ヺー]+$').hasMatch(w.surface)) {
+      final own = find(_toHira(w.surface));
+      if (own.isNotEmpty) return (own, const []);
+    }
     return (keys, w.forms);
   }
+
+  /// Two letters are mostly a sound or a piece of a word (ラク, スネ); these are words.
+  static const _plainKata = {'コト', 'カゲ', 'ウソ', 'ヒト', 'モノ', 'トキ', 'キミ', 'ボク', 'オレ', 'ココ', 'ソレ', 'コレ', 'アレ', 'ドコ', 'ユメ', 'ソラ'};
+  static String _toHira(String s) => String.fromCharCodes([for (final c in s.runes) c >= 0x30A1 && c <= 0x30F6 ? c - 0x60 : c]);
 
   /// Whether a tap on [w] finds something.
   bool knows(JaWord w, JaLine line) => _lookup(w).$1.isNotEmpty || _phraseAt(w, line) != null;

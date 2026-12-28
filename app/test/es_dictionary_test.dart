@@ -56,6 +56,7 @@ void main() {
       'sigue': 'seguir', 'siguió': 'seguir', 'sígueme': 'seguir', 'siguiéndote': 'seguir', 'detente': 'detener', 'inscrito': 'inscribir', 'ilusionaste': 'ilusionar',
       'tenés': 'tener', 'mirá': 'mirar', 'contame': 'contar', 'decime': 'decir', 'mentime': 'mentir', 'acordate': 'acordar',
       "pa'bajo": 'abajo', "pa'cá": 'acá', "pa'trás": 'atrás', "pa'mí": 'mí', "ciudá'": 'ciudad', "usté'": 'usted', "tamo'": 'estar', 'apretaíta': 'apretado',
+      'estamo': 'estar', "quedarno'": 'quedar', 'di-dispara': 'disparar', 'má': 'más', "p'alla": 'allá', 'tití': 'tití',
     };
     heads.forEach((w, h) => expect(card(w).headword, h, reason: w));
     expect(card('sigue').form, '현재 · 그·당신 / 명령 · 너');

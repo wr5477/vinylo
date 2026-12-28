@@ -107,6 +107,13 @@ class EsDict {
 
   /// Every way to read a lyric word on its own, the likeliest first.
   List<EsReading> readings(String word) {
+    final out = _readings(word);
+    if (out.isNotEmpty || !word.contains(_pieces)) return out;
+    final longest = word.split(_pieces).reduce((a, b) => b.length > a.length ? b : a);
+    return token(longest).length < 3 ? out : _readings(longest);
+  }
+
+  List<EsReading> _readings(String word) {
     final w = token(word);
     final bare = w.replaceAll("'", '');
     if (bare.isEmpty) return const [];
@@ -131,6 +138,9 @@ class EsDict {
     return const [];
   }
 
+  /// A word said in pieces: di-dispara, reggaetón-tón-tón, bai-bailar. Its longest piece is the word.
+  static final _pieces = RegExp(r'[-‐–]+');
+
   /// The word and what it may stand for, in the order they are tried.
   Iterable<String> _spellings(String w, String bare) sync* {
     if (w.contains("'")) {
@@ -142,6 +152,7 @@ class EsDict {
         if (_bare[t] case final b?) yield b;
         final plain = unaccent(t); // usté' -> usted, ciudá' -> ciudad
         if (plain != t && _known(plain)) yield plain;
+        if (c == 's' && _pronouns(t) != null) yield t; // quedarno' -> quedarnos
       }
     }
     yield bare;
@@ -157,6 +168,13 @@ class EsDict {
     if (short != bare) {
       yield short;
       if (_bare[short] case final b?) yield b;
+    }
+    // an accent where none is written: tí, mudarémos; an s not even marked: estamo, ustede, volvimo
+    final plain = unaccent(bare);
+    if (plain != bare && _known(plain)) yield plain;
+    if (bare.length >= 5 && RegExp(r'[aeo]$').hasMatch(bare)) {
+      if (_known('${bare}s')) yield '${bare}s';
+      if (_bare['${bare}s'] case final b?) yield b;
     }
   }
 

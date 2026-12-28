@@ -1676,3 +1676,10 @@ zumo = n: 주스, 즙
 índice = n: 지수, 비율 | 색인, 목차 | 집게손가락, 검지
 íntimo = a: 친밀한, 사적인, 은밀한
 ósmosis = n: 삼투, 침투
+# 2026-12-28: the sense Latin songs use, missing until then
+enrolar = v: 대마초를 말다 (속어) | 입대시키다, 가입시키다
+panty = n: 팬티 (중남미) | 팬티스타킹
+cucar = v: 도발하다, 약 올리다 (카리브) | 윙크하다
+caserío = n: 공공 임대 주택 단지 (푸에르토리코) | 작은 마을
+sato = n: 잡종 개 (카리브) ; a: 끼 부리는 (카리브 속어)
+guindar = v: 매달다, 걸다 | 매달려 있다 (카리브)

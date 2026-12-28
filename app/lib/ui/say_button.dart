@@ -22,7 +22,7 @@ class SayButton extends StatefulWidget {
   /// Slower (0.7x), for the turtle button beside the usual one (QA #148, 2026-12-28).
   final bool slow;
 
-  /// In place of the speaker, such as the rabbit and the turtle of [SpeedButtons].
+  /// In place of the speaker.
   final String? emoji;
   final String? tooltip;
   const SayButton(this.text,
@@ -87,11 +87,9 @@ class _SayButtonState extends State<SayButton> {
   Widget build(BuildContext context) => IconButton(
         tooltip: widget.tooltip ?? tr('발음 듣기'),
         visualDensity: widget.visualDensity,
+        // Moving from the tap on, while the sound is still being made (QA 12/29).
         icon: _waiting != 0
-            ? SizedBox.square(
-                dimension: widget.size,
-                child: Padding(padding: const EdgeInsets.all(3), child: CircularProgressIndicator(strokeWidth: 2, color: widget.color)),
-              )
+            ? SoundWave(color: widget.color, height: widget.size, bars: 4, playing: true)
             // While its sound plays, wherever it was started from, the icon moves (QA, 2026-12-22).
             : ValueListenableBuilder(
                 valueListenable: Speech.instance.sounding,
@@ -108,20 +106,115 @@ class _SayButtonState extends State<SayButton> {
       );
 }
 
-/// The usual speed (rabbit) and a slow one (turtle), side by side (QA #148, 2026-12-28).
-class SpeedButtons extends StatelessWidget {
+/// The sound of a line as one button cut in two, as Duolingo has it (QA 12/29): the usual speed
+/// on the left, slow (the turtle) on the right. The half that was asked moves at once, while the
+/// sound is still being made, so a short wait doesn't look like nothing happened.
+class SoundButtons extends StatefulWidget {
   final String text;
   final Voice? voice;
   final String? language;
-  final double size;
   final Color color;
-  const SpeedButtons(this.text, {super.key, this.voice, this.language, this.size = 22, required this.color});
+
+  /// The tall pair of K (듣고 배치하기); else one as tall as a line.
+  final bool big;
+  const SoundButtons(this.text, {super.key, this.voice, this.language, required this.color, this.big = false});
 
   @override
-  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-        SayButton(text, voice: voice, language: language, size: size, color: color, emoji: '🐇', tooltip: tr('보통 속도로 듣기')),
-        SayButton(text, voice: voice, language: language, size: size, color: color, emoji: '🐢', tooltip: tr('천천히 듣기'), slow: true),
-      ]);
+  State<SoundButtons> createState() => _SoundButtonsState();
+}
+
+class _SoundButtonsState extends State<SoundButtons> {
+  @override
+  void initState() {
+    super.initState();
+    _prepare();
+  }
+
+  @override
+  void didUpdateWidget(SoundButtons old) {
+    super.didUpdateWidget(old);
+    if (old.text != widget.text || old.voice != widget.voice || old.language != widget.language) _prepare();
+  }
+
+  void _prepare() {
+    final voice = widget.voice ?? Voice.f1;
+    Speech.instance.prepare(widget.text, voice, language: widget.language);
+    Speech.instance.prepare(widget.text, voice, language: widget.language, slow: true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final h = widget.big ? 72.0 : 44.0, w = widget.big ? 96.0 : 52.0, icon = widget.big ? 34.0 : 22.0;
+    final edge = widget.color.withValues(alpha: 0.35);
+    Widget half(bool slow) => Semantics(
+          button: true,
+          label: slow ? tr('천천히 듣기') : tr('발음 듣기'),
+          excludeSemantics: true,
+          child: InkWell(
+            onTap: () => Speech.instance.say(widget.text, voice: widget.voice ?? Voice.f1, language: widget.language, slow: slow),
+            child: SizedBox(
+              width: w,
+              height: h,
+              child: Center(
+                child: ValueListenableBuilder(
+                  valueListenable: Speech.instance.pending,
+                  builder: (_, now, _) => now != null && now.$1 == widget.text.trim() && now.$2 == slow
+                      ? SoundWave(color: widget.color, height: icon, bars: 4, playing: true)
+                      : slow
+                          ? Text('🐢', style: TextStyle(fontSize: icon * 0.9, height: 1))
+                          : Icon(Icons.volume_up_rounded, size: icon, color: widget.color),
+                ),
+              ),
+            ),
+          ),
+        );
+    return Material(
+      color: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(widget.big ? 18 : 14), side: BorderSide(color: edge, width: 1.5)),
+      clipBehavior: Clip.antiAlias,
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        half(false),
+        Container(width: 1.5, height: h * 0.6, color: edge),
+        half(true),
+      ]),
+    );
+  }
+}
+
+/// The turtle alone, as a button: the slow sound beside something that plays the usual one.
+class SlowButton extends StatelessWidget {
+  final String text;
+  final Voice? voice;
+  final String? language;
+  final Color color;
+  final double size;
+  const SlowButton(this.text, {super.key, this.voice, this.language, required this.color, this.size = 56});
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: tr('천천히 듣기'),
+        excludeSemantics: true,
+        child: Material(
+          color: Colors.transparent,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: color.withValues(alpha: 0.35), width: 1.5)),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => Speech.instance.say(text, voice: voice ?? Voice.f1, language: language, slow: true),
+            child: SizedBox.square(
+              dimension: size,
+              child: Center(
+                child: ValueListenableBuilder(
+                  valueListenable: Speech.instance.pending,
+                  builder: (_, now, _) => now != null && now.$1 == text.trim() && now.$2
+                      ? SoundWave(color: color, height: size * 0.4, bars: 4, playing: true)
+                      : Text('🐢', style: TextStyle(fontSize: size * 0.42, height: 1)),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
 }
 
 /// A sound's wave: bars that move while it plays and rest when it doesn't.

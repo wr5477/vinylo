@@ -2,6 +2,7 @@
 
     python -I lyrics_fetch.py en <dir> [count [start]]   # Billboard Hot 100 songs since 1990 (<dir>/hot-100-current.csv)
     python -I lyrics_fetch.py ko <dir>           # songs of the Korean artists listed below
+    python -I lyrics_fetch.py es <dir>           # of the Spanish-singing artists; ja: of the Japanese ones
 
 Writes <dir>/<lang>.jsonl, one {"artist", "track", "lyrics"} per line, and picks up where a stopped run
 left off. Lyrics stay outside the repository (copyright): only word counts made from them are kept.
@@ -43,6 +44,26 @@ KAI, 도경수, D.O., 디오, ENHYPEN, 엔하이픈, ATEEZ, 에이티즈, THE BO
 BOYNEXTDOOR, 보이넥스트도어, RIIZE, 라이즈, ZEROBASEONE, 제로베이스원, ILLIT, 아일릿, BABYMONSTER, 베이비몬스터, KISS OF LIFE, NMIXX
 엔믹스, 우주소녀, WJSN, 러블리즈, Lovelyz, 이달의 소녀, LOONA, 브레이브걸스, Brave Girls, 미쓰에이, miss A, 수지
 애프터스쿨, 시크릿, 티아라, T-ARA'''
+
+
+ES_ARTISTS = '''Bad Bunny, Karol G, Shakira, J Balvin, Maluma, Ozuna, Daddy Yankee, Rauw Alejandro, Feid, Anuel AA, Myke Towers, Farruko
+Nicky Jam, Wisin & Yandel, Don Omar, Tego Calderón, Ivy Queen, Becky G, Natti Natasha, Young Miko, Eladio Carrión, Mora, Jhayco, Arcángel
+Sech, Manuel Turizo, Camilo, Sebastián Yatra, Luis Fonsi, Enrique Iglesias, Ricky Martin, Chayanne, Luis Miguel, Alejandro Sanz, Rosalía, Quevedo
+Aitana, C. Tangana, Melendi, Pablo Alborán, La Oreja de Van Gogh, Estopa, Camela, Niña Pastori, Juanes, Carlos Vives, Fonseca, Morat, Reik
+Jesse & Joy, Ha*Ash, Sin Bandera, Camila, Julieta Venegas, Natalia Lafourcade, Mon Laferte, Café Tacvba, Maná, Caifanes, Zoé, Molotov
+Soda Stereo, Gustavo Cerati, Los Fabulosos Cadillacs, Charly García, Fito Páez, Andrés Calamaro, Duki, Bizarrap, Trueno, Nicki Nicole
+Tini, Maria Becerra, Emilia, Paulo Londra, Wos, Cazzu, Khea, La Joaqui, Peso Pluma, Natanael Cano, Junior H, Fuerza Regida, Grupo Frontera
+Eslabon Armado, Carin León, Christian Nodal, Banda MS, Grupo Firme, Los Tigres del Norte, Vicente Fernández, Joan Sebastian, Selena
+Romeo Santos, Aventura, Prince Royce, Juan Luis Guerra, Elvis Crespo, El Alfa, Tokischa, Marc Anthony, Rubén Blades, Celia Cruz, Héctor Lavoe
+Willie Colón, El Gran Combo, Víctor Manuelle, Gilberto Santa Rosa, Residente, Calle 13, Juan Gabriel, Rocío Dúrcal, José José, Mercedes Sosa'''
+JA_ARTISTS = '''YOASOBI, 米津玄師, あいみょん, Official髭男dism, 藤井風, 優里, Ado, Vaundy, King Gnu, back number, Mrs. GREEN APPLE, RADWIMPS
+宇多田ヒカル, 椎名林檎, 東京事変, スピッツ, Mr.Children, サザンオールスターズ, 桑田佳祐, B'z, GLAY, L'Arc~en~Ciel, X JAPAN, LUNA SEA
+BUMP OF CHICKEN, ASIAN KUNG-FU GENERATION, ONE OK ROCK, サカナクション, クリープハイプ, KANA-BOON, SEKAI NO OWARI, ゲスの極み乙女, 緑黄色社会
+いきものがかり, YUI, miwa, aiko, 中島みゆき, 松任谷由実, 竹内まりや, 山下達郎, 大貫妙子, 松原みき, 杏里, 中森明菜, 松田聖子, 山口百恵
+安室奈美恵, 浜崎あゆみ, 倉木麻衣, MISIA, 平井堅, 秦基博, 星野源, 福山雅治, 嵐, SMAP, King & Prince, Snow Man, SixTONES, なにわ男子
+乃木坂46, 櫻坂46, 日向坂46, AKB48, モーニング娘。, Perfume, きゃりーぱみゅぱみゅ, NiziU, LiSA, Aimer, EGOIST, supercell, ClariS, 藍井エイル
+ずっと真夜中でいいのに。, ヨルシカ, Eve, ryo, DECO*27, ハチ, wowaka, 初音ミク, 40mP, HoneyWorks, 幾田りら, 新しい学校のリーダーズ, Creepy Nuts
+RIP SLYME, KICK THE CAN CREW, ケツメイシ, HY, MONGOL800, かりゆし58, BEGIN, ZARD, 大塚愛, 絢香, コブクロ, ゆず, 斉藤和義, 奥田民生'''
 
 
 def get(url):
@@ -115,7 +136,7 @@ if lang == 'en':
         if i % 50 == 0:
             print(f'  {i}/{len(songs)}', flush=True)
 else:
-    names = list(dict.fromkeys(n.strip() for n in re.split(r'[,\n]', KO_ARTISTS) if n.strip()))
+    names = list(dict.fromkeys(n.strip() for n in re.split(r'[,\n]', {'ko': KO_ARTISTS, 'es': ES_ARTISTS, 'ja': JA_ARTISTS}[lang]) if n.strip()))
     print(f'{len(names)} artist names, {len(done)} done', flush=True)
     for name in names:
         if name in done:

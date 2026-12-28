@@ -24,6 +24,13 @@ class Speech {
   /// True while a word sounds, so that the quiz's microphone doesn't take it for the user's.
   final speaking = ValueNotifier(false);
 
+  /// From the tap to the end of the sound, its making included: the microphone keeps away from it
+  /// all that time (QA #147, 2026-12-28).
+  final busy = ValueNotifier(false);
+
+  /// Run right before a sound starts, so that the microphone is off before it, not after.
+  Future<void> Function()? beforeSound;
+
   /// What is sounding now, trimmed, so that its button can show it plays (QA, 2026-12-22).
   final sounding = ValueNotifier<String?>(null);
   int _turn = 0;
@@ -58,17 +65,19 @@ class Speech {
   static bool _natural(String text, String? language) => languageOf(text, language) != 'ja-JP';
 
   /// Makes the sound of [text] ahead, so that it plays at once. Nothing with the phone's own voice.
-  void prepare(String text, Voice voice, {String? language}) {
+  void prepare(String text, Voice voice, {String? language, bool slow = false}) {
     final w = text.trim();
-    if (w.isNotEmpty && _natural(w, language)) unawaited(NaturalVoice.instance.make(w, voice, language: language));
+    if (w.isNotEmpty && _natural(w, language)) unawaited(NaturalVoice.instance.make(w, voice, language: language, slow: slow));
   }
 
   /// Speaks [text]; a word spoken while another is still sounding cuts it off. [onSound] comes when
   /// the wait is over.
-  Future<void> say(String text, {Voice voice = Voice.f1, String? language, VoidCallback? onSound}) async {
+  /// [slow]: slower, for a line heard again (QA #148).
+  Future<void> say(String text, {Voice voice = Voice.f1, String? language, VoidCallback? onSound, bool slow = false}) async {
     final w = text.trim();
     if (w.isEmpty) return;
     final turn = ++_turn;
+    busy.value = true;
     try {
       if (NaturalVoice.instance.ready && _natural(w, language)) {
         if (speaking.value) {
@@ -76,9 +85,11 @@ class Speech {
           sounding.value = null;
           await _hush();
         }
-        final wav = await NaturalVoice.instance.make(w, voice, wanted: true, language: language).timeout(_patience, onTimeout: () => null);
+        final wav = await NaturalVoice.instance.make(w, voice, wanted: true, language: language, slow: slow).timeout(_patience, onTimeout: () => null);
         if (turn != _turn) return;
         if (wav != null) {
+          await beforeSound?.call();
+          if (turn != _turn) return;
           speaking.value = true;
           sounding.value = w;
           onSound?.call();
@@ -91,12 +102,16 @@ class Speech {
           }
         }
       }
+      await beforeSound?.call();
+      if (turn != _turn) return;
       speaking.value = true;
       sounding.value = w;
       onSound?.call();
       await _setUp();
       await _hush();
       await _engine.setLanguage(languageOf(w, language));
+      final normal = defaultTargetPlatform == TargetPlatform.iOS ? 0.45 : 0.5;
+      await _engine.setSpeechRate(slow ? normal * 0.7 : normal);
       await _engine.speak(w, focus: true);
     } catch (e) {
       debugPrint('speech: $e');
@@ -104,6 +119,7 @@ class Speech {
       if (turn == _turn) {
         speaking.value = false;
         sounding.value = null;
+        busy.value = false;
       }
     }
   }

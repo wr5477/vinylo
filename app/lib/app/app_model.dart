@@ -1268,6 +1268,9 @@ class AppModel extends ChangeNotifier {
 
   /// The mini player above the tab bar (QA #109): on iOS only for Apple Music (chosen, or no app
   /// chosen); Android follows any music app, so it always may show.
+  /// Apple Music for Android does not move when asked to (7.1, 12/2026): no ±5 s buttons for it.
+  bool get canSeekNowPlaying => isIOS || nowPlaying?.appPackage != 'com.apple.android.music';
+
   bool get showsMiniPlayer => !Platform.isIOS || musicService == null || musicService == MusicService.appleMusic;
 
   /// The choices for this phone's country (KR: YouTube Music, Spotify, Melon, Apple Music + more).
@@ -1970,6 +1973,12 @@ class AppModel extends ChangeNotifier {
       return false;
     }
     if (!linked && playsElsewhere) return true;
+    // Apple Music for Android 7.1 lets only the system's player move it (it answers others
+    // "isn't allowed", 2026-12-28): the lyrics stay with the music.
+    if (linked && !canSeekNowPlaying) {
+      showBanner(AppBanner(tr('Apple Music은 다른 앱에서 재생 위치를 옮길 수 없게 막아 뒀어요. Apple Music이나 알림창에서 옮겨 주세요.')));
+      return false;
+    }
     if (linked && !(source?.capabilities.contains(SourceCapability.seek) ?? true)) {
       showBanner(AppBanner(tr('이 음악 앱은 구간 이동을 지원하지 않아요.')));
       return false;
@@ -2531,6 +2540,11 @@ class AppModel extends ChangeNotifier {
 
   /// "{앱}에서 이 곡을 찾지 못했어요" [직접 찾기].
   void _notFound(Song song, String? service) {
+    // Apple Music for Android opens the song but no longer plays it when asked (7.1, 12/2026).
+    if (!isIOS && service == MusicService.appleMusic.id) {
+      showBanner(AppBanner(tr('Apple Music에서 이 곡을 열었어요. ▶를 눌러 주세요.')));
+      return;
+    }
     final name = MusicApp.picksCatalogSong && service != MusicService.spotify.id ? 'Apple Music' : tr(MusicService.byId(service)?.label ?? '음악 앱');
     showBanner(AppBanner(tr('{0}에서 이 곡을 찾지 못했어요. 한 번만 직접 틀어 주시면 다음부터는 바로 재생해 드릴게요.', [name]),
         actionTitle: tr('직접 찾기'), onAction: () => findAudioManually(song, service)));
@@ -3046,11 +3060,11 @@ class AppModel extends ChangeNotifier {
       _recommendCache.clear();
       _recommendVersion = collection.version;
     }
-    final lang = after == null ? (settings.studiesKorean ? 'ko' : 'en') : (_hangul.hasMatch('${after.title}${collection.lines.where((l) => l.songID == after.id).take(8).map((l) => l.text).join()}') ? 'ko' : 'en');
+    // Always in the language being learned (배울 언어), whatever [after] is in (2026-12-27).
+    final lang = settings.studiesKorean ? 'ko' : 'en';
     return _recommendCache['${after?.id}:$limit:$lang'] ??= Recommender.pick([for (final s in Recommender.fresh(shelves, DateTime.now())) if (s.lang == lang) s], collection, after: after, limit: limit);
   }
 
-  static final _hangul = RegExp('[가-힣]');
   (int, bool, int?, String, int)? _shelvesAt;
   List<CuratedShelf> _suggested = const [];
 

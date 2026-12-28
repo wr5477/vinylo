@@ -814,6 +814,8 @@ void main() {
       // The next question that can be said is heard without another tap.
       final starts = ear.starts;
       await goTo(tester, state, QuizKind.blank, orAny: {QuizKind.blanks, QuizKind.build, QuizKind.listen, QuizKind.half});
+      // A line read aloud first (K): the microphone waits for it (QA #147).
+      await tester.pump(const Duration(seconds: 9));
       await tester.pump();
       expect(ear.listening, isTrue);
       expect(ear.starts, greaterThan(starts));
@@ -825,6 +827,8 @@ void main() {
     testWidgets('a speaking question listens from the start, and a word of the line is enough', (tester) async {
       final state = await open(tester, level: 1);
       final q = await goTo(tester, state, QuizKind.speak, orAny: {QuizKind.echo});
+      // L reads its line first, and the microphone waits for it (QA #147).
+      await tester.pump(const Duration(seconds: 9));
       await tester.pump();
       expect(ear.listening, isTrue);
       expect(find.byTooltip('말하기'), findsNothing);

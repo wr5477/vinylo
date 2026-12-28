@@ -17,6 +17,7 @@ import android.os.Looper
 import android.os.SystemClock
 import android.provider.MediaStore
 import android.provider.Settings
+import android.view.KeyEvent
 import android.service.notification.NotificationListenerService
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.EventChannel
@@ -60,11 +61,13 @@ class MediaSessionBridge(private val context: Context, messenger: BinaryMessenge
                 "play", "pause", "next", "previous", "seek" -> {
                     val c = current ?: return@setMethodCallHandler result.error("no_session", "nothing is playing", null)
                     val controls = c.transportControls
+                    // Apple Music for Android (7.1, 12/2026) ignores transport controls but takes
+                    // media keys. PLAY and PAUSE keys say which, so sending both ways is safe.
                     when (call.method) {
-                        "play" -> controls.play()
-                        "pause" -> controls.pause()
-                        "next" -> controls.skipToNext()
-                        "previous" -> controls.skipToPrevious()
+                        "play" -> { controls.play(); press(c, KeyEvent.KEYCODE_MEDIA_PLAY) }
+                        "pause" -> { controls.pause(); press(c, KeyEvent.KEYCODE_MEDIA_PAUSE) }
+                        "next" -> press(c, KeyEvent.KEYCODE_MEDIA_NEXT)
+                        "previous" -> press(c, KeyEvent.KEYCODE_MEDIA_PREVIOUS)
                         "seek" -> controls.seekTo((call.argument<Number>("positionMs") ?: 0).toLong())
                     }
                     result.success(null)
@@ -145,6 +148,12 @@ class MediaSessionBridge(private val context: Context, messenger: BinaryMessenge
     }
 
     /** Keeps a callback on every session (except this app's) and re-picks the one to follow. */
+    /** A media key down and up, as a headset or the system's media buttons send it. */
+    private fun press(c: MediaController, code: Int) {
+        c.dispatchMediaButtonEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
+        c.dispatchMediaButtonEvent(KeyEvent(KeyEvent.ACTION_UP, code))
+    }
+
     private fun update(sessions: List<MediaController>) {
         val others = sessions.filter { it.packageName != context.packageName }
         val gone = callbacks.keys.filter { old -> others.none { it.sessionToken == old.sessionToken } }
@@ -238,6 +247,7 @@ class MediaSessionBridge(private val context: Context, messenger: BinaryMessenge
      */
     private companion object {
         const val SPOTIFY = "com.spotify.music"
+        const val APPLE_MUSIC = "com.apple.android.music"
     }
 
     /**
@@ -285,7 +295,9 @@ class MediaSessionBridge(private val context: Context, messenger: BinaryMessenge
     private fun playFromSearch(query: String, title: String?, artist: String?, album: String?, pkg: String?, only: Boolean, result: MethodChannel.Result) {
         val extras = searchExtras(query, title, artist, album)
         val c = current
-        if (c != null && (pkg == null || c.packageName == pkg) &&
+        // Apple Music's session says it plays from search but does nothing (7.1, 12/2026): its
+        // intent instead.
+        if (c != null && (pkg == null || c.packageName == pkg) && c.packageName != APPLE_MUSIC &&
             (c.playbackState?.actions ?: 0L) and PlaybackState.ACTION_PLAY_FROM_SEARCH != 0L) {
             c.transportControls.playFromSearch(query, extras)
             return result.success("session")

@@ -11,6 +11,7 @@ import '../app/i18n.dart';
 import '../app/platform_services.dart';
 import '../app/screen_tracker.dart';
 import '../app/theme.dart';
+import '../core/models.dart';
 import '../core/demo_song.dart';
 import 'components.dart';
 import 'conquer/conquer_celebration.dart';
@@ -34,7 +35,7 @@ class OnboardingFlow extends StatefulWidget {
 }
 
 class _OnboardingFlowState extends State<OnboardingFlow> {
-  static const _total = 7;
+  static const _total = 8;
   final _nav = GlobalKey<NavigatorState>();
   final _screens = ScreenTracker.instance.observer();
 
@@ -90,19 +91,43 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
       child: Navigator(
         key: _nav,
         observers: [_screens],
-        onGenerateRoute: (_) => _route('start', (_) => OnboardingStart(onNext: () => _push('direction', _direction))),
+        onGenerateRoute: (_) => _route('start', (_) => OnboardingStart(onNext: () => _push('app_language', _appLanguage))),
       ),
     );
   }
 
   // ── Questions ──
 
+  /// 앱 언어 (2026-12-27, a frame for now): what the app and the explanations are in. Picking
+  /// it suggests the other language to learn: Korean speakers English songs, others K-pop.
+  Widget _appLanguage(BuildContext _) => Builder(builder: (context) {
+        final model = context.model;
+        final now = model.settings.uiLanguage;
+        return OnboardingQuestion(
+          step: 1,
+          total: _total,
+          title: tr('어떤 언어로 앱을 쓸래요?'),
+          onBack: _back,
+          onSkip: () => _push('direction', _direction),
+          footer: PrimaryButton(tr('다음'), onPressed: () => _push('direction', _direction)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            for (final l in Language.uiLanguages)
+              ChoiceCard(
+                title: l.nativeName,
+                selected: now == l.code,
+                onTap: () {
+                  model.setLanguage(l.code);
+                  setState(() => _korean = l.code != 'ko');
+                },
+              ),
+          ]),
+        );
+      });
+
   Widget _direction(BuildContext _) => StatefulBuilder(builder: (context, set) {
         void next() {
           final model = context.readModel;
-          // What the songs are explained in is the app's language.
-          if (!_korean && model.settings.uiLanguage != 'ko') model.setLanguage('ko');
-          if (_korean && model.settings.uiLanguage == 'ko') model.setLanguage('en');
+          // The app's language was picked on the step before; this one is only the songs' (2026-12-27).
           if (model.settings.studiesKorean != _korean) _artists.clear();
           model.updateSettings((s) => s
             ..studiesKorean = _korean
@@ -125,22 +150,22 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
 
         final english = ChoiceCard(
           leading: const DirectionBadge(from: 'EN', to: '한'),
-          title: tr('영어 노래'),
-          subtitle: _foreign ? tr('한국어로 풀어드려요. 앱도 한국어로 바뀌어요') : tr('한국어로 풀어드려요'),
+          title: tr('영어'),
+          subtitle: tr('영어 노래를 추천해요'),
           selected: !_korean,
           onTap: () => set(() => _korean = false),
         );
         final korean = ChoiceCard(
           leading: const DirectionBadge(from: '한', to: 'EN'),
-          title: 'K-pop',
-          subtitle: _foreign ? tr('한국어 가사를 풀어드려요') : tr('한국어 가사를 영어로 풀어드려요. 앱도 영어로 바뀌어요'),
+          title: tr('한국어'),
+          subtitle: tr('한국 노래를 추천해요'),
           selected: _korean,
           onTap: () => set(() => _korean = true),
         );
         return OnboardingQuestion(
-          step: 1,
+          step: 2,
           total: _total,
-          title: tr('어떤 노래로 공부할래요?'),
+          title: tr('어떤 언어를 배울래요?'),
           onBack: _back,
           onSkip: () {
             _level = null;
@@ -164,7 +189,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     _push('music_app', (context) {
       final model = context.model;
       return OnboardingQuestion(
-        step: 3,
+        step: 4,
         total: _total,
         title: tr('어떤 음악 앱으로 노래를 들으세요?'),
         subtitle: tr('앨범을 누르면 이 앱에서 노래를 틀어요'),
@@ -192,7 +217,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
         (_) => Scaffold(
           body: SafeArea(
             child: Column(children: [
-              OnboardingHeader(step: 5, total: _total, onBack: _back, onSkip: _goal),
+              OnboardingHeader(step: 6, total: _total, onBack: _back, onSkip: _goal),
               Expanded(child: MiniQuiz(demo: demo, onDone: (right) => _conquered(demo, saved, right))),
             ]),
           ),
@@ -224,7 +249,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   void _referral() => _push(
         'referral',
         (context) => OnboardingQuestion(
-          step: 5,
+          step: 6,
           total: _total,
           title: tr('Vinylo를 어디서 알게 됐어요?'),
           onBack: _back,
@@ -242,7 +267,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   void _goal() => _push('streak_goal', (context) {
         final model = context.model;
         return OnboardingQuestion(
-          step: 6,
+          step: 7,
           total: _total,
           title: tr('며칠 연속으로 공부해 볼까요?'),
           subtitle: tr('퀴즈 한 단계를 통과하면 하루가 채워져요'),
@@ -257,7 +282,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
         'reminder',
         (_) => StatefulBuilder(
           builder: (context, set) => OnboardingQuestion(
-            step: 7,
+            step: 8,
             total: _total,
             title: tr('하루 한 번, 공부할 시간을 알려드릴까요?'),
             onBack: _back,
@@ -330,7 +355,7 @@ class _ArtistsState extends State<_Artists> {
     final shown = [for (final a in [..._own, ..._all]) if (a.name.toLowerCase().contains(q.toLowerCase())) a];
     final known = shown.any((a) => a.name.toLowerCase() == q.toLowerCase());
     return OnboardingQuestion(
-      step: 2,
+      step: 3,
       total: _OnboardingFlowState._total,
       title: tr('좋아하는 가수를 골라주세요'),
       subtitle: tr('어울리는 노래를 추천해 드릴게요'),
@@ -408,7 +433,7 @@ class _DemoPageState extends State<_DemoPage> {
     return Scaffold(
       body: SafeArea(
         child: Column(children: [
-          OnboardingHeader(step: 4, total: _OnboardingFlowState._total, onBack: widget.onBack, onSkip: widget.onSkip),
+          OnboardingHeader(step: 5, total: _OnboardingFlowState._total, onBack: widget.onBack, onSkip: widget.onSkip),
           Expanded(
             child: DemoLyricsView(
               title: demo.title,

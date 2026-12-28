@@ -47,6 +47,12 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["appLabel"] = "Vinylo"
+        // A copy beside the store app on a test phone, its data apart: build with -PdevApp=true.
+        if (providers.gradleProperty("devApp").orNull == "true") {
+            applicationIdSuffix = ".dev"
+            manifestPlaceholders["appLabel"] = "Vinylo 개발용"
+        }
 
         if (llamaCppDir != null) {
             externalNativeBuild {

@@ -347,6 +347,9 @@ class JaDict {
     return (x.base, x.reading);
   }
 
+  /// Whether [t] continues the inflected word that [prev] is of; also for japanese_meaning.dart.
+  static bool attaches(JaToken prev, JaToken t) => _attaches(prev, t);
+
   /// Whether [t] continues the inflected word before it, [head]… [prev].
   static bool _attaches(JaToken prev, JaToken t) {
     if (t.start != prev.end || !_inflects(prev) && !(prev.pos == '助詞' && prev.detail == '接続助詞')) return false;

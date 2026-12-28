@@ -89,9 +89,8 @@ void main() {
     expect(QuizBuilder.meaningSpan('내 손을 잡았어', ['잡다']), isNotNull);
   });
 
-  test('songs that are Spanish or Korean have no meanings, as before; a mixed one asks its English', () async {
+  test('a song that is Spanish has no meanings; a mixed one asks its English', () async {
     expect(await quizLookup(lines(['Camino solo por la calle mojada', 'La luna mira desde el balcón', 'Tengo tu nombre en la piel', 'Dime que todavía me esperas', 'Contigo bailo hasta la madrugada', 'Guardo tu carta en el bolsillo']), 'es'), isNull);
-    expect(await quizLookup(lines(['너를 기다리는 밤', 'Baby come back to me', '비가 내리는 거리']), 'es'), isNull);
     final mixed = (await quizLookup(lines(['I need you every night', 'La luna mira desde el balcón', 'Tell me what you want', 'Tengo tu nombre en la piel']), 'es'))!;
     expect(mixed('luna', null, 'La ', ' mira desde el balcón')!.content, isFalse);
     expect(mixed('night', null, 'I need you every ', '')!.meanings.first, 'noche');

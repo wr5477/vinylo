@@ -6,8 +6,11 @@ import 'package:flutter/services.dart';
 import '../core/dictionary.dart';
 import '../core/en_spanish.dart';
 import '../core/es_dictionary.dart';
+import '../core/ko_japanese.dart';
+import '../core/ko_spanish.dart';
 import '../core/word_language.dart';
 import '../core/japanese.dart';
+import '../core/japanese_meaning.dart';
 
 /// The word-card dictionaries in assets/dict, read on first use and kept (QA #124).
 class Dictionaries {
@@ -15,6 +18,10 @@ class Dictionaries {
   Dictionaries._();
 
   Future<KoDict>? _ko;
+  // Korean with Spanish meanings (ko_es), for songs translated into Spanish.
+  Future<KoDict>? _koSpanish;
+  // Korean with Japanese meanings (ko_ja), for songs translated into Japanese.
+  Future<KoDict>? _koJapanese;
   Future<EnDict>? _en;
   // English with Spanish meanings (en_es), for songs translated into Spanish.
   Future<EnDict>? _enSpanish;
@@ -40,8 +47,11 @@ class Dictionaries {
   /// Tests hand in dictionaries already read, as the isolate that reads the assets does not run
   /// inside a widget test's fake time.
   @visibleForTesting
-  void useForTests({KoDict? ko, EnDict? en, EnDict? enSpanish, EsDict? es, EsDict? esEnglish, WordLanguage? guess, Map<String, int>? enLevels, Map<String, int>? esLevels, JaDict? ja, Map<String, int>? jaLevels}) {
+  void useForTests({KoDict? ko, KoDict? koSpanish, KoDict? koJapanese, Map<String, int>? koLevels, EnDict? en, EnDict? enSpanish, EsDict? es, EsDict? esEnglish, WordLanguage? guess, Map<String, int>? enLevels, Map<String, int>? esLevels, JaDict? ja, Map<String, int>? jaLevels}) {
     if (ko != null) _ko = Future.value(ko);
+    if (koSpanish != null) _koSpanish = Future.value(koSpanish);
+    if (koJapanese != null) _koJapanese = Future.value(koJapanese);
+    if (koLevels != null) _koLevels = Future.value(_koLevelsNow = koLevels);
     if (en != null) _en = Future.value(en);
     if (enSpanish != null) _enSpanish = Future.value(enSpanish);
     if (es != null) _es = Future.value(_esNow = es);
@@ -59,10 +69,11 @@ class Dictionaries {
   static bool latinWord(String word) => _latin.hasMatch(word) && !_hangul.hasMatch(word);
 
   /// Whether there may be a card for a lyric word when lines are translated into `target`: Korean words open
-  /// the Korean-English card, words in Latin letters one in the target language. Into Korean both do: a K-pop
-  /// line mixes the two. Into English or Spanish the reader's own words have none; see [opens].
+  /// the Korean-English card, or the Korean-Spanish one into Spanish, words in Latin letters one in the target language. Into Korean both do: a K-pop
+  /// line mixes the two. Into English or Spanish the reader's own words have none; see [opens]. Into Japanese
+  /// only Korean words have one so far (QA #129).
   static bool covers(String word, String target) =>
-      (target == 'en' || target == 'ko') && (_hangul.hasMatch(word) || _latin.hasMatch(word)) || target == 'es' && latinWord(word);
+      const {'en', 'ko', 'es', 'ja'}.contains(target) && (_hangul.hasMatch(word) || target != 'ja' && _latin.hasMatch(word));
 
   /// Whether a word of a [song]'s [line] opens a card: one [covers] says a dictionary is there for. Of the
   /// words in Latin letters only the English ones have one in a song translated into Spanish, and only the
@@ -89,7 +100,8 @@ class Dictionaries {
     }
     if (!covers(word, target)) return (_) => null;
     if (_hangul.hasMatch(word)) {
-      final d = await ko();
+      final d = await ko(target);
+      if (target == 'ja') return (c) => koEndingsInJapanese(d.card(word, translation: c, before: before, after: after));
       return (c) => d.card(word, translation: c, before: before, after: after);
     }
     if (language == 'es' && target == 'es') return (_) => null; // the reader's own language
@@ -142,6 +154,20 @@ class Dictionaries {
     final d = await ja();
     return (c) => d.cardAt(line, offset, translation: c);
   }
+
+  /// Reads the Japanese word splitter, by which a Japanese meaning is found in a line's Japanese translation
+  /// (japanese_meaning.dart). For every dictionary with meanings in Japanese, before its first card.
+  Future<void> japaneseMeanings() => _jaMeanings ??= () async {
+        try {
+          if (JapaneseMeaning.morph != null) return;
+          final b = await _read('assets/dict/ja_morph.json.gz');
+          JapaneseMeaning.morph = await Isolate.run(() => JaMorph.fromJson(decodeDictionary(b)));
+        } catch (_) {
+          _jaMeanings = null;
+          rethrow;
+        }
+      }();
+  Future<void>? _jaMeanings;
 
   /// The Japanese dictionary when it has been read already, else null; see [ja].
   JaDict? get jaNow => _jaNow;
@@ -287,7 +313,12 @@ class Dictionaries {
     }
   }
 
-  Future<KoDict> ko() => _ko ??= _loadKo();
+  /// The Korean dictionary with its meanings in [target]: Spanish for 'es', Japanese for 'ja', else English.
+  Future<KoDict> ko([String target = 'en']) => switch (target) {
+        'es' => _koSpanish ??= _loadKoSpanish(),
+        'ja' => _koJapanese ??= _loadKoJapanese(),
+        _ => _ko ??= _loadKo(),
+      };
 
   /// The English dictionary with its meanings in [target]: Spanish for 'es', else Korean.
   Future<EnDict> en([String target = 'ko']) => target == 'es' ? _enSpanish ??= _loadEnSpanish() : _en ??= _loadEn();
@@ -299,6 +330,27 @@ class Dictionaries {
       return await Isolate.run(() => KoDict.fromJson(decodeDictionary(b)));
     } catch (_) {
       _ko = null;
+      rethrow;
+    }
+  }
+
+  Future<KoDict> _loadKoSpanish() async {
+    try {
+      final words = await _read('assets/dict/ko_en.json.gz'), meanings = await _read('assets/dict/ko_es.json.gz');
+      return await Isolate.run(() => koDictInSpanish(decodeDictionary(words), decodeDictionary(meanings)));
+    } catch (_) {
+      _koSpanish = null;
+      rethrow;
+    }
+  }
+
+  Future<KoDict> _loadKoJapanese() async {
+    try {
+      final words = await _read('assets/dict/ko_en.json.gz'), meanings = await _read('assets/dict/ko_ja.json.gz');
+      await japaneseMeanings();
+      return await Isolate.run(() => koDictInJapanese(decodeDictionary(words), decodeDictionary(meanings)));
+    } catch (_) {
+      _koJapanese = null;
       rethrow;
     }
   }

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'dictionary.dart';
 import 'english_match.dart';
 import 'japanese.dart';
+import 'japanese_meaning.dart';
 import 'llm.dart' show LanguageGuess;
 import 'models.dart';
 import 'reading.dart';
@@ -680,6 +681,10 @@ class QuizBuilder {
   static (int, int)? meaningSpan(String translation, List<String> meanings, {String? language, String? target}) {
     final korean = _hangul.hasMatch(translation);
     for (final meaning in meanings) {
+      if (target == 'ja') {
+        if (japaneseMeaningSpan(meaning, translation) case final span?) return span;
+        continue;
+      }
       if (target == 'es' && !korean) {
         if (spanishMeaningSpan(meaning, translation) case final span?) return span;
         continue;
@@ -941,6 +946,8 @@ class _Maker {
     if (target == 'en') return QuizBuilder._cjk.hasMatch(w) || !_songIsCjk && _words?.call(w, null, before, after)?.language != 'en';
     // A reader of Spanish knows the Spanish half of a song that mixes the two.
     if (target == 'es') return _words?.call(w, null, before, after)?.language != 'es';
+    // Nor is a Japanese reader asked the Japanese of a line.
+    if (target == 'ja') return !QuizBuilder._isJa(w);
     return true;
   }
 
@@ -1559,7 +1566,13 @@ class _Maker {
     );
   }
 
-  static bool _alike(String a, String b) => a.contains(b) || b.contains(a);
+  bool _alike(String a, String b) {
+    if (target == 'ja') return japaneseMeaningsAlike(a, b);
+    if (target != 'es') return a.contains(b) || b.contains(a);
+    // Spanish: by whole words, as ver is in verano and ir in decir
+    Set<String> words(String s) => {for (final w in s.toLowerCase().split(RegExp(r'[^\p{L}]+', unicode: true))) if (w.length > 2) w};
+    return a == b || words(a).intersection(words(b)).isNotEmpty;
+  }
 
   /// Meanings of the song's other words that this word doesn't have, each with its word.
   Map<String, (String, QuizWord)> _otherMeanings(QuizWord word, int count) {

@@ -265,6 +265,15 @@ void _addDictionaryLicenses() {
   LicenseRegistry.addLicense(() => Stream.fromIterable([
         const LicenseEntryWithLineBreaks(['한국어기초사전 (Korean -> English word cards)'],
             'Basic Korean Dictionary, National Institute of Korean Language (krdict.korean.go.kr). CC BY-SA 2.0 KR.'),
+        const LicenseEntryWithLineBreaks(['한국어기초사전 (Korean -> Spanish word cards)'],
+            "The Spanish equivalents of the Korean Learners' Dictionary (Basic Korean Dictionary), National Institute of Korean "
+            'Language (krdict.korean.go.kr), CC BY-SA 2.0 KR, changed and extended, and shared under the same license. AI (Claude) '
+            "wrote most of the meanings, among them all of the common words', and revised many of the others."),
+        const LicenseEntryWithLineBreaks(['AI (Claude), Langle (Korean -> Japanese word cards)'],
+            'The Japanese meanings were written by AI (Claude) for the words and English meanings of the Basic Korean Dictionary, '
+            'National Institute of Korean Language, CC BY-SA 2.0 KR, with @langle/ko-ja, @langle/ja-ko and @langle/ko '
+            '(github.com/stkhat/langle; from Wiktionary, CC BY-SA 4.0) as hints. Shared under CC BY-SA 4.0. '
+            'They are not taken from the Japanese of the Basic Korean Dictionary.'),
         const LicenseEntryWithLineBreaks(['Wiktionary via kaikki.org (English -> Korean word cards)'],
             'Wiktionary contributors, extracted by kaikki.org. CC BY-SA 4.0.'),
         const LicenseEntryWithLineBreaks(['wordfreq (English word list)'], 'Robyn Speer, wordfreq. Data CC BY-SA 4.0.'),

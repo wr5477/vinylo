@@ -43,21 +43,21 @@ Future<QuizLookup?> quizLookup(List<LyricLine> lines, String target) async {
   final song = [for (final l in lines) QuizToken.shown(l.text)];
   final hangul = RegExp(r'[가-힣]').stringMatch(text), latin = RegExp(r'[A-Za-z]').stringMatch(text);
   final dicts = Dictionaries.instance;
-  // Read in Spanish, only an English song has meanings: a K-pop or Japanese one is asked by its lines, as before.
-  if (target == 'es' && song.where((l) => RegExp('[가-힣ぁ-ヿ一-鿿]').hasMatch(l)).length * 4 >= song.length) return null;
+  // Read in Spanish, a Japanese song has no meanings: it is asked by its lines.
+  if (target == 'es' && song.where((l) => RegExp('[ぁ-ヿ一-鿿]').hasMatch(l) && !RegExp('[가-힣]').hasMatch(l)).length * 4 >= song.length) return null;
   final useKo = hangul != null && Dictionaries.covers(hangul, target);
   final useEn = latin != null && Dictionaries.covers(latin, target);
   final useJa = target == 'ko' && song.any((l) => isJapaneseLine(l, song));
   if (!useKo && !useEn && !useJa) return null;
   try {
-    final ko = useKo ? await dicts.ko() : null;
+    final ko = useKo ? await dicts.ko(target) : null;
     final en = useEn && target != 'en' ? await dicts.en(target) : null;
     final ja = useJa ? JaQuiz(await dicts.ja()) : null;
     if (useJa) await dicts.level('の');
     // A song with Spanish in it: those words from the Spanish dictionary (QA #129).
     if (useEn) await dicts.guess().then<void>((_) {}, onError: (Object _) {});
     // Nor has a Spanish song meanings for a reader of Spanish.
-    if (target == 'es' && (!dicts.guessRead || dicts.songNow(song) == 'es')) return null;
+    if (target == 'es' && (useEn && !dicts.guessRead || !useKo && dicts.songNow(song) == 'es')) return null;
     final es = useEn && target != 'es' && song.any((l) => dicts.voiceNow(l, song: song) == 'es') ? await dicts.es(target) : null;
     if (es != null) await dicts.level('a', language: 'es');
     // An English reader gets no meanings of English words, so without Korean or Spanish there are none.
@@ -74,6 +74,8 @@ Future<QuizLookup?> quizLookup(List<LyricLine> lines, String target) async {
             return ja.lookup(word, translation, before, after, level: (w) => dicts.levelNow(w, language: 'ja'));
           }
           final korean = RegExp(r'[가-힣]').hasMatch(word);
+          // The English of a K-pop line has no Japanese meanings yet: never asked, the Korean words are.
+          if (target == 'ja' && en == null && !korean && RegExp('[A-Za-z]').hasMatch(word)) return QuizWord.own(word, 'en');
           if (es != null && !korean && dicts.languageNow(word, song: song, line: '${before ?? ''} $word ${after ?? ''}') == 'es' && es.has(word)) {
             return _spanish(es, word, translation, before, after);
           }
@@ -90,7 +92,7 @@ Future<QuizLookup?> quizLookup(List<LyricLine> lines, String target) async {
           // The idiom the word is part of in its line, whatever card comes first (QA, 2026-12-22).
           QuizIdiom? idiom;
           if (korean) {
-            final found = ko?.idiom(word, before: before, after: after) ?? ko?.literalIdiom(word, before: before, after: after);
+            final found = ko?.idiomIn(word, before: before, after: after);
             if (found case (final key, final span)) {
               idiom = (key: key, meanings: ko!.idioms[key]!, span: span, level: dicts.levelNow(key));
             }

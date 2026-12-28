@@ -270,6 +270,8 @@ def in_context(cands, ctx, translation):
             continue
         if any(len(x['lemma']) > len(c['lemma']) and x['score'] > c['score'] for x in cands):
             continue
+        if not r['m']:  # an idiom that names no sense of its verb
+            return [c] + cands[:i] + cands[i + 1:]
         hs = list(c['entries'])
         hi = next((k for k, h in enumerate(hs) if r['m'] in h[2]), None)
         if hi is None:

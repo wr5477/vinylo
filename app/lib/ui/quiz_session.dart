@@ -894,7 +894,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
         marks: _answerSpans,
         target: target,
         // a translation's words are the reader's own: no card
-        hasCard: target == 'es' || target == 'en' ? (_) => false : null,
+        hasCard: target == 'es' || target == 'en' || target == 'ja' ? (_) => false : null,
         onTap: (w, before, at) => _card(w, before, at, of: q.line, index: q.lineIndex),
       );
 

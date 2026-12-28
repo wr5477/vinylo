@@ -74,6 +74,8 @@ Future<QuizLookup?> quizLookup(List<LyricLine> lines, String target) async {
             return ja.lookup(word, translation, before, after, level: (w) => dicts.levelNow(w, language: 'ja'));
           }
           final korean = RegExp(r'[가-힣]').hasMatch(word);
+          // The English of a K-pop line has no Japanese meanings yet: never asked, the Korean words are.
+          if (target == 'ja' && en == null && !korean && RegExp('[A-Za-z]').hasMatch(word)) return QuizWord.own(word, 'en');
           if (es != null && !korean && dicts.languageNow(word, song: song, line: '${before ?? ''} $word ${after ?? ''}') == 'es' && es.has(word)) {
             return _spanish(es, word, translation, before, after);
           }

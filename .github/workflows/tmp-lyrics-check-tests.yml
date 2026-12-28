@@ -1,0 +1,18 @@
+# Temporary: runs the tests for the Japanese and Spanish dictionaries. Removed before the branch is done.
+name: tmp lyrics-check tests
+on:
+  push:
+    branches: ['feature/lyrics-check-ja-es']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: 3.47.7, cache: true }
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test

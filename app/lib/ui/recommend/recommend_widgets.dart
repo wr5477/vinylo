@@ -117,7 +117,6 @@ class RecommendShelf extends StatelessWidget {
     final parts = [
       if (shelf.id == 'slang-heavy') tr('슬랭'),
       if (shelf.id.startsWith('chart-') && e.rank != null) tr('인기 #{0}', [e.rank!]),
-      if (context.model.suggestedLevel(e) case final level?) 'Lv.$level',
     ];
     return parts.isEmpty ? null : parts.join(' · ');
   }
@@ -133,14 +132,14 @@ class _Card extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.theme;
-    final queued = context.model.isQueued(entry);
+    final queued = context.model.isQueued(entry), level = context.model.suggestedLevel(entry);
     return SizedBox(
       width: size,
       child: Stack(children: [
         Positioned.fill(
           child: Semantics(
             button: true,
-            label: [entry.title, ?_latin(entry), entry.artist, ?tag].join(', '),
+            label: [entry.title, ?_latin(entry), entry.artist, ?tag, if (level != null) 'Lv.$level'].join(', '),
             excludeSemantics: true,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
@@ -166,7 +165,14 @@ class _Card extends StatelessWidget {
                 Text(entry.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, letterSpacing: -0.21, color: t.textPrimary)),
                 if (_latin(entry) case final latin?)
                   Text(latin, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: t.textSecondary)),
-                Text(entry.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: t.textTertiary)),
+                // A long name is cut, not the level.
+                Row(children: [
+                  Flexible(child: Text(entry.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: t.textTertiary))),
+                  if (level != null) ...[
+                    const SizedBox(width: 6),
+                    Text('Lv.$level', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: t.textSecondary)),
+                  ],
+                ]),
               ]),
             ),
           ),
@@ -206,7 +212,7 @@ Widget? _levelLine(BuildContext context, ShelfEntry e) {
   return Text('Lv.$level · ${tr(fit.label)}',
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: fit == SongFit.right ? t.brandInk : t.textSecondary));
+      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: t.textSecondary));
 }
 
 /// Puts [e] in the songs to learn next, or takes it out, and says so with a way back.

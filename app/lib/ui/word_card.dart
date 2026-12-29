@@ -339,7 +339,7 @@ class SongLevelChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (context.model.songLevel(songID)) {
-        final level? => Padding(padding: padding, child: LevelChip.of(context, level)),
+        final level? => Padding(padding: padding, child: LevelChip.song(context, level)),
         _ => const SizedBox.shrink(),
       };
 }
@@ -363,14 +363,13 @@ class LevelChip extends StatelessWidget {
     );
   }
 
-  static Widget of(BuildContext context, int level) {
-    final t = context.theme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-      decoration: BoxDecoration(color: t.marker, borderRadius: BorderRadius.circular(6)),
-      child: Text('Lv.$level', style: TextStyle(fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w700, color: t.brandInk)),
-    );
-  }
+  /// The level of a word or a grammar card: plain mint text, no box (Jun, 2026-12-30).
+  static Widget of(BuildContext context, int level) => _text(level, context.theme.brandInk);
+
+  /// The level of a song: grey, for the mint badges it stands next to.
+  static Widget song(BuildContext context, int level) => _text(level, context.theme.textSecondary);
+
+  static Widget _text(int level, Color color) => Text('Lv.$level', style: TextStyle(fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w700, color: color));
 }
 
 /// What the word book keeps for a word: the dictionary's first two meanings ("시간, 시각"), the

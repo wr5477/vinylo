@@ -2323,6 +2323,30 @@ class AppModel extends ChangeNotifier {
       _startPending(p, song, service);
       // The app the user chose, and only that one; otherwise the last one used.
       final chosen = musicService?.androidPackage;
+      // Spotify for Android plays nothing another app asks of it, by search or by id (12/2026):
+      // it is opened on the track confirmed before, else on its search, for one tap there. What
+      // then plays is checked as after "직접 찾기" (QA 12/29).
+      if (!isIOS && (chosen ?? app.last?.appPackage ?? _lastMusicPackage) == MusicService.spotify.androidPackage) {
+        if (_seek?.songID == song.id) _seek = null;
+        final link = known ?? await knownSoon;
+        if (link?.trackId case final id? when link!.service == MusicService.spotify.id) {
+          if (app.last?.isPlaying ?? false) await app.pause();
+          if (await MusicAppSource.openSearch(MusicService.spotify.androidPackage, Uri.parse('spotify:track:$id'))) {
+            // The confirmed track, once tapped there, is taken as the song's without asking.
+            p.known = link;
+            _startPending(p, song, service);
+            p.timer?.cancel();
+            p.timer = Timer(const Duration(minutes: 2), () {
+              if (identical(_pendingStart, p)) _pendingStart = null;
+            });
+            showBanner(AppBanner(tr('Spotify에서 ▶를 눌러 주세요.')));
+            return;
+          }
+        }
+        if (identical(_pendingStart, p)) _pendingStart = null;
+        await findAudioManually(song, service, query: '${song.title} ${TrackNormalizer.primaryArtist(song.artist)}'.trim());
+        return;
+      }
       final err = await app.playFromSearch(searchQuery(song),
           want: song.trackKey,
           isrc: song.isrc,
@@ -2675,7 +2699,7 @@ class AppModel extends ChangeNotifier {
 
   /// "직접 찾기" (§3): pauses, copies the title, opens the music app; what the user plays there
   /// in the next 10 minutes is asked about ([_askManualPick]).
-  Future<void> findAudioManually(Song song, String? service) async {
+  Future<void> findAudioManually(Song song, String? service, {String? query}) async {
     showBanner(null);
     _pendingStart = null;
     if (_seek?.songID == song.id) _seek = null;
@@ -2688,7 +2712,7 @@ class AppModel extends ChangeNotifier {
     final app = MusicService.byId(service);
     final pkg = isIOS ? null : app?.androidPackage ?? (service != null && service.startsWith('pkg:') ? service.substring(4) : playing?.appPackage);
     var opened = false;
-    final link = app?.searchLink(song.title);
+    final link = app?.searchLink(query ?? song.title);
     if (isIOS) {
       if (link != null) {
         try {

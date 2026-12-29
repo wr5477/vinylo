@@ -1,0 +1,108 @@
+/// The grammar of a Korean line, for readers of English (QA #129). Cards and rules are built by
+/// tools/dict/ko/grammar/build_ko_grammar.py, which this mirrors; test/fixtures_ko_grammar.json is the shared check.
+library;
+
+import 'dictionary.dart';
+import 'grammar.dart';
+
+class KoGrammar implements GrammarFinder {
+  final KoDict dict;
+  final List<(GrammarCard, RegExp)> _rules;
+  final Map<String, List<String>> _hide;
+  final Map<String, Map<String, String>> _notes;
+  KoGrammar._(this.dict, this._rules, this._hide, this._notes);
+
+  /// [j] is ko_grammar.json.gz; the words are read with [dict], the Korean-English one.
+  factory KoGrammar.fromJson(Map<String, dynamic> j, KoDict dict) => KoGrammar._(
+        dict,
+        [for (final c in (j['cards'] as List).cast<Map<String, dynamic>>()) (GrammarCard.fromJson(c), RegExp(c['rx'] as String))],
+        {for (final MapEntry(:key, :value) in (j['hide'] as Map).entries) key as String: [for (final v in value as List) v as String]},
+        {for (final MapEntry(:key, :value) in (j['notes'] as Map).entries) key as String: (value as Map).cast<String, String>()},
+      );
+
+  @override
+  String get language => 'ko';
+
+  static final _word = RegExp(r'\S+'), _notHangul = RegExp('[^가-힣]');
+  static const _verbs = {'v', 'adj', 'av', 'aa'};
+
+  /// The line as the rules read it, 기다렸지만 안 와 -> V:기다리다+었+지만 X:안 V:오다+어, with each
+  /// token's word in the line. U: a word the dictionary can't read.
+  List<(String, int, int)> tokens(String line, {String? translation}) {
+    final out = <(String, int, int)>[], before = <String>[];
+    for (final m in _word.allMatches(line)) {
+      final w = m[0]!, bare = w.replaceAll(_notHangul, '');
+      if (bare.isNotEmpty) {
+        final String token;
+        if (bare == '안' || bare == '못') {
+          token = 'X:$bare';
+        } else {
+          final c = dict.read(w, translation: translation, before: before.join(' ')).firstOrNull;
+          if (c == null) {
+            token = 'U:$bare';
+          } else {
+            final verb = c.lemma.endsWith('다') && _verbs.contains(c.senses.first.pos);
+            token = '${verb ? 'V' : 'N'}:${c.parts.map((p) => p.replaceAll(' + ', '+').replaceAll(' ', '')).join('+')}';
+          }
+        }
+        // the word without the marks around it: (알잖아,
+        final s = w.indexOf(bare[0]), e = w.lastIndexOf(bare[bare.length - 1]) + 1;
+        out.add((token, m.start + s, m.start + e));
+      }
+      before.add(w);
+    }
+    return out;
+  }
+
+  /// Every card of the line, also the quiet ones (level 0).
+  List<GrammarHit> all(String line, {String? translation}) {
+    final ts = tokens(line, translation: translation);
+    if (ts.isEmpty) return const [];
+    final text = ts.map((t) => t.$1).join(' ');
+    final hits = <GrammarHit>[];
+    for (final (card, rule) in _rules) {
+      final m = rule.firstMatch(text);
+      if (m == null) continue;
+      int? start, end;
+      var at = 0;
+      for (final (t, s, e) in ts) {
+        if (at < m.end && at + t.length > m.start) {
+          start ??= s;
+          end = e;
+        }
+        at += t.length + 1;
+      }
+      hits.add(GrammarHit(card, start: start, end: end));
+    }
+    final hidden = {for (final h in hits) ...?_hide[h.card.id]};
+    return [for (final h in hits) if (!hidden.contains(h.card.id)) h];
+  }
+
+  @override
+  List<GrammarHit> find(String line, {String? translation, String? before}) =>
+      [for (final h in all(line, translation: translation)) if (h.card.level > 0) h];
+
+  /// The word card with what each ending and particle says: 기다리다 + 었 (past) + 지만 (but).
+  DictCard? withNotes(DictCard? c) {
+    if (c == null || c.parts.length < 2) return c;
+    var predicate = _verbs.contains(c.pos), first = true;
+    // two nouns read as one word (입 + 꼬리): the second is no particle
+    final compound = c.pos == 'n' && c.word.startsWith('${c.parts[0]}${c.parts[1]}');
+    final parts = [c.parts.first];
+    for (final (i, part) in c.parts.indexed.skip(1)) {
+      if (compound && i == 1 && !_notes['N']!.containsKey(part)) {
+        parts.add(part);
+        continue;
+      }
+      for (final p in part.split(' + ')) {
+        final note = predicate
+            ? (first && c.pos == 'adj' ? _notes['A']![p] : null) ?? (i == 1 ? _notes['H']![p] : null) ?? _notes['V']![p]
+            : _notes['N']![p] ?? _notes['V']![p];
+        parts.add(note == null ? p : '$p ($note)');
+        if (p == '이다') predicate = true;
+        if (predicate) first = false;
+      }
+    }
+    return c.withParts(parts);
+  }
+}

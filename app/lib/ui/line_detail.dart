@@ -12,6 +12,7 @@ import '../core/llm.dart';
 import '../core/japanese.dart';
 import '../core/models.dart';
 import 'explain_loader.dart';
+import 'grammar_section.dart';
 import 'phrase_share.dart';
 import 'player_controls.dart';
 import 'song_actions.dart';
@@ -312,6 +313,16 @@ class _LineDetailViewState extends State<LineDetailView> {
         onPressed: isLoading ? null : () => _load(engine: EngineFactory.make(cloud, model.apiKey(cloud), model.settings.engineConfig)),
         icon: Icon(Icons.auto_awesome, size: 16, color: t.brandInk),
         label: Text(tr('더 정확한 해설 보기 (내 API 키)'), style: TextStyle(fontSize: 13, color: t.brandInk)),
+      ));
+    }
+    // Found on the phone, so there while the explanation loads, and without one too.
+    final text = model.collection.line(widget.songID, widget.index)?.text;
+    if (text != null) {
+      children.add(GrammarSection(
+        line: text,
+        before: model.collection.line(widget.songID, widget.index - 1)?.text,
+        translation: model.translationSkipped(widget.songID) ? null : model.collection.translationText(widget.songID, widget.index, model.targetFor(widget.songID).code),
+        target: model.targetFor(widget.songID).code,
       ));
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: children);

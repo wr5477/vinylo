@@ -14,6 +14,7 @@ import 'package:lyrics_translator/core/dictionary.dart';
 import 'package:lyrics_translator/core/en_japanese.dart';
 import 'package:lyrics_translator/core/japanese.dart';
 import 'package:lyrics_translator/core/japanese_meaning.dart';
+import 'package:lyrics_translator/core/ko_grammar.dart';
 import 'package:lyrics_translator/core/ko_japanese.dart';
 import 'package:lyrics_translator/core/models.dart';
 import 'package:lyrics_translator/core/word_language.dart';
@@ -30,6 +31,7 @@ const _ko = ['너를 기다렸지만 오지 않는 밤', 'Baby come back to me',
 
 void main() {
   late KoDict ja, en;
+  late KoGrammar grammar;
   late EnDict english;
   late Map<String, int> levels;
   late WordLanguage guess;
@@ -38,6 +40,7 @@ void main() {
     JapaneseMeaning.morph = JaMorph.fromJson(read('ja_morph'));
     ja = koDictInJapanese(read('ko_en'), read('ko_ja'));
     en = KoDict.fromJson(read('ko_en'));
+    grammar = KoGrammar.fromJson(read('ko_grammar'), en);
     english = enDictInJapanese(read('en_ko'), read('en_ja'));
     levels = read('ko_levels').map((k, v) => MapEntry(k, (v as num).toInt()));
     guess = WordLanguage.fromJson(read('es_en_words'));
@@ -53,7 +56,7 @@ void main() {
       });
       AppTheme.fontFamilyOverride = 'KJ';
     }
-    Dictionaries.instance.useForTests(ko: en, koJapanese: ja, enJapanese: english, koLevels: levels, guess: guess);
+    Dictionaries.instance.useForTests(ko: en, koGrammar: grammar, koJapanese: ja, enJapanese: english, koLevels: levels, guess: guess);
     t.view.physicalSize = const Size(780, 1688);
     t.view.devicePixelRatio = 2;
     addTearDown(t.view.reset);
@@ -157,10 +160,10 @@ void main() {
     expect(await tappable(1), ['Baby', 'come', 'back', 'to', 'me']);
   });
 
-  testWidgets('read in English the card is as before', (t) async {
+  testWidgets('read in English the endings have English notes', (t) async {
     await app(t, target: 'en');
     await open(t, 0, '기다렸지만', translation: 'I waited for you', target: 'en');
-    expect(find.text('기다렸지만 = 기다리다 + 었 + 지만'), findsOneWidget);
+    expect(find.text('기다렸지만 = 기다리다 + 었 (past) + 지만 (but)'), findsOneWidget);
     expect(find.text(en.card('기다리다')!.meanings.first, findRichText: true), findsNothing);
     expect(find.textContaining('wait'), findsWidgets);
   });

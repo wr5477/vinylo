@@ -233,6 +233,9 @@ class AppSettings {
   List<ShelfEntry> queue = [];
   String? referral;
 
+  /// Grammar cards marked as known ("알아요"), folded from then on; see [grammarKey].
+  Set<String> knownGrammar = {};
+
   /// Minutes past midnight of the daily study reminder; null when it is off.
   int? reminderAt;
 
@@ -283,6 +286,7 @@ class AppSettings {
         'favoriteArtists': favoriteArtists,
         'queue': [for (final e in queue) e.toJson()],
         'referral': referral,
+        'knownGrammar': knownGrammar.toList(),
         'reminderAt': reminderAt,
         'keyConsentAt': keyConsentAt?.toIso8601String(),
       };
@@ -298,6 +302,7 @@ class AppSettings {
     s.uiLanguage = j['uiLanguage'] as String? ?? Language.korean.code;
     s.showTranslation = j['showTranslation'] != false;
     s.showReading = j['showReading'] == true;
+    s.knownGrammar = {...?(j['knownGrammar'] as List?)?.whereType<String>()};
     // Before the three modes it was a switch, repeatSong (on = one song, off = none).
     s.repeat = SongRepeat.values.where((m) => m.name == j['repeat']).firstOrNull ??
         (j['repeatSong'] == false ? SongRepeat.off : SongRepeat.one);

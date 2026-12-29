@@ -74,6 +74,11 @@ class DictCard {
     this.language,
   }) : lineIndex = lineIndex ?? (matchedTranslation ? 0 : null);
 
+  /// This card with its [parts] written another way, with notes by them.
+  DictCard withParts(List<String> parts) => DictCard(
+      word: word, headword: headword, parts: parts, form: form, pos: pos, meanings: meanings, lineIndex: lineIndex, own: own,
+      idiom: idiom, others: others, span: span, reading: reading, article: article, language: language);
+
   /// Whether the card knows the meaning this line uses.
   bool get matchedTranslation => lineIndex != null;
 

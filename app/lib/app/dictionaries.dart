@@ -7,6 +7,8 @@ import '../core/dictionary.dart';
 import '../core/en_japanese.dart';
 import '../core/en_spanish.dart';
 import '../core/es_dictionary.dart';
+import '../core/grammar.dart';
+import '../core/ko_grammar.dart';
 import '../core/ko_japanese.dart';
 import '../core/ko_spanish.dart';
 import '../core/word_language.dart';
@@ -23,6 +25,8 @@ class Dictionaries {
   Future<KoDict>? _koSpanish;
   // Korean with Japanese meanings (ko_ja), for songs translated into Japanese.
   Future<KoDict>? _koJapanese;
+  // Korean grammar for readers of English (ko_grammar).
+  Future<KoGrammar>? _koGrammar;
   Future<EnDict>? _en;
   // English with Spanish meanings (en_es), for songs translated into Spanish.
   Future<EnDict>? _enSpanish;
@@ -50,8 +54,9 @@ class Dictionaries {
   /// Tests hand in dictionaries already read, as the isolate that reads the assets does not run
   /// inside a widget test's fake time.
   @visibleForTesting
-  void useForTests({KoDict? ko, KoDict? koSpanish, KoDict? koJapanese, Map<String, int>? koLevels, EnDict? en, EnDict? enSpanish, EnDict? enJapanese, EsDict? es, EsDict? esEnglish, WordLanguage? guess, Map<String, int>? enLevels, Map<String, int>? esLevels, JaDict? ja, Map<String, int>? jaLevels}) {
+  void useForTests({KoDict? ko, KoGrammar? koGrammar, KoDict? koSpanish, KoDict? koJapanese, Map<String, int>? koLevels, EnDict? en, EnDict? enSpanish, EnDict? enJapanese, EsDict? es, EsDict? esEnglish, WordLanguage? guess, Map<String, int>? enLevels, Map<String, int>? esLevels, JaDict? ja, Map<String, int>? jaLevels}) {
     if (ko != null) _ko = Future.value(ko);
+    if (koGrammar != null) _koGrammar = Future.value(koGrammar);
     if (koSpanish != null) _koSpanish = Future.value(koSpanish);
     if (koJapanese != null) _koJapanese = Future.value(koJapanese);
     if (koLevels != null) _koLevels = Future.value(_koLevelsNow = koLevels);
@@ -105,6 +110,11 @@ class Dictionaries {
     if (_hangul.hasMatch(word)) {
       final d = await ko(target);
       if (target == 'ja') return (c) => koEndingsInJapanese(d.card(word, translation: c, before: before, after: after));
+      if (target == 'en') {
+        // what the endings say, when the grammar can be read; the card does without if not
+        final g = await grammar('ko', 'en').then<GrammarFinder?>((g) => g, onError: (Object _) => null);
+        if (g is KoGrammar) return (c) => g.withNotes(d.card(word, translation: c, before: before, after: after));
+      }
       return (c) => d.card(word, translation: c, before: before, after: after);
     }
     // the reader's own language, or one without a dictionary in it
@@ -117,6 +127,25 @@ class Dictionaries {
     if (target == 'en') return (_) => null; // an English word, or a Spanish one the dictionary lacks
     final d = await en(target);
     return (c) => d.card(word, translation: c, before: after == null ? null : before, after: after);
+  }
+
+  /// What finds the grammar cards of lines in [language] for readers of [target]; null when there are none.
+  Future<GrammarFinder?> grammar(String language, String target) => switch ((language, target)) {
+        ('ko', 'en') => _koGrammar ??= _loadKoGrammar(),
+        _ => Future.value(null),
+      };
+
+  /// The language of a [line]'s grammar cards by its letters, when it is one [grammar] may have cards for.
+  static String? grammarLanguage(String line, String target) => target == 'en' && _hangul.hasMatch(line) ? 'ko' : null;
+
+  Future<KoGrammar> _loadKoGrammar() async {
+    try {
+      final d = await ko();
+      return KoGrammar.fromJson(decodeDictionary(await _read('assets/dict/ko_grammar.json.gz')), d);
+    } catch (_) {
+      _koGrammar = null;
+      rethrow;
+    }
   }
 
   /// A word's level, Lv.1 (easy) to Lv.30 (hard): Korean words by their dictionary form

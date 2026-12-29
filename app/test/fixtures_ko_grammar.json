@@ -1,0 +1,3132 @@
+[
+[
+"나는 괜찮아",
+"I'm okay (as for me)",
+"N:나+는 V:괜찮다+어",
+[
+"topic",
+"casual"
+]
+],
+[
+"비가 와",
+"It's raining",
+"N:비+가 V:오다+어",
+[
+"subj",
+"casual"
+]
+],
+[
+"너를 믿어",
+"I trust you",
+"N:너+를 V:믿다+어",
+[
+"obj",
+"casual"
+]
+],
+[
+"너의 이름",
+"Your name",
+"N:너+의 N:이름",
+[
+"of"
+]
+],
+[
+"집에 가",
+"I'm going home",
+"N:집+에 V:가다+어",
+[
+"at",
+"casual"
+]
+],
+[
+"여기서 기다려",
+"Wait here",
+"N:여기+서 V:기다리다+어",
+[
+"from_in",
+"casual"
+]
+],
+[
+"너에게 말할게",
+"I'll tell you",
+"N:너+에게 V:말하다+을게",
+[
+"to_person",
+"promise"
+]
+],
+[
+"나도 그래",
+"Me too",
+"N:나+도 V:그렇다+어",
+[
+"too",
+"casual"
+]
+],
+[
+"너만 있으면 돼",
+"I only need you",
+"N:너+만 V:있다+으면 V:되다+어",
+[
+"only",
+"casual",
+"enough"
+]
+],
+[
+"집으로 가자",
+"Let's go home",
+"N:집+으로 V:가다+자",
+[
+"by",
+"lets"
+]
+],
+[
+"친구랑 놀았어",
+"I hung out with a friend",
+"N:친구+랑 V:놀다+었+어",
+[
+"with",
+"casual",
+"past"
+]
+],
+[
+"웃는 사람",
+"A person who's smiling",
+"V:웃다+는 N:사람",
+[
+"mod_now"
+]
+],
+[
+"어제 본 영화",
+"The movie I saw yesterday",
+"N:어제 V:보다+은 N:영화",
+[
+"mod_past"
+]
+],
+[
+"할 일",
+"Things to do",
+"V:하다+을 N:일",
+[
+"mod_fut"
+]
+],
+[
+"지금 가",
+"I'm going now",
+"N:지금 V:가다+어",
+[
+"casual"
+]
+],
+[
+"나는 믿어요",
+"I believe it",
+"N:나+는 V:믿다+어요",
+[
+"topic",
+"polite"
+]
+],
+[
+"밥 먹었어",
+"I ate",
+"N:밥 V:먹다+었+어",
+[
+"casual",
+"past"
+]
+],
+[
+"아침까지 잤어",
+"I slept until morning",
+"N:아침+까지 V:자다+었+어",
+[
+"casual",
+"past",
+"until"
+]
+],
+[
+"내일부터 할게",
+"I'll start tomorrow",
+"N:내일+부터 V:하다+을게",
+[
+"since",
+"promise"
+]
+],
+[
+"별처럼 예뻐",
+"Pretty like a star",
+"N:별+처럼 V:예쁘다+어",
+[
+"casual",
+"like"
+]
+],
+[
+"나보다 커",
+"Taller than me",
+"N:나+보다 V:크다+어",
+[
+"casual",
+"than"
+]
+],
+[
+"날마다 연습해",
+"I practice every day",
+"N:날+마다 V:연습하다+어",
+[
+"casual",
+"every"
+]
+],
+[
+"너밖에 없어",
+"There's no one but you",
+"N:너+밖에 V:없다+어",
+[
+"casual",
+"nothing_but"
+]
+],
+[
+"이름조차 몰라",
+"I don't even know the name",
+"N:이름+조차 V:모르다+어",
+[
+"casual",
+"even"
+]
+],
+[
+"잠깐이라도 보자",
+"Let's meet, even just for a bit",
+"N:잠깐+이라도 V:보다+자",
+[
+"at_least",
+"lets"
+]
+],
+[
+"지민아, 일어나",
+"Jimin, wake up",
+"U:지민아 V:일어나다+어",
+[
+"casual",
+"call"
+]
+],
+[
+"난 너뿐이야",
+"You're the only one for me",
+"N:나+ㄴ N:너+뿐+이야",
+[
+"topic",
+"just",
+"be"
+]
+],
+[
+"집에 가고 싶어",
+"I want to go home",
+"N:집+에 V:가다+고 V:싶다+어",
+[
+"at",
+"casual",
+"want"
+]
+],
+[
+"걱정하지 마",
+"Don't worry",
+"V:걱정하다+지 V:말다+어",
+[
+"casual",
+"dont"
+]
+],
+[
+"안 추워",
+"It's not cold",
+"X:안 V:춥다+어",
+[
+"casual",
+"not"
+]
+],
+[
+"잠을 못 잤어",
+"I couldn't sleep",
+"N:잠+을 X:못 V:자다+었+어",
+[
+"obj",
+"casual",
+"past",
+"cant"
+]
+],
+[
+"할 수 있어",
+"I can do it",
+"V:하다+을 N:수 V:있다+어",
+[
+"mod_fut",
+"casual",
+"can"
+]
+],
+[
+"비가 오고 있어",
+"It's raining",
+"N:비+가 V:오다+고 V:있다+어",
+[
+"subj",
+"casual",
+"ing"
+]
+],
+[
+"문이 열려 있어",
+"The door is open",
+"N:문+이 V:열리다+어 V:있다+어",
+[
+"subj",
+"casual",
+"state"
+]
+],
+[
+"안아 줘",
+"Hold me",
+"V:안다+어 V:주다+어",
+[
+"casual",
+"for_me"
+]
+],
+[
+"먹어 봐",
+"Try it",
+"V:먹다+어 V:보다+어",
+[
+"casual",
+"try"
+]
+],
+[
+"다 잊어버렸어",
+"I forgot it all",
+"N:다 V:잊어버리다+었+어",
+[
+"casual",
+"past",
+"done"
+]
+],
+[
+"날씨가 추워졌어",
+"It got cold",
+"N:날씨+가 V:추워지다+었+어",
+[
+"subj",
+"casual",
+"past",
+"become"
+]
+],
+[
+"점점 잊혀 가",
+"It's slowly being forgotten",
+"N:점점 V:잊히다+어 V:가다+어",
+[
+"casual",
+"keep_to"
+]
+],
+[
+"괜찮을 거야",
+"It'll be okay",
+"V:괜찮다+을 N:거+야",
+[
+"mod_fut",
+"will",
+"be"
+]
+],
+[
+"힘들겠다",
+"That must be hard",
+"V:힘들다+겠+다",
+[
+"gess",
+"plain"
+]
+],
+[
+"비가 왔으면 좋겠어",
+"I wish it would rain",
+"N:비+가 V:오다+었+으면 V:좋다+겠+어",
+[
+"subj",
+"casual",
+"past",
+"wish"
+]
+],
+[
+"지금 가야 해",
+"I have to go now",
+"N:지금 V:가다+어야 V:하다+어",
+[
+"casual",
+"must"
+]
+],
+[
+"울어도 돼",
+"It's okay to cry",
+"V:울다+어도 V:되다+어",
+[
+"casual",
+"may"
+]
+],
+[
+"가면 안 돼",
+"You can't go",
+"V:가다+으면 X:안 V:되다+어",
+[
+"casual",
+"no_way",
+"if"
+]
+],
+[
+"비가 올 것 같아",
+"I think it's going to rain",
+"N:비+가 V:오다+을 N:것 V:같다+어",
+[
+"subj",
+"mod_fut",
+"casual",
+"seem"
+]
+],
+[
+"자나 봐",
+"I guess they're asleep",
+"V:자다+나 V:보다+어",
+[
+"casual",
+"i_guess"
+]
+],
+[
+"늦을까 봐 뛰었어",
+"I ran in case I was late",
+"V:늦다+을까 V:보다+어 V:뛰다+었+어",
+[
+"casual",
+"past",
+"afraid"
+]
+],
+[
+"힘들 때 전화해",
+"Call me when it's hard",
+"V:힘들다+을 N:때 V:전화하다+어",
+[
+"mod_fut",
+"casual",
+"when"
+]
+],
+[
+"가기 전에 말해 줘",
+"Tell me before you go",
+"V:가다+기 N:전+에 V:말하다+어 V:주다+어",
+[
+"at",
+"casual",
+"for_me",
+"before"
+]
+],
+[
+"너 때문에 웃어",
+"I smile because of you",
+"N:너 N:때문+에 V:웃다+어",
+[
+"at",
+"casual",
+"because_of"
+]
+],
+[
+"널 알게 됐어",
+"I came to know you",
+"N:너+ㄹ V:알다+게 V:되다+었+어",
+[
+"obj",
+"casual",
+"past",
+"end_up"
+]
+],
+[
+"날 웃게 해",
+"You make me smile",
+"N:나+ㄹ V:웃다+게 V:하다+어",
+[
+"obj",
+"casual",
+"make"
+]
+],
+[
+"본 적 있어?",
+"Have you ever seen it?",
+"V:보다+은 N:적 V:있다+어",
+[
+"mod_past",
+"casual",
+"once"
+]
+],
+[
+"만난 지 일 년 됐어",
+"It's been a year since we met",
+"V:만나다+은 N:지 N:이+ㄹ N:년 V:되다+었+어",
+[
+"obj",
+"mod_past",
+"casual",
+"past",
+"since_then"
+]
+],
+[
+"꿈인 줄 알았어",
+"I thought it was a dream",
+"N:꿈+인 N:줄 V:알다+었+어",
+[
+"casual",
+"past",
+"thought"
+]
+],
+[
+"자는 척했어",
+"I pretended to sleep",
+"V:자다+는 V:척하다+었+어",
+[
+"casual",
+"past",
+"pretend"
+]
+],
+[
+"같이 가자",
+"Let's go together",
+"N:같이 V:가다+자",
+[
+"lets"
+]
+],
+[
+"전화할게",
+"I'll call you",
+"V:전화하다+을게",
+[
+"promise"
+]
+],
+[
+"같이 갈래?",
+"Wanna go together?",
+"N:같이 V:가다+을래",
+[
+"wanna"
+]
+],
+[
+"우리 걸을까?",
+"Shall we walk?",
+"N:우리 V:걷다+을까",
+[
+"shall"
+]
+],
+[
+"여기 앉으세요",
+"Please sit here",
+"N:여기 V:앉다+세요",
+[
+"please_do"
+]
+],
+[
+"잘 자라",
+"Sleep well",
+"N:잘 V:자다+어라",
+[
+"command"
+]
+],
+[
+"맛있지?",
+"It's good, right?",
+"V:맛있다+지",
+[
+"right"
+]
+],
+[
+"너도 알잖아",
+"You know it too",
+"N:너+도 V:알다+잖아",
+[
+"too",
+"you_know"
+]
+],
+[
+"눈이 오네",
+"Oh, it's snowing",
+"N:눈+이 V:오다+네",
+[
+"subj",
+"oh"
+]
+],
+[
+"네가 했구나",
+"Oh, so it was you",
+"N:너+가 V:하다+었+구나",
+[
+"subj",
+"past",
+"aha"
+]
+],
+[
+"잘하더라",
+"They were good (I saw it)",
+"V:잘하다+더라",
+[
+"saw"
+]
+],
+[
+"나 바쁘거든",
+"I'm busy, you see",
+"N:나 V:바쁘다+거든",
+[
+"cause_tell"
+]
+],
+[
+"밥 먹었니?",
+"Did you eat?",
+"N:밥 V:먹다+었+니",
+[
+"past",
+"ask"
+]
+],
+[
+"말할걸",
+"I should have said it",
+"V:말하다+을걸",
+[
+"should_have"
+]
+],
+[
+"이제 자야지",
+"I should sleep now",
+"N:이제 V:자다+어야지",
+[
+"have_to_do"
+]
+],
+[
+"비가 온다",
+"The rain is falling",
+"N:비+가 V:오다+은다",
+[
+"subj",
+"plain"
+]
+],
+[
+"먹고 잤어",
+"I ate and slept",
+"V:먹다+고 V:자다+었+어",
+[
+"casual",
+"past",
+"and"
+]
+],
+[
+"추워서 집에 갔어",
+"It was cold, so I went home",
+"V:춥다+어서 N:집+에 V:가다+었+어",
+[
+"at",
+"casual",
+"past",
+"so"
+]
+],
+[
+"힘들지만 괜찮아",
+"It's hard, but I'm okay",
+"V:힘들다+지만 V:괜찮다+어",
+[
+"casual",
+"but"
+]
+],
+[
+"비가 오면 전화해",
+"Call me if it rains",
+"N:비+가 V:오다+으면 V:전화하다+어",
+[
+"subj",
+"casual",
+"if"
+]
+],
+[
+"웃으면서 말했어",
+"They said it, smiling",
+"V:웃다+으면서 V:말하다+었+어",
+[
+"casual",
+"past",
+"while"
+]
+],
+[
+"추우니까 들어와",
+"Come in, it's cold",
+"V:춥다+으니까 V:들어오다+어",
+[
+"casual",
+"since_so"
+]
+],
+[
+"보고 싶은데 못 봐",
+"I want to see you, but I can't",
+"V:보다+고 V:싶다+은데 X:못 V:보다+어",
+[
+"casual",
+"want",
+"cant",
+"background"
+]
+],
+[
+"울어도 괜찮아",
+"It's okay even if you cry",
+"V:울다+어도 V:괜찮다+어",
+[
+"casual",
+"even_if"
+]
+],
+[
+"자다가 깼어",
+"I woke up in the middle of sleep",
+"V:자다+어다가 V:깨다+었+어",
+[
+"casual",
+"past",
+"midway"
+]
+],
+[
+"늦지 않도록 뛰어",
+"Run so you're not late",
+"V:늦다+지 V:않다+도록 V:뛰다+어",
+[
+"casual",
+"not",
+"so_that"
+]
+],
+[
+"춤추듯이 걸어",
+"Walk as if dancing",
+"V:춤추다+듯이 V:걷다+어",
+[
+"casual",
+"as_if"
+]
+],
+[
+"자려고 누웠어",
+"I lay down to sleep",
+"V:자다+으려고 V:눕다+었+어",
+[
+"casual",
+"past",
+"in_order"
+]
+],
+[
+"밥 먹으러 가자",
+"Let's go eat",
+"N:밥 V:먹다+으러 V:가다+자",
+[
+"lets",
+"go_to"
+]
+],
+[
+"울거나 웃거나",
+"Crying or laughing",
+"V:울다+거나 V:웃다+거나",
+[
+"or_do"
+]
+],
+[
+"볼수록 좋아",
+"The more I see it, the more I like it",
+"V:보다+을수록 V:좋다+어",
+[
+"casual",
+"more_more"
+]
+],
+[
+"자주 가던 카페",
+"The cafe I used to go to",
+"N:자주 V:가다+던 N:카페",
+[
+"used_to"
+]
+],
+[
+"사랑한다고 말해",
+"Say that you love me",
+"V:사랑하다+은다고 V:말하다+어",
+[
+"casual",
+"said"
+]
+],
+[
+"내일 온대",
+"I heard they're coming tomorrow",
+"N:내일 V:오다+은대",
+[
+"hear"
+]
+],
+[
+"노래하기를 좋아해",
+"I like singing",
+"V:노래하다+기를 V:좋아하다+어",
+[
+"casual",
+"noun_gi"
+]
+],
+[
+"널 만난 건 행운이야",
+"Meeting you was luck",
+"N:너+ㄹ V:만나다+은 N:것+은 N:행운+이다+야",
+[
+"topic",
+"obj",
+"mod_past",
+"thing",
+"be"
+]
+],
+[
+"예쁘게 웃어",
+"Smile prettily",
+"V:예쁘다+게 V:웃다+어",
+[
+"casual",
+"adv"
+]
+],
+[
+"꿈이야",
+"It's a dream",
+"N:꿈+이다+야",
+[
+"be"
+]
+],
+[
+"별들이 빛나",
+"The stars are shining",
+"N:별+들+이 V:빛나다+어",
+[
+"subj",
+"casual",
+"plural"
+]
+],
+[
+"감사합니다",
+"Thank you",
+"V:감사하다+읍니다",
+[
+"formal"
+]
+],
+[
+"네가 온다면 좋겠어",
+"I'd love it if you came",
+"N:너+가 V:오다+은다면 V:좋다+겠+어",
+[
+"subj",
+"casual",
+"gess",
+"suppose"
+]
+],
+[
+"어디 있는지 몰라",
+"I don't know where it is",
+"N:어디 V:있다+는지 V:모르다+어",
+[
+"casual",
+"whether"
+]
+],
+[
+"행복하길",
+"I hope you're happy",
+"V:행복하다+길",
+[
+"hope"
+]
+],
+[
+"사랑이란 뭘까",
+"What is love?",
+"N:사랑+이란 N:뭐+이다+을까",
+[
+"shall",
+"called"
+]
+],
+[
+"하늘만큼 사랑해",
+"I love you as much as the sky",
+"N:하늘+만큼 V:사랑하다+어",
+[
+"casual",
+"as_much"
+]
+],
+[
+"느낀 대로 말해",
+"Say it just as you feel it",
+"V:느끼다+은 N:대로 V:말하다+어",
+[
+"mod_past",
+"casual",
+"as_is"
+]
+],
+[
+"눈을 감은 채 웃었어",
+"I smiled with my eyes closed",
+"N:눈+을 V:감다+은 N:채 V:웃다+었+어",
+[
+"obj",
+"mod_past",
+"casual",
+"past",
+"with_state"
+]
+],
+[
+"추울 텐데",
+"It must be cold, though",
+"V:춥다+을 N:터+인데",
+[
+"mod_fut",
+"would"
+]
+],
+[
+"이미 늦은걸",
+"It's already too late, you see",
+"N:이미 V:늦다+은걸",
+[
+"actually"
+]
+],
+[
+"네가 떠난 후에 알았어",
+"I knew after you left",
+"N:너+가 V:떠나다+은 N:후+에 V:알다+었+어",
+[
+"subj",
+"at",
+"mod_past",
+"casual",
+"past",
+"after"
+]
+],
+[
+"결국 울고 말았어",
+"I ended up crying",
+"N:결국 V:울다+고 V:말다+었+어",
+[
+"casual",
+"past",
+"end_go"
+]
+],
+[
+"문을 열어 놨어",
+"I left the door open",
+"N:문+을 V:열다+어 V:놓다+었+어",
+[
+"obj",
+"casual",
+"past",
+"keep_done"
+]
+],
+[
+"나는 견뎌 냈어",
+"I made it through",
+"N:나+는 V:견디다+어 V:내다+었+어",
+[
+"topic",
+"casual",
+"past",
+"manage"
+]
+],
+[
+"계속 웃어 대네",
+"They keep on laughing",
+"N:계속 V:웃다+어 V:대다+네",
+[
+"oh",
+"keep_on"
+]
+],
+[
+"울 뻔했어",
+"I almost cried",
+"V:울다+을 V:뻔하다+었+어",
+[
+"casual",
+"past",
+"almost"
+]
+],
+[
+"잊기로 했어",
+"I decided to forget",
+"V:잊다+기로 V:하다+었+어",
+[
+"casual",
+"past",
+"decide"
+]
+],
+[
+"참을 만해",
+"It's bearable",
+"V:참다+을 V:만하다+어",
+[
+"casual",
+"worth"
+]
+],
+[
+"네가 울 리 없어",
+"There's no way you'd cry",
+"N:너+가 V:울다+을 N:리 V:없다+어",
+[
+"subj",
+"mod_fut",
+"casual",
+"no_chance"
+]
+],
+[
+"비가 올지도 몰라",
+"It might rain",
+"N:비+가 V:오다+을지도 V:모르다+어",
+[
+"subj",
+"casual",
+"might"
+]
+],
+[
+"웃을 수밖에 없어",
+"I can't help but smile",
+"V:웃다+을 N:수+밖에 V:없다+어",
+[
+"mod_fut",
+"casual",
+"no_choice"
+]
+],
+[
+"울지 말고 웃어",
+"Don't cry, smile",
+"V:울다+지 V:말다+고 V:웃다+어",
+[
+"casual",
+"dont_and"
+]
+],
+[
+"바라보기만 했어",
+"I only watched",
+"V:바라보다+기만 V:하다+었+어",
+[
+"casual",
+"past",
+"only_does"
+]
+],
+[
+"같이 걷곤 했어",
+"We used to walk together",
+"N:같이 V:걷다+곤 V:하다+었+어",
+[
+"casual",
+"past",
+"habit"
+]
+],
+[
+"네가 있기에 웃어",
+"I smile because you're here",
+"N:너+가 V:있다+기에 V:웃다+어",
+[
+"subj",
+"casual",
+"reason_gi"
+]
+],
+[
+"슬퍼 보여",
+"You look sad",
+"V:슬프다+어 V:보이다+어",
+[
+"casual",
+"look"
+]
+],
+[
+"걷다 보면 알 거야",
+"You'll know if you keep walking",
+"V:걷다 V:보다+으면 V:알다+을 N:거+야",
+[
+"mod_fut",
+"will",
+"be",
+"if_keep"
+]
+],
+[
+"웃더니 울어",
+"They were laughing, and now they're crying",
+"V:웃다+더니 V:울다+어",
+[
+"casual",
+"and_then"
+]
+],
+[
+"어디 가든 함께해",
+"Wherever you go, I'm with you",
+"N:어디 V:가다+든 V:함께하다+어",
+[
+"casual",
+"whichever"
+]
+],
+[
+"산이나 바다",
+"The mountains or the sea",
+"N:산+이나 N:바다",
+[
+"a_or_b"
+]
+],
+[
+"하나씩 해",
+"Do it one by one",
+"N:하나+씩 V:하다+어",
+[
+"casual",
+"each"
+]
+],
+[
+"세 시쯤 만나",
+"Let's meet around three",
+"N:세 N:시+쯤 V:만나다+어",
+[
+"casual",
+"about"
+]
+],
+[
+"너를 위해 노래해",
+"I sing for you",
+"N:너+를 V:위하다+어 V:노래하다+어",
+[
+"obj",
+"casual",
+"for_sake"
+]
+],
+[
+"살기 위해 달려",
+"I run to live",
+"V:살다+기 V:위하다+어 V:달리다+어",
+[
+"casual",
+"in_order_gi"
+]
+],
+[
+"하늘을 향해 날아",
+"Fly toward the sky",
+"N:하늘+을 V:향하다+어 V:날다+어",
+[
+"obj",
+"casual",
+"toward"
+]
+],
+[
+"자는 동안 꿈꿨어",
+"I dreamed while I slept",
+"V:자다+는 N:동안 V:꿈꾸다+었+어",
+[
+"mod_now",
+"casual",
+"past",
+"during"
+]
+],
+[
+"나 대신 웃어 줘",
+"Smile for me instead",
+"N:나 N:대신 V:웃다+어 V:주다+어",
+[
+"casual",
+"for_me",
+"instead"
+]
+],
+[
+"네 덕분에 웃어",
+"I smile thanks to you",
+"N:너+의 N:덕분+에 V:웃다+어",
+[
+"of",
+"at",
+"casual",
+"thanks"
+]
+],
+[
+"꿈이 아니었어",
+"It wasn't a dream",
+"N:꿈+이 V:아니다+었+어",
+[
+"subj",
+"casual",
+"past",
+"is_not"
+]
+],
+[
+"별이 될게",
+"I'll become a star",
+"N:별+이 V:되다+을게",
+[
+"subj",
+"promise",
+"become_n"
+]
+],
+[
+"어머니가 오셨어",
+"Mother came",
+"N:어머니+가 V:오다+시+었+어",
+[
+"subj",
+"casual",
+"past",
+"honor"
+]
+],
+[
+"좋은데도 울어",
+"I cry even though I'm happy",
+"U:좋은데도 V:울다+어",
+[
+"casual",
+"despite"
+]
+],
+[
+"꿈인가",
+"Is it a dream?",
+"N:꿈+이다+은가",
+[
+"or_not"
+]
+],
+[
+"기억하리",
+"I shall remember",
+"V:기억하다+으리",
+[
+"poetic_will"
+]
+],
+[
+"세상이 끝난다 해도 사랑해",
+"I love you even if the world ends",
+"N:세상+이 V:끝나다+은다 V:하다+어도 V:사랑하다+어",
+[
+"subj",
+"casual",
+"if_only"
+]
+],
+[
+"울어 봤자 소용없어",
+"Crying won't help",
+"V:울다+어 V:보다+었+자 V:소용없다+어",
+[
+"casual",
+"past",
+"try_effort"
+]
+],
+[
+"안아 달라고 했어",
+"I asked them to hold me",
+"V:안다+어 V:달다+으라고 V:하다+었+어",
+[
+"casual",
+"past",
+"ask_do"
+]
+],
+[
+"멀어질지라도 기억해",
+"Remember me, even if we drift apart",
+"V:멀어지다+을지라도 V:기억하다+어",
+[
+"casual",
+"even_so"
+]
+],
+[
+"기다림은 길어",
+"The waiting is long",
+"V:기다리다+음은 V:길다+어",
+[
+"casual",
+"noun_m"
+]
+],
+[
+"너다운 말이야",
+"That's so like you",
+"N:너+다운 N:말+이다+야",
+[
+"be",
+"sang"
+]
+],
+[
+"너에게서 배웠어",
+"I learned it from you",
+"N:너+에게서 V:배우다+었+어",
+[
+"casual",
+"past",
+"from_to_person"
+]
+],
+[
+"날씨에 따라 달라",
+"It depends on the weather",
+"N:날씨+에 V:따르다+어 V:달다+어",
+[
+"at",
+"casual",
+"ask_do",
+"depends"
+]
+],
+[
+"네가 와야만 웃어",
+"I only smile if you come",
+"N:너+가 V:오다+어야만 V:웃다+어",
+[
+"subj",
+"casual",
+"had_to"
+]
+],
+[
+"얼마나 예쁜지 몰라",
+"You have no idea how pretty it is",
+"N:얼마나 V:예쁘다+은지 V:모르다+어",
+[
+"casual",
+"how_much"
+]
+],
+[
+"마치 꿈처럼 달콤해",
+"Sweet, just like a dream",
+"N:마치 N:꿈+처럼 V:달콤하다+어",
+[
+"casual",
+"as_if_seem"
+]
+],
+[
+"아무리 울어도 안 와",
+"No matter how much I cry, they don't come",
+"N:아무리 V:울다+어도 X:안 V:오다+어",
+[
+"casual",
+"not",
+"no_matter"
+]
+],
+[
+"아무도 없어",
+"There's no one",
+"N:아무+도 V:없다+어",
+[
+"too",
+"casual",
+"nobody"
+]
+],
+[
+"웃을 뿐이야",
+"I simply smile",
+"V:웃다+을 N:뿐+이다+야",
+[
+"mod_fut",
+"be",
+"not_only"
+]
+],
+[
+"잘 자렴",
+"Sleep well now",
+"N:잘 V:자다+으렴",
+[
+"soft_order"
+]
+],
+[
+"갈수록 좋아",
+"I like it more and more",
+"N:갈수록 V:좋다+어",
+[
+"casual",
+"the_more"
+]
+],
+[
+"꿈을 이루려면 달려야 해",
+"If you want your dream, you have to run",
+"N:꿈+을 V:이루다+으려면 V:달리다+어야 V:하다+어",
+[
+"obj",
+"casual",
+"must",
+"if_want"
+]
+],
+[
+"널 사랑하기 때문에 울어",
+"I cry because I love you",
+"N:너+ㄹ V:사랑하다+기 N:때문+에 V:울다+어",
+[
+"obj",
+"at",
+"casual",
+"because_gi"
+]
+],
+[
+"헤어지기 싫어",
+"I don't want to say goodbye",
+"V:헤어지다+기 V:싫다+어",
+[
+"casual",
+"easy_hard"
+]
+],
+[
+"가끔 울기도 해",
+"I also cry sometimes",
+"N:가끔 V:울다+기도 V:하다+어",
+[
+"casual",
+"also_does"
+]
+],
+[
+"너에게 가는 중이야",
+"I'm on my way to you",
+"N:너+에게 V:가늘다+은 N:중+이다+야",
+[
+"to_person",
+"mod_past",
+"be",
+"middle"
+]
+],
+[
+"너만 있으면 돼",
+"I just need you",
+"N:너+만 V:있다+으면 V:되다+어",
+[
+"only",
+"casual",
+"enough"
+]
+],
+[
+"나도 웃을 줄 알아",
+"I know how to smile too",
+"N:나+도 V:웃다+을 N:줄 V:알다+어",
+[
+"too",
+"mod_fut",
+"casual",
+"know_how"
+]
+],
+[
+"나 말고 누구",
+"Who, other than me?",
+"N:나 V:말다+고 N:누구",
+[
+"other_than"
+]
+],
+[
+"집에 가고 싶어 해",
+"They want to go home",
+"N:집+에 V:가다+고 V:싶다+어 V:하다+어",
+[
+"at",
+"casual",
+"he_wants"
+]
+],
+[
+"네가 왔으면 해",
+"I'd like you to come",
+"N:너+가 V:오다+었+으면 V:하다+어",
+[
+"subj",
+"casual",
+"past",
+"hoping"
+]
+],
+[
+"함께 갑시다",
+"Let us go together",
+"N:함께 V:가다+읍시다",
+[
+"please_formal"
+]
+],
+[
+"너무 좋아 가지고 울었어",
+"I was so happy that I cried",
+"N:너무 V:좋다+어 V:가지다+고 V:울다+었+어",
+[
+"casual",
+"past",
+"then_have"
+]
+],
+[
+"보자마자 웃었어",
+"I smiled as soon as I saw it",
+"V:보다+자마자 V:웃다+었+어",
+[
+"casual",
+"past",
+"as_soon"
+]
+],
+[
+"울기보다 웃어",
+"Smile rather than cry",
+"V:울다+기보다 V:웃다+어",
+[
+"casual",
+"rather"
+]
+],
+[
+"잠시나마 웃었어",
+"I smiled, if only for a moment",
+"N:잠시+나마 V:웃다+었+어",
+[
+"casual",
+"past",
+"small_but"
+]
+],
+[
+"사랑은커녕 미움도 없어",
+"There's no hate, let alone love",
+"N:사랑+은커녕 N:미움+도 V:없다+어",
+[
+"too",
+"casual",
+"let_alone"
+]
+],
+[
+"말하려다 말았어",
+"I was about to say it, but didn't",
+"U:말하려다 V:말다+었+어",
+[
+"casual",
+"past",
+"about_to"
+]
+],
+[
+"잘 웃는 편이야",
+"I tend to smile a lot",
+"N:잘 V:웃다+는 N:편+이다+야",
+[
+"mod_now",
+"be",
+"tends"
+]
+],
+[
+"온 김에 놀다 가",
+"Stay a while, since you're here",
+"V:오다+은 N:김+에 V:놀다 V:가다+어",
+[
+"at",
+"mod_past",
+"casual",
+"while_at"
+]
+],
+[
+"웃는 반면에 울어",
+"Some laugh, whereas others cry",
+"V:웃다+는 N:반면+에 V:울다+어",
+[
+"at",
+"mod_now",
+"casual",
+"whereas"
+]
+],
+[
+"다 끝난 셈이야",
+"It's as good as over",
+"N:다 V:끝나다+은 N:셈+이다+야",
+[
+"mod_past",
+"be",
+"as_good_as"
+]
+],
+[
+"너로 인해 변했어",
+"I changed because of you",
+"N:너+로 V:인하다+어 V:변하다+었+어",
+[
+"by",
+"casual",
+"past",
+"due_to"
+]
+],
+[
+"사랑은 변하기 마련이야",
+"Love is bound to change",
+"N:사랑+은 V:변하다+기 N:마련+이다+야",
+[
+"topic",
+"be",
+"bound_to"
+]
+],
+[
+"너야말로 내 꿈이야",
+"You are the very thing I dream of",
+"N:너+야말로 N:나+의 N:꿈+이다+야",
+[
+"of",
+"be",
+"the_very"
+]
+],
+[
+"너를 잊느라 바빴어",
+"I was busy forgetting you",
+"N:너+를 U:잊느라 V:바쁘다+었+어",
+[
+"obj",
+"casual",
+"past",
+"busy_ing"
+]
+],
+[
+"알다시피 난 바보야",
+"As you know, I'm a fool",
+"V:알다+다시피 N:나+ㄴ N:바보+야",
+[
+"topic",
+"be",
+"as_you_know"
+]
+],
+[
+"알면서도 속아",
+"I know, and yet I fall for it",
+"V:알다+으면서도 V:속다+어",
+[
+"casual",
+"and_yet"
+]
+],
+[
+"예쁘던데 누구야",
+"They were pretty, who was that?",
+"V:예쁘다+던데 N:누구+야",
+[
+"background",
+"be",
+"remember_bg"
+]
+],
+[
+"비 탓에 우울해",
+"I'm gloomy because of the rain",
+"N:비 N:탓+에 V:우울하다+어",
+[
+"at",
+"casual",
+"fault"
+]
+],
+[
+"쉴 겸 걸었어",
+"I walked, partly to rest",
+"V:쉬다+을 N:겸 V:걷다+었+어",
+[
+"mod_fut",
+"casual",
+"past",
+"both_for"
+]
+],
+[
+"벽에다 이름을 썼어",
+"I wrote the name on the wall",
+"N:벽+에다 N:이름+을 V:쓰다+었+어",
+[
+"obj",
+"casual",
+"past",
+"onto"
+]
+],
+[
+"친구로서 말할게",
+"I'll say this as a friend",
+"N:친구+로서 V:말하다+을게",
+[
+"promise",
+"in_role"
+]
+],
+[
+"사랑으로써 이겨 내",
+"Overcome it with love",
+"N:사랑+으로써 V:이기다+어 N:나+의",
+[
+"of",
+"by_means"
+]
+],
+[
+"알고도 모른 척해",
+"You know, and still pretend not to",
+"V:알다+고도 V:모르다+은 V:척하다+어",
+[
+"casual",
+"pretend",
+"although"
+]
+],
+[
+"기쁜 나머지 울었어",
+"I was so happy that I cried",
+"V:기쁘다+은 N:나머지 V:울다+었+어",
+[
+"mod_past",
+"casual",
+"past",
+"leftover"
+]
+],
+[
+"비가 오는 모양이야",
+"It looks like it's raining",
+"N:비+가 V:오다+는 N:모양+이다+야",
+[
+"subj",
+"mod_now",
+"be",
+"looks_like"
+]
+],
+[
+"말할까 말까",
+"Should I say it or not?",
+"V:말하다+을까 V:말다+을까",
+[
+"whether_do"
+]
+],
+[
+"닿을 듯 말 듯",
+"Almost close enough to touch",
+"V:닿다+을 N:듯 N:말 N:듯",
+[
+"mod_fut",
+"barely"
+]
+],
+[
+"눈물이 날 정도로 좋아",
+"So good I could cry",
+"N:눈물+이 V:나다+을 N:정도+로 V:좋다+어",
+[
+"subj",
+"by",
+"mod_fut",
+"casual",
+"to_degree"
+]
+],
+[
+"미칠 지경이야",
+"I'm about to go crazy",
+"V:미치다+을 N:지경+이다+야",
+[
+"mod_fut",
+"be",
+"verge"
+]
+],
+[
+"멀다고 해서 끝은 아니야",
+"Being far away doesn't mean it's over",
+"V:멀다+다고 V:하다+어서 N:끝+은 N:아니야",
+[
+"topic",
+"is_not",
+"just_because"
+]
+],
+[
+"잊어서는 안 돼",
+"You must not forget",
+"V:잊다+어서는 X:안 V:되다+어",
+[
+"casual",
+"must_not"
+]
+],
+[
+"노래를 통해 말해",
+"I speak through songs",
+"N:노래+를 V:통하다+어 V:말하다+어",
+[
+"obj",
+"casual",
+"through"
+]
+],
+[
+"너에 대해 알고 싶어",
+"I want to know about you",
+"N:너+에 V:대하다+어 V:알다+고 V:싶다+어",
+[
+"at",
+"casual",
+"want",
+"about_topic"
+]
+],
+[
+"좋긴 하지만 무서워",
+"I do like it, but I'm scared",
+"V:좋다+긴 N:하지만 V:무섭다+어",
+[
+"casual",
+"admit_but"
+]
+],
+[
+"네가 웃길래 나도 웃었어",
+"You were smiling, so I smiled too",
+"N:너+가 V:웃다+길래 N:나+도 V:웃다+었+어",
+[
+"subj",
+"too",
+"casual",
+"past",
+"seeing_that"
+]
+],
+[
+"네가 떠나다니",
+"I can't believe you left",
+"N:너+가 V:떠나다+다니",
+[
+"subj",
+"surprise"
+]
+],
+[
+"잠들 때까지 노래해",
+"I'll sing until you fall asleep",
+"V:잠들다+을 N:때+까지 V:노래하다+어",
+[
+"mod_fut",
+"casual",
+"from_until"
+]
+],
+[
+"괜찮다니까",
+"I'm telling you, I'm okay",
+"V:괜찮다+다니까",
+[
+"insist"
+]
+],
+[
+"잠든 사이에 눈이 왔어",
+"It snowed while we slept",
+"V:잠들다+은 N:사이+에 N:눈+이 V:오다+었+어",
+[
+"subj",
+"at",
+"mod_past",
+"casual",
+"past",
+"between"
+]
+],
+[
+"어제에 비해 따뜻해",
+"It's warm compared to yesterday",
+"N:어제+에 V:비하다+어 V:따뜻하다+어",
+[
+"at",
+"casual",
+"per_line"
+]
+],
+[
+"볼수록 더 예뻐",
+"You get prettier every time I look",
+"V:보다+을수록 N:더 V:예쁘다+어",
+[
+"casual",
+"even_as"
+]
+],
+[
+"울 바에 웃을래",
+"I'd rather laugh than cry",
+"V:울다+을 N:바+에 V:웃다+을래",
+[
+"at",
+"mod_fut",
+"wanna",
+"would_rather"
+]
+],
+[
+"고마울 따름이야",
+"I'm simply grateful",
+"V:고맙다+을 N:따름+이다+야",
+[
+"mod_fut",
+"be",
+"nothing_more"
+]
+],
+[
+"아름답기 그지없어",
+"It's beautiful beyond words",
+"V:아름답다+기 V:그지없다+어",
+[
+"casual",
+"extremely"
+]
+],
+[
+"비에도 불구하고 왔어",
+"They came in spite of the rain",
+"N:비+에+도 V:불구하다+고 V:오다+었+어",
+[
+"at",
+"too",
+"casual",
+"past",
+"and",
+"in_spite"
+]
+],
+[
+"만난 이상 놓지 않아",
+"Now that we've met, I won't let go",
+"V:만나다+은 N:이상 V:놓다+지 V:않다+어",
+[
+"mod_past",
+"casual",
+"not",
+"now_that"
+]
+],
+[
+"떠나고서야 알았어",
+"I knew only after you left",
+"U:떠나고서야 V:알다+었+어",
+[
+"casual",
+"past",
+"call",
+"only_after"
+]
+],
+[
+"웃게끔 해 줄게",
+"I'll make you smile",
+"V:웃다+게끔 V:하다+어 V:주다+을게",
+[
+"for_me",
+"promise",
+"so_as_to"
+]
+],
+[
+"잘한답시고 망쳤어",
+"They tried to do well and ruined it",
+"U:잘한답시고 V:망치다+었+어",
+[
+"casual",
+"past",
+"pretext"
+]
+],
+[
+"기다렸건만 안 왔어",
+"I waited, but they never came",
+"U:기다렸건만 X:안 V:오다+었+어",
+[
+"casual",
+"past",
+"not",
+"and_still"
+]
+],
+[
+"웃는가 하면 울기도 해",
+"At times I laugh, and at times I cry",
+"V:웃다+는가 V:하다+으면 V:울다+기도 V:하다+어",
+[
+"casual",
+"also_does",
+"at_times"
+]
+],
+[
+"꿈만 못해",
+"It's not as good as a dream",
+"N:꿈+만 V:못하다+어",
+[
+"only",
+"casual",
+"not_as_good"
+]
+],
+[
+"꿈인가 싶어",
+"I wonder if it's a dream",
+"N:꿈+이다+은가 V:싶다+어",
+[
+"casual",
+"wonder_if"
+]
+],
+[
+"어찌 잊으랴",
+"How could I forget?",
+"N:어찌 U:잊으랴",
+[
+"how_could"
+]
+],
+[
+"혼자 있자니 외로워",
+"Being alone makes me lonely",
+"N:혼자 V:있다+자니 V:외롭다+어",
+[
+"casual",
+"if_to"
+]
+],
+[
+"의심할 여지가 없어",
+"There's no room for doubt",
+"V:의심하다+을 N:여지+가 V:없다+어",
+[
+"subj",
+"mod_fut",
+"casual",
+"no_room"
+]
+],
+[
+"있을 법한 얘기야",
+"It's a story that could be true",
+"V:있다+을 V:법하다+은 N:얘기+야",
+[
+"mod_past",
+"be",
+"likely"
+]
+],
+[
+"헤맨 끝에 만났어",
+"We met after a long search",
+"V:헤매다+은 N:끝+에 V:만나다+었+어",
+[
+"at",
+"mod_past",
+"casual",
+"past",
+"in_process"
+]
+],
+[
+"네가 떠난 뒤에도 난 여기 있을 거야",
+"Even after you left, I'll be here",
+"N:너+가 V:떠나다+은 N:뒤+에+도 N:나+ㄴ N:여기 V:있다+을 N:거+야",
+[
+"topic",
+"subj",
+"at",
+"too",
+"mod_past",
+"mod_fut",
+"will",
+"be",
+"after"
+]
+],
+[
+"울지 말고 나를 봐",
+"Don't cry, look at me",
+"V:울다+지 V:말다+고 N:나+를 V:보다+어",
+[
+"obj",
+"casual",
+"dont_and"
+]
+],
+[
+"아무 말도 하지 못했어",
+"I couldn't say anything",
+"N:아무 N:말+도 V:하다+지 V:못하다+었+어",
+[
+"too",
+"casual",
+"past",
+"nobody"
+]
+],
+[
+"너를 만나고 싶었지만 용기가 없었어",
+"I wanted to meet you but I had no courage",
+"N:너+를 V:만나다+고 V:싶다+었+지만 N:용기+가 V:없다+었+어",
+[
+"subj",
+"obj",
+"casual",
+"past",
+"want",
+"but"
+]
+],
+[
+"비가 내리면 네가 생각나",
+"When it rains I think of you",
+"N:비+가 V:내리다+으면 N:너+가 V:생각나다+어",
+[
+"subj",
+"casual",
+"if"
+]
+],
+[
+"손을 잡고 달려가자",
+"Let's hold hands and run",
+"N:손+을 V:잡다+고 V:달려가다+자",
+[
+"obj",
+"lets",
+"and"
+]
+],
+[
+"이제 그만 잊어야 해",
+"Now I have to forget",
+"N:이제 N:그만 V:잊다+어야 V:하다+어",
+[
+"casual",
+"must"
+]
+],
+[
+"혼자 있어도 괜찮아",
+"It's okay even if I'm alone",
+"N:혼자 V:있다+어도 V:괜찮다+어",
+[
+"casual",
+"even_if"
+]
+],
+[
+"넌 모르잖아 내 마음을",
+"You don't know my heart",
+"N:너+ㄴ V:모르다+잖아 N:나+의 N:마음+을",
+[
+"topic",
+"obj",
+"of",
+"you_know"
+]
+],
+[
+"밤새도록 너를 기다렸어",
+"I waited for you all night",
+"V:밤새다+도록 N:너+를 V:기다리다+었+어",
+[
+"obj",
+"casual",
+"past",
+"so_that"
+]
+],
+[
+"바람이 부네",
+"The wind is blowing",
+"N:바람+이 V:불다+네",
+[
+"subj",
+"oh"
+]
+],
+[
+"사랑한다고 말해 줘",
+"Tell me you love me",
+"V:사랑하다+은다고 V:말하다+어 V:주다+어",
+[
+"casual",
+"for_me",
+"said"
+]
+],
+[
+"눈을 감으면 네가 보여",
+"When I close my eyes I see you",
+"N:눈+을 V:감다+으면 N:너+가 V:보이다+어",
+[
+"subj",
+"obj",
+"casual",
+"if"
+]
+],
+[
+"너보다 나를 더 믿어",
+"I trust myself more than you",
+"N:너+보다 N:나+를 N:더 V:믿다+어",
+[
+"obj",
+"casual",
+"than"
+]
+],
+[
+"나 먼저 갈게",
+"I'm leaving first",
+"N:나 N:먼저 V:가늘다+을게",
+[
+"promise"
+]
+],
+[
+"우리 다시 만날 수 있을까",
+"Can we meet again",
+"N:우리 N:다시 V:만나다+을 N:수 V:있다+을까",
+[
+"mod_fut",
+"can",
+"shall"
+]
+],
+[
+"잠들 때까지 노래할게",
+"I'll sing until you fall asleep",
+"V:잠들다+을 N:때+까지 V:노래하다+을게",
+[
+"mod_fut",
+"promise",
+"from_until"
+]
+],
+[
+"돌아가기엔 너무 늦은 것 같아",
+"I think it's too late to go back",
+"V:돌아가다+기엔 N:너무 V:늦다+은 N:것 V:같다+어",
+[
+"mod_past",
+"casual",
+"seem"
+]
+],
+[
+"네가 웃으니까 나도 웃어",
+"Because you laugh I laugh too",
+"N:너+가 V:웃다+으니까 N:나+도 V:웃다+어",
+[
+"subj",
+"too",
+"casual",
+"since_so"
+]
+],
+[
+"어른이 되면 알게 될까",
+"Will I come to know when I grow up",
+"N:어른+이 V:되다+으면 V:알다+게 V:되다+을까",
+[
+"subj",
+"end_up",
+"shall",
+"if",
+"become_n"
+]
+],
+[
+"너 때문에 잠이 안 와",
+"I can't sleep because of you",
+"N:너 N:때문+에 N:잠+이 X:안 V:오다+어",
+[
+"subj",
+"at",
+"casual",
+"not",
+"because_of"
+]
+],
+[
+"별을 보면서 걸었어",
+"I walked while looking at the stars",
+"N:별+을 V:보다+으면서 V:걷다+었+어",
+[
+"obj",
+"casual",
+"past",
+"while"
+]
+],
+[
+"그때 말할걸",
+"I should have said it then",
+"N:그때 V:말하다+을걸",
+[
+"should_have"
+]
+],
+[
+"멀어질수록 더 그리워",
+"The farther it gets the more I miss you",
+"V:멀어지다+을수록 N:더 V:그립다+어",
+[
+"casual",
+"even_as"
+]
+],
+[
+"아무것도 아닌 척했어",
+"I pretended it was nothing",
+"N:아무것+도 V:아니다+은 V:척하다+었+어",
+[
+"too",
+"casual",
+"past",
+"pretend",
+"nobody"
+]
+],
+[
+"너밖에 없어",
+"There's only you",
+"N:너+밖에 V:없다+어",
+[
+"casual",
+"nothing_but"
+]
+],
+[
+"춤을 추러 가자",
+"Let's go dance",
+"N:춤+을 V:추다+으러 V:가다+자",
+[
+"obj",
+"lets",
+"go_to"
+]
+],
+[
+"네가 올까 봐 문을 열어 뒀어",
+"I left the door open in case you came",
+"N:너+가 V:오다+을까 V:보다+어 N:문+을 V:열다+어 V:두다+었+어",
+[
+"subj",
+"obj",
+"casual",
+"past",
+"afraid",
+"keep_done"
+]
+],
+[
+"가지 마 내 곁에 있어 줘",
+"Don't go, stay by my side",
+"V:가다+지 V:말다+어 N:나+의 N:곁+에 V:있다+어 V:주다+어",
+[
+"of",
+"at",
+"casual",
+"dont",
+"for_me"
+]
+],
+[
+"꿈인 줄 알았어",
+"I thought it was a dream",
+"N:꿈+인 N:줄 V:알다+었+어",
+[
+"casual",
+"past",
+"thought"
+]
+],
+[
+"너를 보자마자 알았어",
+"I knew as soon as I saw you",
+"N:너+를 V:보다+자마자 V:알다+었+어",
+[
+"obj",
+"casual",
+"past",
+"as_soon"
+]
+],
+[
+"가슴이 뛰고 있어",
+"My heart is beating",
+"N:가슴+이 V:뛰다+고 V:있다+어",
+[
+"subj",
+"casual",
+"ing"
+]
+],
+[
+"날 두고 가지 마라",
+"Don't leave me behind",
+"N:나+ㄹ V:두다+고 N:가지 V:마르다+어",
+[
+"obj",
+"casual",
+"and"
+]
+],
+[
+"같이 갈래",
+"Wanna come with me",
+"N:같이 V:가늘다+을래",
+[
+"wanna"
+]
+],
+[
+"네 이름을 불러 볼래",
+"I want to call your name",
+"N:너+의 N:이름+을 V:부르다+어 V:보다+을래",
+[
+"obj",
+"of",
+"try",
+"wanna"
+]
+],
+[
+"세상이 끝나더라도 너를 지킬게",
+"Even if the world ends I'll protect you",
+"N:세상+이 V:끝나다+더라도 N:너+를 V:지키다+을게",
+[
+"subj",
+"obj",
+"promise",
+"even_if"
+]
+],
+[
+"잊으려고 했는데 자꾸 생각나",
+"I tried to forget but I keep thinking of you",
+"V:잊다+으려고 V:하다+었+는데 N:자꾸 V:생각나다+어",
+[
+"casual",
+"past",
+"background",
+"in_order"
+]
+],
+[
+"나를 떠나 버렸어",
+"You left me",
+"N:나+를 V:떠나다+어 V:버리다+었+어",
+[
+"obj",
+"casual",
+"past",
+"done"
+]
+],
+[
+"오늘부터 우리는 하나야",
+"From today we are one",
+"N:오늘+부터 N:우리+는 N:하나+야",
+[
+"topic",
+"since",
+"be"
+]
+],
+[
+"날이 갈수록 추워지네",
+"It gets colder every day",
+"N:날+이 N:갈수록 V:추워지다+네",
+[
+"subj",
+"become",
+"oh",
+"the_more"
+]
+],
+[
+"수천 달러를 들여 당시 나와 있던 기술을 다 써봤지만",
+"We spent thousands of dollars trying all the technology available at the time",
+"N:수천 N:달러+를 V:들이다+어 N:당시 V:나오다+어 V:있다+던 N:기술+을 N:다 V:쓰다+보다+었+지만",
+[
+"obj",
+"past",
+"state",
+"try",
+"but",
+"used_to"
+]
+],
+[
+"어떤 것도 충분히 빠르지 않았어요",
+"but none of it was fast enough",
+"N:어떤 N:것+도 N:충분히 V:빠르다+지 V:않다+었+어요",
+[
+"too",
+"polite",
+"past",
+"not"
+]
+],
+[
+"새로운 기능이 생겼고요 무료 사용자도 쓸 수 있어요",
+"New features appeared, and free users can use them too",
+"V:새롭다+은 N:기능+이 V:생기다+었+고요 N:무료 N:사용자+도 V:쓰다+을 N:수 V:있다+어요",
+[
+"subj",
+"too",
+"mod_past",
+"mod_fut",
+"polite",
+"past",
+"can",
+"and"
+]
+],
+[
+"이걸 다시 배치해 보고 직접 만들어 가지고 팔면",
+"Try placing this again, make it yourself and sell it",
+"N:이것+을 N:다시 V:배치하다+어 V:보다+고 N:직접 V:만들다+어 V:가지다+고 V:팔다+으면",
+[
+"obj",
+"try",
+"if",
+"then_have"
+]
+],
+[
+"내 노래를 들어 줘",
+"Listen to my song",
+"N:나+의 N:노래+를 V:듣다+어 V:주다+어",
+[
+"obj",
+"of",
+"casual",
+"for_me"
+]
+],
+[
+"무거운 가방을 들어 올렸어",
+"I lifted the heavy bag",
+"V:무겁다+은 N:가방+을 V:들다+어 V:올리다+었+어",
+[
+"obj",
+"mod_past",
+"casual",
+"past"
+]
+],
+[
+"너를 처음 본 순간 사랑에 빠졌어",
+"The moment I first saw you I fell in love",
+"N:너+를 N:처음 V:보다+은 N:순간 N:사랑+에 V:빠지다+었+어",
+[
+"obj",
+"at",
+"mod_past",
+"casual",
+"past"
+]
+],
+[
+"난 아직도 너를 기다리고 있어",
+"I'm still waiting for you",
+"N:나+ㄴ N:아직+도 N:너+를 V:기다리다+고 V:있다+어",
+[
+"topic",
+"obj",
+"too",
+"casual",
+"ing"
+]
+],
+[
+"우리가 함께 걷던 그 길을 기억해",
+"I remember the road we used to walk together",
+"N:우리+가 N:함께 V:걷다+던 N:그 N:길+을 V:기억하다+어",
+[
+"subj",
+"obj",
+"casual",
+"used_to"
+]
+],
+[
+"눈물이 나도 웃을게",
+"Even if tears come, I'll smile",
+"N:눈물+이 V:나다+어도 V:웃다+을게",
+[
+"subj",
+"promise",
+"even_if"
+]
+],
+[
+"보고 싶다 너무 보고 싶어",
+"I miss you, I miss you so much",
+"V:보다+고 V:싶다 N:너무 V:보다+고 V:싶다+어",
+[
+"casual",
+"want",
+"plain"
+]
+],
+[
+"네가 없는 밤은 너무 추워",
+"The nights without you are so cold",
+"N:너+가 V:없다+는 N:밤+은 N:너무 V:춥다+어",
+[
+"topic",
+"subj",
+"mod_now",
+"casual"
+]
+],
+[
+"꿈이었으면 좋겠어",
+"I wish it was a dream",
+"N:꿈+이다+었+으면 V:좋다+겠+어",
+[
+"casual",
+"past",
+"wish"
+]
+],
+[
+"하늘을 날고 싶어",
+"I want to fly in the sky",
+"N:하늘+을 V:날다+고 V:싶다+어",
+[
+"obj",
+"casual",
+"want"
+]
+],
+[
+"나는 아무것도 몰랐어",
+"I didn't know anything",
+"N:나+는 N:아무것+도 V:모르다+었+어",
+[
+"topic",
+"too",
+"casual",
+"past",
+"nobody"
+]
+],
+[
+"모든 게 다 괜찮아질 거야",
+"Everything will be okay",
+"N:모든 N:것+이 N:다 V:괜찮다+지다+을 N:거+야",
+[
+"subj",
+"mod_fut",
+"become",
+"will",
+"be"
+]
+],
+[
+"그대가 내게 준 사랑",
+"The love you gave me",
+"N:그대+가 N:나+에게 V:주다+은 N:사랑",
+[
+"subj",
+"to_person",
+"mod_past"
+]
+],
+[
+"이 밤이 지나가면 잊혀질까",
+"Will it be forgotten when this night passes",
+"N:이 N:밤+이 V:지나가다+으면 V:잊히다+지다+을까",
+[
+"subj",
+"become",
+"shall",
+"if"
+]
+],
+[
+"너의 목소리가 들려",
+"I hear your voice",
+"N:너+의 N:목소리+가 V:들리다+어",
+[
+"subj",
+"of",
+"casual"
+]
+],
+[
+"멈추지 마 계속 달려",
+"Don't stop, keep running",
+"V:멈추다+지 V:말다+어 N:계속 V:달리다+어",
+[
+"casual",
+"dont"
+]
+],
+[
+"차가운 바람이 불어와",
+"A cold wind blows in",
+"V:차갑다+은 N:바람+이 V:불어오다+어",
+[
+"subj",
+"mod_past",
+"casual"
+]
+],
+[
+"별처럼 빛나는 너",
+"You who shine like a star",
+"N:별+처럼 V:빛나다+는 N:너",
+[
+"mod_now",
+"like"
+]
+],
+[
+"아름다운 너의 미소",
+"Your beautiful smile",
+"V:아름답다+은 N:너+의 N:미소",
+[
+"of",
+"mod_past"
+]
+],
+[
+"다시 돌아올 수 없나요",
+"Can't you come back again",
+"N:다시 V:돌아오다+을 N:수 V:없다+나요",
+[
+"mod_fut",
+"can",
+"ask"
+]
+],
+[
+"그때 우리는 어렸지",
+"Back then we were young",
+"N:그때 N:우리+는 V:어리다+었+지",
+[
+"topic",
+"past",
+"right"
+]
+],
+[
+"문을 열고 들어와",
+"Open the door and come in",
+"N:문+을 V:열다+고 V:들어오다+어",
+[
+"obj",
+"casual",
+"and"
+]
+],
+[
+"천천히 걸어가자",
+"Let's walk slowly",
+"N:천천히 V:걸어가다+자",
+[
+"lets"
+]
+],
+[
+"마음이 아파서 잠을 못 자",
+"My heart hurts so I can't sleep",
+"N:마음+이 V:아프다+어서 N:잠+을 X:못 V:자다+어",
+[
+"subj",
+"obj",
+"casual",
+"cant",
+"so"
+]
+],
+[
+"지금 이 순간을 즐겨",
+"Enjoy this moment now",
+"N:지금 N:이 N:순간+을 V:즐기다+어",
+[
+"obj",
+"casual"
+]
+],
+[
+"네 곁에 있을게",
+"I'll be by your side",
+"N:너+의 N:곁+에 V:있다+을게",
+[
+"of",
+"at",
+"promise"
+]
+],
+[
+"행복했었던 그날이 그리워",
+"I miss the day when I was happy",
+"V:행복하다+었+었+던 N:그날+이 V:그립다+어",
+[
+"subj",
+"casual",
+"past",
+"used_to"
+]
+],
+[
+"결국엔 다 떠나갔어",
+"In the end everyone left",
+"N:결국+에+ㄴ N:다 V:떠나가다+었+어",
+[
+"topic",
+"at",
+"casual",
+"past"
+]
+],
+[
+"가죽바지 입고 밖에 나갔어",
+"I went outside wearing leather pants",
+"N:가죽+바지 V:입다+고 N:밖+에 V:나가다+었+어",
+[
+"at",
+"casual",
+"past",
+"and"
+]
+],
+[
+"날씨가 참 좋아서 더럽게도 슬퍼",
+"The weather is really nice so I'm awfully sad",
+"N:날씨+가 N:참 V:좋다+어서 V:더럽다+게도 V:슬프다+어",
+[
+"subj",
+"casual",
+"so"
+]
+],
+[
+"보고픈데 볼 수 없어",
+"I want to see you but I can't",
+"V:보다+고픈데 V:보다+을 N:수 V:없다+어",
+[
+"mod_fut",
+"casual",
+"want",
+"can",
+"background"
+]
+],
+[
+"말도 안 돼 집어쳐",
+"That makes no sense, cut it out",
+"N:말+도 X:안 V:되다+어 V:집어치우다+어",
+[
+"too",
+"casual",
+"no_way"
+]
+],
+[
+"잠시나마 너를 잊었어",
+"For a moment I forgot you",
+"N:잠시+나마 N:너+를 V:잊다+었+어",
+[
+"obj",
+"casual",
+"past",
+"small_but"
+]
+],
+[
+"이 길이 익숙치 않아",
+"I'm not used to this road",
+"N:이 N:길+이 V:익숙하다+지 V:않다+어",
+[
+"subj",
+"casual",
+"not"
+]
+],
+[
+"입꼬린 올라가고 거리서 춤을 춰",
+"The corners of my mouth go up and I dance in the street",
+"N:입+꼬리+ㄴ V:올라가다+고 N:거리+서 N:춤+을 V:추다+어",
+[
+"topic",
+"obj",
+"from_in",
+"casual",
+"and"
+]
+],
+[
+"그건 다 허구라 해도 놔 줘",
+"Even if it's all fiction, let it go",
+"N:그것+은 N:다 N:허구+이다+라 V:하다+어도 V:놓다+어 V:주다+어",
+[
+"topic",
+"casual",
+"for_me",
+"if_only"
+]
+],
+[
+"널 원망하기보단 나를 탓해",
+"Rather than resent you, I blame myself",
+"N:너+ㄹ V:원망하다+기보단 N:나+를 V:탓하다+어",
+[
+"obj",
+"casual",
+"rather"
+]
+],
+[
+"숨 쉬는 것조차도 힘들어",
+"Even breathing is hard",
+"N:숨 V:쉬다+는 N:것+조차+도 V:힘들다+어",
+[
+"too",
+"mod_now",
+"casual",
+"even",
+"thing"
+]
+],
+[
+"기대 걸어봐도 소용없어",
+"Even if I get my hopes up, it's no use",
+"N:기대 V:걸다+보다+어도 V:소용없다+어",
+[
+"casual",
+"try",
+"even_if"
+]
+],
+[
+"너에게 기대를 다시 걸어",
+"I put my hopes in you again",
+"N:너+에게 N:기대+를 N:다시 V:걸다+어",
+[
+"obj",
+"to_person",
+"casual"
+]
+],
+[
+"전화를 걸어 볼까",
+"Should I call you",
+"N:전화+를 V:걸다+어 V:보다+을까",
+[
+"obj",
+"try",
+"shall"
+]
+],
+[
+"내게 주문을 걸어줘",
+"Put a spell on me",
+"N:나+에게 N:주문+을 V:걸다+어줘",
+[
+"obj",
+"to_person",
+"for_me"
+]
+],
+[
+"모든 걸 걸고 싶어",
+"I want to bet everything",
+"N:모든 N:것+을 V:걸다+고 V:싶다+어",
+[
+"obj",
+"casual",
+"want"
+]
+],
+[
+"길을 걸어봐도 허전해",
+"Even when I walk the street I feel empty",
+"N:길+을 V:걷다+보다+어도 V:허전하다+어",
+[
+"obj",
+"casual",
+"try",
+"even_if"
+]
+],
+[
+"고개를 들어 하늘을 봐",
+"Lift your head and look at the sky",
+"N:고개+를 V:들다+어 N:하늘+을 V:보다+어",
+[
+"obj",
+"casual"
+]
+],
+[
+"내 품에 안겨",
+"Come into my arms",
+"N:나+의 N:품+에 V:안기다+어",
+[
+"of",
+"at",
+"casual"
+]
+],
+[
+"네가 사는 세상",
+"The world you live in",
+"N:너+가 V:살다+는 N:세상",
+[
+"subj",
+"mod_now"
+]
+]
+]

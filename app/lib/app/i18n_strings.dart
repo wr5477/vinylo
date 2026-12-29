@@ -3,6 +3,10 @@
 
 const Map<String, Map<String, String>> uiStrings = {
   'en': {
+    '문법': 'Grammar',
+    '알아요': 'Got it',
+    '다시 보기': 'Show again',
+    '{0}개 더 보기': '{0} more',
     '어떤 언어로 앱을 쓸래요?': 'Which language do you want the app in?',
     '어떤 언어를 배울래요?': 'Which language do you want to learn?',
     '영어 노래를 추천해요': "We'll suggest English songs",
@@ -1113,6 +1117,10 @@ const Map<String, Map<String, String>> uiStrings = {
     'Vinylo에서는 Apple Music 외의 앱은 재생과 멈춤만 지원하고 있어요. 더 많은 기능을 꼭 지원할 수 있도록 준비할게요.': 'In Vinylo, apps other than Apple Music support play and pause only. We\'re working to bring you more features.',
   },
   'zh': {
+    '문법': '语法',
+    '알아요': '已掌握',
+    '다시 보기': '重新显示',
+    '{0}개 더 보기': '还有 {0} 个',
     '어떤 언어로 앱을 쓸래요?': '想用哪种语言使用应用？',
     '어떤 언어를 배울래요?': '想学哪种语言？',
     '영어 노래를 추천해요': '为你推荐英文歌',
@@ -2223,6 +2231,10 @@ const Map<String, Map<String, String>> uiStrings = {
     'Vinylo에서는 Apple Music 외의 앱은 재생과 멈춤만 지원하고 있어요. 더 많은 기능을 꼭 지원할 수 있도록 준비할게요.': '在 Vinylo 中，Apple Music 以外的应用仅支持播放和暂停。我们会努力支持更多功能。',
   },
   'ja': {
+    '문법': '文法',
+    '알아요': '知ってる',
+    '다시 보기': 'もう一度表示',
+    '{0}개 더 보기': 'あと{0}件',
     '어떤 언어로 앱을 쓸래요?': 'アプリを何語で使いますか？',
     '어떤 언어를 배울래요?': '何語を学びますか？',
     '영어 노래를 추천해요': '英語の曲をおすすめします',
@@ -3333,6 +3345,10 @@ const Map<String, Map<String, String>> uiStrings = {
     'Vinylo에서는 Apple Music 외의 앱은 재생과 멈춤만 지원하고 있어요. 더 많은 기능을 꼭 지원할 수 있도록 준비할게요.': 'Vinylo では、Apple Music 以外のアプリは再生と一時停止のみに対応しています。より多くの機能に対応できるよう準備してまいります。',
   },
   'es': {
+    '문법': 'Gramática',
+    '알아요': 'Ya la sé',
+    '다시 보기': 'Mostrar de nuevo',
+    '{0}개 더 보기': '{0} más',
     '어떤 언어로 앱을 쓸래요?': '¿En qué idioma quieres la app?',
     '어떤 언어를 배울래요?': '¿Qué idioma quieres aprender?',
     '영어 노래를 추천해요': 'Te recomendamos canciones en inglés',
@@ -4451,6 +4467,10 @@ const Map<String, Map<String, String>> uiStrings = {
     'API 키가 올바르지 않아요. 키를 다시 확인해 주세요.': 'La clave de API no es válida. Revísala.',
   },
   'tr': {
+    '문법': 'Dil bilgisi',
+    '알아요': 'Biliyorum',
+    '다시 보기': 'Tekrar göster',
+    '{0}개 더 보기': '{0} tane daha',
     '어떤 언어로 앱을 쓸래요?': 'Uygulamayı hangi dilde kullanmak istersin?',
     '어떤 언어를 배울래요?': 'Hangi dili öğrenmek istersin?',
     '영어 노래를 추천해요': 'İngilizce şarkılar öneririz',

@@ -1108,54 +1108,198 @@ class _Maker {
     return w.toLowerCase();
   }
 
+  /// A stage (Jun, 12/29, 기획안 4-1): four or five lines of its part of the song, met in lyric
+  /// order, each two or three times and harder each time (K·A·F, then B·M·D, then C·L·J), with two
+  /// or three questions between, as 1a 2a 1b 3a 2b 1c 4a 3b 2c 4b 3c 4c. Stage 3's lines were met
+  /// before, so it starts them at B·M·D. A blank opens a stage, and the pairs close it over its own
+  /// words.
   List<QuizQuestion> make(bool canSpeak) {
     if (lines.length < 3) return const [];
     final mix = QuizBuilder.mix(level, traits, canSpeak: canSpeak);
+    final used = <QuizKind, int>{};
     final out = <QuizQuestion>[];
-    void add(QuizKind k) {
-      // When the song has no more of one kind, the nearest other kind takes its place.
-      final near = switch (k) {
-        // H (보고 말하기) is no longer asked in a stage (QA, 2026-12-22): L is the line to say.
-        QuizKind.echo => [QuizKind.listen],
-        QuizKind.speak => [QuizKind.echo],
-        QuizKind.listen => [QuizKind.build, QuizKind.half],
-        QuizKind.next => [QuizKind.half, QuizKind.build],
-        QuizKind.idiom => [QuizKind.blanks],
-        QuizKind.build => [QuizKind.listen, QuizKind.half],
-        _ => const <QuizKind>[],
-      };
-      for (final kind in {k, ...near, QuizKind.blank, QuizKind.half, QuizKind.blanks, if (level > 1) QuizKind.build, QuizKind.meaning}) {
-        if (QuizBuilder.spokenKinds.contains(kind) && out.where((q) => QuizBuilder.spokenKinds.contains(q.kind)).length >= QuizBuilder.maxSpoken) continue;
-        final q = _one(kind);
-        if (q != null) {
-          if (lines.any((l) => l.src.index == q.lineIndex && _savedStage.containsKey(l.src.index))) _savedAsked++;
-          out.add(q);
-          return;
+    int spoken() => out.where((q) => QuizBuilder.spokenKinds.contains(q.kind)).length;
+    final pairs = mix[QuizKind.pairs]!;
+    final total = mix.values.fold(0, (a, b) => a + b) - pairs;
+
+    // Stage 3 goes over lines the stages before asked: five of them, met from the second time on.
+    final n = total >= 12 || level == 3 ? 5 : 4;
+    final picked = _stageLines(n);
+    // How many times each line comes: two, and three for some, saved lines first, else any. The
+    // last line goes last: its third time would come right after its second.
+    final meets = [for (var i = 0; i < picked.length; i++) 0];
+    int rank(int i) => i == picked.length - 1 ? 2 : (_isSaved(picked[i]) ? 0 : 1);
+    final extra = [for (var i = 0; i < picked.length; i++) i]
+      ..shuffle(r)
+      ..sort((a, b) => rank(a).compareTo(rank(b)));
+    for (var k = 0; k < min(total, picked.length * 3); k++) {
+      meets[extra[k % picked.length]]++;
+    }
+    final kinds = <int, Set<QuizKind>>{};
+
+    QuizQuestion? meet(int line, int m, bool first) {
+      final l = picked[line];
+      final had = kinds.putIfAbsent(line, () => {});
+      final g0 = level == 3 ? min(m + 1, 2) : m;
+      final order = first ? const [0] : [g0, ...const [[1, 2], [2, 0], [1, 0]][g0]];
+      for (final g in order) {
+        final group = [...const [
+          [QuizKind.listen, QuizKind.blank, QuizKind.meaning],
+          [QuizKind.blanks, QuizKind.idiom, QuizKind.half],
+          [QuizKind.build, QuizKind.echo, QuizKind.next],
+        ][g]]
+          ..shuffle(r);
+        // The stage's mix shares out its kinds (Sainte-Laguë), then the least used. A kind the line had
+        // already, or a line put together twice (K, then C), goes last.
+        // A little chance, so that a song's stage isn't the same every time.
+        final cost = {
+          for (final k in group)
+            k: (() {
+              final want = mix[k] ?? 0, got = used[k] ?? 0;
+              return (got < want ? -10 - want / (2 * got + 1) : got.toDouble()) +
+                  (had.contains(k) ? 30 : 0) +
+                  (k == QuizKind.build && had.contains(QuizKind.listen) ? 15 : 0) +
+                  r.nextDouble() * 1.2;
+            })(),
+        };
+        group.sort((a, b) => cost[a]!.compareTo(cost[b]!));
+        for (final k in group) {
+          if (first && k != QuizKind.blank) continue;
+          if (k == QuizKind.next && level < 3) continue;
+          if (k == QuizKind.echo && !canSpeak) continue;
+          if (QuizBuilder.spokenKinds.contains(k) && spoken() >= QuizBuilder.maxSpoken) continue;
+          final q = _at(l, k);
+          if (q == null) continue;
+          had.add(k);
+          used[k] = (used[k] ?? 0) + 1;
+          return q;
         }
+      }
+      return null;
+    }
+
+    // Diagonals of lines × meetings: line 2 comes in after line 1's first, and so on.
+    for (var d = 0; d < picked.length + 2; d++) {
+      for (var line = min(d, picked.length - 1); line >= 0; line--) {
+        final m = d - line;
+        if (m >= meets[line]) continue;
+        final q = meet(line, m, out.isEmpty);
+        if (q != null) out.add(q);
       }
     }
 
-    // The rarer kinds choose their lines first. The pairs come last: they go over the words the
-    // other questions asked.
-    for (final k in const [
-      QuizKind.next,
-      QuizKind.idiom,
-      QuizKind.half,
-      QuizKind.speak,
-      QuizKind.echo,
-      QuizKind.build,
-      QuizKind.listen,
-      QuizKind.blanks,
-      QuizKind.blank,
-      QuizKind.meaning,
-      QuizKind.pairs,
-    ]) {
-      for (var i = 0; i < mix[k]!; i++) {
-        add(k);
+    // Never one line twice in a row: a later line's question comes between, or the two before swap.
+    for (var i = 1; i < out.length; i++) {
+      if (out[i].lineIndex != out[i - 1].lineIndex) continue;
+      final j = out.indexWhere((q) => q.lineIndex != out[i].lineIndex, i);
+      if (j > 0) {
+        out.insert(i, out.removeAt(j));
+      } else if (i >= 2 && out[i - 2].lineIndex != out[i].lineIndex && (i < 3 || out[i - 3].lineIndex != out[i - 1].lineIndex)) {
+        out.insert(i - 2, out.removeAt(i - 1));
       }
     }
-    return _arrange(out);
+
+    // A song with too few lines for the stage fills it as it can.
+    for (final k in const [QuizKind.blank, QuizKind.half, QuizKind.blanks, QuizKind.listen, QuizKind.build, QuizKind.meaning]) {
+      for (var i = 0; i < 3 && out.length < total; i++) {
+        if (k == QuizKind.build && level == 1) break;
+        final q = _one(k);
+        if (q == null) break;
+        out.add(q);
+      }
+    }
+    for (var i = 0; i < pairs; i++) {
+      if (_pairs() case final q?) out.add(q);
+    }
+    return out;
   }
+
+  /// The lines a stage asks: from its part of the song (stage 1 the first verse and chorus, stage 2
+  /// the rest, stage 3 all of it), saved lines and the chorus first but never most of them, in
+  /// lyric order.
+  List<_Line> _stageLines(int n) {
+    final part = _part();
+    final byText = <String, _Line>{};
+    for (final l in part) {
+      byText.putIfAbsent(QuizBuilder.clean(l.src.text), () => l);
+    }
+    // What a line can be asked at each meeting counts as much as the line itself.
+    double worth(_Line l) =>
+        _value(l) +
+        (_canBlank(l, 1) ? 4 : -20) +
+        (_canBlank(l, 2) || _canHalf(l, 5) || l.idioms.isNotEmpty ? 4 : 0) +
+        (_canBuild(l) || _canSpeak(l) ? 4 : 0) +
+        (l.chorus ? 6 : 0) +
+        (_isSaved(l) ? 20 : 0) -
+        // and words of this stage's Lv. to ask
+        6 * [for (final i in l.content) _off(_key(l, i)), 1.0].reduce(min);
+    List<_Line> rank(Iterable<_Line> ls) => [
+          for (final (l, _) in [for (final l in ls) (l, worth(l))]..sort((a, b) => b.$2.compareTo(a.$2))) l,
+        ];
+    final ranked = rank(byText.values);
+    // Lines of the rest of the song, when the part has too few that aren't saved.
+    final texts = byText.keys.toSet();
+    final outside = rank({
+      for (final l in lines)
+        if (!_isSaved(l) && !texts.contains(QuizBuilder.clean(l.src.text))) QuizBuilder.clean(l.src.text): l,
+    }.values);
+    final out = <_Line>[];
+    final cap = (n - 1) ~/ 2;
+    var saved = 0, chorus = 0;
+    for (final (from, capped) in [(ranked, true), (outside, true), (ranked, false), (outside, false)]) {
+      for (final l in from) {
+        if (out.length == n) break;
+        if (out.any((o) => QuizBuilder.clean(o.src.text) == QuizBuilder.clean(l.src.text))) continue;
+        if (capped && (_isSaved(l) && saved >= cap || l.chorus && chorus >= 2)) continue;
+        out.add(l);
+        if (_isSaved(l)) saved++;
+        if (l.chorus) chorus++;
+      }
+    }
+    // A blank opens the stage: the first line has to have one.
+    out.sort((a, b) => a.src.index.compareTo(b.src.index));
+    final opener = out.indexWhere((l) => _canBlank(l, 1));
+    if (opener > 0) out.insert(0, out.removeAt(opener));
+    return out;
+  }
+
+  /// The lines of this stage's part of the song.
+  List<_Line> _part() {
+    if (level == 3) return lines;
+    final part = level == 1 ? lines.sublist(0, _cut) : lines.sublist(_cut);
+    // Too little to ask there: the whole song.
+    return {for (final l in part) QuizBuilder.clean(l.src.text)}.length < 4 ? lines : part;
+  }
+
+  /// Where stage 2's part starts: the first verse ends with the first chorus that ends a third of
+  /// the way in or later; a song without one is cut in half.
+  late final int _cut = () {
+    final n = lines.length;
+    for (var i = 0; i < n; i++) {
+      if (!lines[i].chorus) continue;
+      var j = i;
+      // A chorus may have a line of its own in it.
+      while (j + 1 < n && (lines[j + 1].chorus || j + 2 < n && lines[j + 2].chorus)) {
+        j++;
+      }
+      if (j + 1 >= n * 0.3 && j + 1 <= n * 0.75) return j + 1;
+      i = j;
+    }
+    return (n / 2).ceil();
+  }();
+
+  /// A question of kind [k] on line [l] only, or null when the line has none.
+  QuizQuestion? _at(_Line l, QuizKind k) {
+    _only = [l];
+    try {
+      return _one(k);
+    } finally {
+      _only = null;
+    }
+  }
+
+  List<_Line>? _only;
+  Iterable<_Line> get _pool => _only ?? lines;
 
   // ── One kind only, by Lv. ──
 
@@ -1347,16 +1491,20 @@ class _Maker {
   /// Saved lines come up about once each over the three stages, each in its own stage, but they
   /// never make more than half a stage (QA, 2026-12-22).
   late final Map<int, int> _savedStage = () {
-    final keys = <String>[];
+    // One of each part's saved lines in its own stage, the rest in stage 3, which asks the whole song.
+    final stageOf = <String, int>{};
+    final taken = <int>{};
     for (final l in lines) {
-      if (_isSaved(l) && !keys.contains(QuizBuilder.clean(l.src.text))) keys.add(QuizBuilder.clean(l.src.text));
+      final k = QuizBuilder.clean(l.src.text);
+      if (!_isSaved(l) || stageOf.containsKey(k)) continue;
+      final part = lines.indexOf(l) < _cut ? 1 : 2;
+      stageOf[k] = taken.add(part) ? part : 3;
     }
     return {
       for (final l in lines)
-        if (keys.indexOf(QuizBuilder.clean(l.src.text)) case final k when k >= 0) l.src.index: k % QuizBuilder.levels + 1,
+        l.src.index: ?stageOf[QuizBuilder.clean(l.src.text)],
     };
   }();
-  int _savedAsked = 0;
   bool _isSaved(_Line l) => saved.contains(l.src.index) || _savedText.contains(QuizBuilder.clean(l.src.text));
   late final Set<String> _savedText = {
     for (final l in all)
@@ -1365,7 +1513,6 @@ class _Maker {
   double _savedBonus(_Line l) {
     final stage = _savedStage[l.src.index];
     if (stage == null) return 0;
-    if (_savedAsked * 2 >= QuizBuilder.perStage(traits)) return -30;
     return stage == level && l.used == 0 ? 20 : 0;
   }
 
@@ -1396,7 +1543,7 @@ class _Maker {
     }
 
     final picks = {
-      for (final l in lines)
+      for (final l in _pool)
         if (l.pairable && l.words.length >= n + 2) l: choose(l),
     }..removeWhere((_, c) => c.length < n);
 
@@ -1479,10 +1626,10 @@ class _Maker {
   /// A whole line from its words: no more than seven, and none that doesn't belong. Stage 2 stays with the chorus, stage 3 takes as many other
   /// lines; a song that repeats little gives its short lines instead.
   QuizQuestion? _build() {
-    if (level == 1) return null;
+    if (level == 1 && _only == null) return null;
     final wantChorus = level == 2 || _builds < 1;
     return _best(
-      lines.where(_canBuild),
+      _pool.where(_canBuild),
       (l) => _value(l) + (l.chorus == wantChorus ? 20 : 0) - (level == 2 ? l.words.length * 1.5 : 0),
       (l) => (
         'build ${l.src.index}',
@@ -1501,7 +1648,7 @@ class _Maker {
 
   /// The end of a line; its start is given. In stage 1 the last two or three words.
   QuizQuestion? _half() => _best(
-        lines.where((l) => _canHalf(l, level == 1 ? 5 : 6)),
+        _pool.where((l) => _canHalf(l, level == 1 ? 5 : 6)),
         (l) => _value(l) + (level == 1 ? (l.chorus ? 4 : 0) : (l.words.length >= 10 ? 4 : 0)),
         (l) => ('half ${l.src.index}', () => _askHalf(l, null)),
       );
@@ -1517,7 +1664,7 @@ class _Maker {
     if (lookup == null) return null;
     return _best(
       [
-        for (final l in lines) ...[
+        for (final l in _pool) ...[
           for (final i in l.content) (l, i, null),
           for (final x in l.idioms) (l, -1, x),
         ],
@@ -1607,7 +1754,7 @@ class _Maker {
 
   /// A line to say: seen (H) or heard first (L). Heard lines are the short ones in stage 1.
   QuizQuestion? _speak(QuizKind kind) => _best(
-        lines.where(_canSpeak),
+        _pool.where(_canSpeak),
         (l) => _value(l) - (kind == QuizKind.echo && level == 1 ? l.words.length : 0),
         (l) => ('speak ${l.src.index}', () => _askSpeak(l, null, kind: kind)),
       );
@@ -1627,9 +1774,9 @@ class _Maker {
   /// K: a line read aloud, put together from its words. Short lines first in stage 1; a long one
   /// gives its first half (상).
   QuizQuestion? _listen() => _best(
-        lines.where((l) => _canBuild(l) || _canHalf(l, 6)),
+        _pool.where((l) => _canBuild(l) || _canHalf(l, 6)),
         (l) => _value(l) - (level == 1 ? l.words.length * 1.5 : 0),
-        (l) => ('build ${l.src.index}', () => _askListen(l, null)),
+        (l) => ('listen ${l.src.index}', () => _askListen(l, null)),
       );
 
   QuizQuestion _askListen(_Line l, (int, int)? lv) {
@@ -1675,7 +1822,7 @@ class _Maker {
   }
 
   QuizQuestion? _next() => _best(
-        lines.where(_canNext),
+        _pool.where(_canNext),
         (l) => _value(l) + (l.chorus ? 3 : 0),
         (l) => ('next ${l.src.index}', () => _askNext(l, null)!),
       );
@@ -1703,7 +1850,7 @@ class _Maker {
   QuizQuestion? _idiom() {
     if (lookup == null) return null;
     final items = [
-      for (final l in lines)
+      for (final l in _pool)
         for (final x in l.idioms)
           if (_canIdiom(l, x.places)) (l, x),
     ];
@@ -1746,7 +1893,7 @@ class _Maker {
         if (l.used > 0) ...[for (final i in l.content) _key(l, i), for (final x in l.idioms) QuizBuilder.fold(x.idiom.key)],
     };
     final rest = [for (final k in vocab.keys) if (!_taught.containsKey(k)) k]..shuffle(r);
-    final cost = {for (final k in rest) k: _off(k) * 4 + (vocab[k]!.said ? 0 : 3) + (level == 1 && !seen.contains(k) ? 20 : 0)};
+    final cost = {for (final k in rest) k: _off(k) * 4 + (vocab[k]!.said ? 0 : 3) + (!seen.contains(k) ? 20 : 0)};
     rest.sort((a, b) => cost[a]!.compareTo(cost[b]!));
     final heads = <String>{};
     final out = <(String, String)>[];
@@ -1763,41 +1910,6 @@ class _Maker {
     }
     if (out.length < 4 || !_seen.add('pairs')) return null;
     return QuizQuestion(kind: QuizKind.pairs, lineIndex: -1, pairs: out);
-  }
-
-  /// The pairs close the stage, over words seen by then; speaking doesn't open it, whole lines wait
-  /// until the stage is under way, and no kind comes
-  /// three times in a row when it can be helped.
-  List<QuizQuestion> _arrange(List<QuizQuestion> qs) {
-    final pairs = qs.where((q) => q.kind == QuizKind.pairs).toList();
-    final left = [for (final q in qs) if (q.kind != QuizKind.pairs) q]..shuffle(r);
-    final out = <QuizQuestion>[];
-    bool fits(QuizQuestion q) {
-      final n = out.length;
-      // A line heard or a word's meaning is the gentlest start; stage 1 starts with a line.
-      if (n == 0) return level == 1 ? q.kind == QuizKind.echo || q.kind == QuizKind.listen || q.kind == QuizKind.blank : q.kind == QuizKind.meaning || q.kind == QuizKind.blank;
-      // Stage 1 asks meanings once their words have come up.
-      if (level == 1 && q.kind == QuizKind.meaning && n * 2 < qs.length) return false;
-      if ((q.kind == QuizKind.build || q.kind == QuizKind.next) && n * 5 < qs.length * 2) return false;
-      if (q.lineIndex >= 0 && q.lineIndex == out.last.lineIndex) return false;
-      return n < 2 || out[n - 1].kind != q.kind || out[n - 2].kind != q.kind;
-    }
-
-    while (left.isNotEmpty) {
-      final counts = <QuizKind, int>{};
-      for (final q in left) {
-        counts[q.kind] = (counts[q.kind] ?? 0) + 1;
-      }
-      final fit = left.where(fits).toList();
-      // A kind that is half of what is left goes now, so it doesn't pile up at the end.
-      final q = fit.where((q) => counts[q.kind]! * 2 > left.length).firstOrNull ??
-          fit.firstOrNull ??
-          left.where((q) => !speakingKinds.contains(q.kind) && q.kind != QuizKind.build && q.kind != QuizKind.next).firstOrNull ??
-          left.first;
-      left.remove(q);
-      out.add(q);
-    }
-    return [...out, ...pairs];
   }
 }
 

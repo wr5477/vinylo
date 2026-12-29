@@ -558,7 +558,17 @@ class QuizBuilder {
     required int level,
     Random? rng,
   }) =>
-      _Maker(lines, translations, readings, saved, explained, lookup, target, level, rng ?? Random()).make(canSpeak);
+      notAloudFirst(_Maker(lines, translations, readings, saved, explained, lookup, target, level, rng ?? Random()).make(canSpeak));
+
+  /// A quiz doesn't open with a line read aloud: its voice is still being made then, and the
+  /// first question would wait for it (QA 12/29). The first other one of a line goes first instead.
+  static List<QuizQuestion> notAloudFirst(List<QuizQuestion> qs) {
+    if (qs.isEmpty || !readAloudKinds.contains(qs.first.kind)) return qs;
+    // Not a meaning, which comes once its word came up, nor the pairs, which close the stage.
+    final i = qs.indexWhere((q) => !readAloudKinds.contains(q.kind) && q.kind != QuizKind.meaning && q.kind != QuizKind.pairs);
+    if (i < 0) return qs;
+    return [qs[i], ...qs.take(i), ...qs.skip(i + 1)];
+  }
 
   /// Questions from each stage in a review of a conquered song (QA, 2026-12-19).
   static const perReviewLevel = 4;

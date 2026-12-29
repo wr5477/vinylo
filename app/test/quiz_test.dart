@@ -174,7 +174,9 @@ void main() {
     for (var seed = 0; seed < 30; seed++) {
       final qs = _build(1, seed);
       expect(qs.map((q) => q.kind), isNot(contains(QuizKind.build)));
-      expect(qs.first.kind, isIn([QuizKind.echo, QuizKind.listen, QuizKind.blank]));
+      expect(qs.first.kind, isNot(isIn([QuizKind.meaning, QuizKind.pairs])));
+      // not read aloud first, while its voice is still being made (QA 12/29)
+      if (qs.any((q) => q.kind == QuizKind.blank)) expect(qs.first.kind, isNot(isIn(readAloudKinds)));
       expect(qs.where((q) => QuizBuilder.spokenKinds.contains(q.kind)).length, lessThanOrEqualTo(QuizBuilder.maxSpoken));
       // a meaning comes once the stage is under way, after its word may have come up
       expect(qs.indexWhere((q) => q.kind == QuizKind.meaning) * 2, greaterThanOrEqualTo(qs.length - 1));

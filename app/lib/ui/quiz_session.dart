@@ -1310,7 +1310,21 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     speakOff = q.kind == QuizKind.echo;
     final text = speakingKinds.contains(q.kind) ? q.line : _speakable;
     if (text != null && (speakingKinds.contains(q.kind) || Dictionaries.covers(text, 'ko'))) Speech.instance.prepare(text, _voice, language: _spoken(text));
+    _prepareAhead();
     _readAloud();
+  }
+
+  /// The next question read aloud, within two, has its voice made now, so that it sounds as soon as
+  /// it is shown (QA 12/29). Its voice is that of its own step.
+  void _prepareAhead() {
+    final left = run!.left;
+    for (var k = 1; k <= 2 && k < left.length; k++) {
+      final next = left[k];
+      if (!readAloudKinds.contains(next.kind)) continue;
+      final text = next.kind == QuizKind.next ? next.before.join('\n') : next.line;
+      Speech.instance.prepare(text, (run!.step + k).isEven ? Voice.f1 : Voice.m2, language: _spoken(text));
+      return;
+    }
   }
 
   /// The longest the microphone waits for the line read aloud (QA #147).

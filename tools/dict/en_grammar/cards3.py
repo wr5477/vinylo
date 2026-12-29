@@ -1,0 +1,63 @@
+"""Cards found by a written pattern (cards.tsv, column find), on top of cards2. Pattern: alternatives ' | ', then slots split
+by spaces; a slot is words split by '|', '^' = clause start, '*N' = up to N words between, '~X' = a word class."""
+import cards as C, cards2 as D2
+from cards2 import *
+from cards2 import subj_at
+X=[l.split('\t') for l in open(C.HERE+'/cards.tsv',encoding='utf-8').read().strip().split('\n')[1:]]
+PAT={r[0]:[a.split(' ') for a in r[9].split(' | ')] for r in X if r[9] not in ('rule','later')}
+PU=set(',.?!;:()"')
+ER_NO=set('ever never over other after together another forever under water number whether river'.split())
+def cls(c,t,k):
+    w=t[k]
+    if w in PU: return False
+    if c=='V': return verb(w)
+    if c=='ING': return ing(w)
+    if c=='PP': return pp(w) and w not in C.ADJPP
+    if c=='PPA': return pp(w)
+    if c=='ADJ': return adj(w)
+    if c=='PAST': return past(w)
+    if c=='SUP': return forms(w)[0]=='최상급' or w in ('best','worst','most')
+    if c=='ER': return forms(w)[0]=='비교급' and w not in ER_NO or w in ('better','worse','more','less','later')
+    if c=='NOUN': return noun(w) and w not in ('one','more','matter','way','good','doubt')
+    if c=='ANY': return True
+    raise ValueError(c)
+def match(p,t,i):
+    """last token of the match of p at i, or None"""
+    def go(a,k):
+        if a==len(p): return k-1
+        s=p[a]
+        if s=='^': return go(a+1,k) if k==0 or t[k-1] in PU or t[k-1] in ('and','but','so','oh','cause',"'cause") else None
+        if s=='$': return go(a+1,k) if k>=len(t) or t[k] in PU else None
+        if s[0]=='!': return None if k<len(t) and t[k] in s[1:].split('|') else go(a+1,k)
+        if s[0]=='*':
+            for m in range(int(s[1:])+1):
+                if any(z in PU for z in t[k:k+m]) or k+m>len(t): return None
+                r=go(a+1,k+m)
+                if r is not None: return r
+            return None
+        if k>=len(t): return None
+        for o in s.split('|'):
+            if o=='~S':
+                v=subj_at(t,k)
+                if v is not None and v<=len(t):
+                    r=go(a+1,v)
+                    if r is not None: return r
+            elif o[0]=='~' and cls(o[1:],t,k) or o==t[k]:
+                r=go(a+1,k+1)
+                if r is not None: return r
+        return None
+    return go(0,i)
+DROP={'to_be_pp':'passive modal_pass','no_ing':'there_is','nothing_like':'there_is','cant_but':'cant_stop can','because_of':'because','ever_since':'since_cl','had_to':'have_to','mean_to':'to_adj','be_likely':'to_adj','cant_wait':'can','cant_be':'can','could_never':'could','mustnt':'must must_be','request':'can could will would','why_dont':'','were_not_for':'past_perf passive inv_if','its_not_that':'that_noun','such_that':'such_a','only_if':'if_real','its_time':'','twice_as':'as_as','as_adj_as_can':'as_as','were_to':'if_past if_real','should_inv':'inv_if should','who_would':'should_have would','not_only':'','get_er':'compar','whom':'','all_of_which':'rel_prep whom','suggest_that':'that_noun','would_that':'would','thing_adj':'','one_of':'superl','ever_q':'perf','be_gone':'passive','being_pp':'passive','may_well':'might','if_ever':'if_real','to_think':'to_purp','wont_ref':'will would','how_could':'could','whats_the_point':'what_obj','tired_of':'ger_prep','remember_ing':'ger_obj','not_even':'','come_to_v':'','either':'nor','be_to':'','end_up':'ger_prep','for_to':'','prep_inv':'','so_much_for':'','hath':'','the_last_time':'time_cl','someone_else':'','nothing_but':'','as_it_were':'','cant_without':'can','would_like':'would'}
+KEEP={'rel_prep':{'whom'},'all_of_which':{'whom'},'be_used_to':{'refl'},'by_self':{'refl'}}
+_find2=D2.find
+def find(line,prev=''):
+    t=toks(line); h=_find2(line,prev)
+    for k,ps in PAT.items():
+        for i in range(len(t)):
+            e=next((m for m in (match(p,t,i) for p in ps) if m is not None),None)
+            if e is not None: h[k]=(i,min(e,len(t)-1)); break
+    for a in list(h):
+        for b in DROP.get(a,'').split(): h.pop(b,None)
+        for b in KEEP.get(a,()): h.pop(b,None)
+    if 'had_to' in h and 'be_to' in h: h.pop('be_to')
+    return h

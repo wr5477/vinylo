@@ -10,6 +10,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/grammar.dart';
 import '../core/demo_song.dart';
 import '../core/audio_links.dart';
 import '../core/audio_match.dart';
@@ -236,9 +237,6 @@ class AppSettings {
   List<ShelfEntry> queue = [];
   String? referral;
 
-  /// Grammar cards marked as known ("알아요"), folded from then on; see [grammarKey].
-  Set<String> knownGrammar = {};
-
   /// Minutes past midnight of the daily study reminder; null when it is off.
   int? reminderAt;
 
@@ -290,7 +288,6 @@ class AppSettings {
         'favoriteArtists': favoriteArtists,
         'queue': [for (final e in queue) e.toJson()],
         'referral': referral,
-        'knownGrammar': knownGrammar.toList(),
         'reminderAt': reminderAt,
         'keyConsentAt': keyConsentAt?.toIso8601String(),
       };
@@ -306,7 +303,6 @@ class AppSettings {
     s.uiLanguage = j['uiLanguage'] as String? ?? Language.korean.code;
     s.showTranslation = j['showTranslation'] != false;
     s.showReading = j['showReading'] == true;
-    s.knownGrammar = {...?(j['knownGrammar'] as List?)?.whereType<String>()};
     // Before the three modes it was a switch, repeatSong (on = one song, off = none).
     s.repeat = SongRepeat.values.where((m) => m.name == j['repeat']).firstOrNull ??
         (j['repeatSong'] == false ? SongRepeat.off : SongRepeat.one);
@@ -828,8 +824,8 @@ class AppModel extends ChangeNotifier {
         index: demo.spotlight,
         targetLanguage: target,
         engineID: DemoSong.provider,
-        promptVersion: Prompts.version,
-        explanation: Explanation(expressions: [for (final n in demo.notes) Expression(phrase: n.label, meaning: n.body)], structure: '', usage: '', example: ''),
+        promptVersion: Prompts.explanationVersion,
+        explanation: Explanation(expressions: [for (final n in demo.notes) Expression(phrase: n.label, meaning: n.body)]),
       ));
       if (saved) s.toggleSaved(song.id, demo.spotlight);
     });
@@ -1041,7 +1037,7 @@ class AppModel extends ChangeNotifier {
 
   /// Word book star (QA #124) for a word or expression seen in a song's line. The line and its
   /// translation are kept with the entry. Returns the new saved state.
-  bool toggleWord(String text, String meaning, {WordKind kind = WordKind.word, String? songID, int? index, String? lang}) {
+  bool toggleWord(String text, String meaning, {WordKind kind = WordKind.word, String? songID, int? index, String? lang, GrammarCard? grammar}) {
     final line = songID != null && index != null ? collection.line(songID, index)?.text : null;
     final translation = songID != null && index != null && !translationSkipped(songID)
         ? collection.translationText(songID, index, targetFor(songID).code)
@@ -1058,7 +1054,8 @@ class AppModel extends ChangeNotifier {
         lineTranslation: translation,
         songTitle: song?.title,
         artist: song?.artist,
-        lang: lang)));
+        lang: lang,
+        grammar: grammar)));
     Haptics.light();
     return saved;
   }
@@ -1066,7 +1063,7 @@ class AppModel extends ChangeNotifier {
   /// Puts back an entry removed from the word book (undo), as it was.
   void restoreWord(SavedWord w) {
     _mutate((s) {
-      if (!s.isWordSaved(w.text, lang: w.language)) s.toggleWord(w);
+      if (!s.isEntrySaved(w)) s.toggleWord(w);
     });
   }
 
@@ -1159,7 +1156,7 @@ class AppModel extends ChangeNotifier {
           index: index,
           targetLanguage: targetFor(songID).code,
           engineID: e.id,
-          promptVersion: Prompts.version,
+          promptVersion: Prompts.explanationVersion,
           explanation: explanation,
         )));
     return explanation;

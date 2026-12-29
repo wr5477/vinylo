@@ -81,7 +81,7 @@ void main() {
     // FG-07: explanation sheet, then save the line.
     await tester.tap(find.text(line).first);
     await until(tester, find.byType(LineDetailView));
-    await until(tester, find.text('문장 구조'), timeout: const Duration(seconds: 30));
+    await until(tester, find.text('더보기'), timeout: const Duration(seconds: 30));
     await shot(tester, '05_line_sheet');
     await tester.tap(find.byTooltip('문장 담기'));
     await wait(tester, const Duration(milliseconds: 400));

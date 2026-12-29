@@ -121,9 +121,56 @@ void main() {
       expect(r.single, isA<Copied>());
     });
 
+    test('an expression keeps its note and example, with the blank for a quiz', () {
+      final e = OutputValidator.explanation(
+          '{"expressions":[{"phrase":"take it easy","meaning":"편하게 해","note":"다독일 때 써요.","example":"Just [take it easy] today.","exampleMeaning":"오늘은 편하게 해."}]}');
+      final x = Explanation.fromJson(e.toJson()).expressions.single; // as kept in the collection
+      expect((x.meaning, x.note, x.exampleTranslation), ('편하게 해', '다독일 때 써요.', '오늘은 편하게 해.'));
+      expect(x.example, 'Just take it easy today.');
+      expect(x.exampleBlank, (before: 'Just ', answer: 'take it easy', after: ' today.'));
+      // Without one marked place there is no blank, but the example still reads well.
+      for (final s in ['Just take it easy.', '[Take] it [easy].', 'Take it [easy.']) {
+        final y = Expression(phrase: 'p', meaning: 'm', markedExample: s);
+        expect(y.exampleBlank, isNull);
+        expect(y.example, isNot(contains('[')));
+      }
+    });
+
+    test('an example in the wrong language is left out, the expression stays', () {
+      String answer(String phrase, String example, String meaning) =>
+          '{"expressions":[{"phrase":"$phrase","meaning":"m","note":"n","example":"$example","exampleMeaning":"$meaning"}]}';
+      String kept(String target, String phrase, String example, String meaning) =>
+          OutputValidator.explanation(answer(phrase, example, meaning), target: target).expressions.single.example;
+      expect(kept('ko', 'lowkey', "I'm [lowkey] tired.", '은근히 피곤해.'), "I'm lowkey tired.");
+      expect(kept('ko', 'lowkey', '오늘 [lowkey] 피곤해.', '오늘 은근히 피곤해.'), '');
+      expect(kept('ko', 'would have', '다 [말해 줬]을 거야.', 'I would have told you.'), '');
+      expect(kept('ko', '離れない', '頭から[離れない]。', '머리에서 떠나지 않아.'), '頭から離れない。');
+      expect(kept('en', '눈치', '[눈치]가 빨라.', 'You catch on fast.'), '눈치가 빨라.');
+      expect(kept('en', '눈치', 'You have good [nunchi].', '눈치가 빨라.'), '');
+      expect(kept('en', '밀당', '[밀당]은 and tell me. Wait: correct: [밀당]은 그만해.', 'Stop playing games.'), '');
+      expect(kept('en', '밀당', '우리 [밀당]은 그만해 and just talk honestly.', 'Stop playing games.'), '');
+      expect(kept('es', 'take it easy', '[Take it easy].', 'Tómatelo con calma.'), 'Take it easy.');
+    });
+
+    test('nothing worth learning is an answer; unusable entries are not', () {
+      expect(OutputValidator.explanation('{"expressions":[]}').expressions, isEmpty);
+      expect(() => OutputValidator.explanation('{"expressions":[{"phrase":"","meaning":""}]}'), throwsA(isA<LLMError>()));
+      expect(() => OutputValidator.explanation('{"other":1}'), throwsA(isA<LLMError>()));
+    });
+
+    test('an explanation kept from before p5 still opens', () {
+      final e = Explanation.fromJson({
+        'expressions': [
+          {'phrase': 'let it go', 'meaning': '그냥 놓아줘'},
+        ],
+        'structure': 's', 'usage': 'u', 'example': 'x',
+      });
+      expect((e.expressions.single.meaning, e.expressions.single.example), ('그냥 놓아줘', ''));
+    });
+
     test('explanation schema and max 3 expressions', () {
       final e = OutputValidator.explanation(
-          '{"expressions":[{"phrase":"a","meaning":"1"},{"phrase":"b","meaning":"2"},{"phrase":"c","meaning":"3"},{"phrase":"d","meaning":"4"}],"structure":"s","usage":"u","example":"x"}');
+          '{"expressions":[{"phrase":"a","meaning":"1"},{"phrase":"b","meaning":"2"},{"phrase":"c","meaning":"3"},{"phrase":"d","meaning":"4"}]}');
       expect(e.expressions.length, 3);
       expect(() => OutputValidator.explanation('no json'), throwsA(isA<LLMError>()));
     });

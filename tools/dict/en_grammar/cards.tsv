@@ -1,0 +1,307 @@
+id	group	level	cefr	title	meaning	note	example	translation	find
+be_ing	tense	1	A1	be + -ing	~하고 있어	지금 하고 있는 일을 말해요. 가까운 계획에도 써요.	I'm dancing on my own tonight	오늘 밤 혼자 춤추고 있어	rule
+will	tense	1	A1	will / 'll	~할 거야, ~할게	지금 마음먹은 일이나 약속을 말해요.	I will follow you	널 따라갈게	rule
+gonna	tense	6	A2	be going to / gonna	~할 거야	going to를 줄인 말이에요. 이미 정한 일이나 곧 일어날 일에 써요.	I'm gonna love you till the morning	아침까지 널 사랑할 거야	rule
+perf	tense	6	A2	have + p.p. (현재완료)	(지금까지) ~했어, ~해 왔어	옛일이 지금까지 이어지거나 지금과 관련 있을 때 써요.	I've loved you since that day	그날부터 널 사랑해 왔어	rule
+passive	tense	6	A2	be + p.p. (수동태)	~되다, ~당하다	주어가 하는 게 아니라 당하는 쪽이에요.	My heart was broken in two	내 마음은 둘로 부서졌어	rule
+was_ing	tense	7	A2	was / were + -ing	~하고 있었어	지난 어느 때 한창 하고 있던 일이에요.	She was dancing in the rain	그녀는 빗속에서 춤추고 있었어	rule
+have_got	tense	7	A2	have got (I've got)	가지고 있어	have와 뜻이 같아요. 've를 거의 안 들리게 말해요.	I've got a feeling	느낌이 와	rule
+be_gone	tense	8	A2	be gone / be done	가고 없다, 끝났다	움직임보다 지금 상태를 말해요.	When you're gone	네가 가고 없을 때	'm|'re|is|are|be|was|were|'s gone | 'm|'re done|finished
+been_a_while	tense	9	A2	it's been + 기간	~한 지 ~됐어	시간이 얼마나 지났는지 말해요.	It's been a long time	오랜만이야	rule
+not_yet	tense	10	A2	not ~ yet	아직 ~ 아닌	곧 바뀔 수도 있다는 느낌이 있어요.	It isn't over yet	아직 끝나지 않았어	n't|not|ain't *4 yet
+ever_q	tense	10	A2	Have you ever ~?	~해 본 적 있어?	살면서 해 본 경험을 물어요.	Have you ever been in love?	사랑에 빠져 본 적 있어?	have you|we ever
+the_last_time	tense	10	A2	the first / last time	처음, 마지막으로 ~한 때	뒤에 문장이 바로 붙기도 해요.	The first time I saw you	널 처음 봤을 때	the|my|our first|last time
+perf_ing	tense	11	B1	have been + -ing	계속 ~해 왔어	예전에 시작해서 지금도 하고 있는 일이에요.	I've been waiting for you	널 계속 기다려 왔어	rule
+will_ing	tense	11	B1	will be + -ing	~하고 있을 거야	앞으로 어느 때 한창 하고 있을 일이에요.	I'll be waiting for you	널 기다리고 있을게	rule
+get_pp	tense	12	B1	get + p.p.	~하게 되다, ~당하다	be 대신 get을 쓰면 "그렇게 되어 버렸다"는 변화가 느껴져요.	We got lost in the city	우린 도시에서 길을 잃었어	rule
+past_perf	tense	12	B1	had + p.p. (과거완료)	(그 전에) ~했었어	과거의 어느 때보다 더 먼저 일어난 일이에요.	I had never seen the ocean	난 바다를 본 적이 없었어	rule
+modal_pass	tense	12	B1	조동사 + be p.p.	~될 거야, ~될 수 있어	조동사 뒤에 be p.p.를 놓아 "~될"을 말해요.	Our love will be remembered	우리 사랑은 기억될 거야	rule
+have_been_pp	tense	16	B2	have been p.p.	~되어 왔어	지금까지 "~당해 온" 일을 말해요.	I've been told a lie	난 거짓말을 들어 왔어	rule
+being_pp	tense	17	B2	being p.p.	~당하는 것	수동의 뜻에 -ing를 더한 모양이에요.	I'm tired of being used	이용당하는 데 지쳤어	being ~PPA
+had_ing	tense	19	B2	had been + -ing	(그때까지) ~하고 있었어	과거 어느 때까지 계속하고 있던 일이에요.	I had been waiting all night	밤새 기다리고 있었어	rule
+will_have	tense	22	C1	will have p.p.	(그때쯤) ~해 있을 거야	앞으로 어느 때면 이미 끝나 있을 일이에요.	By then I will have gone	그때쯤이면 난 가고 없을 거야	rule
+can	modal	1	A1	can / can't	~할 수 있어 / 없어	할 수 있거나 해도 되는 일을 말해요.	I can feel your heart	네 심장을 느낄 수 있어	rule
+have_to	modal	6	A2	have to / gotta	~해야 해	하지 않으면 안 되는 일이에요. gotta는 got to를 줄인 말이에요.	I gotta get out of here	여기서 나가야 해	rule
+could	modal	6	A2	could	~할 수 있었어, ~할 수도 있어	can의 과거로도 쓰고, "할 수도 있다"는 가능성에도 써요.	I could hold you forever	널 영원히 안고 있을 수 있어	rule
+should	modal	7	A2	should	~하는 게 좋아	부드럽게 권하는 말이에요.	You should stay with me	내 곁에 있는 게 좋아	rule
+need_to	modal	8	A2	need to	~해야 해	꼭 필요해서 해야 한다는 말이에요.	I need to know	난 알아야겠어	rule
+request	modal	8	A2	Can / Could / Would you ~?	~해 줄래?	could와 would가 조금 더 부드러워요.	Could you stay a little longer?	조금만 더 있어 줄래?	^ can|could|will|would you|u ~V
+used_to	modal	9	B1	used to + 동사	예전엔 ~했었지	지금은 안 하는 옛 버릇이나 상태예요.	We used to talk all night	우린 밤새 이야기하곤 했지	rule
+not_have_to	modal	9	A2	don't have to	~ 안 해도 돼	"하면 안 돼"가 아니라 "안 해도 돼"예요.	You don't have to go	가지 않아도 돼	rule
+would_like	modal	9	A2	would like / would love to	~하고 싶어	want to보다 부드럽고 공손한 말이에요.	I'd like to know	알고 싶어요	rule
+had_to	modal	9	A2	had to	~해야 했어	have to의 과거예요.	I had to let you go	널 보내야 했어	had to ~V
+no_need	modal	10	A2	no need to	~할 필요 없어	don't need to와 같은 뜻이에요.	There's no need to cry	울 필요 없어	no need to|for
+why_dont	modal	10	A2	why don't you / we	~하는 게 어때?	이유를 묻는 게 아니라 권하는 말이에요.	Why don't we run away?	우리 도망가는 게 어때?	why do n't you|we ~V
+would	modal	11	B1	would / 'd	~할 텐데, ~하곤 했어	실제가 아닌 상상이나, 옛날에 자주 하던 일을 말해요.	I'd give you everything	너에게 모든 걸 줄 텐데	rule
+might	modal	11	B1	may / might	~일지도 몰라	확실하지 않은 추측이에요.	Maybe I might be wrong	내가 틀렸을지도 몰라	rule
+must	modal	12	B1	must	~해야 해, ~인 게 분명해	아주 강한 의무나, 틀림없다는 추측을 말해요.	I must go now	난 이제 가야 해	rule
+better	modal	12	B1	had better / you better	~하는 게 좋을 거야	권하는 말이지만 "안 그러면 큰일 난다"는 느낌이 있어요.	You better run	도망가는 게 좋을 거야	rule
+how_could	modal	12	B1	how could you	어떻게 그럴 수 있어	묻는 게 아니라 놀라거나 탓하는 말이에요.	How could you leave me?	어떻게 날 떠날 수 있어?	how could|can you|i|he|she|we|they
+supposed	modal	13	B1	be supposed to	~하기로 되어 있어, ~해야 해	그렇게 하기로 정해져 있다는 말이에요. 과거면 "그랬어야 했는데"라는 아쉬움이 있어요.	We were supposed to be forever	우린 영원할 줄 알았는데	rule
+shall	modal	13	B1	shall	~할까요?, ~하리라	질문이면 권하는 말, 아니면 옛스러운 will이에요.	Shall we dance	춤출까요?	rule
+must_be	modal	13	B1	must be	~인 게 분명해	증거를 보고 "틀림없이 그렇다"고 짐작해요.	It must be love	이건 사랑인 게 분명해	rule
+cant_be	modal	13	B1	can't be	~일 리 없어	must be의 반대로, 아닐 거라고 확신해요.	This can't be real	이게 진짜일 리 없어	this|that|it|you|he|she|there can|could n't|not be
+could_never	modal	13	B1	could never	절대 ~할 수 없을 거야	상상해 봐도 불가능하다는 말이에요.	I could never hate you	난 절대 널 미워할 수 없어	could never
+be_used_to	modal	14	B1	be / get used to	~에 익숙하다	used to(예전엔 ~했다)와 달라요. be나 get이 앞에 있으면 "익숙하다"예요.	I'm getting used to the silence	난 침묵에 익숙해지고 있어	rule
+able_to	modal	14	B1	be able to	~할 수 있다	can과 뜻이 같아요. will이나 been 뒤처럼 can을 못 쓰는 자리에 써요.	I'm able to see you now	이제 널 볼 수 있어	rule
+wont_ref	modal	14	B1	won't / wouldn't (거절)	도무지 ~하려 하지 않아	물건이나 마음이 말을 안 듣는다는 느낌이에요.	My heart won't stop	내 심장이 멈추질 않아	it|heart|love|pain|rain|tears|world|they|voice|memory will|would n't stop|go|let|leave|work|die|fade|beat|fit|open|close|start|listen|dry
+dare	modal	14	B2	dare	감히 ~하다	겁나는 일을 한다는 뜻이에요.	How dare you break my heart	어떻게 감히 내 마음을 아프게 해	dare|dared|dares|daring
+ought	modal	15	B2	ought to	~해야 해	should와 거의 같지만 조금 더 옛스럽고 무거워요.	You ought to know	넌 알아야 해	rule
+mustnt	modal	15	B1	must not	~하면 안 돼	don't have to(안 해도 돼)와 달라요.	You must not cry	울면 안 돼	must n't|not|never
+rather	modal	16	B2	would rather	차라리 ~할래	둘 중 차라리 이쪽이 낫다는 말이에요.	I'd rather be alone	차라리 혼자 있을래	rule
+should_have	modal	16	B2	should / could / would have p.p.	~했어야 했는데, ~할 수 있었는데	하지 않은 일을 뒤늦게 아쉬워해요.	You should have told me the truth	넌 내게 진실을 말했어야 했어	rule
+must_have	modal	16	B2	must / might have p.p.	~했던 게 분명해, ~했을지도 몰라	지난 일을 짐작해요. must는 확신, might는 반반이에요.	She must have been crying	그녀는 울고 있었던 게 분명해	rule
+cant_but	modal	17	B2	can't help but	~하지 않을 수 없어	참으려 해도 하게 된다는 뜻이에요.	I can't help but love you	널 사랑하지 않을 수 없어	ca|can|could n't help but
+be_likely	modal	19	B2	be likely / bound to	~할 것 같다, 꼭 ~하게 되어 있다	bound가 훨씬 확실한 느낌이에요.	We're bound to fall	우린 떨어지게 되어 있어	'm|'re|'s|is|are|am|be|was|were likely|bound to ~V
+as_well	modal	20	C1	may as well / might as well	~하는 편이 낫겠어	더 나은 방법이 없으니 그냥 그러는 편이 낫다는 말이에요.	Might as well be dead	죽은 거나 마찬가지야	rule
+need_not	modal	24	C1	need not	~할 필요가 없다	don't need to의 문어체예요. to가 없어요.	You need not worry	걱정할 필요 없어	need not ~V
+may_well	modal	25	C1	may well	아마 ~일 거야	그냥 may보다 가능성이 높아요.	This may well be love	이건 아마 사랑일 거야	may|might well ~V
+want_to	to	3	A1	want to / wanna	~하고 싶어	want to를 빠르게 말하면 wanna가 돼요.	I wanna hold your hand	네 손을 잡고 싶어	rule
+tryna	to	6	A2	try to / tryna	~하려고 해	trying to를 줄이면 tryna예요. 애쓰고 있다는 뜻이에요.	Tryna find my way home	집으로 가는 길을 찾으려 해	rule
+to_noun	to	6	A2	명사 + to + 동사	~할 (것, 시간, 이유)	to가 뒤에서 앞 명사를 꾸며요. "~할"로 읽으면 돼요.	I got nothing to lose	난 잃을 게 없어	rule
+to_adj	to	7	A2	ready / glad + to + 동사	~할 준비가 된, ~해서 기쁜	형용사 뒤의 to가 "무엇을 하기에" 그런지 알려 줘요.	I'm ready to go	난 갈 준비가 됐어	rule
+to_purp	to	8	A2	to + 동사 (목적)	~하려고	왜 하는지를 to로 말해요. "~하려고, ~하러"예요.	I came here to see you	널 보려고 여기 왔어	rule
+cant_wait	to	10	A2	can't wait to	빨리 ~하고 싶어	기다릴 수 없을 만큼 하고 싶다는 뜻이에요.	I can't wait to see you	빨리 널 보고 싶어	can n't wait to
+too_to	to	12	B1	too ~ to	너무 ~해서 ~할 수 없다	not이 없지만 "못 한다"는 뜻이 들어 있어요.	I'm too tired to fight	너무 지쳐서 싸울 수 없어	rule
+mean_to	to	12	B1	mean to / meant to	~하려던, ~할 운명인	일부러 하거나, 그렇게 되도록 정해졌다는 뜻이에요.	I never meant to hurt you	널 아프게 하려던 게 아니야	mean|meant to ~V
+for_to	to	12	B1	for + 사람 + to	~가 ~하기를, ~하도록	to 앞의 for는 누가 하는지를 알려 줘요.	I'm waiting for you to call	네가 전화하길 기다려	for me|you|him|her|us|them to ~V
+enough_to	to	13	B1	enough to	~할 만큼 충분히	enough는 형용사 뒤에 와요. "~할 만큼 충분히"예요.	You're close enough to touch	넌 닿을 만큼 가까이 있어	rule
+about_to	to	13	B1	be about to	막 ~하려는 참	아주 곧 일어날 일을 말해요. about은 여기서 "~에 대해"가 아니에요.	I'm about to cry	나 막 울 것 같아	rule
+not_to	to	13	B1	not to + 동사	~하지 않으려고, ~하지 말라고	to부정사를 부정할 때는 not을 to 앞에 놓아요.	I try not to cry	울지 않으려고 해	rule
+to_be_pp	to	13	B1	to be + p.p.	~되기, ~받기	to부정사에 수동의 뜻을 더해요.	I just want to be loved	난 그냥 사랑받고 싶어	to be ~PP
+get_to_v	to	14	B1	get to + 동사	~할 기회가 생기다, ~하게 되다	하고 싶던 일을 할 수 있게 됐다는 느낌이에요.	When I get to hold your hand	네 손을 잡게 될 때	get|gets|getting to ~V | finally|never got to ~V
+in_order_to	to	15	B1	in order to / so as to	~하기 위해서	to만 쓸 때보다 목적을 또렷하게 말해요.	I left in order to find you	널 찾으려고 떠났어	in order to | so as to
+to_seem	to	16	B2	seem / turn out to	~인 것 같다	seem 뒤에 to를 붙여 겉으로 그렇게 보인다고 말해요.	You seem to know me	넌 나를 아는 것 같아	rule
+come_to_v	to	18	B2	come to + 동사	~하게 되다	시간이 지나면서 저절로 그렇게 됐다는 뜻이에요.	I came to love the rain	비를 사랑하게 됐어	come|came|coming to know|realize|find|love|see|believe|understand
+dying_to	to	18	B2	dying to	~하고 싶어 죽겠어	아주 간절히 하고 싶다는 구어예요.	I'm dying to know your name	네 이름이 궁금해 죽겠어	dying|dyin' to ~V
+to_say_least	to	19	B2	to say the least / to be honest	솔직히 말하면	말하는 태도를 덧붙이는 굳은 표현이에요.	To be honest, I miss you	솔직히 말하면 네가 그리워	to be honest | to say the least | to tell you the truth | to be fair
+happen_to	to	20	B2	happen to + 동사	우연히 ~하다	계획 없이 그렇게 됐다는 말이에요.	I happened to see your name	우연히 네 이름을 봤어	happen|happens|happened to ~V
+to_have	to	21	C1	to have p.p.	(전에) ~했던 것	to 뒤의 have p.p.는 앞 동사보다 먼저 일어난 일이에요.	I'd love to have known you	널 알았더라면 좋았을 텐데	rule
+be_to	to	22	C1	be to + 동사	~할 예정이다, ~해야 한다	예정, 의무, 운명을 딱딱하게 말해요.	We are to meet at dawn	우린 새벽에 만나기로 돼 있어	i|you|we|they|he|she am|are|is|was|were|'m|'re to !blame ~V
+only_to	to	22	C1	only to + 동사	(하지만) 결국 ~하다	기대와 다른 결과가 뒤따라요.	I came back only to lose you	돌아왔지만 결국 널 잃었어	only to ~V
+to_think	to	22	C1	to think (that)	~라고 생각하니	놀라움이나 아쉬움을 담은 말이에요.	To think that I loved you	내가 널 사랑했다니	^ to think that|i|you|we|of
+keep_ing	ing	8	A2	keep + -ing	계속 ~하다	멈추지 않고 반복한다는 뜻이에요.	I keep running back to you	난 자꾸 너에게 달려가	rule
+ger_obj	ing	8	A2	stop / love / miss + -ing	~하는 것을	동사에 -ing를 붙여 "~하는 것"으로 만들어 목적어로 써요.	I miss holding you	널 안던 게 그리워	rule
+go_ing	ing	10	A2	go + -ing	~하러 가다	주로 놀이나 활동에 써요.	Let's go dancing tonight	오늘 밤 춤추러 가자	go|goes|went|going|goin' dancing|dancin'|shopping|swimming|fishing|camping|hiking|surfing|skating
+ger_prep	ing	11	B1	전치사 + -ing (without trying)	~하는 것 없이, ~함으로써	전치사 뒤에는 동사 그대로가 아니라 -ing가 와요.	You left without saying goodbye	넌 작별 인사도 없이 떠났어	rule
+ger_subj	ing	12	B1	-ing 주어 (Loving you is ~)	~하는 것은	-ing로 만든 "~하는 것"이 주어예요. 하나로 보니까 is를 써요.	Loving you is easy	널 사랑하는 건 쉬워	rule
+tired_of	ing	13	B1	tired of / afraid of + -ing	~하는 게 지겨운, 두려운	of 뒤라서 동사에 -ing가 붙어요.	I'm tired of waiting	기다리는 데 지쳤어	~ADJ of ~ING
+cant_stop	ing	14	B1	can't stop / help + -ing	~하는 걸 멈출 수 없어	참을 수 없이 계속하게 된다는 말이에요.	I can't stop thinking about you	네 생각을 멈출 수 없어	rule
+n_pp	ing	14	B1	명사 + p.p. (뒤에서 꾸미기)	~된 (것)	p.p.가 앞 명사를 뒤에서 꾸며요. "~된"으로 읽어요.	A heart broken by love	사랑에 부서진 마음	rule
+spend_ing	ing	14	B1	spend + 시간 + -ing	~하며 시간을 보내다	시간을 어디에 썼는지 말해요.	I spent all night crying	밤새 울면서 보냈어	spend|spent|spending *3 ~ING
+remember_ing	ing	14	B1	remember / forget + -ing	~했던 것을 기억하다	-ing는 이미 한 일, to는 앞으로 할 일이에요.	I remember holding you	널 안았던 걸 기억해	remember|forget|regret ~ING
+n_ing	ing	15	B1	명사 + -ing (뒤에서 꾸미기)	~하고 있는 (사람, 것)	-ing가 앞 명사를 뒤에서 꾸며요. who is가 빠졌다고 보면 돼요.	The girl standing in the rain	빗속에 서 있는 소녀	later
+look_fwd	ing	15	B1	look forward to + -ing	~하기를 기대하다	to 뒤에 동사원형이 아니라 -ing가 와요.	I look forward to seeing you	널 만나길 기대해	look|looking forward to
+busy_ing	ing	15	B1	busy + -ing	~하느라 바쁜	바쁜 이유를 바로 뒤에 붙여요.	I'm too busy loving you	널 사랑하느라 너무 바빠	busy ~ING
+pc_ing	ing	16	B2	분사구문 (-ing ~, 문장)	~하면서, ~해서	-ing로 문장을 시작해 두 일을 겹쳐 말해요. 주어는 뒤 문장과 같아요.	Walking down the street, I saw your face	길을 걷다가 네 얼굴을 봤어	rule
+end_up	ing	16	B2	end up + -ing	결국 ~하게 되다	원하지 않았지만 마지막에 그렇게 됐다는 뜻이에요.	I ended up missing you	결국 널 그리워하게 됐어	end|ends|ended|ending up ~ING
+no_ing	ing	17	B2	there's no + -ing	~할 수가 없어	불가능하다는 뜻이에요.	There's no going back now	이제 되돌아갈 수 없어	there 's|is|ain't no ~ING
+worth_ing	ing	17	B2	worth + -ing	~할 만한 가치가 있는	시간이나 노력을 들일 만하다는 뜻이에요.	You're worth waiting for	넌 기다릴 가치가 있어	worth ~ING
+not_ing	ing	18	B2	not + -ing	~하지 않는 것, ~하지 않고	-ing를 부정할 때는 not을 앞에 놓아요.	Not knowing why, I cried	이유도 모른 채 울었어	not|never knowing|having|being|wanting|seeing|thinking|caring|loving|trying|looking
+trouble_ing	ing	20	B2	have trouble + -ing	~하는 데 애를 먹다	잘 안 돼서 힘들다는 뜻이에요.	I have trouble sleeping	잠을 잘 못 자	have|had|having trouble ~ING
+no_use	ing	20	B2	it's no use + -ing	~해 봐야 소용없어	해도 결과가 달라지지 않는다는 말이에요.	It's no use crying now	이제 울어 봐야 소용없어	no use|good ~ING
+mind_ing	ing	20	B2	would you mind + -ing	~해도 괜찮을까요?	mind는 "꺼리다"라서 괜찮으면 No라고 답해요.	Would you mind staying?	남아 주시겠어요?	would|do|if you mind|minded ~ING
+pc_pp	ing	21	C1	분사구문 (p.p. ~, 문장)	~된 채로	p.p.로 문장을 시작해 상태를 먼저 그려요. 주어는 뒤 문장과 같아요.	Lost in the dark, I called your name	어둠 속에서 길을 잃고 네 이름을 불렀어	rule
+with_o	ing	21	C1	with + 명사 + -ing / p.p.	~가 ~한 채로	with로 옆에 붙은 모습을 함께 그려요. "~한 채로"예요.	I dance with my eyes closed	난 눈을 감은 채 춤춰	rule
+upon_ing	ing	25	C1	on / upon + -ing	~하자마자	when보다 딱딱한 문어체예요.	Upon hearing your voice, I cried	네 목소리를 듣자마자 울었어	upon ~ING
+having_pp	ing	26	C2	having p.p.	~하고 나서	앞의 일이 먼저 끝났다는 걸 보여 주는 문어체예요.	Having lost you, I can't sleep	널 잃고 나서 잠을 못 자	rule
+make_do	obj	6	A2	make / let + 사람 + 동사	~하게 만들다, ~하게 두다	make나 let 뒤에서는 to 없이 동사원형을 써요.	You make me feel alive	넌 내가 살아 있다고 느끼게 해	rule
+link_adj	obj	6	A2	feel / look / sound + 형용사	~하게 느끼다, ~해 보이다	look, feel 뒤에는 -ly가 아니라 형용사가 와요.	You look beautiful tonight	너 오늘 밤 아름다워 보여	rule
+feel_like	obj	7	A2	feel like	~하고 싶은 기분, ~인 것 같아	뒤에 -ing가 오면 "~하고 싶다", 문장이 오면 "~인 것 같다"예요.	I don't feel like dancing	춤출 기분이 아니야	rule
+make_adj	obj	7	A2	make / keep + 사람 + 형용사	~를 ~하게 만들다	사람 뒤의 형용사가 어떤 상태가 되는지 알려 줘요.	You make me happy	넌 날 행복하게 해	rule
+give_oo	obj	7	A2	give / show + 사람 + 것 (4형식)	~에게 ~를 주다	"누구에게"가 먼저, "무엇을"이 나중에 와요. to가 없어요.	Give me your heart	내게 네 마음을 줘	rule
+want_you_to	obj	8	A2	want / need + 사람 + to	~가 ~해 주면 좋겠어	하고 싶은 사람은 나, 하는 사람은 you예요.	I want you to stay	네가 있어 주면 좋겠어	rule
+help_do	obj	10	A2	help + 사람 + 동사	~가 ~하게 돕다	help 뒤에서는 to를 자주 빼고 동사원형만 써요.	Help me forget you	널 잊게 도와줘	rule
+see_ing	obj	11	B1	see / hear / feel + 사람 + -ing	~가 ~하고 있는 걸 보다	하고 있는 도중을 보거나 들었다는 뜻이에요.	I heard you calling my name	네가 내 이름을 부르는 걸 들었어	rule
+see_do	obj	11	B1	see / hear / feel + 사람 + 동사	~가 ~하는 걸 보다	see, hear 뒤에서는 to 없이 동사원형을 써요. 처음부터 끝까지 봤다는 느낌이에요.	I saw her cry	그녀가 우는 걸 봤어	rule
+get_to	obj	15	B1	get + 사람 + to	~가 ~하게 만들다	설득하거나 애써서 하게 만든다는 뜻이에요. make와 달리 to가 있어요.	I'll get you to stay	네가 남도록 만들 거야	rule
+have_pp	obj	17	B2	get / have + 명사 + p.p.	~를 ~되게 하다, ~당하다	내가 한 게 아니라 "당한" 일이나 맡긴 일을 말해요.	I had my heart broken	마음이 부서진 적이 있어	rule
+there_is	it	3	A1	there is / are	~가 있어	there는 "거기"가 아니라 무언가 있다고 알리는 시작 말이에요.	There's a light in the dark	어둠 속에 빛이 있어	rule
+it_to	it	8	A2	It's + 형용사 + to (가주어)	~하는 건 ~해	it은 뜻이 없는 자리 채우기예요. 진짜 주어는 뒤의 to ~예요.	It's hard to say goodbye	작별 인사는 하기 힘들어	rule
+doesnt_matter	it	10	A2	it doesn't matter	상관없어	뒤에 what, if 문장이 자주 와요.	It doesn't matter what they say	그들이 뭐라 하든 상관없어	it do|does|did n't matter
+it_seems	it	12	B1	it seems / looks like	~인 것 같아	확실하지 않은 느낌을 말해요. it은 가리키는 것이 없어요.	It seems like yesterday	마치 어제 같아	rule
+it_takes	it	13	B1	it takes + 시간/것 + to	~하는 데 ~가 필요해	무언가를 하는 데 필요한 것이나 걸리는 시간을 말해요.	It takes a fool to love you	바보라야 널 사랑할 수 있어	rule
+it_that	it	14	B1	It's + 형용사 + that절 (가주어)	~라는 건 ~해	it은 자리만 채우고, 진짜 내용은 that 뒤에 있어요.	It's true that I love you	내가 널 사랑한다는 건 사실이야	rule
+its_not_that	it	14	B1	it's not that	~라는 게 아니라	오해를 풀 때 써요.	It's not that I don't care	신경 안 쓴다는 게 아니야	it 's|is|was not that ~S | it is|was n't that ~S
+nothing_like	it	15	B1	there's nothing like	~만 한 게 없어	그것이 최고라는 말이에요.	There's nothing like your smile	네 미소만 한 게 없어	there 's|is nothing like
+make_it_to	it	18	B2	make / find it + 형용사 + to (가목적어)	~하는 걸 ~하게 만들다	it은 자리만 채워요. 어렵게 되는 것은 뒤의 to ~예요.	You make it hard to breathe	넌 숨 쉬기 힘들게 해	rule
+that_noun	that	6	A2	동사 + that절 (명사절)	~라는 것을, ~라고	that이 뒤 문장을 통째로 묶어 앞 동사의 내용으로 만들어요. 관계대명사가 아니라 접속사예요.	I heard that you liked me	네가 날 좋아했다는 걸 들었어	rule
+that_drop	that	6	A2	think / know + (that) 생략	that 없이 바로 이어지는 "~라고"	think, know 뒤에서는 that을 자주 빼요. 뒤에 문장이 바로 와도 "~라고"로 읽으면 돼요.	I think you're beautiful	넌 아름다운 것 같아	rule
+that_adj	that	12	B1	glad / sure + (that)절	~해서 기쁜, ~라고 확신하는	감정이나 확신을 말한 뒤, 그 이유나 내용을 문장으로 붙여요.	I'm glad that you came	네가 와서 기뻐	rule
+so_that	that	13	B1	so ~ (that)	너무 ~해서 ~하다	so로 정도를 말하고, that 뒤에 그 결과를 말해요. that은 자주 빠져요.	I'm so tired that I can't sleep	너무 피곤해서 잠이 안 와	rule
+so_that2	that	14	B1	so (that) + 주어 + can	~할 수 있게	앞의 행동을 하는 목적을 말해요. 뒤에 can이나 will이 자주 와요.	Hold me so that I can sleep	잠들 수 있게 날 안아 줘	rule
+now_that	that	15	B2	now that	이제 ~니까	상황이 바뀐 것을 이유로 말해요.	Now that you're gone	이제 네가 가 버렸으니까	rule
+that_fact	that	16	B2	the fact that (동격)	~라는 사실	that 뒤 문장이 fact가 어떤 사실인지 풀어 줘요.	I hate the fact that I still love you	아직도 널 사랑한다는 사실이 싫어	rule
+it_cleft	that	18	B2	It's ~ that (강조구문)	~한 건 바로 ~야	It's와 that 사이에 넣은 말을 강조해요. "다른 게 아니라 바로 그것"이라는 느낌이에요.	It's you that I want	내가 원하는 건 바로 너야	rule
+such_that	that	19	B2	such ~ that	너무 ~해서 ~하다	so 뒤에는 형용사, such 뒤에는 명사가 와요.	It was such a night that I can't forget	잊을 수 없을 만큼 대단한 밤이었어	such *4 that ~S
+in_that	that	23	C1	in that	~라는 점에서	어떤 면에서 그런지 이유를 좁혀 말해요.	We're alike in that we dream	꿈꾼다는 점에서 우린 닮았어	in that i|you|we|they|he|she|it
+suggest_that	that	24	C1	suggest / insist that + 동사원형	~해야 한다고 제안·주장하다	should가 빠져서 동사원형이 와요.	I insist that he stay	난 그가 남아야 한다고 고집해	suggest|suggested|insist|insisted|demand|demanded|recommend|ask that he|she|it ~V | insist|insisted|demand|demanded|ask|pray that ~S be
+rel_subj	rel	6	A2	관계대명사 주격 (who / that + 동사)	~하는 (사람, 것)	who나 that이 앞의 사람·것을 받아 "어떤 사람인지"를 뒤에서 설명해요. 바로 뒤에 동사가 와요.	You're the one that got away	떠나가 버린 그 사람이 너야	rule
+rel_obj	rel	11	B1	관계대명사 목적격 (that + 주어 + 동사)	~가 ~하는 (사람, 것)	that 뒤에 주어와 동사가 와서 앞의 것을 꾸며요. 한국어와 달리 꾸미는 말이 뒤에 있어요.	The song that you sang to me	네가 내게 불러 준 노래	rule
+rel_omit	rel	11	B1	관계대명사 생략	that이 빠진 "~가 ~하는"	명사 뒤에 주어와 동사가 바로 오면 that이 빠진 거예요. 그 문장이 앞 명사를 꾸며요.	You're everything I need	넌 내게 필요한 전부야	rule
+the_way	rel	11	B1	the way + 주어 + 동사	~하는 방식, ~하는 모습	way 뒤에 문장이 바로 붙어요. how를 함께 쓰지 않아요.	I love the way you move	네가 움직이는 모습이 좋아	rule
+rel_when	rel	13	B1	관계부사 when	~하는 때	when이 앞의 때를 받아요. 여기서는 "언제"라는 뜻이 아니에요.	I miss the days when we were young	우리가 젊었던 날들이 그리워	rule
+rel_why	rel	13	B1	the reason (why)	~하는 이유	reason 뒤에 이유를 문장으로 붙여요. why나 that은 빼도 돼요.	You're the reason I'm alive	네가 내가 살아 있는 이유야	rule
+rel_whose	rel	14	B2	관계대명사 whose	~의 ~가 ~하는	"그 사람의"라는 뜻으로 두 말을 이어요. 뒤에 명사가 와요.	The girl whose eyes are blue	눈이 파란 그 소녀	rule
+rel_where	rel	14	B1	관계부사 where	~하는 곳	where가 앞의 장소를 받아 "그곳에서 ~했다"를 붙여요.	Take me to the place where we met	우리가 만났던 곳으로 데려가 줘	rule
+rel_which	rel	15	B1	관계대명사 which	~하는 (것)	which가 앞의 물건이나 일을 받아 설명해요. 사람에게는 who를 써요.	A love which never ends	결코 끝나지 않는 사랑	rule
+whom	rel	16	B2	whom	누구를, ~하는 (사람)	who의 목적격이에요. 요즘 말로는 who를 더 많이 써요.	The one whom I adore	내가 흠모하는 사람	whom
+rel_prep	rel	21	C1	전치사 + whom / which	~와 함께 ~하는, ~에서 ~하는	뒤에 있을 전치사를 앞으로 데려온 딱딱한 말투예요. 보통은 who ~ with처럼 말해요.	The friends with whom I grew up	내가 함께 자란 친구들	rule
+all_of_which	rel	24	C1	all of which / some of whom	그중 전부, 그중 몇몇	앞에 나온 여럿을 받아 이어 말해요.	I had dreams, all of which were you	꿈을 꿨는데 전부 너였어	all|some|none|both|most|many|one of which|whom
+whereby	rel	28	C2	whereby / wherein	그것에 의해, 그 안에서	by which, in which를 한 단어로 줄인 문어체예요.	A dream wherein we never part	우리가 결코 헤어지지 않는 꿈	whereby|wherein|whereupon|thereby|therein|hereby
+what_ex	what	9	A2	What a ~! (감탄문)	정말 ~하다!	What a 뒤에 명사를 놓아 감탄해요. 묻는 말이 아니에요.	What a beautiful night	정말 아름다운 밤이야	rule
+what_be	what	11	B1	be + what절 (That's what ~)	그게 바로 ~하는 것	what은 여기서 "무엇"이 아니라 "~하는 것"이에요. 뒤 문장을 묶어 is의 보어가 돼요.	That's what I'm expecting	그게 바로 내가 기대하는 거야	rule
+what_obj	what	11	B1	동사·전치사 + what절	~하는 것을, 무엇을 ~하는지	what이 뒤 문장을 묶어 동사의 목적어가 돼요. "~하는 것" 또는 "무엇을 ~하는지"로 읽어요.	I don't know what you want	네가 뭘 원하는지 모르겠어	rule
+indir_q	what	11	B1	간접의문문 (know why / how / where ~)	왜·어떻게·어디서 ~하는지	의문사 뒤가 "주어 + 동사" 순서예요. 질문이 문장 속에 들어간 모양이에요.	I don't know why I love you	내가 널 왜 사랑하는지 모르겠어	rule
+if_whether	what	11	B1	wonder / know if, whether	~인지 아닌지	여기서 if는 "만약"이 아니라 "~인지"예요.	I wonder if you miss me	네가 날 그리워하는지 궁금해	rule
+wh_ever	what	12	B1	whatever / wherever ...	무엇이든, 어디든	-ever가 붙으면 "~든지 상관없이"라는 뜻이 돼요.	Wherever you go I'll follow	네가 어디를 가든 따라갈게	rule
+what_cl	what	12	B1	what + 주어 + 동사 (~하는 것)	~하는 것	what이 뒤 문장을 "~하는 것"으로 묶어요.	What you do to me	네가 나에게 하는 것	rule
+wh_to	what	12	B1	what / how / where to + 동사	무엇을·어떻게 ~할지	의문사와 to를 붙여 "~해야 할지"를 짧게 말해요.	I don't know what to do	뭘 해야 할지 모르겠어	rule
+what_subj	what	13	B1	What + 주어 + 동사 + is	~하는 것은	what이 묶은 문장 전체가 주어예요. 뒤의 is를 찾으면 읽기 쉬워요.	What I need is your love	내게 필요한 건 네 사랑이야	rule
+what_if	what	13	B1	what if	~하면 어쩌지?	걱정이나 상상을 던질 때 써요. "~라면 어떡하지?"라는 느낌이에요.	What if I never see you again	널 다시 못 보면 어쩌지?	rule
+how_ex	what	14	B1	How + 형용사 (감탄문)	얼마나 ~한지!	How 뒤에 형용사를 놓아 감탄해요. 뒤에 주어와 동사가 순서대로 와요.	How cold it is	정말 춥네	rule
+no_matter	what	17	B2	no matter what / how	아무리 ~해도	"상관없다"는 뜻이 붙어서 "아무리 ~해도"가 돼요.	No matter what they say	그들이 뭐라고 하든	rule
+how_come	what	19	B2	how come	어째서 ~야?	why와 뜻이 같지만 순서를 바꾸지 않고 그냥 문장을 붙여요.	How come you never call me	넌 어째서 나한테 전화를 안 해?	rule
+whats_the_point	what	19	B2	what's the use / point	무슨 소용이야	묻는 말이지만 "소용없다"는 뜻이에요.	What's the point of trying?	애써 봐야 무슨 소용이야?	what 's|is the use|point|good
+or_not	what	20	B2	whether or not	~이든 아니든	어느 쪽이든 결과가 같다는 뜻이에요.	I'm here whether or not you call	네가 부르든 말든 난 여기 있어	whether or not
+who_would	what	20	B2	Who would have thought	누가 ~했겠어	묻는 게 아니라 "아무도 몰랐다"는 말이에요.	Who would have thought it was you?	그게 너일 줄 누가 알았겠어?	who|who'd would|'d have|'ve ~PP
+however_adj	what	24	C1	however + 형용사	아무리 ~해도	no matter how와 같은 뜻이에요.	However far you go, I'll wait	네가 아무리 멀리 가도 기다릴게	however hard|long|far|much|many|deep|small|cold|high
+inv_here	inv	13	B1	장소 도치 (Here comes ~, There goes ~)	저기 ~가 온다	here나 there가 앞에 오면 동사가 먼저, 주어가 나중에 와요.	Here comes the morning	아침이 오고 있어	rule
+inv_so	inv	14	B1	So do I / Neither do I	나도 그래 / 나도 안 그래	앞말에 맞장구쳐요. 긍정에는 so, 부정에는 neither를 쓰고 순서가 바뀌어요.	Neither do I	나도 안 그래	rule
+emph_do	inv	16	B2	강조의 do (I do love you)	정말로 ~해	동사 앞의 do는 뜻이 없고 "정말로"라는 힘만 줘요.	I do believe in us	난 정말 우릴 믿어	rule
+inv_aint	inv	18	B2	Ain't nobody / Don't nobody + 동사	아무도 ~ 안 해 (구어 도치)	구어에서 부정어를 앞으로 꺼내 강조해요. 물음이 아니에요.	Ain't nobody know me like you	너처럼 날 아는 사람은 아무도 없어	rule
+front_obj	inv	19	B2	목적어를 앞으로 (강조)	"~를" 먼저 말하기	강조하려고 목적어를 맨 앞으로 옮겼어요. 주어와 동사 순서는 그대로예요.	All my love I gave to you	내 모든 사랑을 네게 줬어	later
+inv_may	inv	21	C1	May + 주어 + 동사 (기원)	~하기를	may를 맨 앞에 놓으면 추측이 아니라 비는 말이 돼요.	May your heart be happy	네 마음이 행복하기를	rule
+subj_wish	inv	21	C1	God bless / come what may (기원·양보)	~하기를, 무슨 일이 있어도	주어 뒤에 동사원형이 와요. 굳은 표현으로 남아 있어요.	Come what may, I'll love you	무슨 일이 있어도 널 사랑할 거야	^ god|heaven|lord bless|save|help|forgive|forbid | come what may | so be it | ^ be it ~ANY | long live the|my|our
+inv_neg	inv	22	C1	부정어 도치 (Never have I ~)	"절대, 한 번도"를 앞에 놓아 강조	never 같은 부정어가 맨 앞에 오면 물음처럼 순서가 바뀌어요. 뜻은 묻는 게 아니라 강조예요.	Never have I felt so alive	이렇게 살아 있다고 느낀 적은 한 번도 없었어	rule
+such_is	inv	22	C1	Such is ~ / So it is	~란 그런 것이다	such를 앞에 놓아 순서가 바뀌었어요.	Such is the life of a dreamer	몽상가의 삶이란 그런 거야	^ such is|was|are
+prep_inv	inv	22	C1	In the ~ stands + 주어	~에 ~가 있다 (도치)	장소가 앞에 오면 동사와 주어 순서가 바뀔 수 있어요.	In the garden stands a tree	정원에 나무 한 그루가 서 있어	^ in|on|under|beneath|behind|beyond|among|above the|my|your ~ANY lies|stands|sits|stood|lay|sat|hangs|shines|lives a|the|an|my|your
+inv_only	inv	23	C1	Only 도치 (Only then did I ~)	그제서야 ~했다	only가 이끄는 말이 앞에 오면 순서가 바뀌어요. "그때가 되어서야"라는 느낌이에요.	Only then did I understand	그제서야 난 이해했어	rule
+gone_are	inv	25	C1	Gone are ~ / 보어 도치	~는 이제 가고 없다	상태를 먼저 말해 강조해요. 주어는 뒤에 있어요.	Gone are the days of summer	여름날은 이제 가고 없어	^ gone|blessed|lucky are|is the|those|my|our
+inv_if	inv	26	C2	if 생략 도치 (Had I known, Were I)	(그때) ~했더라면, ~라면	if를 빼고 had, were, should를 앞으로 보낸 문어체예요.	Had I known the truth, I would have left	진실을 알았더라면 난 떠났을 거야	rule
+so_inv	inv	27	C2	So + 형용사 + be + 주어 + that	너무 ~해서 (도치)	so 부분을 앞으로 빼서 강조했어요.	So deep was the night that I wept	밤이 너무 깊어 난 울었어	^ so ~ADJ is|was|are|were
+adj_as	inv	27	C2	형용사 + as + 주어 + 동사 (양보)	비록 ~이지만	뜻은 though와 같아요.	Tired as I am, I'll dance	지쳤지만 춤출 거야	^ young|old|strange|hard|sad|much|tired|strong|crazy|weak|broken as ~S
+no_sooner	inv	28	C2	no sooner ~ than / hardly ~ when	~하자마자	앞으로 나오면 주어와 동사 순서가 바뀌어요.	No sooner had I slept than you came	잠들자마자 네가 왔어	no sooner | hardly|scarcely had ~S
+be_that_as	inv	29	C2	be that as it may	그렇다 하더라도	통째로 외우는 굳은 표현이에요.	Be that as it may, I love you	그렇다 해도 널 사랑해	be that as it may
+if_real	if	6	A2	if + 현재	~하면	실제로 일어날 수 있는 일이에요. if 뒤에는 will을 쓰지 않아요.	If you want me, call me	날 원하면 전화해	rule
+as_if	if	11	B1	as if / like + 문장	마치 ~인 것처럼	실제는 아니지만 그런 것처럼 보인다는 말이에요. 구어에서는 like를 써요.	You look at me like I'm a stranger	넌 날 낯선 사람처럼 봐	rule
+wish	if	11	B1	I wish + 과거	~라면 좋을 텐데	지금 사실이 아닌 바람이라 과거형을 써요.	I wish I could go back	돌아갈 수 있다면 좋을 텐데	rule
+if_past	if	12	B1	if + 과거, would	(실제론 아니지만) ~한다면	과거형이지만 옛일이 아니에요. 지금 사실이 아닌 상상이에요.	If I were you I would stay	내가 너라면 남을 거야	rule
+even_if	if	13	B1	even if / even though	~하더라도, ~인데도	그렇다고 해도 결과가 바뀌지 않아요. even though는 실제로 그런 일이에요.	Even if the sky falls down	하늘이 무너져도	rule
+unless	if	14	B2	unless	~하지 않는 한	"만약 ~하지 않으면"을 한 단어로 말해요. 이미 부정이 들어 있어요.	Unless you hold me	네가 날 안아 주지 않는 한	rule
+only_if	if	14	B1	only if	~할 때만	그 조건이 꼭 필요하다는 말이에요.	I'll stay only if you ask	네가 부탁할 때만 남을게	only if
+if_only	if	15	B2	if only	~하기만 하면 좋을 텐데	I wish보다 더 간절한 바람이에요.	If only I could fly	날 수만 있다면	rule
+if_had	if	19	B2	if + had p.p.	그때 ~했더라면	이미 지난 일을 반대로 상상해요.	If I had known, I would have stayed	알았더라면 난 남았을 거야	rule
+its_time	if	20	B2	it's time + 과거	이제 ~할 때야	과거형이지만 '지금 해야 한다'는 뜻이에요.	It's time we said goodbye	이제 작별할 때야	it 's|is time ~S ~PAST
+if_werent	if	23	C1	if it wasn't for / weren't for	~가 없다면	그것 덕분에 지금이 있다는 말이에요.	If it wasn't for you	네가 아니었다면	rule
+not_for	if	23	C1	but for / if not for	~가 없다면	뒤에 명사만 와서 가정을 짧게 말해요.	If not for you, I'd be lost	네가 없다면 난 길을 잃을 거야	if not for | ^ but for your|his|her
+were_to	if	24	C1	if ~ were to	(만약에) ~한다면	were to를 쓰면 일어날 가능성이 더 낮다는 느낌이에요.	If I were to leave, would you cry?	내가 떠난다면 넌 울까?	if i|you|we|he|she|they|it were|was to ~V
+if_ever	if	25	C1	if ever / if any	~하기라도 한다면, 있다 해도	거의 없지만 혹시 있다면이라는 느낌이에요.	If ever you're lonely, call me	혹시라도 외로우면 전화해	if ever|any
+should_inv	if	27	C2	should you ~ (if 생략)	혹시 ~한다면	if를 빼고 should를 앞으로 보낸 정중한 말이에요.	Should you need me, I'll come	혹시 내가 필요하면 갈게	^ should you|i|he|she|they ever|~V *8 ,
+were_not_for	if	28	C2	were it not for / had it not been for	~가 아니라면, ~가 아니었다면	if를 빼고 순서를 바꾼 문어체예요.	Were it not for love, I'd leave	사랑이 아니라면 난 떠날 거야	were it not for | had it not been for
+would_that	if	30	C2	would that	~라면 좋으련만	I wish의 아주 옛스러운 말이에요.	Would that I were young	젊다면 좋으련만	^ would that ~S
+when_cl	conj	2	A1	when + 문장	~할 때	여기서 when은 묻는 말이 아니라 "~할 때"예요.	When you smile at me	네가 나에게 웃어 줄 때	rule
+because	conj	2	A1	because / 'cause	~니까	이유를 말해요. 노래에서는 'cause로 자주 줄여요.	Because you never called	네가 한 번도 전화하지 않았으니까	rule
+until	conj	5	A2	until / 'til	~할 때까지	그때까지 계속된다는 뜻이에요. 줄이면 'til이에요.	I'm gonna love you till the morning	아침까지 널 사랑할 거야	rule
+while_cl	conj	7	A2	while + 문장	~하는 동안	두 일이 같은 때에 일어나요.	While you were sleeping	네가 자고 있는 동안	rule
+before_cl	conj	8	A2	before / after + 문장	~하기 전에 / 한 후에	앞으로의 일이라도 뒤에는 현재형을 써요.	Before you go	네가 가기 전에	rule
+since_cl	conj	10	B1	since + 문장	~한 이후로, ~니까	"~한 뒤로 쭉" 또는 "~니까"라는 두 가지 뜻이 있어요.	Since you left me	네가 날 떠난 뒤로	rule
+though	conj	10	B1	though / although	~이지만	but과 비슷하지만 앞에도 올 수 있어요. 문장 끝에 오면 "그래도"예요.	Though you're far away	네가 멀리 있지만	rule
+because_of	conj	10	A2	because of	~ 때문에	뒤에 문장이 아니라 명사가 와요.	I'm smiling because of you	너 때문에 웃고 있어	because|'cause of
+time_cl	conj	11	B1	every time / the moment + 문장	~할 때마다, ~하는 순간	명사처럼 보이지만 when처럼 문장을 이어요.	Every time I see you	널 볼 때마다	rule
+as_cl	conj	11	B1	as + 주어 + 동사	~하면서, ~할 때, ~듯이	두 일이 함께 흘러가는 느낌이에요.	As the sun goes down	해가 질 때	rule
+either	conj	11	B1	either ~ or / neither ~ nor	둘 중 하나 / 둘 다 아닌	either는 둘 중 하나, neither는 둘 다 아니라는 말이에요.	Neither you nor I	너도 나도 아니야	rule
+as_soon_as	conj	12	B1	as soon as	~하자마자	앞일이 끝나자마자 바로 일어나는 일을 말해요.	As soon as you leave, I cry	네가 떠나자마자 난 울어	as soon as
+instead_of	conj	12	B1	instead of	~ 대신에	하지 않은 쪽을 뒤에 말해요.	Stay instead of leaving	떠나지 말고 여기 있어	instead of
+once_cl	conj	13	B1	once + 문장	일단 ~하면	"한 번"이 아니라 "일단 ~하면"이에요.	Once you know me, you'll stay	일단 날 알게 되면 넌 남을 거야	rule
+except	conj	13	B1	except (for)	~만 빼고	전체에서 하나를 덜어 내요.	Everything's fine except me	나만 빼고 다 괜찮아	except
+as_long	conj	14	B1	as long as	~하는 한	그 조건이 지켜지는 동안은 괜찮다는 말이에요.	As long as you're here	네가 여기 있는 한	rule
+imp_and	conj	14	B1	명령문 + and / or	~해, 그러면 / 안 그러면	앞의 명령을 하면 뒤의 일이 생겨요. or이면 "안 그러면"이에요.	Close your eyes and you'll see	눈을 감으면 보일 거야	rule
+after_all	conj	14	B1	after all	결국, 어쨌든	여러 일이 있었지만 결국이라는 뜻이에요.	After all, you're still here	결국 넌 아직 여기 있어	after all $
+both_and	conj	15	B1	both ~ and	~와 ~ 둘 다	두 가지를 모두 묶어요.	I love both you and the night	너도 밤도 둘 다 사랑해	both *3 and
+as_well_as	conj	15	B1	as well as	~뿐 아니라 ~도	앞의 것을 더 강조해요.	I need love as well as time	시간뿐 아니라 사랑도 필요해	as well as
+or_else	conj	15	B1	or else	안 그러면	경고하는 느낌이에요.	Leave now or else you'll cry	지금 떠나, 안 그러면 울게 될 거야	or else
+ever_since	conj	16	B1	ever since	~한 이후로 쭉	그때부터 지금까지 계속이라는 뜻이에요.	I've been lost ever since	그 후로 쭉 헤매고 있어	ever since
+despite	conj	16	B2	despite / in spite of	~에도 불구하고	뒤에 명사가 와요. 문장이 오면 although를 써요.	I love you despite the pain	아픔에도 널 사랑해	despite | in spite of
+thanks_to	conj	16	B1	thanks to	~ 덕분에	좋은 이유를 말할 때 써요.	I'm smiling thanks to you	네 덕분에 웃고 있어	thanks to
+by_time	conj	17	B2	by the time	~할 때쯤엔	그때가 되면 이미 끝나 있다는 느낌이에요.	By the time you read this	네가 이걸 읽을 때쯤엔	rule
+in_case	conj	18	B2	in case	~할 경우를 대비해	혹시 모르니까 미리 한다는 뜻이에요.	Call me in case you're lonely	혹시 외로우면 전화해	in case
+not_until	conj	18	B2	not until	~하고 나서야 비로소	그 전에는 아니고, 그때가 되어서야 했다는 말이에요.	I didn't know until you left	네가 떠나고 나서야 알았어	not until | did n't *3 until|till|'til
+otherwise	conj	18	B2	otherwise	그렇지 않으면	or else와 비슷하지만 조금 더 반듯해요.	Hold me, otherwise I'll fall	안아 줘, 안 그러면 난 쓰러져	otherwise
+however_adv	conj	19	B2	however / nevertheless	그러나, 그럼에도	but보다 딱딱해서 글에 많이 써요.	However, I still love you	그래도 난 아직 널 사랑해	however|nevertheless|nonetheless ,
+not_only	conj	20	B2	not only ~ but (also)	~뿐 아니라 ~도	뒤에 오는 것을 더 강조해요.	Not only my heart but my soul	내 마음뿐 아니라 내 영혼도	rule
+rather_than	conj	20	B2	rather than	~보다는 차라리	둘 중 앞의 것을 고른다는 뜻이에요.	I'd fight rather than run	도망치느니 싸울래	rather than
+other_than	conj	20	B2	other than	~ 말고는	하나만 빼고 말할 때 써요.	Nothing matters other than you	너 말고는 아무것도 중요하지 않아	other than
+whereas	conj	23	C1	whereas	~인 반면에	두 가지를 나란히 비교해요. 글에서 주로 써요.	You run, whereas I stay	넌 달아나는 반면 난 남아	whereas
+provided	conj	23	C1	provided (that)	~라는 조건으로	if보다 딱딱하게 조건을 말해요.	I'll stay, provided you do	네가 남는다면 나도 남을게	provided|providing that|you|we|it|i
+let_alone	conj	23	C1	let alone	~는커녕	앞의 쉬운 것도 안 되니 뒤는 말할 것도 없다는 뜻이에요.	I can't walk, let alone run	뛰기는커녕 걷지도 못해	let alone
+therefore	conj	25	C1	therefore / thus / hence	그러므로	so를 아주 딱딱하게 말한 거예요.	I dream, therefore I am	나는 꿈꾼다, 고로 존재한다	therefore|thus|hence
+not_so_much	conj	27	C2	not so much A as B	A라기보다 B	앞보다 뒤가 더 맞는 말이라는 뜻이에요.	It's not so much love as fear	그건 사랑이라기보다 두려움이야	not|n't so much *5 as
+save_for	conj	27	C2	save for	~를 제외하고	except for의 문어체예요. save는 여기서 "구하다"가 아니에요.	The room is dark save for your eyes	네 눈빛 말고는 방이 어두워	save for
+lest	conj	28	C2	lest	~하지 않도록	아주 옛스러운 말이에요. 뒤에 동사원형이 와요.	Hold on lest you fall	떨어지지 않도록 붙잡아	lest
+ere	conj	29	C2	ere / whence / wherefore	~하기 전에 / 어디서 / 어째서	지금은 옛 시와 노래에만 남은 말이에요.	Kiss me ere the morning comes	아침이 오기 전에 입 맞춰 주오	ere|whence|wherefore|whither|hither|thither
+as_it_were	conj	29	C2	as it were	말하자면	if가 들어 있지 않지만 가정법에서 온 말이에요.	You're my moon, as it were	넌 말하자면 나의 달이야	as it were
+inasmuch	conj	30	C2	insofar as / inasmuch as	~하는 한에서, ~이므로	논문 같은 글에서나 만나는 말이에요.	I'm free insofar as you let me	네가 허락하는 만큼만 난 자유로워	insofar|inasmuch as
+compar	comp	4	A1	비교급 (-er, more)	더 ~한	-er이나 more를 붙여 둘을 비교해요. than 뒤가 비교할 대상이에요.	You're prettier than the moon	넌 달보다 더 예뻐	rule
+superl	comp	7	A2	최상급 (-est, most)	가장 ~한	-est나 most를 붙여 여럿 가운데 으뜸이라고 말해요.	The best day of my life	내 인생 최고의 날	rule
+the_only	comp	7	A2	the only ~	유일한 ~	하나뿐이라고 강조해요.	You're the only light I see	넌 내가 보는 유일한 빛이야	the only
+the_same	comp	7	A2	the same (as)	~와 같은	same 앞에는 거의 늘 the를 써요.	I'll never be the same	난 결코 예전 같지 않을 거야	the same
+as_as	comp	9	A2	as ~ as	~만큼 ~한	두 가지가 같은 정도라는 말이에요.	As cold as the winter	겨울만큼 차가운	rule
+too_much	comp	9	A2	too much / too many	너무 많은	지나치다는 뜻이에요.	You ask too much of me	넌 나한테 너무 많은 걸 바라	too much|many
+a_few	comp	9	A2	a few / a little	조금	a가 없으면 '거의 없는'이라는 뜻이 돼요.	Stay a little longer	조금만 더 있어 줘	a few | a little bit|more|longer|while|time|~ER
+get_er	comp	9	A2	get + 비교급	점점 ~해지다	상태가 바뀌어 가는 것을 말해요.	It gets better with time	시간이 지나면 나아져	get|gets|got|getting|gettin'|grow|grows|growing ~ER
+such_a	comp	11	B1	such a	정말 ~한, 그런 ~	a가 such 뒤에 와요. so와 달리 명사와 함께 써요.	You're such a dreamer	넌 정말 몽상가야	rule
+much_er	comp	12	B1	much / even / so much + 비교급	훨씬 더 ~한	very는 비교급 앞에 못 써요. much, even, far를 써요.	You're so much better	네가 훨씬 나아	rule
+best_ever	comp	13	B1	최상급 + (that) I've ever	내가 ~한 것 중 가장	"지금까지 겪은 것 중에서"라는 범위를 붙여요.	You're the best thing I've ever had	넌 내가 가진 것 중 최고야	rule
+er_er	comp	14	B1	비교급 and 비교급	점점 더 ~한	같은 비교급을 두 번 말해 점점 변하는 느낌을 줘요.	It's getting colder and colder	점점 더 추워지고 있어	rule
+no_other	comp	14	B1	no other / nobody like	다른 누구도 ~ 아닌	부정으로 최고라는 뜻을 만들어요.	There's nobody like you	너 같은 사람은 없어	no other | nobody|no-one|nothing like you|this|that|her|him
+than_ever	comp	15	B1	than ever	그 어느 때보다 더	지금까지의 어느 때보다 더하다는 말이에요.	I need you more than ever	그 어느 때보다 네가 필요해	rule
+one_of	comp	15	B1	one of the + 최상급	가장 ~한 것 중 하나	뒤에 복수 명사가 와요.	One of the best nights of my life	내 인생 최고의 밤 중 하나	one of the|my ~SUP
+as_much_as	comp	15	B1	as much as	~만큼 많이, ~하지만	문장 앞에 오면 '~하지만'이라는 뜻도 돼요.	I love you as much as I can	할 수 있는 만큼 널 사랑해	as much as
+prefer_to	comp	15	B1	prefer A to B	B보다 A가 더 좋아	than이 아니라 to를 써요.	I prefer the night to the day	낮보다 밤이 더 좋아	prefer *3 to
+the_the	comp	17	B2	the 비교급, the 비교급	~할수록 더 ~하다	하나가 커지면 다른 하나도 커져요. 이 the는 "그"라는 뜻이 아니에요.	The more I know, the more I want	알면 알수록 더 원하게 돼	rule
+twice_as	comp	18	B2	twice as ~ as	두 배 더 ~한	배수를 as 앞에 써요.	You're twice as bright as the sun	넌 태양보다 두 배 밝아	twice|times as ~ADJ
+all_the_more	comp	24	C1	all the more	그만큼 더	어떤 이유 때문에 더 그렇다는 뜻이에요.	I love you all the more	그래서 널 더 사랑해	all the more
+as_adj_as_can	comp	24	C1	as ~ as can be / as ever	더없이 ~한	더할 수 없을 정도라고 강조해요.	I'm as happy as can be	난 더없이 행복해	as ~ADJ as can|ever
+so_much_for	comp	25	C1	so much for	~는 이제 끝이네	기대가 무너졌을 때 비꼬는 말이에요.	So much for forever	영원은 무슨	^ so much for
+no_less	comp	26	C2	no less than / nothing less than	다름 아닌, ~만큼이나	적지 않다는 말로 크다는 걸 강조해요.	It's nothing less than a miracle	이건 다름 아닌 기적이야	no|nothing less than
+much_less	comp	26	C2	much less / still less	하물며 ~는 더욱 아닌	앞의 부정에 더 심한 것을 덧붙여요.	I can't speak, much less sing	노래는커녕 말도 못 해	^ much|still less
+dont_cmd	neg	4	A1	Don't / Never + 동사	~하지 마	동사 앞에 Don't만 놓으면 하지 말라는 말이 돼요.	Don't leave me now	지금 날 떠나지 마	rule
+no_noun	neg	7	A2	no + 명사	~가 하나도 없는	not any를 한 단어로 말해요.	I have no reason to stay	남아 있을 이유가 없어	got|have|has|had|is|'s|need|know|be|are|was|makes|make no ~NOUN
+not_at_all	neg	9	A2	not ~ at all	전혀 ~ 아닌	부정을 끝에서 더 세게 만들어요.	I don't mind at all	난 전혀 상관없어	n't|not|no|nothing|never|ain't *4 at all
+no_longer	neg	10	A2	no more / no longer / anymore	더 이상 ~ 않는	전에는 그랬지만 이제는 아니라는 말이에요.	I don't love you anymore	난 이제 널 사랑하지 않아	rule
+cant_without	neg	10	A2	can't ~ without	~ 없이는 ~할 수 없는	부정이 두 번 나와 "꼭 있어야 한다"는 뜻이 돼요.	I can't live without you	너 없이는 살 수 없어	rule
+dbl_neg	neg	11	B1	이중 부정 (don't need no)	부정을 두 번 써서 강조	구어에서는 부정이 두 번 나와도 긍정이 아니라 강한 부정이에요.	I don't need no money	난 돈 따위 필요 없어	rule
+not_even	neg	11	B1	not even	~조차 아닌	가장 쉬운 것도 안 된다는 강조예요.	I can't even look at you	널 쳐다볼 수조차 없어	n't|not|ain't even
+neither_of	neg	13	B1	none / neither of	아무도, 둘 다 ~ 아닌	of 뒤에 전체를 말해요.	None of this is real	이 중 아무것도 진짜가 아니야	none|neither of
+hardly	neg	14	B2	hardly / barely	거의 ~ 않는	hard의 부사가 아니에요. 이미 부정의 뜻이 들어 있어요.	I can hardly breathe	난 숨도 거의 쉴 수 없어	rule
+not_all	neg	14	B1	not all / not every (부분 부정)	모두 ~인 건 아닌	전부 부정하는 게 아니라 "다 그런 건 아니다"예요.	Not every love is true	모든 사랑이 진실한 건 아니야	rule
+nothing_but	neg	15	B2	nothing but	오직 ~뿐	but은 여기서 "~말고는"이라는 뜻이에요. 그것만 있다는 말이에요.	Nothing but a memory	추억일 뿐이야	rule
+nor	neg	16	B2	nor	~도 아니다	앞의 부정에 하나를 더 붙여요.	I can't stay, nor can I go	난 남을 수도 없고 갈 수도 없어	rule
+far_from	neg	18	B2	far from	전혀 ~ 아닌	거리가 멀다는 말로 부정해요.	I'm far from perfect	난 완벽과는 거리가 멀어	far from ~ADJ|~ING|over|it
+anything_but	neg	22	C1	is|'s|'m|'re|be|was|are|been anything but	결코 ~ 아닌	nothing but(오직 ~뿐)과 반대예요.	Love is anything but easy	사랑은 결코 쉽지 않아	is|'s|'m|'re|be|was|are|been anything but
+ing_drop	talk	2	A1	-in' (lovin')	-ing를 줄인 소리	-ing의 g 소리를 빼고 말한 거예요. 뜻은 같아요.	I'm lovin' every minute	난 모든 순간이 좋아	rule
+lets	talk	4	A1	let's	~하자	let us를 줄인 말이에요. 함께 하자고 할 때 써요.	Let's go home	집에 가자	rule
+mine	talk	4	A1	mine / yours	내 것, 네 것	뒤에 명사 없이 혼자 써요.	Say you'll be mine	내 사람이 되겠다고 말해 줘	'm|'re|be|is|are|'s|were|was|you|forever|all mine|yours|ours|hers|theirs
+gimme	talk	5	A1	gimme / lemme	give me / let me를 줄인 말	빠르게 이어 말한 소리를 그대로 적었어요.	Gimme one more night	하룻밤만 더 줘	rule
+aint	talk	6	A2	ain't	am not, isn't, haven't의 구어	am not, isn't, haven't를 모두 대신해요. 시험이나 글에서는 쓰지 않아요.	I ain't got nothing but time	난 시간밖에 없어	rule
+refl	talk	6	A2	myself / yourself	나 자신, 너 자신	하는 사람과 받는 사람이 같을 때 써요.	I hate myself for loving you	널 사랑하는 내가 미워	myself|yourself|himself|herself|themselves|ourselves|itself
+got_have	talk	7	A2	I got = I have	have 대신 쓰는 got	구어에서 've를 빼고 got만 남겼어요. 과거가 아니라 지금 가진 거예요.	I got a secret	나 비밀이 있어	rule
+each_other	talk	8	A2	each other	서로	두 사람이 서로에게 한다는 뜻이에요.	We found each other	우린 서로를 찾았어	each other
+someone_else	talk	8	A2	else	다른, 그 밖의	else는 꾸미는 말 뒤에 와요.	There's nobody else	다른 사람은 없어	someone|somebody|something|nothing|nobody|everyone|everybody|everything|anyone|anybody|anything|somewhere|who|what|where|no-one else
+thing_adj	talk	8	A2	something + 형용사	~한 무언가	something은 형용사가 뒤에 와요.	Tell me something good	좋은 이야기를 해 줘	something|nothing|anything|everything|someone|somebody !else ~ADJ
+she_dont	talk	9	A2	she / he don't	doesn't 대신 쓰는 구어	문법으로는 doesn't가 맞지만 노래와 구어에서 자주 이렇게 말해요.	She don't know my name	그녀는 내 이름을 몰라	rule
+kinda	talk	9	A2	kinda / sorta	좀, 약간	kind of를 줄인 말이에요.	I kinda like you	나 너 좀 좋아해	i|you|she|he|we|they|it|'m|'re|'s|'ve|just|feels|feel|is|was|all kinda|sorta | ^ kinda|sorta | i|you|it|'m|'re|just kind|sort of
+drop_subj	talk	10	A2	주어 빠짐 (Gotta go)	I, you를 뺀 말	누가 말하는지 뻔할 때 맨 앞의 I나 you를 빼요.	Gotta go now	이제 가야 해	later
+how_about	talk	10	A2	how about / what about	~는 어때?	제안하거나 되물을 때 써요.	How about you and me?	너랑 나는 어때?	how|what about
+by_self	talk	11	A2	by myself / on my own	혼자서	다른 사람 없이, 자기 힘으로라는 뜻이에요.	I'm dancing by myself	혼자 춤추고 있어	by myself|yourself|himself|herself|themselves|ourselves | on my|your|her|his|our own
+been_drop	talk	12	B1	I been (have 생략)	have를 뺀 현재완료	have를 빼고 been만 남긴 구어예요.	I been waiting for you	널 기다려 왔어	rule
+was_we	talk	12	B1	you was / we was	were 대신 쓰는 was	문법으로는 were가 맞지만 구어나 노래에서 was를 쓰기도 해요.	We was young	우린 어렸어	rule
+ask_tag	talk	13	B1	~, don't you? (부가의문문)	그렇지?	문장 끝에 붙여 맞장구를 구해요. 앞이 긍정이면 뒤는 부정이에요.	You love me, don't you?	너 나 사랑하지, 그렇지?	rule
+where_at	talk	14	B1	where you at	너 어디야 (be 생략)	구어에서 are를 빼고 끝에 at을 붙여요.	Where you at	너 어디야	rule
+drop_be	talk	15	B1	be 빠짐 (You crazy)	구어에서 be를 뺀 말	구어에서 are나 is를 빼고 말해요.	You crazy	너 미쳤구나	later
+one_another	talk	15	B1	one another	서로	each other와 같은 뜻이에요.	We need one another	우린 서로가 필요해	one another
+no_wonder	talk	20	B2	no wonder	~하는 게 당연하지	이유를 알고 나서 놀랍지 않다는 말이에요.	No wonder I miss you	널 그리워하는 게 당연하지	no wonder
+tis	talk	25	C1	'tis / 'twas	it is / it was	it을 줄인 옛스러운 말이에요. 캐럴에 자주 나와요.	'Tis the season of love	사랑의 계절이라네	'tis|'twas|tis|twas|'twill
+thou	talk	28	C2	thou / thee / thy	그대, 그대를, 그대의	you의 옛말이에요. 찬송가나 옛 시에 나와요.	I love thee with all my heart	온 마음으로 그대를 사랑하오	thee|thy|thine | ^ thou | thou art|shalt|hast|dost|wilt|shall|knowest
+hath	talk	29	C2	hath / doth / art	has / does / are의 옛말	-th와 -st는 옛날 동사 끝 모양이에요.	Love hath no end	사랑에는 끝이 없나니	hath|doth|hast|dost|shalt|wilt | thou art

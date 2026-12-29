@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'grammar.dart';
 
 // Core data model — SSRD Appendix A.III "Core data model".
 // Field names match the iOS LyricsCore models so export files (RQ-18) move between platforms.
@@ -283,42 +284,69 @@ class Translation {
       );
 }
 
+/// One word or expression of a line, explained: a short meaning and a note at first sight, an easy
+/// example with its translation under "더보기". Each part is its own field, so a quiz can use them.
 class Expression {
   final String phrase;
-  final String meaning;
-  const Expression({required this.phrase, required this.meaning});
 
-  Map<String, dynamic> toJson() => {'phrase': phrase, 'meaning': meaning};
-  factory Expression.fromJson(Map<String, dynamic> j) =>
-      Expression(phrase: '${j['phrase'] ?? ''}', meaning: '${j['meaning'] ?? ''}');
+  /// The meaning in this line, a word or a few.
+  final String meaning;
+
+  /// One easy sentence on the nuance or when it is used.
+  final String note;
+
+  /// The example as the engine wrote it, with the expression in brackets: "Just [take it easy]."
+  final String markedExample;
+  final String exampleTranslation;
+
+  const Expression({required this.phrase, required this.meaning, this.note = '', this.markedExample = '', this.exampleTranslation = ''});
+
+  /// The example as it is read, without the brackets.
+  String get example => markedExample.replaceAll(RegExp(r'[\[\]]'), '');
+
+  /// The example cut around the expression, for a fill-in-the-blank question; null when the
+  /// engine did not mark exactly one place.
+  ({String before, String answer, String after})? get exampleBlank {
+    final m = RegExp(r'^([^\[\]]*)\[([^\[\]]+)\]([^\[\]]*)$').firstMatch(markedExample);
+    return m == null ? null : (before: m[1]!, answer: m[2]!, after: m[3]!);
+  }
+
+  Map<String, dynamic> toJson() => {
+        'phrase': phrase,
+        'meaning': meaning,
+        if (note.isNotEmpty) 'note': note,
+        if (markedExample.isNotEmpty) 'example': markedExample,
+        if (exampleTranslation.isNotEmpty) 'exampleMeaning': exampleTranslation,
+      };
+
+  factory Expression.fromJson(Map<String, dynamic> j) {
+    String field(String k) => '${j[k] ?? ''}'.trim();
+    return Expression(
+      phrase: field('phrase'),
+      meaning: field('meaning'),
+      note: field('note'),
+      markedExample: field('example'),
+      exampleTranslation: field('exampleMeaning'),
+    );
+  }
 }
 
-/// Structured line explanation (RQ-11). At most 3 expressions (Win-AGRE-7).
+/// Structured line explanation (RQ-11): the words and expressions worth learning, at most 3
+/// (Win-AGRE-7). Explanations kept from before p5 have only each expression's phrase and meaning.
 class Explanation {
   static const maxExpressions = 3;
 
   final List<Expression> expressions;
-  final String structure;
-  final String usage;
-  final String example;
 
-  Explanation({required List<Expression> expressions, required this.structure, required this.usage, required this.example})
-      : expressions = expressions.take(maxExpressions).toList();
+  Explanation({required List<Expression> expressions}) : expressions = expressions.take(maxExpressions).toList();
 
-  Map<String, dynamic> toJson() => {
-        'expressions': expressions.map((e) => e.toJson()).toList(),
-        'structure': structure,
-        'usage': usage,
-        'example': example,
-      };
+  Map<String, dynamic> toJson() => {'expressions': expressions.map((e) => e.toJson()).toList()};
 
   factory Explanation.fromJson(Map<String, dynamic> j) => Explanation(
         expressions: ((j['expressions'] as List?) ?? const [])
             .map((e) => Expression.fromJson(Map<String, dynamic>.from(e as Map)))
+            .where((e) => e.phrase.isNotEmpty && e.meaning.isNotEmpty)
             .toList(),
-        structure: '${j['structure'] ?? ''}',
-        usage: '${j['usage'] ?? ''}',
-        example: '${j['example'] ?? ''}',
       );
 }
 
@@ -383,9 +411,9 @@ class Phrase {
       );
 }
 
-/// What a word book entry is: one word (from the dictionary) or an expression (from a line's
-/// AI explanation). Both live in the same word book (QA #124).
-enum WordKind { word, expression }
+/// What a word book entry is: one word (from the dictionary), an expression (from a line's
+/// AI explanation) or a grammar card (-네). All live in the same word book (QA #124).
+enum WordKind { word, expression, grammar }
 
 /// A word or expression saved to the word book (QA #124). It keeps its own text, meaning and the
 /// lyric line it came from, so it still shows after its song is edited or deleted.
@@ -407,6 +435,9 @@ class SavedWord {
   /// The language the word is in: en, ko, ja, es. Null in entries saved before 2026-12-24; see
   /// [language].
   final String? lang;
+
+  /// The whole card of a grammar entry, kept so it shows without the grammar files.
+  final GrammarCard? grammar;
   final DateTime savedAt;
 
   SavedWord({
@@ -421,6 +452,7 @@ class SavedWord {
     this.songTitle,
     this.artist,
     this.lang,
+    this.grammar,
     DateTime? savedAt,
   })  : id = id ?? newUUID(),
         savedAt = savedAt ?? DateTime.now();
@@ -429,7 +461,9 @@ class SavedWord {
   static String keyOf(String text) =>
       text.toLowerCase().replaceAll(RegExp(r"[^\p{L}\p{N}' ]", unicode: true), '').replaceAll(RegExp(r'\s+'), ' ').trim();
 
-  String get key => keyOf(text);
+  /// Grammar has keys of its own: the ending -네 is not the word 네.
+  String get key => kind == WordKind.grammar ? grammarKey(grammar?.id ?? keyOf(text)) : keyOf(text);
+  static String grammarKey(String id) => 'grammar:$id';
 
   /// What the letters alone say: ko, ja, or null.
   static String? scriptLanguage(String text) =>
@@ -466,6 +500,7 @@ class SavedWord {
         if (songTitle != null) 'songTitle': songTitle,
         if (artist != null) 'artist': artist,
         if (lang != null) 'lang': lang,
+        if (grammar != null) 'grammar': grammar!.toJson(),
         'savedAt': c.encode(savedAt),
       };
 
@@ -481,6 +516,7 @@ class SavedWord {
         songTitle: j['songTitle'] as String?,
         artist: j['artist'] as String?,
         lang: j['lang'] as String?,
+        grammar: j['grammar'] is Map ? GrammarCard.fromJson(Map<String, dynamic>.from(j['grammar'] as Map)) : null,
         savedAt: c.decode(j['savedAt']),
       );
 }

@@ -33,6 +33,9 @@ class GrammarCard {
         example: j['example'] as String,
         translation: j['translation'] as String,
       );
+
+  Map<String, dynamic> toJson() =>
+      {'id': id, 'title': title, 'level': level, 'meaning': meaning, 'note': note, 'example': example, 'translation': translation};
 }
 
 /// A card found in a line, and where: the line's text from [start] to [end], when the rule can tell.
@@ -43,6 +46,14 @@ class GrammarHit {
 
   /// The words of [line] the card is about: 알잖아.
   String? words(String line) => start == null || end == null ? null : line.substring(start!, end!);
+}
+
+/// A part of a word with grammar of its own, a row of the word card: 네 of 오랜만이네. [meaning] is what
+/// it says in the word, [card] what opens from it and is kept by its star.
+class GrammarPiece {
+  final GrammarCard card;
+  final String meaning;
+  const GrammarPiece(this.card, this.meaning);
 }
 
 abstract interface class GrammarFinder {
@@ -57,20 +68,10 @@ abstract interface class GrammarFinder {
   List<GrammarCard> get cards;
 }
 
-/// How a card is kept among those the reader knows ([AppSettings.knownGrammar]): ko:you_know.
-String grammarKey(String language, GrammarCard card) => '$language:${card.id}';
-
-/// The hits in the order they are shown, and how many of them at first: the easiest the reader has
-/// not marked as known, [max] at most; the rest and the known ones come under "more". As the easy
-/// ones get known, the harder ones move up.
-({List<GrammarHit> hits, int first}) orderGrammar(List<GrammarHit> hits, String language, Set<String> known, {int max = 2}) {
-  bool isKnown(GrammarHit h) => known.contains(grammarKey(language, h.card));
+/// The hits in the order they are shown, the easiest first, and how many of them at first: [max]
+/// at most, the rest come under "more".
+({List<GrammarHit> hits, int first}) orderGrammar(List<GrammarHit> hits, {int max = 2}) {
   final at = {for (final (i, h) in hits.indexed) h: i};
-  final sorted = [...hits]..sort((a, b) {
-      final ka = isKnown(a) ? 1 : 0, kb = isKnown(b) ? 1 : 0;
-      if (ka != kb) return ka - kb;
-      return a.card.level != b.card.level ? a.card.level - b.card.level : at[a]! - at[b]!;
-    });
-  final fresh = sorted.where((h) => !isKnown(h)).length;
-  return (hits: sorted, first: fresh < max ? fresh : max);
+  final sorted = [...hits]..sort((a, b) => a.card.level != b.card.level ? a.card.level - b.card.level : at[a]! - at[b]!);
+  return (hits: sorted, first: sorted.length < max ? sorted.length : max);
 }

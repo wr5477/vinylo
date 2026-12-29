@@ -1,5 +1,5 @@
 # Grammar cards for Korean lyrics, read by English speakers. See README.md.
-# id|title|level (0: quiet, never a card of its own)|meaning|explanation|example|translation|rule
+# id|title|level (0: quiet, never a card of its own)|meaning|explanation|example|translation|rule (none: found only as a piece of a word, see endings.txt)
 topic|은 / 는|0|as for ~|Marks what the sentence is about.|나는 괜찮아|I'm okay (as for me)|P(은|는|ㄴ)
 subj|이 / 가|0|(subject)|Marks who or what does it.|비가 와|It's raining|P(이|가)
 obj|을 / 를|0|(object)|Marks what the action is done to.|너를 믿어|I trust you|P(을|를|ㄹ)
@@ -17,6 +17,10 @@ mod_fut|-ㄹ / 을 (+ noun)|0|to ~, will|Describes the next noun with something 
 casual|-아 / 어|0|(casual)|The plain ending between friends.|지금 가|I'm going now|V(어)$
 polite|-아요 / 어요|0|(polite)|The everyday polite ending.|나는 믿어요|I believe it|V(어요)
 past|-았 / 었|0|did|Puts the verb in the past.|밥 먹었어|I ate|V(었)
+copula|이다|0|to be|Goes right after a noun: "is", "am" or "are".|벌써 봄이네|Oh, it's spring already|
+mod_be|-인 (+ noun)|0|that is|이다 before another noun.|친구인 너|You, who are my friend|
+mod_adj|-ㄴ / 은 (adjective)|0|that is ~|Puts an adjective before its noun.|예쁜 꽃|A pretty flower|
+yo|요|0|(polite)|Added at the end to sound polite.|저도요|Me too|
 until|까지|3|until, to|Where or when it ends.|아침까지 잤어|I slept until morning|P(까지)
 since|부터|3|from, since|Where or when it starts.|내일부터 할게|I'll start tomorrow|P(부터)
 like|처럼|1|like|Compares two things that seem alike.|별처럼 예뻐|Pretty like a star|P(처럼|같이)

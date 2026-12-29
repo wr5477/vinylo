@@ -284,42 +284,69 @@ class Translation {
       );
 }
 
+/// One word or expression of a line, explained: a short meaning and a note at first sight, an easy
+/// example with its translation under "더보기". Each part is its own field, so a quiz can use them.
 class Expression {
   final String phrase;
-  final String meaning;
-  const Expression({required this.phrase, required this.meaning});
 
-  Map<String, dynamic> toJson() => {'phrase': phrase, 'meaning': meaning};
-  factory Expression.fromJson(Map<String, dynamic> j) =>
-      Expression(phrase: '${j['phrase'] ?? ''}', meaning: '${j['meaning'] ?? ''}');
+  /// The meaning in this line, a word or a few.
+  final String meaning;
+
+  /// One easy sentence on the nuance or when it is used.
+  final String note;
+
+  /// The example as the engine wrote it, with the expression in brackets: "Just [take it easy]."
+  final String markedExample;
+  final String exampleTranslation;
+
+  const Expression({required this.phrase, required this.meaning, this.note = '', this.markedExample = '', this.exampleTranslation = ''});
+
+  /// The example as it is read, without the brackets.
+  String get example => markedExample.replaceAll(RegExp(r'[\[\]]'), '');
+
+  /// The example cut around the expression, for a fill-in-the-blank question; null when the
+  /// engine did not mark exactly one place.
+  ({String before, String answer, String after})? get exampleBlank {
+    final m = RegExp(r'^([^\[\]]*)\[([^\[\]]+)\]([^\[\]]*)$').firstMatch(markedExample);
+    return m == null ? null : (before: m[1]!, answer: m[2]!, after: m[3]!);
+  }
+
+  Map<String, dynamic> toJson() => {
+        'phrase': phrase,
+        'meaning': meaning,
+        if (note.isNotEmpty) 'note': note,
+        if (markedExample.isNotEmpty) 'example': markedExample,
+        if (exampleTranslation.isNotEmpty) 'exampleMeaning': exampleTranslation,
+      };
+
+  factory Expression.fromJson(Map<String, dynamic> j) {
+    String field(String k) => '${j[k] ?? ''}'.trim();
+    return Expression(
+      phrase: field('phrase'),
+      meaning: field('meaning'),
+      note: field('note'),
+      markedExample: field('example'),
+      exampleTranslation: field('exampleMeaning'),
+    );
+  }
 }
 
-/// Structured line explanation (RQ-11). At most 3 expressions (Win-AGRE-7).
+/// Structured line explanation (RQ-11): the words and expressions worth learning, at most 3
+/// (Win-AGRE-7). Explanations kept from before p5 have only each expression's phrase and meaning.
 class Explanation {
   static const maxExpressions = 3;
 
   final List<Expression> expressions;
-  final String structure;
-  final String usage;
-  final String example;
 
-  Explanation({required List<Expression> expressions, required this.structure, required this.usage, required this.example})
-      : expressions = expressions.take(maxExpressions).toList();
+  Explanation({required List<Expression> expressions}) : expressions = expressions.take(maxExpressions).toList();
 
-  Map<String, dynamic> toJson() => {
-        'expressions': expressions.map((e) => e.toJson()).toList(),
-        'structure': structure,
-        'usage': usage,
-        'example': example,
-      };
+  Map<String, dynamic> toJson() => {'expressions': expressions.map((e) => e.toJson()).toList()};
 
   factory Explanation.fromJson(Map<String, dynamic> j) => Explanation(
         expressions: ((j['expressions'] as List?) ?? const [])
             .map((e) => Expression.fromJson(Map<String, dynamic>.from(e as Map)))
+            .where((e) => e.phrase.isNotEmpty && e.meaning.isNotEmpty)
             .toList(),
-        structure: '${j['structure'] ?? ''}',
-        usage: '${j['usage'] ?? ''}',
-        example: '${j['example'] ?? ''}',
       );
 }
 

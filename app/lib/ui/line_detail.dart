@@ -390,54 +390,97 @@ class _LineDetailViewState extends State<LineDetailView> {
 
   Widget _explanationBody(Explanation e) {
     final t = context.theme;
+    if (e.expressions.isEmpty) {
+      return _section(null, Text(tr('이 줄에는 따로 배울 표현이 없어요.'), style: _body(t).copyWith(color: t.textSecondary)));
+    }
+    return _section(
+      null,
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        for (final (i, x) in e.expressions.indexed) ...[
+          if (i > 0) const SizedBox(height: 20),
+          _ExpressionCard(x, star: _wordStar(x), songID: widget.songID, index: widget.index),
+        ],
+      ]),
+    );
+  }
+}
+
+/// A word or expression of the line: its meaning and a note, and under "더보기" an example with its
+/// translation.
+class _ExpressionCard extends StatefulWidget {
+  final Expression x;
+  final Widget star;
+  final String songID;
+  final int index;
+  const _ExpressionCard(this.x, {required this.star, required this.songID, required this.index});
+
+  @override
+  State<_ExpressionCard> createState() => _ExpressionCardState();
+}
+
+class _ExpressionCardState extends State<_ExpressionCard> {
+  bool _more = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.theme;
+    final x = widget.x;
+    final body = TextStyle(fontSize: 16, height: 22 / 16, letterSpacing: -0.24, color: t.textPrimary);
+    final small = TextStyle(fontSize: 14, height: 20 / 14, letterSpacing: -0.2, color: t.textSecondary);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (e.expressions.isNotEmpty)
-        _section(
-          null,
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            for (final (i, x) in e.expressions.indexed) ...[
-              if (i > 0) const SizedBox(height: 20),
-              Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-                Expanded(
-                  child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                      decoration: BoxDecoration(color: t.marker, borderRadius: BorderRadius.circular(4)),
-                      child: Text(x.phrase, style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w700, letterSpacing: -0.24, color: t.brandInk)),
-                    ),
-                    if (SavedWord.fullForm(x.phrase) case final full?) Text('= $full', style: TextStyle(fontSize: 14, color: t.textTertiary)),
-                  ]),
-                ),
-                _wordStar(x),
-              ]),
-              const SizedBox(height: 4),
-              SelectableText(x.meaning, style: _body(t)),
-            ],
+      Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+        Expanded(
+          child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+              decoration: BoxDecoration(color: t.marker, borderRadius: BorderRadius.circular(4)),
+              child: Text(x.phrase, style: body.copyWith(fontWeight: FontWeight.w700, color: t.brandInk)),
+            ),
+            if (SavedWord.fullForm(x.phrase) case final full?) Text('= $full', style: TextStyle(fontSize: 14, color: t.textTertiary)),
           ]),
         ),
-      if (e.structure.isNotEmpty) _section(tr('문장 구조'), SelectableText(e.structure, style: _body(t))),
-      if (e.usage.isNotEmpty) _section(tr('이럴 때 써요'), SelectableText(e.usage, style: _body(t))),
-      if (e.example.isNotEmpty)
-        _section(
-          tr('예문'),
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(6, 9, 6, 0),
-              child: Container(width: 4, height: 4, decoration: BoxDecoration(color: t.textSecondary, shape: BoxShape.circle)),
-            ),
-            // Its words open the word card too, as the line's do.
-            Expanded(
-              child: TappableLine(
-                text: e.example,
-                style: _body(t),
+        widget.star,
+      ]),
+      const SizedBox(height: 4),
+      // Explanations kept from before have no note; their meaning is the whole explanation.
+      SelectableText(x.meaning, style: x.note.isEmpty ? body : body.copyWith(fontWeight: FontWeight.w600)),
+      if (x.note.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: SelectableText(x.note, style: small)),
+      if (x.example.isNotEmpty) ...[
+        TextButton(
+          style: TextButton.styleFrom(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            minimumSize: const Size(0, 32),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            foregroundColor: t.textSecondary,
+          ),
+          onPressed: () => setState(() => _more = !_more),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Text(_more ? tr('접기') : tr('더보기'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: t.textSecondary)),
+            Icon(_more ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 18, color: t.textSecondary),
+          ]),
+        ),
+        if (_more)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.only(left: 12),
+            decoration: BoxDecoration(border: Border(left: BorderSide(color: t.stroke, width: 2))),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              // Its words open the word card too, as the line's do.
+              TappableLine(
+                text: x.example,
+                style: body.copyWith(fontSize: 15),
                 target: context.model.targetFor(widget.songID).code,
-                translation: null,
+                translation: x.exampleTranslation.isEmpty ? null : x.exampleTranslation,
                 songID: widget.songID,
                 index: widget.index,
               ),
-            ),
-          ]),
-        ),
+              if (x.exampleTranslation.isNotEmpty) ...[
+                const SizedBox(height: 2),
+                SelectableText(x.exampleTranslation, style: small),
+              ],
+            ]),
+          ),
+      ],
     ]);
   }
 }

@@ -693,6 +693,7 @@ class _WordCardState extends State<_WordCard> {
             ])),
             const SizedBox(height: 2),
             Text(inLine.meaning, style: body),
+            if (inLine.note.isNotEmpty) Text(inLine.note, style: small.copyWith(color: t.textSecondary)),
           ]),
         ),
       // the word's endings and particles, each a card of its own; an idiom's card is about more than the word

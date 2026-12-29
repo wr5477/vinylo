@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
@@ -156,5 +157,44 @@ void main() {
     expect(prompts.length, 2);
     expect(prompts[1], endsWith('<|turn>model\n'));
     expect((results.single as Translated).text, '다시 한 번');
+  });
+
+  test('Gemini explains Japanese lines with the light model that keeps to Japanese, and others or a slow one as usual', () async {
+    http.Response json(Object o) => http.Response.bytes(utf8.encode(jsonEncode(o)), 200);
+    var hang = false;
+    final asked = <String>[];
+    final client = MockClient((req) async {
+      final path = req.url.path;
+      if (path.endsWith('/models')) {
+        return json({
+          'models': [
+            for (final m in ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite']) {'name': 'models/$m', 'supportedGenerationMethods': ['generateContent']},
+          ],
+        });
+      }
+      final model = path.split('/').last.split(':').first;
+      asked.add(model);
+      if (hang && model == 'gemini-3.1-flash-lite') return Completer<http.Response>().future;
+      return json({
+        'candidates': [
+          {'content': {'parts': [{'text': '{"expressions":[]}'}]}},
+        ],
+      });
+    });
+    final wait = GeminiEngine.japaneseWait;
+    GeminiEngine.japaneseWait = const Duration(milliseconds: 20);
+    addTearDown(() => GeminiEngine.japaneseWait = wait);
+    final engine = GeminiEngine('key-for-japanese', client: client);
+    Future<List<String>> explain(String text) async {
+      asked.clear();
+      final l = LyricLine(songID: 's', index: 0, text: text);
+      await engine.explain(l, [l], Language.korean);
+      return [...asked];
+    }
+
+    expect(await explain('頭から離れない'), ['gemini-3.1-flash-lite']);
+    expect(await explain('take it easy'), ['gemini-3.5-flash-lite']);
+    hang = true;
+    expect(await explain('頭から離れない'), ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite']);
   });
 }

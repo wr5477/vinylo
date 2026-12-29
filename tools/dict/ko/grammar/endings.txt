@@ -1,153 +1,156 @@
-# What the word card says by an ending or a particle: 기다렸지만 = 기다리다 + 었 (past) + 지만 (but).
-# kind|labels as in ko_en.json.gz (r, sp)|English
-V|고 고요|and
-V|고서|and then
-V|고는|and
-V|곤|often ~, or ~ and then
-V|지 지요 죠|right?
-V|지만 지만요 지만은|but
-V|지도 지는 진|(before "not")
-V|지마 지마요|don't
-V|게 게도 게는 게만|~ly, so that
-V|게끔 도록|so that
-V|기 기가 기는 긴 기를 기도 길|~ing
-V|기만|only ~ing
-V|기에 기에는 기엔|for ~ing, because
-V|기로|to ~ (decide)
-V|기보다 기보다는 기보단|rather than
-V|길래|since, so
-V|다|(plain)
-V|다가 어다가|while
-V|다가도|even while
-V|다고 는다고 은다고 라고|that ~
-V|다는 는다는 은다는 단 는단 은단|that ~
-V|다면 는다면 은다면|if
-V|다니 는다니 은다니|I can't believe ~
-V|다니까 는다니까 은다니까 다니깐|I'm telling you
-V|대 대요 는대 은대 는대요|I heard
-V|던|used to, that ~
-V|던데 던데요|I noticed ~
-V|더라 더라고 더라고요|I saw that ~
-V|더니|and then
-V|더라도 은대도 는대도|even if
-V|네 네요|oh, ~!
-V|는데 은데 는데요 은데요|but, so
-V|는데도 은데도|even though
-V|는지 은지 을지|whether
-V|는지도 을지도|might
-V|는가 은가 은가요|~?
-V|는구나 구나 군 군요 는군 는군요|oh, I see
-V|는걸 은걸 는걸요 은걸요|~, you see
-V|니 냐 느냐 나요|~?
-V|나|~?, but
-V|니까 으니까 으니 으니깐|because
-V|잖아 잖아요 잖니|you know
-V|자|let's
-V|자고|let's ~ (said)
-V|자마자|as soon as
-V|거나 든 든지|or
-V|거든 거든요|because, you see
-V|듯 듯이|as if
-V|습니다 읍니다|(formal)
-V|습니까 읍니까|~? (formal)
-V|겠|will, must
-V|으면 으면은|if, when
-V|으면서 으며|while
-V|으면서도|and yet
-V|으러|to (go and) ~
-V|으려고 으려 으려는|in order to
-V|으려면|if you want to
-V|을까 을까요|shall we?, I wonder
-V|을까봐|afraid that
-V|을게 을게요 을께 을께요|I'll ~
-V|을래 을래요|want to ~
-V|을걸 을걸요 을껄|should have, probably
-V|을수록|the more ~
-V|을테니 을텐데 을텐데요|will, so
-V|을거야 을거예요 을거에요 을꺼야|will
-V|음 음은 음을 음이 음에 음도 음만 음의 음과 음으로|~ness, ~ing
-V|읍시다|let's (formal)
-V|으세요 세요 으셔요|please ~
-V|으십시오|please ~ (formal)
-V|으라 으라고 어라고|(told to) ~
-V|으렴|go on, ~
-V|으리 으리라|shall
-V|어|(casual)
-V|어요|(polite)
-V|어서 어서요|so, and then
-V|어도|even if
-V|어야 어야만|have to, only if
-V|어야지 어야죠 어야겠어|should
-V|어라|do it!
-V|어줘 어줘요|please ~ for me
-V|어봐 어봐요|try ~
-V|어진|became ~
-V|시|(respect)
-V|었|past
-V|이다|to be
-V|는|that ~s
-V|은|that ~ed
-V|을|to ~, will
-A|은|that is ~
-H|가다|~ away, go on ~ing
-H|오다|~ toward me, until now
-H|있다|be ~ing
-H|내다|manage to
-H|놓다 두다|~ and leave it
-H|대다|keep ~ing
-H|되다|become
-H|드리다|for you (respect)
-H|말다|don't
-H|못하다|can't
-H|버리다|completely
-H|보다|try
-H|싶다|want to
-H|않다|not
-H|주다|for someone
-H|지다|become
-H|척하다|pretend
-N|은 는 ㄴ|as for
-N|이 가|subject
-N|을 를 ㄹ|object
-N|의|'s
-N|에|at, to
-N|에서 서|in, from
-N|에게 한테|to (someone)
-N|께|to (respect)
-N|에게서 한테서|from (someone)
-N|에게로|toward (someone)
-N|도|too, even
-N|만|only
-N|로 으로|to, with
-N|와 과 랑 이랑 하고|and, with
-N|까지|until, to
-N|부터|from
-N|처럼 같이|like
-N|보다 보단 보다는|than
-N|마다|every
-N|밖에|nothing but
-N|조차 마저|even
-N|이라도 라도|at least, even
-N|이나 나|or
-N|나마 이나마|at least
-N|뿐|only
-N|만큼|as much as
-N|대로|just as
-N|씩 씩은|each
-N|쯤 쯤은 쯤에|about
-N|들|plural
-N|아|hey ~
-N|야|is, or hey ~
-N|이야 이에요 예요 에요|is
-N|이다|to be
-N|인|that is
-N|인데 인데요|is, but
-N|라면 이라면|if it is
-N|란 이란 라는 이라는|called
-N|라고 이라고|that it is
-N|니까 이니까 이니 니|because it is
-N|답게 다운 다워|like a true ~
-N|에다 에다가|onto
-N|으로서 로서|as
-N|으로써 로써|by means of
-N|요|(polite)
+# The rows of the word card, one for each ending or particle: 기다렸지만 = 기다리다 + 었 + 지만, 었 past, 지만 but.
+# kind|labels as in ko_en.json.gz (r, sp)|English|the card it opens (an id of cards.txt)
+V|고 고요|and|and
+V|고서|and then|and
+V|고는|and|and
+V|곤|often ~, or ~ and then|habit
+V|지 지요 죠|right?|right
+V|지만 지만요 지만은|but|but
+V|지도 지는 진|(before "not")|not
+V|지마 지마요|don't|dont
+V|게 게도 게는 게만|~ly, so that|adv
+V|게끔|so that|so_as_to
+V|도록|so that|so_that
+V|기 기가 기는 긴 기를 기도 길|~ing|noun_gi
+V|기만|only ~ing|only_does
+V|기에 기에는 기엔|for ~ing, because|reason_gi
+V|기로|to ~ (decide)|decide
+V|기보다 기보다는 기보단|rather than|rather
+V|길래|since, so|seeing_that
+V|다|(plain)|plain
+V|다가 어다가|while|midway
+V|다가도|even while|midway
+V|다고 는다고 은다고 라고|that ~|said
+V|다는 는다는 은다는 단 는단 은단|that ~|said
+V|다면 는다면 은다면|if|suppose
+V|다니 는다니 은다니|I can't believe ~|surprise
+V|다니까 는다니까 은다니까 다니깐|I'm telling you|insist
+V|대 대요 는대 은대 는대요|I heard|hear
+V|던|used to, that ~|used_to
+V|던데 던데요|I noticed ~|remember_bg
+V|더라 더라고 더라고요|I saw that ~|saw
+V|더니|and then|and_then
+V|더라도 은대도 는대도|even if|even_if
+V|네 네요|oh, ~!|oh
+V|는데 은데 는데요 은데요|but, so|background
+V|는데도 은데도|even though|despite
+V|는지 은지 을지|whether|whether
+V|는지도 을지도|might|might
+V|는가 은가|~?|or_not
+V|은가요|~?|ask
+V|는구나 구나 군 군요 는군 는군요|oh, I see|aha
+V|는걸 은걸 는걸요 은걸요|~, you see|actually
+V|니 냐 느냐 나요|~?|ask
+V|나|~?, but|ask
+V|니까 으니까 으니 으니깐|because|since_so
+V|잖아 잖아요 잖니|you know|you_know
+V|자|let's|lets
+V|자고|let's ~ (said)|lets
+V|자마자|as soon as|as_soon
+V|거나|or|or_do
+V|든 든지|or|whichever
+V|거든 거든요|because, you see|cause_tell
+V|듯 듯이|as if|as_if
+V|습니다 읍니다|(formal)|formal
+V|습니까 읍니까|~? (formal)|formal
+V|겠|will, must|gess
+V|으면 으면은|if, when|if
+V|으면서 으며|while|while
+V|으면서도|and yet|and_yet
+V|으러|to (go and) ~|go_to
+V|으려고 으려 으려는|in order to|in_order
+V|으려면|if you want to|if_want
+V|을까 을까요|shall we?, I wonder|shall
+V|을까봐|afraid that|afraid
+V|을게 을게요 을께 을께요|I'll ~|promise
+V|을래 을래요|want to ~|wanna
+V|을걸 을걸요 을껄|should have, probably|should_have
+V|을수록|the more ~|more_more
+V|을테니 을텐데 을텐데요|will, so|would
+V|을거야 을거예요 을거에요 을꺼야|will|will
+V|음 음은 음을 음이 음에 음도 음만 음의 음과 음으로|~ness, ~ing|noun_m
+V|읍시다|let's (formal)|please_formal
+V|으세요 세요 으셔요|please ~|please_do
+V|으십시오|please ~ (formal)|please_formal
+V|으라 으라고 어라고|(told to) ~|said
+V|으렴|go on, ~|soft_order
+V|으리 으리라|shall|poetic_will
+V|어|(casual)|casual
+V|어요|(polite)|polite
+V|어서 어서요|so, and then|so
+V|어도|even if|even_if
+V|어야 어야만|have to, only if|must
+V|어야지 어야죠 어야겠어|should|have_to_do
+V|어라|do it!|command
+V|어줘 어줘요|please ~ for me|for_me
+V|어봐 어봐요|try ~|try
+V|어진|became ~|become
+V|시|(respect)|honor
+V|었|past|past
+V|이다|to be|copula
+V|는|that ~s|mod_now
+V|은|that ~ed|mod_past
+V|을|to ~, will|mod_fut
+A|은|that is ~|mod_adj
+H|가다|~ away, go on ~ing|keep_to
+H|오다|~ toward me, until now|keep_to
+H|있다|be (left that way)|state
+H|내다|manage to|manage
+H|놓다 두다|~ and leave it|keep_done
+H|대다|keep ~ing|keep_on
+H|되다|become|become_n
+H|드리다|for you (respect)|for_me
+H|말다|don't|dont
+H|못하다|can't|cant
+H|버리다|completely|done
+H|보다|try|try
+H|싶다|want to|want
+H|않다|not|not
+H|주다|for someone|for_me
+H|지다|become|become
+H|척하다|pretend|pretend
+N|은 는 ㄴ|as for|topic
+N|이 가|subject|subj
+N|을 를 ㄹ|object|obj
+N|의|'s|of
+N|에|at, to|at
+N|에서 서|in, from|from_in
+N|에게 한테|to (someone)|to_person
+N|께|to (respect)|to_person
+N|에게서 한테서|from (someone)|from_to_person
+N|에게로|toward (someone)|to_person
+N|도|too, even|too
+N|만|only|only
+N|로 으로|to, with|by
+N|와 과 랑 이랑 하고|and, with|with
+N|까지|until, to|until
+N|부터|from|since
+N|처럼 같이|like|like
+N|보다 보단 보다는|than|than
+N|마다|every|every
+N|밖에|nothing but|nothing_but
+N|조차 마저|even|even
+N|이라도 라도|at least, even|at_least
+N|이나 나|or|a_or_b
+N|나마 이나마|at least|small_but
+N|뿐|only|just
+N|만큼|as much as|as_much
+N|대로|just as|as_is
+N|씩 씩은|each|each
+N|쯤 쯤은 쯤에|about|about
+N|들|plural|plural
+N|아|hey ~|call
+N|야|is, or hey ~|be
+N|이야 이에요 예요 에요|is|be
+N|이다|to be|copula
+N|인|that is|mod_be
+N|인데 인데요|is, but|background
+N|라면 이라면|if it is|suppose
+N|란 이란 라는 이라는|called|called
+N|라고 이라고|that it is|said
+N|니까 이니까 이니 니|because it is|since_so
+N|답게 다운 다워|like a true ~|sang
+N|에다 에다가|onto|onto
+N|으로서 로서|as|in_role
+N|으로써 로써|by means of|by_means
+N|요|(polite)|yo

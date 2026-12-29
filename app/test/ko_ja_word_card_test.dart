@@ -163,7 +163,7 @@ void main() {
   testWidgets('read in English the endings have English notes', (t) async {
     await app(t, target: 'en');
     await open(t, 0, '기다렸지만', translation: 'I waited for you', target: 'en');
-    expect(find.text('기다렸지만 = 기다리다 + 었 (past) + 지만 (but)'), findsOneWidget);
+    expect(find.text('기다렸지만 = 기다리다 + 었 + 지만'), findsOneWidget);
     expect(find.text(en.card('기다리다')!.meanings.first, findRichText: true), findsNothing);
     expect(find.textContaining('wait'), findsWidgets);
   });

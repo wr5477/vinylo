@@ -9,8 +9,11 @@ class KoGrammar implements GrammarFinder {
   final KoDict dict;
   final List<(GrammarCard, RegExp)> _rules;
   final Map<String, List<String>> _hide;
-  final Map<String, Map<String, String>> _notes;
-  KoGrammar._(this.dict, this._rules, this._hide, this._notes);
+
+  /// By the kind of word an ending follows: what it says there, and the id of its card.
+  final Map<String, Map<String, String>> _notes, _opens;
+  late final _cards = {for (final (c, _) in _rules) c.id: c};
+  KoGrammar._(this.dict, this._rules, this._hide, this._notes, this._opens);
 
   /// [j] is ko_grammar.json.gz; the words are read with [dict], the Korean-English one.
   factory KoGrammar.fromJson(Map<String, dynamic> j, KoDict dict) => KoGrammar._(
@@ -18,6 +21,7 @@ class KoGrammar implements GrammarFinder {
         [for (final c in (j['cards'] as List).cast<Map<String, dynamic>>()) (GrammarCard.fromJson(c), RegExp(c['rx'] as String))],
         {for (final MapEntry(:key, :value) in (j['hide'] as Map).entries) key as String: [for (final v in value as List) v as String]},
         {for (final MapEntry(:key, :value) in (j['notes'] as Map).entries) key as String: (value as Map).cast<String, String>()},
+        {for (final MapEntry(:key, :value) in (j['opens'] as Map).entries) key as String: (value as Map).cast<String, String>()},
       );
 
   @override
@@ -82,27 +86,24 @@ class KoGrammar implements GrammarFinder {
   List<GrammarHit> find(String line, {String? translation, String? before}) =>
       [for (final h in all(line, translation: translation)) if (h.card.level > 0) h];
 
-  /// The word card with what each ending and particle says: 기다리다 + 었 (past) + 지만 (but).
-  DictCard? withNotes(DictCard? c) {
+  /// The word card with a piece for each ending and particle: 이다 (to be) and 네 (oh, ~!) of 오랜만이네.
+  DictCard? withPieces(DictCard? c) {
     if (c == null || c.parts.length < 2) return c;
     var predicate = _verbs.contains(c.pos), first = true;
     // two nouns read as one word (입 + 꼬리): the second is no particle
     final compound = c.pos == 'n' && c.word.startsWith('${c.parts[0]}${c.parts[1]}');
-    final parts = [c.parts.first];
+    final pieces = <GrammarPiece>[];
     for (final (i, part) in c.parts.indexed.skip(1)) {
-      if (compound && i == 1 && !_notes['N']!.containsKey(part)) {
-        parts.add(part);
-        continue;
-      }
+      if (compound && i == 1 && !_notes['N']!.containsKey(part)) continue;
       for (final p in part.split(' + ')) {
-        final note = predicate
-            ? (first && c.pos == 'adj' ? _notes['A']![p] : null) ?? (i == 1 ? _notes['H']![p] : null) ?? _notes['V']![p]
-            : _notes['N']![p] ?? _notes['V']![p];
-        parts.add(note == null ? p : '$p ($note)');
+        final kind = (predicate ? [if (first && c.pos == 'adj') 'A', if (i == 1) 'H', 'V'] : const ['N', 'V']).where((k) => _notes[k]!.containsKey(p)).firstOrNull;
+        if (kind != null) {
+          if (_cards[_opens[kind]![p]] case final card?) pieces.add(GrammarPiece(card, _notes[kind]![p]!));
+        }
         if (p == '이다') predicate = true;
         if (predicate) first = false;
       }
     }
-    return c.withParts(parts);
+    return c.withPieces(pieces);
   }
 }

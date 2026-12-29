@@ -27,6 +27,11 @@ void main() {
     });
   });
 
+  test('방전 is a dead battery, not a rice paddy', () {
+    expect(en.card('방전')!.meanings.first, 'dead battery');
+    expect(es.card('방전')!.meanings.first, 'batería agotada');
+  });
+
   test('common words and their forms', () {
     const first = {'사랑해': 'amar', '밤': 'noche', '너를': 'tú', '눈물이': 'lágrima', '그리워': 'extrañ', '예뻐': 'bonito', '함께': 'junto', '오빠': 'oppa'};
     first.forEach((w, m) {

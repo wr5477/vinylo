@@ -14795,3 +14795,4 @@
 흡혈 = succión de sangre
 히치하이킹 = autostop, aventón
 가라 = chapuza, engaño (jerga)
+방전 = batería agotada | descarga eléctrica

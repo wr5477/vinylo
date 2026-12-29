@@ -770,7 +770,7 @@ class _StackViewState extends State<_StackView> with TickerProviderStateMixin {
             Text('${_front + 1} / $n', style: TextStyle(fontSize: 12, color: t.textTertiary, fontFeatures: const [FontFeature.tabularFigures()])),
             const SizedBox(height: 4),
             Text(homeTitle(front), maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: _titleStyle(t)),
-            Text(front.artist, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: _artistStyle(t)),
+            Text([front.artist, if (context.model.songLevel(front.id) case final level?) 'Lv.$level'].join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: _artistStyle(t)),
           ]),
         ),
       ),

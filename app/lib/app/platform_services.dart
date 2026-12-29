@@ -15,6 +15,7 @@ import '../core/catalog_match.dart';
 import '../core/llm.dart';
 import '../core/lyrics.dart' show TrackNormalizer;
 import '../core/models.dart';
+import '../core/music_service.dart';
 import '../core/playback.dart';
 import 'i18n.dart';
 
@@ -843,8 +844,13 @@ class MusicAppSource implements NowPlayingSource {
       }
     }
     if (known != null || album != null) q = '${TrackNormalizer.primaryArtist(artist ?? '')} $title ${album ?? ''}'.trim();
+    // Spotify for Android plays a track it is given by id, but ignores a search from another app
+    // (12/2026): a recording confirmed before plays by its id.
+    final spotify = (package ?? last?.appPackage ?? MusicService.spotify.androidPackage) == MusicService.spotify.androidPackage;
+    final uri = spotify && known?.service == MusicService.spotify.id && known?.trackId != null ? 'spotify:track:${known!.trackId}' : null;
     try {
       final how = await MusicApp.call('playFromSearch', {
+        'uri': uri,
         'query': q,
         // A song search (title + artist), so the app does not play an album of the same name.
         'title': title,

@@ -1883,7 +1883,10 @@ class AppModel extends ChangeNotifier {
     // The music app has reported back after the seek, or the seek is stale.
     final caughtUp = snap != null && isNowPlaying(song) && snap.reportedAt.isAfter(o.at.add(const Duration(milliseconds: 800)));
     // Spotify can take a few seconds (search, play, its own status lag) to report a new song.
-    if (caughtUp || DateTime.now().difference(o.at) > const Duration(seconds: 10)) {
+    // A song asked for while the music app goes on playing another is shown only briefly: the
+    // player doesn't claim a song the music app didn't start (QA 12/29).
+    final still = o.starting && snap != null && snap.isPlaying && !isNowPlaying(song);
+    if (caughtUp || DateTime.now().difference(o.at) > (still ? const Duration(seconds: 3) : const Duration(seconds: 10))) {
       _seek = null;
       return false;
     }
@@ -2004,6 +2007,9 @@ class AppModel extends ChangeNotifier {
       if (OtherAudio.supported) unawaited(play ? _resumeOtherApp() : OtherAudio.pauseOthers());
       return false;
     }
+    // Only asked for, not playing yet: the other song that plays is not paused or played instead,
+    // and the wait for it isn't made longer (QA 12/29).
+    if (!isNowPlaying(song) && _seek?.starting == true && nowPlaying?.isPlaying == true && _seekValid(song)) return false;
     if (!isNowPlaying(song) && !_seekValid(song)) {
       if (playsElsewhere) return true;
       playSong(song);
@@ -2236,7 +2242,7 @@ class AppModel extends ChangeNotifier {
     // iOS with another app chosen: Apple Music is never started instead of it (#104).
     if (playsElsewhere) return;
     if (_manualPick?.songID != song.id) _dropManualPick();
-    _seek = _SeekOverride(song.id, at, DateTime.now(), true);
+    _seek = _SeekOverride(song.id, at, DateTime.now(), true, starting: true);
     // Songs added before the lyrics' length was kept: their length now stands for it, before a
     // music app's release replaces it.
     if (song.lyricsDuration == null && song.duration != null && _lyricsLength(song) != null) {
@@ -3297,7 +3303,9 @@ class _SeekOverride {
   final double position;
   final DateTime at;
   final bool playing;
-  const _SeekOverride(this.songID, this.position, this.at, this.playing);
+  /// A song asked of the music app, not a seek in the one it plays.
+  final bool starting;
+  const _SeekOverride(this.songID, this.position, this.at, this.playing, {this.starting = false});
 }
 
 class _PendingStart {

@@ -94,6 +94,7 @@ class MediaSessionBridge(private val context: Context, messenger: BinaryMessenge
                     call.argument<String>("package"),
                     call.argument<Boolean>("only") == true,
                     result,
+                    call.argument<String>("uri"),
                 )
                 "openApp" -> result.success(openApp(call.argument<String>("package")))
                 "openSearch" -> result.success(openSearch(call.argument<String>("package"), call.argument<String>("url")))
@@ -292,12 +293,28 @@ class MediaSessionBridge(private val context: Context, messenger: BinaryMessenge
         }
     }
 
-    private fun playFromSearch(query: String, title: String?, artist: String?, album: String?, pkg: String?, only: Boolean, result: MethodChannel.Result) {
+    private fun sessionOf(pkg: String): MediaController? = callbacks.keys.firstOrNull { it.packageName == pkg }
+
+    private fun playFromSearch(query: String, title: String?, artist: String?, album: String?, pkg: String?, only: Boolean, result: MethodChannel.Result, uri: String? = null) {
         val extras = searchExtras(query, title, artist, album)
         val c = current
-        // Apple Music's session says it plays from search but does nothing (7.1, 12/2026): its
-        // intent instead.
-        if (c != null && (pkg == null || c.packageName == pkg) && c.packageName != APPLE_MUSIC &&
+        // A track the app knows by id (Spotify: spotify:track:…) plays by it, through its session
+        // when one is there, else its link.
+        if (uri != null) {
+            val session = sessionOf(pkg ?: SPOTIFY)
+            if (session != null && (session.playbackState?.actions ?: 0L) and PlaybackState.ACTION_PLAY_FROM_URI != 0L) {
+                session.transportControls.playFromUri(android.net.Uri.parse(uri), null)
+                return result.success("uri")
+            }
+            try {
+                context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(uri)).setPackage(pkg ?: SPOTIFY).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                return result.success("link")
+            } catch (_: ActivityNotFoundException) {
+            }
+        }
+        // Apple Music's session says it plays from search but does nothing (7.1, 12/2026), and so
+        // does Spotify's (12/2026): their intent instead.
+        if (c != null && (pkg == null || c.packageName == pkg) && c.packageName != APPLE_MUSIC && c.packageName != SPOTIFY &&
             (c.playbackState?.actions ?: 0L) and PlaybackState.ACTION_PLAY_FROM_SEARCH != 0L) {
             c.transportControls.playFromSearch(query, extras)
             return result.success("session")

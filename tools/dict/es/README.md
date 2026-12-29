@@ -28,8 +28,8 @@
 
 ## 레벨
 
-빈도만으로 매겨요 (한국어·영어와 달리 등급 목록이 없어요). 노래에 흔한 말(perreo)은 `readings.json`의
-`level`로 낮췄어요. 숙어는 얼마나 일찍 배우는지와 뜻을 짐작하기 어려운 정도로 AI가 매겼어요 (`phrase_levels.tsv`).
+`tools/dict/song_levels.py`가 매겨요 (2026-12-29부터). 가사에 나오는 단어는 `song_counts.tsv`(몇 곡에 나오는지)와 평소 빈도로 순서를 정해 Lv.1~30에
+같은 수로 나누고, 가사에 거의 없는 단어는 Lv.21~30에 펴요. 숙어는 따로 Lv.1~30에 같은 수로 나눠요: 몇 곡에 나오는지와, AI가 매긴 어려움(`phrase_levels.tsv`, `added.tsv`)을 같이 봐요.
 
 # 스페인어 → 영어 카드 (QA #129의 6번, 2026-12-26)
 
@@ -61,3 +61,9 @@
 - 더한 것(`added.tsv`): `@langle/es-ko` 2026.1225.0에 새로 생긴 단어 가운데 자주 쓰는 것(Sonnet이 모두 읽고 고침)과,
   중남미 속어·노래 표현(Opus가 씀). 사람의 확인은 받지 않았어요.
 - 규칙: 아르헨티나식 활용(tenés, mirá, contame), sigue·siguió 이름 붙이기, pa'bajo → abajo, apretaíta → apretado, ciudá' → ciudad.
+
+# 가사 12,729곡으로 다시 재기 (2026-12-29)
+
+- `added.tsv` 끝부분에 단어 702개, 숙어 412개를 더했어요(지역 속어, 레게톤 말투, 노래 표현). Claude Opus가 썼고 사람의 확인은 받지 않았어요.
+- `readings.json`: 겹치는 꼴의 순서(roja = rojo, 레드카드가 아님), 구어 줄임, 글자 그대로도 자주 쓰이는 숙어(`weak`).
+- 재는 법과 결과: `docs/dictionary_roadmap.md`.

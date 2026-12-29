@@ -105,6 +105,35 @@ void main() {
     expect(card('embargo', before: 'sin,', after: '').headword, 'embargo');
   });
 
+  test('phrases as songs have them: letters sung away, whose heart, a word inside', () {
+    for (final (words, at, phrase) in [
+      ("No queda na' de na' aquí", 2, 'nada de nada'),
+      ('Rompiste mi corazón ayer', 0, 'romper el corazón'),
+      ('Tengo tantas ganas hoy', 0, 'tener ganas'),
+      ('Vámonos pa siempre', 2, 'para siempre'),
+      ('El Señor es dios', 3, null),
+      ('Quiero ver tu cara', 1, null), // seeing it, not ver la cara
+      ('Bailamos toa la noche', 1, 'toda la noche'),
+    ]) {
+      expect(es.phraseAt(words.split(' '), at)?.$1, phrase, reason: words);
+    }
+  });
+
+  test('words as they are sung and typed', () {
+    for (final (w, head) in [
+      ('kiero', 'querer'),
+      ('perdistes', 'perder'),
+      ('nesesito', 'necesitar'),
+      ("caja'e", 'caja'),
+      ("'tera", 'entero'),
+      ('fechas', 'fecha'),
+      ('guarachear', 'guarachear'),
+      ('asere', 'asere'),
+    ]) {
+      expect(card(w).headword, head, reason: w);
+    }
+  });
+
   test('every entry has meanings in Korean and every form an entry', () {
     es.entries.forEach((w, e) {
       final m = (e as Map)['m'] as List;
@@ -125,5 +154,11 @@ void main() {
     expect(es.levelIn(lv, 'querer')!, lessThan(es.levelIn(lv, 'acurrucar')!));
     expect(es.levelIn(lv, 'sin embargo'), isNotNull);
     expect(es.levelIn(lv, 'zzz'), isNull);
+    // phrases are spread over all the levels, as many on each
+    final n = List.filled(31, 0);
+    for (final p in es.entries.keys.where((k) => k.contains(' '))) {
+      n[lv[p]!]++;
+    }
+    expect(n.skip(1).every((x) => x > 100 && x < 250), isTrue, reason: '$n');
   });
 }

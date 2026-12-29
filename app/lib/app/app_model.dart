@@ -894,6 +894,7 @@ class AppModel extends ChangeNotifier {
 
     final token = CancelToken();
     _jobs[songID] = token;
+    _watchStall(songID, token);
     final job = TranslationJob(songID: songID, lines: lines, target: target, engine: engine);
     job
         .run(
@@ -901,11 +902,13 @@ class AppModel extends ChangeNotifier {
           token: token,
           commit: (r) {
             if (!token.isCancelled) {
+              _watchStall(songID, token);
               _mutate((s) => s.commit(r, songID: songID, target: targetFor(songID).code, engineID: engine.id));
             }
           },
           progress: (p) {
             if (!token.isCancelled) {
+              _watchStall(songID, token);
               progress[songID] = p;
               notifyListeners();
             }
@@ -914,8 +917,33 @@ class AppModel extends ChangeNotifier {
         .then((_) => _finishTranslation(songID, token, null), onError: (Object e) => _finishTranslation(songID, token, e));
   }
 
+  /// Longest a translation goes on without a line or any progress before it is given up.
+  static const translationStall = Duration(seconds: 90);
+  final _stallTimers = <String, Timer>{};
+
+  /// A translation that hangs (the engine doesn't answer, QA 12/29) stops after [translationStall]:
+  /// the song stays, with what was translated, marked failed and offered again.
+  void _watchStall(String songID, CancelToken token) {
+    _stallTimers.remove(songID)?.cancel();
+    _stallTimers[songID] = Timer(translationStall, () {
+      _stallTimers.remove(songID);
+      if (_jobs[songID] != token || token.isCancelled) return;
+      token.cancel();
+      _jobs.remove(songID);
+      progress.remove(songID);
+      _mutate((s) => s.updateSong(songID, (song) => song.status = SongStatus.failed));
+      showBanner(AppBanner(tr('번역이 너무 오래 걸려서 멈췄어요. 곡은 추가됐어요.'), actionTitle: tr('다시 시도'), onAction: () {
+        showBanner(null);
+        startTranslation(songID);
+      }));
+    });
+  }
+
   void _finishTranslation(String songID, CancelToken token, Object? error) {
-    if (_jobs[songID] == token) _jobs.remove(songID);
+    if (_jobs[songID] == token) {
+      _jobs.remove(songID);
+      _stallTimers.remove(songID)?.cancel();
+    }
     // Paused (backgrounded) or deleted: keep "translating" so the job resumes on return.
     if (error is CancelledException || token.isCancelled) {
       notifyListeners();

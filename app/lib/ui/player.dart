@@ -327,9 +327,19 @@ class _PlayerViewState extends State<PlayerView> with TickerProviderStateMixin {
     final i = SyncEngine.lineIndex(position - song.offset, lines);
     if (i == null || i == _scrubLine) return;
     _scrubLine = i;
-    if (!_following) setState(() => _following = true);
+    // Only looking around (Apple Music for Android): the list leaves the music from the first
+    // move, so it doesn't jump back to the playing line and out again on release (QA 12/29).
+    if (_browsing(_model, song)) {
+      _resume?.cancel();
+      if (_following) setState(() => _following = false);
+    } else if (!_following) {
+      setState(() => _following = true);
+    }
     _placeList(i);
   }
+
+  /// The music plays in an app Vinylo can't move (Apple Music for Android).
+  bool _browsing(AppModel model, Song song) => model.isNowPlaying(song) && !model.canSeekNowPlaying;
 
   void _onSeek(Song song, List<LyricLine> lines, double position) {
     final i = SyncEngine.lineIndex(position - song.offset, lines);
@@ -346,9 +356,15 @@ class _PlayerViewState extends State<PlayerView> with TickerProviderStateMixin {
   void _onBrowse(Song song, List<LyricLine> lines, double position) {
     final i = SyncEngine.lineIndex(position - song.offset, lines);
     _resume?.cancel();
-    setState(() => _following = false);
-    if (i != null) WidgetsBinding.instance.addPostFrameCallback((_) => _placeList(i, at: 0.42));
+    if (_following) setState(() => _following = false);
+    if (i != null && i != _scrubLine) _placeList(i);
+    if (!_browseNoted) {
+      _browseNoted = true;
+      _model.showBanner(AppBanner(tr('Apple Music은 다른 앱에서 재생 위치를 옮길 수 없어서 가사만 옮겼어요.')));
+    }
   }
+
+  bool _browseNoted = false;
 
   /// Tap to sync: the tapped line is the one being heard, so the lyrics run from its time.
   void _tapSyncFrom(Song song, List<LyricLine> lines, LyricLine line) {
@@ -625,7 +641,8 @@ class _PlayerViewState extends State<PlayerView> with TickerProviderStateMixin {
     final reading = model.readingOn(id) && !model.translationSkipped(id) ? model.collection.readingText(id, line.index, target) : null;
     // While the song plays or is paused, a tap moves the music to that line (QA #141); tapping the
     // current line, or a long press, opens the explanation.
-    final seekable = mode == _Mode.linkedSynced && line.start != null && (model.positionOf(song) != null || model.tapSynced(song));
+    // Apple Music for Android can't be moved: a tap on any line opens its explanation (QA 12/29).
+    final seekable = mode == _Mode.linkedSynced && line.start != null && (model.positionOf(song) != null || model.tapSynced(song)) && !_browsing(model, song);
     // With nothing to follow, a tap on a synced line starts tap to sync from it.
     final tapSync = mode == _Mode.studyOnly && line.start != null && song.lyricsType == LyricsType.synced;
     // A line whose translation failed, or that never got one because the whole song stopped (a

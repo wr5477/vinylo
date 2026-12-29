@@ -1847,7 +1847,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     if (lp != null) {
       final model = context.model;
       // The next song to learn: one the user put aside, or one like this.
-      final queue = model.queue;
+      final queue = model.nextUp;
       final song = model.collection.song(lp.songID);
       final next = queue.isNotEmpty ? queue : (song == null ? const <ShelfEntry>[] : model.recommendations(after: song, limit: 1));
       return Stack(children: [

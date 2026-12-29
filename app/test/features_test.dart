@@ -33,7 +33,7 @@ Song _song(String title, String artist, {String? shelf}) =>
     Song(title: title, artist: artist, lyricsType: LyricsType.plain, sourceProvider: 'manual', curatedShelfID: shelf);
 
 const _shelves = [
-  CuratedShelf('easy-first', 'Easy', 'Easy', [ShelfEntry('Yellow', 'Coldplay', 269), ShelfEntry('Perfect', 'Ed Sheeran', 263)]),
+  CuratedShelf('party', 'Easy', 'Easy', [ShelfEntry('Yellow', 'Coldplay', 269), ShelfEntry('Perfect', 'Ed Sheeran', 263)]),
   CuratedShelf('popular', 'Popular', 'Popular', [ShelfEntry('Shape of You', 'Ed Sheeran', 234), ShelfEntry('Happy', 'Pharrell Williams', 233)]),
 ];
 
@@ -46,7 +46,7 @@ void main() {
     });
 
     test('after a song: same artist first, never the song itself', () {
-      final added = _song('Perfect', 'Ed Sheeran', shelf: 'easy-first');
+      final added = _song('Perfect', 'Ed Sheeran', shelf: 'party');
       final c = CollectionSnapshot()..songs.add(added);
       final picks = Recommender.pick(_shelves, c, after: added).map((e) => e.title).toList();
       expect(picks.first, 'Shape of You');
@@ -69,41 +69,40 @@ void main() {
       expect(owned(const ShelfEntry('Hello', 'Adele', 295), 'Someone Like You', 'Adele'), isFalse);
     });
 
-    test('shelves: by language, favourites first, easy first for beginners, no song twice', () {
+    test('shelves: by language, favourites first, no song twice', () {
       const all = [
-        CuratedShelf('easy-first', 'Easy', '', [ShelfEntry('Yellow', 'Coldplay', null), ShelfEntry('Perfect', 'Ed Sheeran', null)]),
+        CuratedShelf('party', 'Easy', '', [ShelfEntry('Yellow', 'Coldplay', null), ShelfEntry('Perfect', 'Ed Sheeran', null)]),
         CuratedShelf('popular', 'Popular', '', [ShelfEntry('Happy', 'Pharrell Williams', null)]),
         CuratedShelf('chart-en', 'Chart', '', [ShelfEntry('Happy', 'Pharrell Williams', null, rank: 4)]),
         CuratedShelf('artists-en', 'Pool', '', [ShelfEntry('Fix You', 'Coldplay', null), ShelfEntry('Hello', 'Adele', null)]),
-        CuratedShelf('easy-ko', 'Easy', '', [ShelfEntry('밤편지', 'IU', null)], lang: 'ko'),
+        CuratedShelf('popular-ko', 'Easy', '', [ShelfEntry('밤편지', 'IU', null)], lang: 'ko'),
       ];
       final c = CollectionSnapshot();
       Map<String, List<String>> show(List<CuratedShelf> l) => {for (final s in l) s.id: [for (final e in s.songs) e.title]};
       expect(show(Recommender.shelvesFor(all, c, likes: ['Coldplay'])), {
         'favorites': ['Yellow', 'Fix You'],
         'chart-en': ['Happy'],
-        'easy-first': ['Perfect'],
+        'party': ['Perfect'],
       });
-      expect(Recommender.shelvesFor(all, c, likes: ['Coldplay'], level: 1).first.id, 'easy-first');
-      expect(show(Recommender.shelvesFor(all, c, korean: true, likes: ['Nobody'])), {'easy-ko': ['밤편지']});
+      expect(show(Recommender.shelvesFor(all, c, korean: true, likes: ['Nobody'])), {'popular-ko': ['밤편지']});
       c.songs.add(_song('Hello', 'Adele'));
       c.songs.add(_song('Happy', 'Pharrell Williams'));
       expect(show(Recommender.shelvesFor(all, c, last: _song('Trouble', 'Coldplay'))), {
         'similar': ['Yellow', 'Fix You'],
-        'easy-first': ['Perfect'],
+        'party': ['Perfect'],
       });
     });
 
     test('a chart leaves after two weeks', () {
       final chart = CuratedShelf('chart-en', 'Chart', '', const [], asOf: DateTime(2026, 12, 20));
-      const easy = CuratedShelf('easy-first', 'Easy', '', []);
+      const easy = CuratedShelf('party', 'Easy', '', []);
       expect(Recommender.fresh([chart, easy], DateTime(2027, 1, 2)), hasLength(2));
       expect(Recommender.fresh([chart, easy], DateTime(2027, 1, 3)), [easy]);
     });
 
     test('a singer is not repeated from shelf to shelf when others are left', () {
       const all = [
-        CuratedShelf('easy-first', 'Easy', '', [ShelfEntry('Perfect', 'Ed Sheeran', null)]),
+        CuratedShelf('party', 'Easy', '', [ShelfEntry('Perfect', 'Ed Sheeran', null)]),
         CuratedShelf('popular', 'Popular', '', [ShelfEntry('Shape of You', 'Ed Sheeran', null), ShelfEntry('Happy', 'Pharrell Williams', null), ShelfEntry('Flowers', 'Miley Cyrus', null), ShelfEntry('Hello', 'Adele', null)]),
       ];
       expect([for (final e in Recommender.shelvesFor(all, CollectionSnapshot()).last.songs) e.title], ['Happy', 'Flowers', 'Hello']);
@@ -115,16 +114,23 @@ void main() {
       expect(const ShelfEntry('Ditto', 'NewJeans', null).latinTitle, isNull);
     });
 
-    test('the bundled shelves: both languages, every song with a cover', () {
+    test('the bundled shelves: both languages, every song with a cover and a level', () {
       final shelves = CuratedShelf.parseFile(File('assets/curated_shelves.json').readAsStringSync());
       for (final lang in ['en', 'ko']) {
         final ids = [for (final s in shelves) if (s.lang == lang) s.id];
-        expect(ids, containsAll([startsWith('easy-'), startsWith('chart-'), startsWith('artists-')]));
+        expect(ids, containsAll([startsWith('chart-'), startsWith('artists-')]));
+        // Enough of every level for the shelf of the user's own.
+        final levels = {for (final s in shelves) if (s.lang == lang) for (final e in s.songs) e.id: e.level};
+        expect(levels.length, greaterThan(250));
+        for (final (lo, hi) in [(1, 6), (7, 10), (11, 14), (15, 30)]) {
+          expect(levels.values.where((l) => l != null && l >= lo && l <= hi).length, greaterThanOrEqualTo(20), reason: '$lang Lv.$lo-$hi');
+        }
       }
       for (final s in shelves) {
         expect(s.songs.length, greaterThan(2), reason: s.id);
         for (final e in s.songs) {
           expect(e.artworkUrl, startsWith('https://'), reason: e.title);
+          expect(e.level, isNotNull, reason: e.title);
         }
       }
     });

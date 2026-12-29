@@ -246,7 +246,7 @@ class _PlayerViewState extends State<PlayerView> with TickerProviderStateMixin {
               if (song.isConquered) const Padding(padding: EdgeInsets.only(left: 6), child: Icon(Icons.emoji_events_rounded, size: 16, color: Color(0xFFE3B341))),
             ]),
             const SizedBox(height: 2),
-            Text(song.artist,
+            Text([song.artist, if (model.songLevel(song.id) case final level?) 'Lv.$level'].join(' · '),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 14, height: 18 / 14, letterSpacing: -0.21, color: PlayerPalette.subtle)),

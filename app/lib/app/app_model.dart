@@ -23,6 +23,7 @@ import '../core/music_service.dart';
 import '../core/playback.dart';
 import '../core/quiz.dart';
 import '../core/recommend.dart';
+import '../core/song_level.dart';
 import '../core/song_search.dart';
 import '../core/energy.dart';
 import '../core/wallet.dart';
@@ -34,6 +35,7 @@ import 'natural_voice.dart';
 import 'reminders.dart';
 import 'platform_services.dart';
 import 'push.dart';
+import 'song_level_store.dart';
 import 'spotify_library.dart';
 import 'web_artwork.dart';
 import 'theme.dart';
@@ -3145,15 +3147,17 @@ class AppModel extends ChangeNotifier {
     }
     // Always in the language being learned (배울 언어), whatever [after] is in (2026-12-27).
     final lang = settings.studiesKorean ? 'ko' : 'en';
-    return _recommendCache['${after?.id}:$limit:$lang'] ??= Recommender.pick([for (final s in Recommender.fresh(shelves, DateTime.now())) if (s.lang == lang) s], collection, after: after, limit: limit);
+    final mine = myLevel;
+    return _recommendCache['${after?.id}:$limit:$lang:$mine'] ??= Recommender.pick([for (final s in Recommender.fresh(shelves, DateTime.now())) if (s.lang == lang) s], collection, after: after, mine: mine, limit: limit);
   }
 
-  (int, bool, int?, String, int)? _shelvesAt;
+  (int, bool, int?, int, String, int)? _shelvesAt;
   List<CuratedShelf> _suggested = const [];
 
   /// The shelves under the library and before a search (QA #99), cached like [recommendations].
   List<CuratedShelf> get suggestedShelves {
-    final at = (collection.version, settings.studiesKorean, settings.readingLevel, settings.favoriteArtists.join('|'), DateTime.now().day);
+    final mine = myLevel;
+    final at = (collection.version, settings.studiesKorean, settings.readingLevel, mine, settings.favoriteArtists.join('|'), DateTime.now().day);
     if (_shelvesAt != at) {
       _shelvesAt = at;
       final own = collection.songs.where((s) => !isDemo(s.id)).toList()..sort((a, b) => b.addedAt.compareTo(a.addedAt));
@@ -3162,6 +3166,7 @@ class AppModel extends ChangeNotifier {
         collection,
         korean: settings.studiesKorean,
         level: settings.readingLevel,
+        mine: mine,
         likes: settings.favoriteArtists,
         last: own.firstOrNull,
       );
@@ -3169,12 +3174,59 @@ class AppModel extends ChangeNotifier {
     return _suggested;
   }
 
+  // ── Levels of songs (레벨제도 구체화, 2026-12-29) ──
+
+  late final SongLevelStore _songLevels = SongLevelStore(prefs, () {
+    _songLevel.clear();
+    notifyListeners();
+  });
+
+  /// Song id -> (its lyrics and language, level), so that a rebuild costs next to nothing.
+  final Map<String, (int, int?)> _songLevel = {};
+
+  /// Lv.1 to 30 of a song in the collection; null while it is worked out, and for one without a
+  /// level: too few words in the language learned, or another language than English and Korean.
+  int? songLevel(String songID) {
+    final target = targetFor(songID).code, texts = [for (final l in collection.linesFor(songID)) l.text];
+    final of = Object.hash(target, Object.hashAll(texts));
+    if (_songLevel[songID] case (final known, final level) when known == of) return level;
+    final level = _songLevels.level(songID, texts, target);
+    _songLevel[songID] = (of, level);
+    return level;
+  }
+
+  /// Where the learner is on the same scale, for the order of suggestions only. Until there is a
+  /// level test: the answer of the onboarding, and one more for each conquered song as hard as that.
+  int get myLevel {
+    var mine = switch (settings.readingLevel) { 1 => 4, 3 => 14, _ => 8 };
+    final done = [for (final s in collection.songs) if (s.isConquered && !isDemo(s.id)) s]..sort((a, b) => a.conqueredAt!.compareTo(b.conqueredAt!));
+    for (final s in done) {
+      if ((songLevel(s.id) ?? 0) >= mine && mine < 30) mine++;
+    }
+    return mine;
+  }
+
+  /// The level of a suggested song, also of one put aside before the songs had levels.
+  int? suggestedLevel(ShelfEntry e) => e.level ?? (_shelfLevels ??= {for (final s in shelves) for (final e in s.songs) if (e.level != null) e.id: e.level!})[e.id];
+  Map<String, int>? _shelfLevels;
+
   // ── Songs to learn next ──
 
   static const queueMax = 10;
 
   /// Without the ones added meanwhile.
   List<ShelfEntry> get queue => [for (final e in settings.queue) if (!Recommender.owned(e, collection.songs)) e];
+
+  /// The queue as it is offered: the first song of the learner's level leads, the others stay in
+  /// the order they were put aside.
+  List<ShelfEntry> get nextUp {
+    final all = queue, mine = myLevel;
+    final i = all.indexWhere((e) => switch (suggestedLevel(e)) { final l? => SongFit.of(l, mine) == SongFit.right, _ => false });
+    return i <= 0 ? all : [all[i], ...all.take(i), ...all.skip(i + 1)];
+  }
+
+  /// Puts the queue in order, the easiest song first; those without a level last.
+  void sortQueue() => updateSettings((s) => s.queue = [...queue]..sort((a, b) => (suggestedLevel(a) ?? 99) - (suggestedLevel(b) ?? 99)));
 
   bool isQueued(ShelfEntry e) => settings.queue.any((q) => q.id == e.id);
 

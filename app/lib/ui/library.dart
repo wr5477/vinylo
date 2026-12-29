@@ -17,6 +17,7 @@ import 'streak.dart';
 import 'covers.dart';
 import 'recommend/recommend_widgets.dart';
 import 'spotify_library.dart';
+import 'word_card.dart' show SongLevelChip;
 
 /// FG-01 Library ("내 컬렉션"), following the Figma home frame and the Notion home ideas:
 /// album slide, stack (default) and list (the block grid is commented out, 2026-12-19), chosen in My page → 보기 방식 (feedback 11/23).
@@ -469,7 +470,13 @@ class _CarouselState extends State<_Carousel> with SingleTickerProviderStateMixi
                 Text(song.artist, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: _artistStyle(t)),
                 const SizedBox(height: 6),
                 // Same height either way, so the line under it doesn't move between albums.
-                song.isConquered ? const SizedBox(height: 22) : StatusBadge(songBadge(model, song)),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 22),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    if (!song.isConquered) StatusBadge(songBadge(model, song)),
+                    SongLevelChip(song.id, padding: EdgeInsets.only(left: song.isConquered ? 0 : 6)),
+                  ]),
+                ),
                 if (line != null) ...[
                   const SizedBox(height: 12),
                   // One line, so the pager can sit close under it (QA #81).
@@ -1063,7 +1070,7 @@ class _Grid extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(song.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: _artistStyle(t)),
                     const SizedBox(height: 8),
-                    StatusBadge(songBadge(model, song)),
+                    Row(children: [Flexible(child: StatusBadge(songBadge(model, song))), SongLevelChip(song.id, padding: const EdgeInsets.only(left: 6))]),
                   ]),
                 ),
               );
@@ -1125,7 +1132,13 @@ class _List extends StatelessWidget {
                     Text(homeTitle(song), maxLines: 1, overflow: TextOverflow.ellipsis, style: _titleStyle(t)),
                     const SizedBox(height: 2),
                     Text(song.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: _artistStyle(t)),
-                    if (!song.isConquered) ...[const SizedBox(height: 6), StatusBadge(songBadge(model, song))],
+                    if (!song.isConquered || model.songLevel(song.id) != null) ...[
+                      const SizedBox(height: 6),
+                      Row(children: [
+                        if (!song.isConquered) Flexible(child: Padding(padding: const EdgeInsets.only(right: 6), child: StatusBadge(songBadge(model, song)))),
+                        SongLevelChip(song.id),
+                      ]),
+                    ],
                   ]),
                 ),
                 IconButton(

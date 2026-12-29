@@ -331,6 +331,19 @@ Future<void> showWordCard(
   );
 }
 
+/// "Lv.9" of a song in the collection; nothing while it is worked out or when it has none.
+class SongLevelChip extends StatelessWidget {
+  final String songID;
+  final EdgeInsets padding;
+  const SongLevelChip(this.songID, {super.key, this.padding = EdgeInsets.zero});
+
+  @override
+  Widget build(BuildContext context) => switch (context.model.songLevel(songID)) {
+        final level? => Padding(padding: padding, child: LevelChip.of(context, level)),
+        _ => const SizedBox.shrink(),
+      };
+}
+
 /// "Lv.12": the word's level from the level files (QA #124), or nothing for a phrase or an
 /// unknown word. Shows at once when the file has been read, else when it has.
 class LevelChip extends StatelessWidget {

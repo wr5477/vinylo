@@ -514,7 +514,10 @@ class ShelfEntry {
 
   /// The place in the chart.
   final int? rank;
-  const ShelfEntry(this.title, this.artist, this.duration, {this.artworkUrl, this.aka, this.rank});
+
+  /// Lv.1 to 30 (song_level.dart), filled in by tools/fill_shelves.mjs.
+  final int? level;
+  const ShelfEntry(this.title, this.artist, this.duration, {this.artworkUrl, this.aka, this.rank, this.level});
 
   /// The title for people who cannot read Hangul: the English one, or how it sounds.
   String? get latinTitle => RegExp('[가-힣]').hasMatch(title) ? aka ?? _capital(Romanize.hangul(title)) : null;
@@ -528,6 +531,7 @@ class ShelfEntry {
         artworkUrl: j['artworkUrl'] as String?,
         aka: j['aka'] as String?,
         rank: (j['rank'] as num?)?.toInt(),
+        level: (j['level'] as num?)?.toInt(),
       );
 
   Map<String, dynamic> toJson() => {
@@ -536,6 +540,7 @@ class ShelfEntry {
         'duration': ?duration,
         'artworkUrl': ?artworkUrl,
         'aka': ?aka,
+        'level': ?level,
       };
 
   String get id => '$artist—$title';

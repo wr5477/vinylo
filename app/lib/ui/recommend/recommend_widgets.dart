@@ -6,6 +6,7 @@ import '../../app/platform_services.dart';
 import '../../app/theme.dart';
 import '../../core/collection.dart';
 import '../../core/recommend.dart';
+import '../../core/song_level.dart';
 import '../components.dart';
 import '../covers.dart';
 import '../phrase/phrase_share_card.dart' show seedTone;
@@ -73,7 +74,7 @@ class RecommendShelf extends StatelessWidget {
       'queue' => Icons.bookmark_rounded,
       'slang-heavy' => Icons.chat_bubble_rounded,
       _ when shelf.id.startsWith('chart-') => Icons.trending_up_rounded,
-      _ when shelf.id.startsWith('easy-') => Icons.school_rounded,
+      Recommender.fitting => Icons.school_rounded,
       _ => Icons.album_rounded,
     };
     final why = tr(shelf.subtitle, shelf.about);
@@ -104,7 +105,7 @@ class RecommendShelf extends StatelessWidget {
             separatorBuilder: (_, _) => const SizedBox(width: 12),
             itemBuilder: (context, i) {
               final e = shelf.songs[i];
-              return _Card(e, size: _size, tag: _tag(e), onTap: () => onSelect != null ? onSelect!(e) : context.readModel.openAdd(e.trackKey));
+              return _Card(e, size: _size, tag: _tag(context, e), onTap: () => onSelect != null ? onSelect!(e) : context.readModel.openAdd(e.trackKey));
             },
           ),
         ),
@@ -112,12 +113,14 @@ class RecommendShelf extends StatelessWidget {
     );
   }
 
-  String? _tag(ShelfEntry e) => switch (shelf.id) {
-        'slang-heavy' => tr('슬랭'),
-        _ when shelf.id.startsWith('chart-') && e.rank != null => tr('인기 #{0}', [e.rank!]),
-        _ when shelf.id.startsWith('easy-') => tr('쉬움'),
-        _ => null,
-      };
+  String? _tag(BuildContext context, ShelfEntry e) {
+    final parts = [
+      if (shelf.id == 'slang-heavy') tr('슬랭'),
+      if (shelf.id.startsWith('chart-') && e.rank != null) tr('인기 #{0}', [e.rank!]),
+      if (context.model.suggestedLevel(e) case final level?) 'Lv.$level',
+    ];
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
 }
 
 class _Card extends StatelessWidget {
@@ -195,6 +198,17 @@ class _Card extends StatelessWidget {
   }
 }
 
+/// "Lv.11 · 도전": a suggested song's level, and how it is next to the learner's.
+Widget? _levelLine(BuildContext context, ShelfEntry e) {
+  final model = context.model, level = model.suggestedLevel(e);
+  if (level == null) return null;
+  final t = context.theme, fit = SongFit.of(level, model.myLevel);
+  return Text('Lv.$level · ${tr(fit.label)}',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: fit == SongFit.right ? t.brandInk : t.textSecondary));
+}
+
 /// Puts [e] in the songs to learn next, or takes it out, and says so with a way back.
 void toggleQueued(BuildContext context, ShelfEntry e) {
   final model = context.readModel;
@@ -237,7 +251,10 @@ Future<void> showQueue(BuildContext context) => showModalBottomSheet<void>(
           child: ListView(shrinkWrap: true, padding: const EdgeInsets.only(bottom: 16), children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-              child: Text('${tr('다음에 배울 곡')}  ${model.queue.length}/${AppModel.queueMax}', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: t.textPrimary)),
+              child: Row(children: [
+                Expanded(child: Text('${tr('다음에 배울 곡')}  ${model.queue.length}/${AppModel.queueMax}', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: t.textPrimary))),
+                if (model.queue.length > 1) TextButton(onPressed: model.sortQueue, child: Text(tr('쉬운 곡부터'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: t.brandInk))),
+              ]),
             ),
             if (model.queue.isEmpty)
               Padding(
@@ -249,7 +266,10 @@ Future<void> showQueue(BuildContext context) => showModalBottomSheet<void>(
                 contentPadding: const EdgeInsets.fromLTRB(20, 2, 8, 2),
                 leading: SizedBox.square(dimension: 48, child: SuggestedCover(e, radius: 8, label: false)),
                 title: Text(e.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.textPrimary)),
-                subtitle: Text(_under(e), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: t.textTertiary)),
+                subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(_under(e), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: t.textTertiary)),
+                  ?_levelLine(c, e),
+                ]),
                 trailing: IconButton(
                   tooltip: tr('다음에 배울 곡에서 빼기'),
                   icon: Icon(Icons.close_rounded, size: 20, color: t.textTertiary),
@@ -303,6 +323,7 @@ class NextUpCard extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(first.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: t.textPrimary)),
               Text(_under(first), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: t.textTertiary)),
+              ?_levelLine(context, first),
             ]),
           ),
         ]),
@@ -343,7 +364,7 @@ class _HomeShelvesState extends State<HomeShelves> {
         ? null
         : Padding(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
-            child: NextUpCard(songs: model.queue, onStart: model.startNext),
+            child: NextUpCard(songs: model.nextUp, onStart: model.startNext),
           );
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (_first) ?next,

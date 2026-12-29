@@ -3196,15 +3196,35 @@ class AppModel extends ChangeNotifier {
   }
 
   /// Where the learner is on the same scale, for the order of suggestions only. Until there is a
-  /// level test: the answer of the onboarding, and one more for each conquered song as hard as that.
+  /// level test: the answer of the onboarding, then conquered songs raise it
+  /// ([SongFit.reached]).
   int get myLevel {
-    var mine = switch (settings.readingLevel) { 1 => 4, 3 => 14, _ => 8 };
+    final mine = switch (settings.readingLevel) { 1 => 4, 3 => 14, _ => 8 };
     final done = [for (final s in collection.songs) if (s.isConquered && !isDemo(s.id)) s]..sort((a, b) => a.conqueredAt!.compareTo(b.conqueredAt!));
-    for (final s in done) {
-      if ((songLevel(s.id) ?? 0) >= mine && mine < 30) mine++;
-    }
-    return mine;
+    return SongFit.reached(mine, [for (final s in done) ?songLevel(s.id)]);
   }
+
+  /// The level of a search result, when it is known: as a song of the collection, as a suggested one,
+  /// or read before ([readHitLevel]). The first value is false when it is not known yet.
+  (bool, int?) hitLevel(SongHit h) {
+    if (collection.existingSong(h.trackKey) case final song?) return (true, songLevel(song.id));
+    final lang = settings.target.code == 'ko' ? 'en' : 'ko';
+    for (final s in shelves) {
+      if (s.lang != lang) continue;
+      for (final e in s.songs) {
+        if (e.level != null && TrackMatcher.matches(e.trackKey, h.trackKey)) return (true, e.level);
+      }
+    }
+    return h.lrclibID == null ? (true, null) : _songLevels.hit(h.lrclibID!, settings.target.code);
+  }
+
+  /// Works out the level of a search result from its lyrics on LRCLIB, which are not kept.
+  Future<int?> readHitLevel(SongHit h, {required bool Function() wanted}) =>
+      _songLevels.readHit(h.lrclibID!, settings.target.code, () => songSearch.lyricsOf(h.lrclibID!), wanted: wanted);
+
+  /// The song search is open: [readHitLevel] is ready for its results until [searchClosed].
+  void searchOpened() => _songLevels.hold(settings.target.code);
+  void searchClosed() => _songLevels.release();
 
   /// The level of a suggested song, also of one put aside before the songs had levels.
   int? suggestedLevel(ShelfEntry e) => e.level ?? (_shelfLevels ??= {for (final s in shelves) for (final e in s.songs) if (e.level != null) e.id: e.level!})[e.id];

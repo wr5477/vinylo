@@ -17,6 +17,7 @@ import 'covers.dart';
 import 'recommend/recommend_widgets.dart';
 import 'lyrics_browser.dart';
 import 'spotify_library.dart';
+import 'word_card.dart' show LevelChip, SongLevelChip;
 
 /// FG-02 Song search. Results follow iTunes' order (the well-known recording first); songs with a
 /// page on LRCLIB carry the "가사 있음" badge. Picking one opens the add screen with its title and artist; its "가사 검색" leads to the
@@ -60,13 +61,16 @@ class _SearchViewState extends State<SearchView> {
   _SearchTab tab = _SearchTab.search;
   Timer? _debounce;
   int _generation = 0;
+  late final AppModel _model = context.readModel;
 
   @override
   void initState() {
     super.initState();
     _query.addListener(_onQueryChanged);
     // The Apple Music token is fetched while the user types, not with the first search (#85).
-    context.readModel.songSearch.warmUp();
+    _model.songSearch.warmUp();
+    // Their levels come with the results; "가사 찾기" is for one song and shows none.
+    if (!widget.pick) _model.searchOpened();
     if (widget.initialQuery.isNotEmpty) _schedule();
   }
 
@@ -74,6 +78,7 @@ class _SearchViewState extends State<SearchView> {
   void dispose() {
     _debounce?.cancel();
     _query.dispose();
+    if (!widget.pick) _model.searchClosed();
     super.dispose();
   }
 
@@ -390,6 +395,7 @@ class _SearchViewState extends State<SearchView> {
               const SizedBox(width: 8),
               const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
             ],
+            if (!widget.pick) _HitLevel(h, key: ValueKey((h.lrclibID, h.key))),
             // Time-tagged lyrics in the theme colour, plain lyrics in grey.
             if (owned || h.lrclibID != null) ...[
               const SizedBox(width: 8),
@@ -472,5 +478,39 @@ class _SearchViewState extends State<SearchView> {
     final draft = AddSongDraft.fromCandidate(c);
     if (c.availability == Availability.none) draft.lyrics = '';
     model.push(AddRoute(draft));
+  }
+}
+
+/// "Lv.9" of a search result as soon as it is known: at once for a song of the collection or a
+/// suggested one, else a moment later, from its lyrics (Jun, 2026-12-30). Only rows on the screen
+/// ask for them.
+class _HitLevel extends StatefulWidget {
+  final SongHit hit;
+  const _HitLevel(this.hit, {super.key});
+
+  @override
+  State<_HitLevel> createState() => _HitLevelState();
+}
+
+class _HitLevelState extends State<_HitLevel> {
+  int? _level;
+
+  @override
+  void initState() {
+    super.initState();
+    final model = context.readModel;
+    final (known, level) = model.hitLevel(widget.hit);
+    _level = level;
+    if (known) return;
+    model.readHitLevel(widget.hit, wanted: () => mounted).then((level) {
+      if (mounted && level != null) setState(() => _level = level);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const padding = EdgeInsets.only(left: 8);
+    if (context.model.collection.existingSong(widget.hit.trackKey) case final song?) return SongLevelChip(song.id, padding: padding);
+    return _level == null ? const SizedBox.shrink() : Padding(padding: padding, child: LevelChip.of(context, _level!));
   }
 }

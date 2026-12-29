@@ -6,14 +6,14 @@ import 'grammar.dart';
 import 'ko_grammar.dart';
 import 'quiz.dart';
 
-/// How hard a song is, Lv.1 (easy) to Lv.30, on the scale of the word cards (레벨제도 구체화, Jun
-/// 2026-12-29). No AI: the levels of the different words and grammar cards of its lyrics, and how
-/// many different words it has. The same lyrics always give the same level.
+/// How hard a song is, Lv.1 (easy) to Lv.30 (레벨제도 구체화, Jun 2026-12-29). No AI: the levels of the
+/// different words and grammar cards of its lyrics, and how many different words it has, spread over
+/// the thirty levels ([_spread]). The same lyrics always give the same level.
 ///
 /// The app and tools/song_levels (the levels of the suggested songs) both use this.
 class SongLevels {
   /// Raise when the rules or the word levels change, so that kept levels are worked out again.
-  static const version = 1;
+  static const version = 2;
 
   /// Part of the sorted levels the difficulty is the mean of: the hard end, without the very
   /// hardest, which are mostly odd spellings and rare forms (나라구, one-horse).
@@ -22,6 +22,28 @@ class SongLevels {
   /// How many different words a usual song has; twice as many is [_perDouble] levels more.
   static const _usual = {'en': 100, 'ko': 75};
   static const _perDouble = 3;
+
+  /// From a song's difficulty on the scale of the word cards to its level. Most songs are close to
+  /// each other there (65% of 661 English ones within Lv.7-12, none above 26), which leaves nothing
+  /// to climb; from the easy end on, the levels are drawn apart, more where the songs crowd (Jun,
+  /// 2026-12-30). The easy levels stay, and the order of the songs never changes. Fitted to 661
+  /// English and 612 Korean songs.
+  static const _spread = {
+    'en': [(6, 6), (9, 11.5), (13, 18.5), (18, 25), (23, 30)],
+    'ko': [(7, 7), (11, 13), (16, 20), (25, 30)],
+  };
+
+  /// [difficulty] drawn apart by [_spread], not yet rounded.
+  static double spread(double difficulty, String language) {
+    final points = _spread[language]!;
+    if (difficulty <= points.first.$1) return difficulty;
+    for (var i = 1; i < points.length; i++) {
+      final (x0, y0) = points[i - 1];
+      final (x1, y1) = points[i];
+      if (difficulty <= x1) return y0 + (y1 - y0) * (difficulty - x0) / (x1 - x0);
+    }
+    return 30;
+  }
 
   /// With fewer different words than this in the language learned, a song has no level.
   static const fewest = 25;
@@ -40,7 +62,7 @@ class SongLevels {
     final from = (_from * all.length).toInt(), to = max(from + 1, (_to * all.length).toInt());
     final hard = all.sublist(from, to);
     final base = hard.reduce((a, b) => a + b) / hard.length;
-    return (base + _perDouble * log(words.length / _usual[language]!) / ln2).round().clamp(1, 30);
+    return spread(base + _perDouble * log(words.length / _usual[language]!) / ln2, language).round().clamp(1, 30);
   }
 
   static final _edge = RegExp(r"^[^\p{L}'’]+|[^\p{L}'’]+$", unicode: true);
@@ -138,6 +160,19 @@ enum SongFit {
         <= 6 => stretch,
         _ => hard,
       };
+
+  /// The learner's level after conquering songs of these levels, oldest first. Songs too easy for the
+  /// level of the moment do not count; it takes one song a level, two from Lv.10, three from Lv.20.
+  static int reached(int mine, Iterable<int> conquered) {
+    var songs = 0;
+    for (final song in conquered) {
+      if (mine >= 30) break;
+      if (of(song, mine) == light || ++songs < mine ~/ 10 + 1) continue;
+      mine++;
+      songs = 0;
+    }
+    return mine;
+  }
 
   /// Where songs that fit like this come in a list, the first 0.
   int get order => switch (this) { right => 0, light || stretch => 1, hard => 2 };

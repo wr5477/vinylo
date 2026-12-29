@@ -3,11 +3,14 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:lyrics_translator/app/app_model.dart';
 import 'package:lyrics_translator/core/collection.dart';
 import 'package:lyrics_translator/core/models.dart';
 import 'package:lyrics_translator/core/recommend.dart';
 import 'package:lyrics_translator/core/song_level.dart';
+import 'package:lyrics_translator/core/song_search.dart';
 import 'package:lyrics_translator/main.dart';
 import 'package:lyrics_translator/ui/recommend/recommend_widgets.dart';
 import 'package:lyrics_translator/ui/word_card.dart';
@@ -42,7 +45,20 @@ void main() {
       expect(hard, greaterThan(easy + 6));
       // a chorus sung again changes nothing
       expect(en.measure([..._easy, ..._easy, ..._easy]), easy);
-      expect(SongLevels.of([for (var i = 0; i < 200; i++) i % 10 + 1], [], 'en')! - SongLevels.of([for (var i = 0; i < 50; i++) i % 10 + 1], [], 'en')!, 6);
+      expect(SongLevels.of([for (var i = 0; i < 200; i++) i % 10 + 1], [], 'en')!, greaterThan(SongLevels.of([for (var i = 0; i < 50; i++) i % 10 + 1], [], 'en')!));
+    });
+
+    test('levels are drawn apart above the easy ones, and keep their order', () {
+      for (final lang in ['en', 'ko']) {
+        final spread = [for (var d = 0.0; d <= 40; d += .25) SongLevels.spread(d, lang)];
+        for (var i = 1; i < spread.length; i++) {
+          expect(spread[i], greaterThanOrEqualTo(spread[i - 1]));
+        }
+        expect(spread.last, 30);
+      }
+      expect([for (final d in [1, 4, 6]) SongLevels.spread(d.toDouble(), 'en')], [1, 4, 6]);
+      expect([for (final d in [9, 13, 18, 23]) SongLevels.spread(d.toDouble(), 'en')], [11.5, 18.5, 25, 30]);
+      expect([for (final d in [7, 11, 16, 25]) SongLevels.spread(d.toDouble(), 'ko')], [7, 13, 20, 30]);
     });
 
     test('Korean songs have one too; a few words or another language have none', () {
@@ -142,17 +158,89 @@ void main() {
     final m = open();
     await tester.pumpWidget(AppScope(model: m, child: const MaterialApp(home: Center(child: SongLevelChip('s')))));
     expect(find.textContaining('Lv.'), findsNothing);
-    await tester.runAsync(() async {
-      for (var i = 0; i < 200 && m.songLevel('s') == null; i++) {
-        await Future<void>.delayed(const Duration(milliseconds: 100));
-      }
-    });
+    for (var i = 0; i < 100 && m.songLevel('s') == null; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.pump(const Duration(milliseconds: 1));
+    }
     await tester.pump();
     final level = m.songLevel('s');
     expect(level, isNotNull);
     expect(find.text('Lv.$level'), findsOneWidget);
-    expect(m.myLevel, level! >= 4 ? 5 : 4);
+    expect(m.myLevel, level! >= 1 ? 5 : 4); // not too easy for Lv.4
     expect(open().songLevel('s'), level); // at once the next time
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  test('conquered songs raise the level: one a level, two from Lv.10, three from Lv.20; too easy ones do not', () {
+    expect(SongFit.reached(8, []), 8);
+    expect(SongFit.reached(8, [5]), 9);
+    expect(SongFit.reached(8, [4]), 8); // 가벼워요
+    expect(SongFit.reached(8, [8, 8, 8]), 10); // Lv.10 needs two
+    expect(SongFit.reached(8, [8, 8, 8, 8]), 11);
+    expect(SongFit.reached(8, List.filled(51, 30)), 29);
+    expect(SongFit.reached(8, List.filled(52, 30)), 30);
+    expect(SongFit.reached(8, List.filled(99, 30)), 30);
+  });
+
+  testWidgets('search results show their levels: suggested ones at once, others from their lyrics', (tester) async {
+    tester.view
+      ..physicalSize = const Size(390, 844)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final asked = <String>[];
+    http.Response json(Object o) => http.Response.bytes(utf8.encode(jsonEncode(o)), 200);
+    Map<String, Object?> upload(int id, String title) => {
+          'id': id, 'trackName': title, 'artistName': 'Me', 'albumName': 'A', 'duration': 200 + id, 'instrumental': false, 'hasPlainLyrics': true, 'hasSyncedLyrics': false};
+    final m = AppModel.test(
+      collection: CollectionSnapshot(),
+      settings: AppSettings()..hasOnboarded = true,
+      prefs: prefs,
+      baseDir: Directory.systemTemp.createTempSync(),
+      shelves: [CuratedShelf('popular', 'Popular', '', [_s('Moon One', 'Me', 17)], lang: 'en')],
+    )..songSearch = SongSearch(client: MockClient((r) async {
+        if (r.url.host == 'itunes.apple.com') return json({'results': []});
+        if (r.url.path.startsWith('/api/get/')) {
+          asked.add(r.url.pathSegments.last);
+          return json({'id': 2, 'plainLyrics': (r.url.path.endsWith('/2') ? _easy : ['la la']).join('\n')});
+        }
+        return json([upload(1, 'Moon One'), upload(2, 'Moon Two'), upload(3, 'Moon Three')]);
+      }));
+    await tester.pumpWidget(LyricsTranslatorApp(model: m));
+    await tester.pumpAndSettle();
+    m.push(const SearchRoute('moon'));
+    await tester.pump();
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(find.text('Moon Three'), findsOneWidget);
+    expect(find.text('Lv.17'), findsOneWidget);
+    final easy = meter('en').measure(_easy);
+    for (var i = 0; i < 100 && find.text('Lv.$easy').evaluate().isEmpty; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    expect(find.text('Lv.$easy'), findsOneWidget);
+    for (var i = 0; i < 100 && !prefs.getString('song.levels.v1')!.contains('lrclib:3'); i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    expect(find.textContaining('Lv.'), findsNWidgets(2)); // a few words have no level
+    expect(asked.toSet(), {'2', '3'}); // the suggested one was known
+    // The number is kept, not the lyrics; the next search asks for nothing.
+    expect(prefs.getString('song.levels.v1'), isNot(contains('sun')));
+    asked.clear();
+    m.pop();
+    await tester.pumpAndSettle();
+    m.push(const SearchRoute('moon'));
+    await tester.pump();
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(find.textContaining('Lv.'), findsNWidgets(2));
+    expect(asked, isEmpty);
+    await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });
 }

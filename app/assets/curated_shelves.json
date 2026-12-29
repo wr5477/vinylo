@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-29",
+  "updatedAt": "2026-12-30",
   "shelves": [
     {
       "id": "popular",
@@ -12,42 +12,42 @@
           "artist": "Ed Sheeran",
           "duration": 234,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/15/e6/e8/15e6e8a4-4190-6a8b-86c3-ab4a51b88288/190295851286.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 12
         },
         {
           "title": "Someone Like You",
           "artist": "Adele",
           "duration": 285,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/eb/ca/25/ebca2596-cd1e-b295-91a3-771c868d0a79/191404113868.png/300x300bb.jpg",
-          "level": 9
+          "level": 12
         },
         {
           "title": "Blinding Lights",
           "artist": "The Weeknd",
           "duration": 200,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/61/e7/3f/61e73f94-018d-5f50-50ec-8521952bc72e/20UM1IM11629.rgb.jpg/300x300bb.jpg",
-          "level": 7
+          "level": 8
         },
         {
           "title": "Dynamite",
           "artist": "BTS",
           "duration": 199,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/ff/f0/c1/fff0c13f-20a9-aa27-db6b-87cc059db07e/195497762934_Cover.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 18
         },
         {
           "title": "Happy",
           "artist": "Pharrell Williams",
           "duration": 233,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/76/ff/5e/76ff5ee0-7ab4-2ac2-2598-486a9ccc06e1/886444516877.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 11
         },
         {
           "title": "Flowers",
           "artist": "Miley Cyrus",
           "duration": 200,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/8c/67/ff/8c67ff91-31c3-3fef-1884-ce3ec89f3af4/196589946874.jpg/300x300bb.jpg",
-          "level": 7
+          "level": 9
         }
       ],
       "lang": "en"
@@ -62,21 +62,21 @@
           "artist": "Mark Ronson",
           "duration": 270,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/7e/30/c5/7e30c572-aa47-5f7b-c6fd-42d50cd2c56d/886444959797.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 17
         },
         {
           "title": "Espresso",
           "artist": "Sabrina Carpenter",
           "duration": 175,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/57/e8/7b/57e87ba0-5057-9bb9-c247-ce7dbe426e89/24UMGIM55213.rgb.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 12
         },
         {
           "title": "Levitating",
           "artist": "Dua Lipa",
           "duration": 203,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/6c/11/d6/6c11d681-aa3a-d59e-4c2e-f77e181026ab/190295092665.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 17
         },
         {
           "title": "Watermelon Sugar",
@@ -90,7 +90,7 @@
           "artist": "Billie Eilish",
           "duration": 194,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/1a/37/d1/1a37d1b1-8508-54f2-f541-bf4e437dda76/19UMGIM05028.rgb.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 16
         }
       ],
       "lang": "en"
@@ -106,42 +106,42 @@
           "artist": "IVE",
           "duration": 177,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/67/f8/16/67f8164a-bfc2-f29b-e241-800426a968ef/cover_KM0015013_1.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 10
         },
         {
           "title": "Supernova",
           "artist": "aespa",
           "duration": 179,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/50/7e/e0/507ee09f-ccfd-1e3c-af90-ca5e92b1221b/00888735949869_Cover.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 16
         },
         {
           "title": "Magnetic",
           "artist": "ILLIT",
           "duration": 161,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/3e/49/1e/3e491e43-4961-21ab-2abe-37fb1c0feb40/196922879227_Cover.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 15
         },
         {
           "title": "How You Like That",
           "artist": "BLACKPINK",
           "duration": 181,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/6f/9a/bd/6f9abd30-9001-110c-7724-86e466eca1c4/21UMGIM51685.rgb.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 13
         },
         {
           "title": "What is Love?",
           "artist": "TWICE",
           "duration": 208,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/7e/41/69/7e4169e8-8358-27ff-66b4-1564ec800abd/00602508875137_Cover.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 12
         },
         {
           "title": "ANTIFRAGILE",
           "artist": "LE SSERAFIM",
           "duration": 184,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/c8/79/da/c879dadf-db1e-95a5-caf5-b18c7c81d2b6/192641874413_Cover.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 11
         }
       ]
     },
@@ -156,126 +156,126 @@
           "artist": "Sabrina Carpenter",
           "duration": 175,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/57/e8/7b/57e87ba0-5057-9bb9-c247-ce7dbe426e89/24UMGIM55213.rgb.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 12
         },
         {
           "title": "Please Please Please",
           "artist": "Sabrina Carpenter",
           "duration": 184,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/c9/a3/e9/c9a3e987-3952-a6ac-7975-680f2033e660/25UMGIM10586.rgb.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 14
         },
         {
           "title": "BIRDS OF A FEATHER",
           "artist": "Billie Eilish",
           "duration": 210,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/92/9f/69/929f69f1-9977-3a44-d674-11f70c852d1b/24UMGIM36186.rgb.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 12
         },
         {
           "title": "everything i wanted",
           "artist": "Billie Eilish",
           "duration": 245,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/c5/6c/b1/c56cb16a-52c3-33b5-5189-6c65028001fb/19UM1IM00404.rgb.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 14
         },
         {
           "title": "Love Story",
           "artist": "Taylor Swift",
           "duration": 235,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/cb/6e/a7/cb6ea70a-6cb8-89a0-4da7-91e2d04a7bba/08PNDIM05386.rgb.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 16
         },
         {
           "title": "Blank Space",
           "artist": "Taylor Swift",
           "duration": 232,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/a7/98/d8/a798d867-344d-2bf2-fbfe-d2d1412dcef8/14UMDIM03793.rgb.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 18
         },
         {
           "title": "Just the Way You Are",
           "artist": "Bruno Mars",
           "duration": 221,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/98/ae/c2/98aec2e1-3be4-0311-1b44-69348fc87abb/075679956484.jpg/300x300bb.jpg",
-          "level": 8
+          "level": 10
         },
         {
           "title": "When I Was Your Man",
           "artist": "Bruno Mars",
           "duration": 214,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/e0/a4/7c/e0a47c6f-005a-9f9f-ce29-8e858e2bcfcb/075679957283.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 11
         },
         {
           "title": "drivers license",
           "artist": "Olivia Rodrigo",
           "duration": 242,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/02/ed/8c/02ed8cab-c089-2fdd-7ce6-ab334a9a4e19/21UMGIM26093.rgb.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 13
         },
         {
           "title": "good 4 u",
           "artist": "Olivia Rodrigo",
           "duration": 178,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/76/46/48/76464884-0e9c-1951-a3f6-ce02f74c2b19/21UMGIM26093.rgb.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 13
         },
         {
           "title": "Fix You",
           "artist": "Coldplay",
           "duration": 295,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/0c/82/48/0c8248a8-4a5b-d30d-8056-f32d650d2fc9/190295978068.jpg/300x300bb.jpg",
-          "level": 7
+          "level": 8
         },
         {
           "title": "The Scientist",
           "artist": "Coldplay",
           "duration": 309,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/b9/b4/2a/b9b42ad1-1e25-5096-da43-497a247e69a3/190295978051.jpg/300x300bb.jpg",
-          "level": 8
+          "level": 9
         },
         {
           "title": "thank u, next",
           "artist": "Ariana Grande",
           "duration": 207,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/bb/69/07/bb6907de-8ad4-970b-3311-121320e1bf9c/19UMGIM03691.rgb.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 14
         },
         {
           "title": "7 rings",
           "artist": "Ariana Grande",
           "duration": 179,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/bb/69/07/bb6907de-8ad4-970b-3311-121320e1bf9c/19UMGIM03691.rgb.jpg/300x300bb.jpg",
-          "level": 16
+          "level": 22
         },
         {
           "title": "Save Your Tears",
           "artist": "The Weeknd",
           "duration": 216,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/83/3a/f7/833af71b-2e0c-3303-24f5-8f5c546c073b/20UMGIM21167.rgb.jpg/300x300bb.jpg",
-          "level": 7
+          "level": 8
         },
         {
           "title": "Photograph",
           "artist": "Ed Sheeran",
           "duration": 259,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/2d/36/f9/2d36f9a7-2c3e-ce0f-7fb6-036feecb221f/825646974450.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 12
         },
         {
           "title": "Thinking Out Loud",
           "artist": "Ed Sheeran",
           "duration": 282,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/2d/36/f9/2d36f9a7-2c3e-ce0f-7fb6-036feecb221f/825646974450.jpg/300x300bb.jpg",
-          "level": 8
+          "level": 11
         },
         {
           "title": "We Don't Talk Anymore",
           "artist": "Charlie Puth",
           "duration": 218,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/7e/05/fd/7e05fd3e-597b-db52-5d87-3ed146d2e2bb/mzm.omtrmqdi.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 13
         },
         {
           "title": "Attention",
@@ -296,84 +296,84 @@
           "artist": "Adele",
           "duration": 296,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/08/8c/24/088c2405-2e33-801b-5c38-e967f2c01e69/191404113974.png/300x300bb.jpg",
-          "level": 9
+          "level": 12
         },
         {
           "title": "Don't Start Now",
           "artist": "Dua Lipa",
           "duration": 183,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/41/ee/66/41ee66fa-f8dd-7e82-155a-3a1b360dc562/190295322175.jpg/300x300bb.jpg",
-          "level": 7
+          "level": 8
         },
         {
           "title": "New Rules",
           "artist": "Dua Lipa",
           "duration": 209,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/31/33/cf/3133cffc-4b77-f3c6-3ee3-5c9b6cfb6bd4/190295806675.jpg/300x300bb.jpg",
-          "level": 7
+          "level": 8
         },
         {
           "title": "Best Part",
           "artist": "Daniel Caesar",
           "duration": 283,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/6e/4f/69/6e4f69f4-a732-256d-bf23-f5245ab174bd/859734199319.jpg/300x300bb.jpg",
-          "level": 7
+          "level": 8
         },
         {
           "title": "Always",
           "artist": "Daniel Caesar",
           "duration": 225,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/91/30/85/9130858b-bc2c-ec38-cf9f-864befea4374/23UMGIM38673.rgb.jpg/300x300bb.jpg",
-          "level": 7
+          "level": 8
         },
         {
           "title": "Love Yourself",
           "artist": "Justin Bieber",
           "duration": 234,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/75/11/84/751184b0-77df-1eff-bb20-dac03247425d/15UMGIM59808.rgb.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 11
         },
         {
           "title": "Peaches",
           "artist": "Justin Bieber",
           "duration": 198,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/e0/92/da/e092da2d-9f6d-11dc-7843-2021e95a2b61/21UMGIM17518.rgb.jpg/300x300bb.jpg",
-          "level": 17
+          "level": 23
         },
         {
           "title": "Sugar",
           "artist": "Maroon 5",
           "duration": 236,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/b7/25/76/b72576f1-072e-3da2-60d5-2724a9bccf4a/14UMGIM31673.rgb.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 12
         },
         {
           "title": "Memories",
           "artist": "Maroon 5",
           "duration": 189,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/69/20/10/692010ef-8e2d-0137-b060-ff4fa420062a/21UMGIM44927.rgb.jpg/300x300bb.jpg",
-          "level": 8
+          "level": 10
         },
         {
           "title": "Viva La Vida",
           "artist": "Coldplay",
           "duration": 242,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/52/aa/85/52aa851f-15b7-6322-f91f-df84b15b7b19/190295978044.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 19
         },
         {
           "title": "Perfect",
           "artist": "Ed Sheeran",
           "duration": 263,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/15/e6/e8/15e6e8a4-4190-6a8b-86c3-ab4a51b88288/190295851286.jpg/300x300bb.jpg",
-          "level": 8
+          "level": 10
         },
         {
           "title": "Count on Me",
           "artist": "Bruno Mars",
           "duration": 197,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/52/b1/45/52b1452b-229e-78db-231b-7b43fa0077cc/075679956491.jpg/300x300bb.jpg",
-          "level": 7
+          "level": 9
         },
         {
           "title": "Let It Be",
@@ -394,14 +394,14 @@
           "artist": "2Pac",
           "duration": 278,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/72/00/89/720089d8-c063-a323-e0cc-de921e50b968/00602527051789.rgb.jpg/300x300bb.jpg",
-          "level": 15
+          "level": 21
         },
         {
           "title": "Chiquitita",
           "artist": "ABBA",
           "duration": 326,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/71/31/8c/71318c54-5bb0-58d8-1034-d2d09edbef0c/20UMGIM76140.rgb.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 14
         },
         {
           "title": "Dancing Queen",
@@ -415,63 +415,63 @@
           "artist": "ABBA",
           "duration": 212,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/60/f8/a6/60f8a6bc-e875-238d-f2f8-f34a6034e6d2/14UMGIM07615.rgb.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 11
         },
         {
           "title": "Rolling in the Deep",
           "artist": "Adele",
           "duration": 228,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/eb/ca/25/ebca2596-cd1e-b295-91a3-771c868d0a79/191404113868.png/300x300bb.jpg",
-          "level": 12
+          "level": 16
         },
         {
           "title": "Carry You Home",
           "artist": "Alex Warren",
           "duration": 167,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c9/fc/c3/c9fcc3ca-1fdb-3596-21bc-ff44467a1609/075679648280.jpg/300x300bb.jpg",
-          "level": 7
+          "level": 9
         },
         {
           "title": "Ordinary",
           "artist": "Alex Warren",
           "duration": 187,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/f1/91/6e/f1916ecb-0b21-57da-7d60-cd21ae0ff40b/075679614797.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 17
         },
         {
           "title": "2002",
           "artist": "Anne-Marie",
           "duration": 187,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/2d/e4/b7/2de4b75d-d943-8daa-af88-3b0d318f6f13/190295662981.jpg/300x300bb.jpg",
-          "level": 8
+          "level": 9
         },
         {
           "title": "505",
           "artist": "Arctic Monkeys",
           "duration": 254,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/82/90/14/829014ad-a301-62ab-bee6-f4cca4457411/mzi.hozudery.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 16
         },
         {
           "title": "Do I Wanna Know?",
           "artist": "Arctic Monkeys",
           "duration": 273,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/1d/43/92/1d4392a7-5013-7c45-e8ef-bc539198b36d/arcticmonkeys_diwk_itunes.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 19
         },
         {
           "title": "Fluorescent Adolescent",
           "artist": "Arctic Monkeys",
           "duration": 173,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/82/90/14/829014ad-a301-62ab-bee6-f4cca4457411/mzi.hozudery.jpg/300x300bb.jpg",
-          "level": 15
+          "level": 20
         },
         {
           "title": "I Wanna Be Yours",
           "artist": "Arctic Monkeys",
           "duration": 184,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/69/9c/b5/699cb5d6-115c-ff73-9d26-e57ea4350d72/887828031795.png/300x300bb.jpg",
-          "level": 10
+          "level": 14
         },
         {
           "title": "no tears left to cry",
@@ -492,7 +492,7 @@
           "artist": "B.o.B",
           "duration": 262,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music/1c/e8/db/mzi.usqlplvx.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 17
         },
         {
           "title": "I Want It That Way",
@@ -506,49 +506,49 @@
           "artist": "Backstreet Boys",
           "duration": 230,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/d1/04/3f/d1043ff2-73b8-e7c5-3ed8-ae9b768bb24f/012414174321.jpg/300x300bb.jpg",
-          "level": 8
+          "level": 10
         },
         {
           "title": "Intergalactic",
           "artist": "Beastie Boys",
           "duration": 231,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/31/2c/df/312cdf13-5ec0-5488-0289-419e1b1f79e4/00724383771653.rgb.jpg/300x300bb.jpg",
-          "level": 20
+          "level": 27
         },
         {
           "title": "Sabotage",
           "artist": "Beastie Boys",
           "duration": 178,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/a0/10/8d/a0108d39-c544-218b-150e-ae556812d817/00724383073559.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 12
         },
         {
           "title": "Crazy in Love",
           "artist": "Beyoncé",
           "duration": 236,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/bb/68/02/bb680285-7ee1-da1e-ebb3-0da1631384be/dj.xjyntrqr.jpg/300x300bb.jpg",
-          "level": 15
+          "level": 21
         },
         {
           "title": "If I Were a Boy",
           "artist": "Beyoncé",
           "duration": 249,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/35/0f/55/350f55da-2104-162a-5872-cb35fef30410/mzi.morbeoaw.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 13
         },
         {
           "title": "Irreplaceable",
           "artist": "Beyoncé",
           "duration": 228,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/c6/72/0a/c6720ae2-e9a9-8d60-981b-20857419b50f/mzi.dohxwfay.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 15
         },
         {
           "title": "TEXAS HOLD 'EM",
           "artist": "Beyoncé",
           "duration": 233,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/ab/17/80/ab178005-ebf8-f22e-06ac-ffa1fc7f819a/196871850438.jpg/300x300bb.jpg",
-          "level": 14
+          "level": 19
         },
         {
           "title": "Ain't No Sunshine",
@@ -562,7 +562,7 @@
           "artist": "Bill Withers",
           "duration": 259,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/34/6a/bd/346abdad-68d3-ec58-8f4d-ee3b1180e089/886444095853.jpg/300x300bb.jpg",
-          "level": 6
+          "level": 7
         },
         {
           "title": "Lovely Day",
@@ -597,14 +597,14 @@
           "artist": "Billy Joel",
           "duration": 214,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/37/68/4c/37684c52-dbdf-9bfe-0d87-07492f43dc4c/dj.gmcbwich.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 13
         },
         {
           "title": "We Didn't Start the Fire",
           "artist": "Billy Joel",
           "duration": 291,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/ea/ae/20/eaae20fd-8590-a964-6caf-aedd6a8b2409/dj.xpnohagl.jpg/300x300bb.jpg",
-          "level": 18
+          "level": 25
         },
         {
           "title": "Knockin' on Heaven's Door",
@@ -618,49 +618,49 @@
           "artist": "Bob Dylan",
           "duration": 372,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/f8/ff/c0/f8ffc056-55b4-2033-657d-32492d1eea25/827969239926.jpg/300x300bb.jpg",
-          "level": 15
+          "level": 21
         },
         {
           "title": "Mr. Tambourine Man",
           "artist": "Bob Dylan",
           "duration": 327,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/61/ad/46/61ad469e-1e2d-da3c-6847-b939c07924f9/074640912825.jpg/300x300bb.jpg",
-          "level": 16
+          "level": 22
         },
         {
           "title": "Tangled Up in Blue",
           "artist": "Bob Dylan",
           "duration": 341,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/34/6e/4d/346e4d1c-c9ef-cf7f-96d9-aad97286febb/074643323529.jpg/300x300bb.jpg",
-          "level": 16
+          "level": 23
         },
         {
           "title": "The Times They Are A-Changin'",
           "artist": "Bob Dylan",
           "duration": 197,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/e0/2b/3e/e02b3e8a-5852-bc33-33e3-3d9e419e1711/mzi.vdaqwtvn.jpg/300x300bb.jpg",
-          "level": 14
+          "level": 20
         },
         {
           "title": "No Woman, No Cry",
           "artist": "Bob Marley & The Wailers",
           "duration": 226,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music123/v4/b9/ec/9f/b9ec9f4a-c4f1-5136-7587-86826e28d67b/06UMGIM34964.rgb.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 15
         },
         {
           "title": "Redemption Song",
           "artist": "Bob Marley & The Wailers",
           "duration": 228,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/dd/47/b0/dd47b039-fc98-0e0b-bbfd-4071807372d9/06UMGIM11770.rgb.jpg/300x300bb.jpg",
-          "level": 15
+          "level": 21
         },
         {
           "title": "Jingle Bell Rock",
           "artist": "Bobby Helms",
           "duration": 131,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/e8/18/6b/e8186bf9-5696-e721-b273-a5f173caf8c1/18UMGIM07062.rgb.jpg/300x300bb.jpg",
-          "level": 17
+          "level": 24
         },
         {
           "title": "Talking to the Moon",
@@ -674,14 +674,14 @@
           "artist": "BTS",
           "duration": 164,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/41/c8/dc/41c8dcd8-f883-adde-c762-dc49383b6b58/196006720476_Cover.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 15
         },
         {
           "title": "Permission to Dance",
           "artist": "BTS",
           "duration": 188,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/7e/08/02/7e08021f-beea-a3cf-8bfd-0bd2b98431d8/196292027488_Cover.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 12
         },
         {
           "title": "Close to You",
@@ -716,21 +716,21 @@
           "artist": "Chappell Roan",
           "duration": 233,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/42/a0/c5/42a0c5e6-6b98-f1f9-7d6b-6d6c61aba562/23UMGIM84225.rgb.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 17
         },
         {
           "title": "Pink Pony Club",
           "artist": "Chappell Roan",
           "duration": 258,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/fb/65/cb/fb65cb0f-4260-d740-d6f5-bb80c9c27c1b/23UMGIM84225.rgb.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 12
         },
         {
           "title": "Light Switch",
           "artist": "Charlie Puth",
           "duration": 188,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/7e/5f/22/7e5f2239-6143-7cf4-dfe1-d9b53d47c4c0/075679736307.jpg/300x300bb.jpg",
-          "level": 6
+          "level": 7
         },
         {
           "title": "One Call Away",
@@ -744,14 +744,14 @@
           "artist": "Clean Bandit",
           "duration": 250,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/1d/96/cb/1d96cba9-6687-25df-35bb-f6f602caff25/190295552602.jpg/300x300bb.jpg",
-          "level": 14
+          "level": 20
         },
         {
           "title": "Symphony",
           "artist": "Clean Bandit",
           "duration": 213,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/1d/96/cb/1d96cba9-6687-25df-35bb-f6f602caff25/190295552602.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 11
         },
         {
           "title": "Realize",
@@ -765,7 +765,7 @@
           "artist": "Colbie Caillat",
           "duration": 225,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/5e/a4/d9/5ea4d9e9-e52b-2cae-5a29-613e4b14d18a/14UMGIM35879.rgb.jpg/300x300bb.jpg",
-          "level": 7
+          "level": 8
         },
         {
           "title": "Don't Panic",
@@ -807,35 +807,35 @@
           "artist": "Conan Gray",
           "duration": 198,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/18/08/a1/1808a1be-b5a9-5e69-583d-b8a357efd760/19UM1IM12338.rgb.jpg/300x300bb.jpg",
-          "level": 8
+          "level": 10
         },
         {
           "title": "Maniac",
           "artist": "Conan Gray",
           "duration": 186,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/18/08/a1/1808a1be-b5a9-5e69-583d-b8a357efd760/19UM1IM12338.rgb.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 15
         },
         {
           "title": "People Watching",
           "artist": "Conan Gray",
           "duration": 159,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/80/a0/01/80a001d2-b069-48b5-8039-8d59ce8b6dcf/21UMGIM50538.rgb.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 15
         },
         {
           "title": "Gangsta's Paradise",
           "artist": "Coolio",
           "duration": 242,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/92/f7/88/92f7884b-d115-5d5f-1eb5-85128af2d58f/081227882365.png/300x300bb.jpg",
-          "level": 14
+          "level": 20
         },
         {
           "title": "Time After Time",
           "artist": "Cyndi Lauper",
           "duration": 239,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music/02/a7/e4/mzi.jvgpgugi.jpg/300x300bb.jpg",
-          "level": 8
+          "level": 10
         },
         {
           "title": "Superpowers",
@@ -849,28 +849,28 @@
           "artist": "Doja Cat",
           "duration": 230,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/21/61/09/216109c7-74f9-a99a-f2e9-0405d7ed2fea/196871470148.jpg/300x300bb.jpg",
-          "level": 15
+          "level": 21
         },
         {
           "title": "Say So",
           "artist": "Doja Cat",
           "duration": 238,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/f3/03/40/f30340af-55d6-11bb-f59c-b03705360715/886447991831.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 14
         },
         {
           "title": "Streets",
           "artist": "Doja Cat",
           "duration": 227,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/f3/03/40/f30340af-55d6-11bb-f59c-b03705360715/886447991831.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 16
         },
         {
           "title": "God's Plan",
           "artist": "Drake",
           "duration": 199,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/bb/6d/8f/bb6d8f67-6d04-10b5-dd62-eb5809ac54fc/00602567879152.rgb.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 18
         },
         {
           "title": "Hold On, We're Going Home",
@@ -884,7 +884,7 @@
           "artist": "Drake",
           "duration": 218,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/bb/6d/8f/bb6d8f67-6d04-10b5-dd62-eb5809ac54fc/00602567879152.rgb.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 17
         },
         {
           "title": "Be the One",
@@ -898,21 +898,21 @@
           "artist": "Elton John",
           "duration": 240,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/89/fe/2d/89fe2d04-f3d7-e1f9-eb1f-23fb08756e84/17UM1IM23523.rgb.jpg/300x300bb.jpg",
-          "level": 14
+          "level": 20
         },
         {
           "title": "Rocket Man",
           "artist": "Elton John",
           "duration": 283,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/89/fe/2d/89fe2d04-f3d7-e1f9-eb1f-23fb08756e84/17UM1IM23523.rgb.jpg/300x300bb.jpg",
-          "level": 8
+          "level": 10
         },
         {
           "title": "Tiny Dancer",
           "artist": "Elton John",
           "duration": 377,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/46/d7/21/46d72100-a10b-902e-8ee6-98a22ad26769/06UMGIM52391.rgb.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 16
         },
         {
           "title": "Can't Help Falling in Love",
@@ -926,7 +926,7 @@
           "artist": "Elvis Presley",
           "duration": 149,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/f6/79/3f/f6793f98-3807-89d4-929f-531e1ca56ed4/886444095471.jpg/300x300bb.jpg",
-          "level": 15
+          "level": 21
         },
         {
           "title": "Love Me Tender",
@@ -940,70 +940,70 @@
           "artist": "Eminem",
           "duration": 211,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/c6/3f/7a/c63f7a28-4e53-1ae2-cfae-5d211e0c256c/20UMGIM02955.rgb.jpg/300x300bb.jpg",
-          "level": 24
+          "level": 30
         },
         {
           "title": "Lose Yourself",
           "artist": "Eminem",
           "duration": 321,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/a0/93/7f/a0937f91-ca3f-5ce8-e053-95eaed3d92fb/00602547130129.rgb.jpg/300x300bb.jpg",
-          "level": 18
+          "level": 25
         },
         {
           "title": "The Real Slim Shady",
           "artist": "Eminem",
           "duration": 284,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/ea/ac/03/eaac03e5-8e9d-847e-d5b9-af7dee6a970b/00606949063221.rgb.jpg/300x300bb.jpg",
-          "level": 18
+          "level": 25
         },
         {
           "title": "When I'm Gone",
           "artist": "Eminem",
           "duration": 280,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/27/79/d5/2779d529-ff10-c15d-1c50-08cd46dd1237/06UMGIM17625.rgb.jpg/300x300bb.jpg",
-          "level": 15
+          "level": 21
         },
         {
           "title": "Without Me",
           "artist": "Eminem",
           "duration": 290,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/dd/5c/e6/dd5ce621-f7d2-f767-7a08-e7a7eaa7870b/00602537526994.rgb.jpg/300x300bb.jpg",
-          "level": 20
+          "level": 27
         },
         {
           "title": "Dance, Dance",
           "artist": "Fall Out Boy",
           "duration": 180,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ea/ff/60/eaff603f-d108-2815-3dce-db39b990635f/06UMGIM11830.rgb.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 16
         },
         {
           "title": "Sugar, We're Goin Down",
           "artist": "Fall Out Boy",
           "duration": 229,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ea/ff/60/eaff603f-d108-2815-3dce-db39b990635f/06UMGIM11830.rgb.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 12
         },
         {
           "title": "Cupid",
           "artist": "FIFTY FIFTY",
           "duration": 174,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/6b/2e/aa/6b2eaa77-af21-4b0d-5ae0-2062cbf44e55/196872355437.jpg/300x300bb.jpg",
-          "level": 8
+          "level": 10
         },
         {
           "title": "Remember the Name",
           "artist": "Fort Minor",
           "duration": 230,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/ab/03/ab/ab03ab77-c4f1-d740-8561-3cb3042b61c4/093624906988.jpg/300x300bb.jpg",
-          "level": 17
+          "level": 24
         },
         {
           "title": "Close To You",
           "artist": "Gracie Abrams",
           "duration": 226,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/52/9a/a7/529aa76f-5d60-cd81-9eb0-0eb521de861d/24UMGIM43968.rgb.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 11
         },
         {
           "title": "Wake Me Up When September Ends",
@@ -1017,154 +1017,154 @@
           "artist": "Gym Class Heroes",
           "duration": 238,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music/3c/13/36/mzi.uahamjhl.jpg/300x300bb.jpg",
-          "level": 14
+          "level": 20
         },
         {
           "title": "Stereo Hearts",
           "artist": "Gym Class Heroes",
           "duration": 211,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music/dc/f0/93/mzi.stzaqjgi.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 18
         },
         {
           "title": "Sign of the Times",
           "artist": "Harry Styles",
           "duration": 341,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/3d/5e/aa/3d5eaaa3-9a86-c264-5cd5-7fac83f99a59/886446451978.jpg/300x300bb.jpg",
-          "level": 6
+          "level": 7
         },
         {
           "title": "How It's Done",
           "artist": "HUNTR/X",
           "duration": 176,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ed/61/24/ed612482-7fd8-4e67-5510-709a84705b5a/25UMGIM82363.rgb.jpg/300x300bb.jpg",
-          "level": 14
+          "level": 19
         },
         {
           "title": "Takedown",
           "artist": "HUNTR/X",
           "duration": 182,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ed/61/24/ed612482-7fd8-4e67-5510-709a84705b5a/25UMGIM82363.rgb.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 17
         },
         {
           "title": "What It Sounds Like",
           "artist": "HUNTR/X",
           "duration": 250,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ed/61/24/ed612482-7fd8-4e67-5510-709a84705b5a/25UMGIM82363.rgb.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 19
         },
         {
           "title": "Let It Go",
           "artist": "Idina Menzel",
           "duration": 225,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/4c/5d/31/4c5d3166-3a4b-fb3c-473e-1776ff947466/13DMGIM04437.rgb.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 17
         },
         {
           "title": "Believer",
           "artist": "Imagine Dragons",
           "duration": 204,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/11/7a/b8/117ab805-6811-8929-18b9-0fad7baf0c25/17UMGIM98210.rgb.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 17
         },
         {
           "title": "Bones",
           "artist": "Imagine Dragons",
           "duration": 165,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/2d/54/70/2d5470e7-ab60-f062-7ac8-e950e9726cba/22UMGIM37171.rgb.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 14
         },
         {
           "title": "Thunder",
           "artist": "Imagine Dragons",
           "duration": 187,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/11/7a/b8/117ab805-6811-8929-18b9-0fad7baf0c25/17UMGIM98210.rgb.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 17
         },
         {
           "title": "Whatever It Takes",
           "artist": "Imagine Dragons",
           "duration": 201,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/11/7a/b8/117ab805-6811-8929-18b9-0fad7baf0c25/17UMGIM98210.rgb.jpg/300x300bb.jpg",
-          "level": 17
+          "level": 24
         },
         {
           "title": "Love Yourz",
           "artist": "J. Cole",
           "duration": 211,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/ee/28/67/ee286794-6c33-a8c2-5c37-c04f1cb5e8a6/21UM1IM54415.rgb.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 19
         },
         {
           "title": "Middle Child",
           "artist": "J. Cole",
           "duration": 214,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/00/fd/ce/00fdceb3-c202-ae9a-052a-cce5c8622d5c/00810760037716.rgb.jpg/300x300bb.jpg",
-          "level": 17
+          "level": 24
         },
         {
           "title": "No Role Modelz",
           "artist": "J. Cole",
           "duration": 293,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/ee/28/67/ee286794-6c33-a8c2-5c37-c04f1cb5e8a6/21UM1IM54415.rgb.jpg/300x300bb.jpg",
-          "level": 15
+          "level": 21
         },
         {
           "title": "Better Together",
           "artist": "Jack Johnson",
           "duration": 208,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/fb/bb/2e/fbbb2e03-6f57-46dd-f7f5-ffd46eb9ab6e/00602498800331.rgb.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 13
         },
         {
           "title": "Impossible",
           "artist": "James Arthur",
           "duration": 209,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/8d/8d/c5/8d8dc562-7f43-40d8-e37d-7ea6bc49d5ca/886443782167.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 12
         },
         {
           "title": "Train Wreck",
           "artist": "James Arthur",
           "duration": 209,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/d9/9c/97/d99c97db-1aec-9463-52e8-e11db08789e8/886446181547.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 15
         },
         {
           "title": "I'm Yours",
           "artist": "Jason Mraz",
           "duration": 243,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/f8/ac/ec/f8acec21-40e2-fa91-fe61-1be3cbc1467a/mzi.jokpbtnf.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 19
         },
         {
           "title": "Lucky",
           "artist": "Jason Mraz",
           "duration": 190,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/f8/ac/ec/f8acec21-40e2-fa91-fe61-1be3cbc1467a/mzi.jokpbtnf.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 11
         },
         {
           "title": "All of Me",
           "artist": "John Legend",
           "duration": 270,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/5e/dc/57/5edc57e0-64a9-e472-fa41-030871822f62/886443503847.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 14
         },
         {
           "title": "Stand By Me",
           "artist": "John Lennon",
           "duration": 211,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/86/8f/8e/868f8e9f-4041-c674-98f8-4e444fc113b3/00602537988723.rgb.jpg/300x300bb.jpg",
-          "level": 7
+          "level": 8
         },
         {
           "title": "Seven",
           "artist": "Jung Kook",
           "duration": 184,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/7d/44/e6/7d44e665-d8be-e9ce-7b90-b3e2a40f225a/196922462887_Cover.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 15
         },
         {
           "title": "Ghost",
@@ -1178,287 +1178,287 @@
           "artist": "Justin Bieber",
           "duration": 171,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/f5/7a/9e/f57a9e6a-31c8-0784-dfbd-4a0120bfd4af/21UMGIM17517.rgb.jpg/300x300bb.jpg",
-          "level": 6
+          "level": 7
         },
         {
           "title": "All Falls Down",
           "artist": "Kanye West",
           "duration": 224,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/15/05/09/15050911-a2f1-9ebc-0d16-6e8faad1cf80/00602567924326.rgb.jpg/300x300bb.jpg",
-          "level": 16
+          "level": 22
         },
         {
           "title": "Gold Digger",
           "artist": "Kanye West",
           "duration": 208,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/0e/90/3c/0e903c43-9d81-f91b-90f1-727a58f7fb2c/00602498824030.rgb.jpg/300x300bb.jpg",
-          "level": 14
+          "level": 20
         },
         {
           "title": "Good Life",
           "artist": "Kanye West",
           "duration": 207,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/39/25/2d/39252d65-2d50-b991-0962-f7a98a761271/00602517483507.rgb.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 18
         },
         {
           "title": "Heartless",
           "artist": "Kanye West",
           "duration": 211,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/fb/5c/f2/fb5cf235-2ae9-34c3-1ddb-ef896fb14175/16UMGIM58688.rgb.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 14
         },
         {
           "title": "Jesus Walks",
           "artist": "Kanye West",
           "duration": 194,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/15/05/09/15050911-a2f1-9ebc-0d16-6e8faad1cf80/00602567924326.rgb.jpg/300x300bb.jpg",
-          "level": 16
+          "level": 23
         },
         {
           "title": "Stronger",
           "artist": "Kanye West",
           "duration": 312,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/39/25/2d/39252d65-2d50-b991-0962-f7a98a761271/00602517483507.rgb.jpg/300x300bb.jpg",
-          "level": 15
+          "level": 21
         },
         {
           "title": "Touch the Sky",
           "artist": "Kanye West",
           "duration": 237,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/0e/90/3c/0e903c43-9d81-f91b-90f1-727a58f7fb2c/00602498824030.rgb.jpg/300x300bb.jpg",
-          "level": 15
+          "level": 22
         },
         {
           "title": "Firework",
           "artist": "Katy Perry",
           "duration": 228,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/31/57/b3/3157b3d9-6551-e44e-46c0-488686998a05/13UABIM58339.rgb.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 16
         },
         {
           "title": "Roar",
           "artist": "Katy Perry",
           "duration": 224,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/b4/d0/9a/b4d09a1e-c7f1-de72-bab3-ff2b2be3981b/13UAAIM70445.rgb.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 11
         },
         {
           "title": "Teenage Dream",
           "artist": "Katy Perry",
           "duration": 228,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/c8/d3/42/c8d342af-26d9-3ec2-c511-e1eaf860e299/13UABIM57787.rgb.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 12
         },
         {
           "title": "Breakaway",
           "artist": "Kelly Clarkson",
           "duration": 237,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/e3/7e/c5/e37ec5d7-725b-695c-333c-ee0deb5adcc6/dj.mveioodu.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 13
         },
         {
           "title": "All The Stars",
           "artist": "Kendrick Lamar",
           "duration": 232,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/4d/16/55/4d165549-3d11-86dc-fcbf-be7fe0bcadfb/18UMGIM00002.rgb.jpg/300x300bb.jpg",
-          "level": 14
+          "level": 19
         },
         {
           "title": "Alright",
           "artist": "Kendrick Lamar",
           "duration": 219,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/b5/a6/91/b5a69171-5232-3d5b-9c15-8963802f83dd/15UMGIM15814.rgb.jpg/300x300bb.jpg",
-          "level": 17
+          "level": 24
         },
         {
           "title": "DNA.",
           "artist": "Kendrick Lamar",
           "duration": 186,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/ab/16/ef/ab16efe9-e7f1-66ec-021c-5592a23f0f9e/17UMGIM88793.rgb.jpg/300x300bb.jpg",
-          "level": 23
+          "level": 30
         },
         {
           "title": "HUMBLE.",
           "artist": "Kendrick Lamar",
           "duration": 177,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/ab/16/ef/ab16efe9-e7f1-66ec-021c-5592a23f0f9e/17UMGIM88793.rgb.jpg/300x300bb.jpg",
-          "level": 17
+          "level": 23
         },
         {
           "title": "LOVE.",
           "artist": "Kendrick Lamar",
           "duration": 213,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/86/c9/bb/86c9bb30-fe3d-442e-33c1-c106c4d23705/17UMGIM88776.rgb.jpg/300x300bb.jpg",
-          "level": 14
+          "level": 20
         },
         {
           "title": "luther",
           "artist": "Kendrick Lamar",
           "duration": 178,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/50/c2/cc/50c2cc95-3658-9417-0d4b-831abde44ba1/24UM1IM28978.rgb.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 18
         },
         {
           "title": "tv off",
           "artist": "Kendrick Lamar",
           "duration": 221,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/54/28/14/54281424-eece-0935-299d-fdd2ab403f92/24UM1IM28978.rgb.jpg/300x300bb.jpg",
-          "level": 18
+          "level": 24
         },
         {
           "title": "Do You Want to Build a Snowman?",
           "artist": "Kristen Bell",
           "duration": 208,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/4c/5d/31/4c5d3166-3a4b-fb3c-473e-1776ff947466/13DMGIM04437.rgb.jpg/300x300bb.jpg",
-          "level": 8
+          "level": 11
         },
         {
           "title": "For the First Time in Forever",
           "artist": "Kristen Bell",
           "duration": 225,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/f8/5c/b1/f85cb197-dcdb-89ed-00ed-be93337d9139/13DMGIM04617.rgb.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 19
         },
         {
           "title": "Bad Romance",
           "artist": "Lady Gaga",
           "duration": 295,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/4a/f1/23/4af123aa-c30e-db5d-c095-1c140fd37550/09UMGIM39393.rgb.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 18
         },
         {
           "title": "Just Dance",
           "artist": "Lady Gaga",
           "duration": 242,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/a6/68/28/a66828c0-3fe3-5419-374d-ad98739f3166/08UMGIM13954.rgb.jpg/300x300bb.jpg",
-          "level": 16
+          "level": 22
         },
         {
           "title": "Shallow",
           "artist": "Lady Gaga",
           "duration": 216,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/b1/9f/ef/b19fef51-79de-a940-e8ab-9e4e07b04d96/18UMGIM53752.rgb.jpg/300x300bb.jpg",
-          "level": 8
+          "level": 9
         },
         {
           "title": "Young and Beautiful",
           "artist": "Lana Del Rey",
           "duration": 236,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/e3/e3/13/e3e31393-abf5-e9b1-edc4-20ede35d0c75/13UMGIM43701.rgb.jpg/300x300bb.jpg",
-          "level": 8
+          "level": 9
         },
         {
           "title": "Modern Loneliness",
           "artist": "Lauv",
           "duration": 252,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/cf/1e/eb/cf1eeb6a-0f86-c668-95b1-39991737d577/5056167172123_1.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 14
         },
         {
           "title": "Paris in the Rain",
           "artist": "Lauv",
           "duration": 205,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/5c/3d/e5/5c3de510-1123-0da6-9531-318d9597159c/5056167107347_Cover.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 11
         },
         {
           "title": "Everything at Once",
           "artist": "Lenka",
           "duration": 158,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/db/5a/ae/db5aaef4-f8f7-5a78-cd0f-80ce75ea76f7/886445768091.jpg/300x300bb.jpg",
-          "level": 15
+          "level": 21
         },
         {
           "title": "The Show",
           "artist": "Lenka",
           "duration": 236,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/87/f9/74/87f974d6-c85c-8060-2b33-8dc2ed0f95bf/886443824065.jpg/300x300bb.jpg",
-          "level": 7
+          "level": 9
         },
         {
           "title": "Hallelujah",
           "artist": "Leonard Cohen",
           "duration": 280,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/e0/d1/24/e0d12470-d938-8c1c-484d-35fa4e6d6a70/dj.kddlcyae.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 17
         },
         {
           "title": "Suzanne",
           "artist": "Leonard Cohen",
           "duration": 230,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/d8/5a/08/d85a084b-2295-680e-871f-226daa83de5c/196873434049.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 17
         },
         {
           "title": "INDUSTRY BABY",
           "artist": "Lil Nas X",
           "duration": 212,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/4d/f2/df/4df2dfcc-a2a5-de63-9885-cd77efa6d26c/886449661831.jpg/300x300bb.jpg",
-          "level": 15
+          "level": 22
         },
         {
           "title": "MONTERO (Call Me By Your Name)",
           "artist": "Lil Nas X",
           "duration": 138,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/8d/ef/37/8def37cf-f641-1bba-f312-61a9b8d19fbf/886449068029.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 14
         },
         {
           "title": "Alexander Hamilton",
           "artist": "Lin-Manuel Miranda",
           "duration": 237,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/f3/99/31/f399318c-3f0d-bfd5-7a69-0b78b22a90df/075679921338.jpg/300x300bb.jpg",
-          "level": 20
+          "level": 27
         },
         {
           "title": "My Shot",
           "artist": "Lin-Manuel Miranda",
           "duration": 333,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/38/a0/07/38a007fe-dc73-56af-082c-5668aab3e466/075679909183.jpg/300x300bb.jpg",
-          "level": 23
+          "level": 30
         },
         {
           "title": "Faint",
           "artist": "Linkin Park",
           "duration": 162,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Features125/v4/dd/7d/72/dd7d7259-d27f-5b3e-ce64-9e304d2cb40f/dj.rxzrauer.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 13
         },
         {
           "title": "In the End",
           "artist": "Linkin Park",
           "duration": 216,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Features115/v4/f0/31/b2/f031b2b2-bcf0-6102-426f-e0b2c7437415/dj.vrgpwamf.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 16
         },
         {
           "title": "What I've Done",
           "artist": "Linkin Park",
           "duration": 205,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Features/v4/a4/79/73/a479733b-940e-a627-0b83-235bdd24d715/dj.oyjmpqvq.jpg/300x300bb.jpg",
-          "level": 5
+          "level": 10
         },
         {
           "title": "About Damn Time",
           "artist": "Lizzo",
           "duration": 192,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/b8/20/f9/b820f951-e53c-93bf-e75d-33df6165e7c1/075679736109.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 14
         },
         {
           "title": "Truth Hurts",
           "artist": "Lizzo",
           "duration": 173,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/ca/6f/0f/ca6f0f23-358c-3d23-360f-20cc1f5ce8fd/075679824615.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 17
         },
         {
           "title": "1-800-273-8255",
           "artist": "Logic",
           "duration": 250,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/1c/2c/fc/1c2cfcd0-379f-064e-c108-599e1a3bf9bb/17UMGIM87027.rgb.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 17
         },
         {
           "title": "What a Wonderful World",
@@ -1472,7 +1472,7 @@
           "artist": "Mac Miller",
           "duration": 342,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/23/39/38/23393826-762f-ec76-dc1e-9344f647c958/093624905981.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 14
         },
         {
           "title": "Without You",
@@ -1500,98 +1500,98 @@
           "artist": "Meghan Trainor",
           "duration": 184,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music7/v4/1b/12/6a/1b126a39-d244-8799-787e-ea3e350ea24d/dj.auhlmenx.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 13
         },
         {
           "title": "Man in the Mirror",
           "artist": "Michael Jackson",
           "duration": 319,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/d5/5f/28/d55f28f4-610c-ee81-dc16-a01cda46bbc4/886443546264.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 15
         },
         {
           "title": "Smooth Criminal",
           "artist": "Michael Jackson",
           "duration": 258,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/d5/5f/28/d55f28f4-610c-ee81-dc16-a01cda46bbc4/886443546264.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 13
         },
         {
           "title": "Party in the U.S.A.",
           "artist": "Miley Cyrus",
           "duration": 203,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/1f/29/3e/1f293e38-987a-9a77-d004-c866acebdac1/09BVMIM00838.rgb.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 14
         },
         {
           "title": "The Climb",
           "artist": "Miley Cyrus",
           "duration": 236,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/23/42/0a/23420a7b-6fe0-9a8b-a740-c8e1ff6db2a7/09PNDIM00900.rgb.jpg/300x300bb.jpg",
-          "level": 8
+          "level": 9
         },
         {
           "title": "Helena",
           "artist": "My Chemical Romance",
           "duration": 202,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/42/58/f7/4258f7bb-eb5b-62b8-573d-6200df0fe3e1/093624917731.jpg/300x300bb.jpg",
-          "level": 7
+          "level": 8
         },
         {
           "title": "Teenagers",
           "artist": "My Chemical Romance",
           "duration": 162,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/7e/ac/69/7eac6998-7fa4-f1ab-9601-e8b791c736fa/mzi.fbpszunc.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 16
         },
         {
           "title": "Welcome to the Black Parade",
           "artist": "My Chemical Romance",
           "duration": 311,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/7e/ac/69/7eac6998-7fa4-f1ab-9601-e8b791c736fa/mzi.fbpszunc.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 17
         },
         {
           "title": "Let You Down",
           "artist": "NF",
           "duration": 212,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/6e/96/04/6e9604a8-3270-f86e-0c47-0127141545c3/17UM1IM17084.rgb.jpg/300x300bb.jpg",
-          "level": 14
+          "level": 19
         },
         {
           "title": "The Search",
           "artist": "NF",
           "duration": 248,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/f6/73/be/f673bed1-8b81-7af1-14bd-103ccdb9b3f2/19UMGIM46307.rgb.jpg/300x300bb.jpg",
-          "level": 20
+          "level": 27
         },
         {
           "title": "When I Grow Up",
           "artist": "NF",
           "duration": 197,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/3e/fe/fa/3efefa81-fa46-8124-46b1-1b340baff0e9/19UMGIM46307.rgb.jpg/300x300bb.jpg",
-          "level": 16
+          "level": 22
         },
         {
           "title": "Starships",
           "artist": "Nicki Minaj",
           "duration": 211,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/bd/ba/4b/bdba4b7e-7079-9e65-d522-fe403b91e9a1/12UMGIM12515.rgb.jpg/300x300bb.jpg",
-          "level": 8
+          "level": 11
         },
         {
           "title": "Smells Like Teen Spirit",
           "artist": "Nirvana",
           "duration": 301,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/95/fd/b9/95fdb9b2-6d2b-92a6-97f2-51c1a6d77f1a/00602527874609.rgb.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 13
         },
         {
           "title": "Dial Drunk",
           "artist": "Noah Kahan",
           "duration": 214,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/e4/75/f3/e475f31a-ade1-50bf-e983-1467aaf62c46/23UMGIM59938.rgb.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 18
         },
         {
           "title": "Northern Attitude",
@@ -1619,28 +1619,28 @@
           "artist": "Oasis",
           "duration": 381,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/e6/0c/9b/e60c9b30-6365-2498-70f9-430f37ac655a/5051961014105.jpg/300x300bb.jpg",
-          "level": 6
+          "level": 7
         },
         {
           "title": "deja vu",
           "artist": "Olivia Rodrigo",
           "duration": 216,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/02/ed/8c/02ed8cab-c089-2fdd-7ce6-ab334a9a4e19/21UMGIM26093.rgb.jpg/300x300bb.jpg",
-          "level": 6
+          "level": 15
         },
         {
           "title": "Little Things",
           "artist": "One Direction",
           "duration": 220,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/b0/36/5c/b0365c80-52f1-5698-5644-10802ba93472/886443503168.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 15
         },
         {
           "title": "Night Changes",
           "artist": "One Direction",
           "duration": 227,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/2d/f9/79/2df9796f-db81-87db-4b9f-35168bcb6c8e/mzm.djekhjcs.jpg/300x300bb.jpg",
-          "level": 8
+          "level": 10
         },
         {
           "title": "Apologize",
@@ -1654,98 +1654,98 @@
           "artist": "OneRepublic",
           "duration": 225,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/ae/f9/7e/aef97e15-b06b-d6b6-711c-89619b37b0ba/19UMGIM37561.rgb.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 15
         },
         {
           "title": "Hey Ya!",
           "artist": "Outkast",
           "duration": 235,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/71/ae/6a/71ae6a46-99a6-e9d8-d7f3-41c0f2df45c4/196872579123.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 14
         },
         {
           "title": "Roses",
           "artist": "Outkast",
           "duration": 369,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/71/ae/6a/71ae6a46-99a6-e9d8-d7f3-41c0f2df45c4/196872579123.jpg/300x300bb.jpg",
-          "level": 16
+          "level": 23
         },
         {
           "title": "Just Give Me a Reason",
           "artist": "P!nk",
           "duration": 243,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/2c/b0/de/2cb0de7b-4559-d885-36f8-271c950cba34/886443562097.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 12
         },
         {
           "title": "High Hopes",
           "artist": "Panic! At The Disco",
           "duration": 191,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/3b/92/c7/3b92c7e4-92eb-dd0f-68d5-b8b5bd357ec6/075679875136.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 19
         },
         {
           "title": "House of Memories",
           "artist": "Panic! At The Disco",
           "duration": 209,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/63/c6/66/63c6665b-a553-98f7-f380-4e772a405442/075679917317.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 11
         },
         {
           "title": "50 Ways to Leave Your Lover",
           "artist": "Paul Simon",
           "duration": 219,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/45/bc/5a/45bc5a74-1a20-b2fc-b9eb-0df82fa480bc/mzm.ctebugts.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 13
         },
         {
           "title": "You Can Call Me Al",
           "artist": "Paul Simon",
           "duration": 281,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/a7/73/c1/a773c1f0-281c-324c-204f-540444080ea8/886443445697.jpg/300x300bb.jpg",
-          "level": 17
+          "level": 23
         },
         {
           "title": "Circles",
           "artist": "Post Malone",
           "duration": 215,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/6c/13/27/6c13279a-399b-2631-3cb2-6233a91d7a53/19UMGIM78325.rgb.jpg/300x300bb.jpg",
-          "level": 8
+          "level": 9
         },
         {
           "title": "rockstar",
           "artist": "Post Malone",
           "duration": 218,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/55/9f/fb/559ffb75-3c00-abd6-7b1f-8b6b1518b173/18UMGIM22101.rgb.jpg/300x300bb.jpg",
-          "level": 14
+          "level": 19
         },
         {
           "title": "Sunflower",
           "artist": "Post Malone",
           "duration": 158,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/6c/13/27/6c13279a-399b-2631-3cb2-6233a91d7a53/19UMGIM78325.rgb.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 15
         },
         {
           "title": "Bohemian Rhapsody",
           "artist": "Queen",
           "duration": 355,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/62/2e/97/622e97c4-d620-2ae1-2a47-a32e16a01492/602567988847.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 16
         },
         {
           "title": "Killer Queen",
           "artist": "Queen",
           "duration": 181,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/07/7e/e6/077ee613-105d-64e6-e01d-996aa3fe78fb/602527644103.jpg/300x300bb.jpg",
-          "level": 19
+          "level": 26
         },
         {
           "title": "Radio Ga Ga",
           "artist": "Queen",
           "duration": 349,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/8f/a9/c8/8fa9c8f9-b178-0d83-f895-0d109144064d/602527717623.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 12
         },
         {
           "title": "We Will Rock You",
@@ -1766,42 +1766,42 @@
           "artist": "R.E.M.",
           "duration": 247,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/e8/a9/b3/e8a9b351-578c-12b7-4cc4-791b90fac17b/00602537796731.rgb.jpg/300x300bb.jpg",
-          "level": 22
+          "level": 29
         },
         {
           "title": "Karma Police",
           "artist": "Radiohead",
           "duration": 261,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/9c/f5/04/9cf50453-c311-5324-ffe3-805a811efd73/dj.besjjjpd.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 11
         },
         {
           "title": "Californication",
           "artist": "Red Hot Chili Peppers",
           "duration": 321,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/4c/86/1d/4c861dab-5428-f3b7-8068-82bb69db5e89/093624932130.jpg/300x300bb.jpg",
-          "level": 16
+          "level": 23
         },
         {
           "title": "Can't Stop",
           "artist": "Red Hot Chili Peppers",
           "duration": 268,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/73/ec/27/73ec2771-a008-e55b-8ccd-faf6257d5cd0/093624932178.jpg/300x300bb.jpg",
-          "level": 17
+          "level": 23
         },
         {
           "title": "Scar Tissue",
           "artist": "Red Hot Chili Peppers",
           "duration": 217,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/4c/86/1d/4c861dab-5428-f3b7-8068-82bb69db5e89/093624932130.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 16
         },
         {
           "title": "Snow (Hey Oh)",
           "artist": "Red Hot Chili Peppers",
           "duration": 335,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music5/v4/5e/49/35/5e493511-d87b-5aa2-b379-30fffbae902b/093624932154.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 14
         },
         {
           "title": "Under the Bridge",
@@ -1822,7 +1822,7 @@
           "artist": "Rihanna",
           "duration": 276,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music123/v4/6f/ab/10/6fab1076-6c3c-7346-5003-fe902066e2d5/07UMGIM07720.rgb.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 15
         },
         {
           "title": "We Found Love",
@@ -1836,14 +1836,14 @@
           "artist": "ROSÉ",
           "duration": 157,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/2d/14/66/2d14661b-345b-d0f3-4e86-56ef626e68aa/075679629203.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 14
         },
         {
           "title": "Nonsense",
           "artist": "Sabrina Carpenter",
           "duration": 164,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/73/ae/bc/73aebca9-6c0c-4392-e083-71913b6b590d/23UMGIM16393.rgb.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 15
         },
         {
           "title": "Soda Pop",
@@ -1857,7 +1857,7 @@
           "artist": "Saja Boys",
           "duration": 192,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ed/61/24/ed612482-7fd8-4e67-5510-709a84705b5a/25UMGIM82363.rgb.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 16
         },
         {
           "title": "Lay Me Down",
@@ -1878,14 +1878,14 @@
           "artist": "Shawn Mendes",
           "duration": 207,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/e3/d4/de/e3d4def5-886e-da47-e1cf-568566510b53/15UMGIM62454.rgb.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 16
         },
         {
           "title": "There's Nothing Holdin' Me Back",
           "artist": "Shawn Mendes",
           "duration": 199,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/dd/bb/b7/ddbbb775-836a-f7da-f89a-f33029f6ef4a/16UMGIM51585.rgb.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 11
         },
         {
           "title": "Cheap Thrills",
@@ -1899,63 +1899,63 @@
           "artist": "Simon & Garfunkel",
           "duration": 294,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/45/bc/5a/45bc5a74-1a20-b2fc-b9eb-0df82fa480bc/mzm.ctebugts.jpg/300x300bb.jpg",
-          "level": 7
+          "level": 6
         },
         {
           "title": "Mrs. Robinson",
           "artist": "Simon & Garfunkel",
           "duration": 243,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/0a/96/2b/0a962b3e-f9b9-e887-b1c5-664ae762d5ae/886447677476.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 16
         },
         {
           "title": "The Boxer",
           "artist": "Simon & Garfunkel",
           "duration": 309,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/45/bc/5a/45bc5a74-1a20-b2fc-b9eb-0df82fa480bc/mzm.ctebugts.jpg/300x300bb.jpg",
-          "level": 17
+          "level": 23
         },
         {
           "title": "The Sound of Silence",
           "artist": "Simon & Garfunkel",
           "duration": 185,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/46/ee/c4/46eec48f-46b2-0328-4f84-b208a2df3630/886443390577.jpg/300x300bb.jpg",
-          "level": 14
+          "level": 19
         },
         {
           "title": "Isn't She Lovely",
           "artist": "Stevie Wonder",
           "duration": 394,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/c0/c6/f0/c0c6f069-66ab-2f74-ac86-0124027f2577/16UMGIM28895.rgb.jpg/300x300bb.jpg",
-          "level": 6
+          "level": 7
         },
         {
           "title": "greedy",
           "artist": "Tate McRae",
           "duration": 130,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/21/4a/c2/214ac20c-a66c-84a1-e357-f7e60b1932ca/196871542661.jpg/300x300bb.jpg",
-          "level": 8
+          "level": 9
         },
         {
           "title": "Cardigan",
           "artist": "Taylor Swift",
           "duration": 240,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/ca/f3/67/caf367a5-2cf6-6b2e-a891-97dc57b19f08/20UMGIM64216.rgb.jpg/300x300bb.jpg",
-          "level": 15
+          "level": 21
         },
         {
           "title": "The Fate of Ophelia",
           "artist": "Taylor Swift",
           "duration": 226,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/58/8f/a9/588fa9a2-7cc5-f02c-9ce6-c986e0dc1c15/25UM1IM19577.rgb.jpg/300x300bb.jpg",
-          "level": 16
+          "level": 23
         },
         {
           "title": "You Belong With Me",
           "artist": "Taylor Swift",
           "duration": 231,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/cb/6e/a7/cb6ea70a-6cb8-89a0-4da7-91e2d04a7bba/08PNDIM05386.rgb.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 15
         },
         {
           "title": "All You Need Is Love",
@@ -2018,42 +2018,42 @@
           "artist": "The Weeknd",
           "duration": 230,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/b5/92/bb/b592bb72-52e3-e756-9b26-9f56d08f47ab/16UMGIM67864.rgb.jpg/300x300bb.jpg",
-          "level": 16
+          "level": 22
         },
         {
           "title": "Angel Baby",
           "artist": "Troye Sivan",
           "duration": 221,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/9d/8b/a2/9d8ba26b-b1ae-0ea9-f911-b5e5a622a6db/21UMGIM85807.rgb.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 11
         },
         {
           "title": "Car Radio",
           "artist": "Twenty One Pilots",
           "duration": 268,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/73/a7/23/73a7230c-19df-02a4-ff4e-53944024f63d/075679957924.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 19
         },
         {
           "title": "Heathens",
           "artist": "Twenty One Pilots",
           "duration": 196,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/5c/c3/80/5cc380f1-9a13-0381-05d4-d37d221b89be/075679908285.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 17
         },
         {
           "title": "Tear in My Heart",
           "artist": "Twenty One Pilots",
           "duration": 188,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/8e/e2/89/8ee28904-0821-610d-5011-a61845f62756/075679926951.jpg/300x300bb.jpg",
-          "level": 8
+          "level": 9
         },
         {
           "title": "Like Him",
           "artist": "Tyler, The Creator",
           "duration": 278,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/b6/ef/ee/b6efeefa-fc99-37d1-ad21-0d769b2a4958/196872796971.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 13
         },
         {
           "title": "Island in the Sun",
@@ -2081,35 +2081,56 @@
           "artist": "Wham!",
           "duration": 231,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/ee/49/ac/ee49accc-78bd-bcdb-1aff-c40c1ac3ccc4/074643959520.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 14
         },
         {
           "title": "I Will Always Love You",
           "artist": "Whitney Houston",
           "duration": 271,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/82/f3/e9/82f3e968-8174-c5eb-7fc5-36384d050129/dj.mdauihuy.jpg/300x300bb.jpg",
-          "level": 5
+          "level": 3
         },
         {
           "title": "Gettin' Jiggy Wit It",
           "artist": "Will Smith",
           "duration": 229,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/48/59/bd/4859bde2-c345-d637-1079-26cb78c4e7e8/074646579428.jpg/300x300bb.jpg",
-          "level": 15
+          "level": 21
         },
         {
           "title": "Young, Wild & Free",
           "artist": "Wiz Khalifa",
           "duration": 207,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/b1/cc/48/b1cc4833-4fcc-7c21-2c31-25c7bd18daa1/mzi.rviprhvj.jpg/300x300bb.jpg",
-          "level": 14
+          "level": 20
         },
         {
           "title": "Something in the Orange",
           "artist": "Zach Bryan",
           "duration": 228,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/d6/cd/d8/d6cdd86f-db67-ffc8-cd5e-26c4559686c3/054391903860.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 14
+        },
+        {
+          "title": "Not Like Us",
+          "artist": "Kendrick Lamar",
+          "duration": 274,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/31/3a/3f/313a3fbc-bb8f-80c7-b5a2-e226869a38cd/24UMGIM51924.rgb.jpg/300x300bb.jpg",
+          "level": 27
+        },
+        {
+          "title": "Like Toy Soldiers",
+          "artist": "Eminem",
+          "duration": 290,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/49/2c/16/492c1618-544d-2587-094c-009b059ba96f/00602567850359.rgb.jpg/300x300bb.jpg",
+          "level": 25
+        },
+        {
+          "title": "Not Afraid",
+          "artist": "Eminem",
+          "duration": 248,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/95/a4/2c/95a42c0d-f3c8-c70d-3e3a-93cfa4a516d4/00602527394558.rgb.jpg/300x300bb.jpg",
+          "level": 23
         }
       ]
     },
@@ -2125,7 +2146,7 @@
           "duration": 217,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/71/43/02/714302d0-a9d6-5d03-4967-c3c2c23df962/8804775073618_Cover.jpg/300x300bb.jpg",
           "aka": "Blood Sweat & Tears",
-          "level": 13
+          "level": 15
         },
         {
           "title": "작은 것들을 위한 시",
@@ -2133,7 +2154,7 @@
           "duration": 230,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/40/d4/93/40d493e3-ac9e-1746-8d4c-f380f27c97cb/193483706238_Cover.jpg/300x300bb.jpg",
           "aka": "Boy With Luv",
-          "level": 13
+          "level": 15
         },
         {
           "title": "뚜두뚜두",
@@ -2141,7 +2162,7 @@
           "duration": 201,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/d6/2a/db/d62adbe1-6994-581c-b3b2-aeacafa35c1d/19UMGIM30819.rgb.jpg/300x300bb.jpg",
           "aka": "DDU-DU DDU-DU",
-          "level": 14
+          "level": 17
         },
         {
           "title": "마지막처럼",
@@ -2149,7 +2170,7 @@
           "duration": 215,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/0b/d6/6e/0bd66efc-caba-41e0-7d84-c92e925b1d94/as_if_its_your_last.jpg/300x300bb.jpg",
           "aka": "AS IF IT'S YOUR LAST",
-          "level": 10
+          "level": 11
         },
         {
           "title": "OMG",
@@ -2170,42 +2191,42 @@
           "artist": "IVE",
           "duration": 177,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/01/f5/0a/01f50af1-89da-cb51-a809-c613600451e9/196925429900.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 12
         },
         {
           "title": "I AM",
           "artist": "IVE",
           "duration": 184,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/3a/23/b7/3a23b7f4-0b43-df9d-b7e4-14f992443324/197188335663.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 15
         },
         {
           "title": "Whiplash",
           "artist": "aespa",
           "duration": 183,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/d5/c1/f5/d5c1f505-f588-775f-df05-c672a8ec22e9/888735949562_Cover.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 10
         },
         {
           "title": "Next Level",
           "artist": "aespa",
           "duration": 222,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/60/8d/ac/608dacc2-d6d6-462d-26f0-d693e4364751/artwork.jpg/300x300bb.jpg",
-          "level": 19
+          "level": 24
         },
         {
           "title": "FEARLESS",
           "artist": "LE SSERAFIM",
           "duration": 168,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/77/c9/7f/77c97fcc-e72d-13e9-2e41-d5c23ceb5e43/196922016622_Cover.jpg/300x300bb.jpg",
-          "level": 15
+          "level": 18
         },
         {
           "title": "UNFORGIVEN",
           "artist": "LE SSERAFIM",
           "duration": 182,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/27/13/c3/2713c389-4f01-b5e7-59f5-3204b37cb594/196922444470_Cover.jpg/300x300bb.jpg",
-          "level": 18
+          "level": 22
         },
         {
           "title": "손오공",
@@ -2213,7 +2234,7 @@
           "duration": 200,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/d1/66/eb/d166eb7e-7210-b3ff-be39-638cd37bfc89/196922401282_Cover.jpg/300x300bb.jpg",
           "aka": "Super",
-          "level": 17
+          "level": 21
         },
         {
           "title": "예쁘다",
@@ -2221,7 +2242,7 @@
           "duration": 207,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/6b/90/22/6b9022f4-e1ae-0eb1-6ecd-b81fa47e5678/COVER-.jpg/300x300bb.jpg",
           "aka": "Pretty U",
-          "level": 13
+          "level": 16
         },
         {
           "title": "神메뉴",
@@ -2229,7 +2250,7 @@
           "duration": 168,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/a8/99/a9/a899a9bb-bddc-1ce6-61d0-bea282420aa3/192641939464_Cover.jpg/300x300bb.jpg",
           "aka": "God's Menu",
-          "level": 19
+          "level": 23
         },
         {
           "title": "소리꾼",
@@ -2237,21 +2258,21 @@
           "duration": 183,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/af/dc/2b/afdc2b64-deb3-cf5f-84e2-c43be4105636/192641939495_Cover.jpg/300x300bb.jpg",
           "aka": "Thunderous",
-          "level": 24
+          "level": 29
         },
         {
           "title": "CHEER UP",
           "artist": "TWICE",
           "duration": 209,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/7d/46/66/7d4666f3-1dec-c3ae-e81c-1efef0ae5d6b/00602508870033_Cover.jpg/300x300bb.jpg",
-          "level": 14
+          "level": 17
         },
         {
           "title": "FANCY",
           "artist": "TWICE",
           "duration": 214,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/03/76/e6/0376e6f9-f6d8-68f7-ae85-1a4ef17002aa/00602508875229_Cover.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 14
         },
         {
           "title": "좋은 날",
@@ -2259,14 +2280,14 @@
           "duration": 234,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/6d/2e/c9/6d2ec954-d8d8-b26a-1a8f-def6026815c5/mzi.orccormf.jpg/300x300bb.jpg",
           "aka": "Good Day",
-          "level": 11
+          "level": 13
         },
         {
           "title": "Blueming",
           "artist": "IU",
           "duration": 217,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/b8/b8/18/b8b81899-a984-be85-5656-ec1f2fc10227/5_Love_poem.jpg/300x300bb.jpg",
-          "level": 18
+          "level": 22
         },
         {
           "title": "뱅뱅뱅",
@@ -2274,7 +2295,7 @@
           "duration": 220,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/5b/9b/8e/5b9b8ef2-998e-1210-8454-dfebfbf6271c/BB_COVER_IMAGE_4000.jpg/300x300bb.jpg",
           "aka": "BANG BANG BANG",
-          "level": 23
+          "level": 27
         },
         {
           "title": "하루하루",
@@ -2282,7 +2303,7 @@
           "duration": 256,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/b9/9e/94/b99e9493-030c-5f73-b5c8-e69de5b04a6d/edit_3rd.jpg/300x300bb.jpg",
           "aka": "Haru Haru",
-          "level": 12
+          "level": 15
         },
         {
           "title": "빨간 맛",
@@ -2290,14 +2311,14 @@
           "duration": 191,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/9c/0f/10/9c0f107b-5c6a-eb24-c4f6-74661f5f19db/RV-DIGITAL_COVER.jpg/300x300bb.jpg",
           "aka": "Red Flavor",
-          "level": 15
+          "level": 18
         },
         {
           "title": "Psycho",
           "artist": "Red Velvet",
           "duration": 211,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/92/5d/da/925ddaf9-1108-ddc9-ce9c-34247d6ffce4/D-Cover.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 13
         },
         {
           "title": "으르렁",
@@ -2305,14 +2326,14 @@
           "duration": 207,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/3a/10/77/3a1077bc-cfb4-dc63-eb69-bf8bc7d7245e/asset.jpg/300x300bb.jpg",
           "aka": "Growl",
-          "level": 15
+          "level": 18
         },
         {
           "title": "Love Shot",
           "artist": "EXO",
           "duration": 200,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/41/9a/62/419a621b-bd1a-c9ba-2c77-fe3b233a33b4/EXO_DC.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 16
         },
         {
           "title": "Lucky Girl Syndrome",
@@ -2326,7 +2347,7 @@
           "artist": "ILLIT",
           "duration": 204,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/11/f4/ed/11f4ed06-8a08-2aae-740e-448409e7e089/198704217340_Cover.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 12
         },
         {
           "title": "어느날 머리에서 뿔이 자랐다",
@@ -2334,7 +2355,7 @@
           "duration": 231,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/48/92/92/489292c4-01d7-593d-3d38-5a551d7a8fe9/00602577581465_Cover.jpg/300x300bb.jpg",
           "aka": "CROWN",
-          "level": 15
+          "level": 19
         },
         {
           "title": "밤편지",
@@ -2342,7 +2363,7 @@
           "duration": 253,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music123/v4/94/ec/24/94ec2442-5add-d1ca-5eba-37f1298abfbc/cover_KM0005225_1.jpg/300x300bb.jpg",
           "aka": "Through the Night",
-          "level": 9
+          "level": 10
         },
         {
           "title": "봄날",
@@ -2350,7 +2371,7 @@
           "duration": 274,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/ce/fb/eb/cefbebd4-d53b-8d6c-33cf-2ee55408bd79/8804775077494_Cover.jpg/300x300bb.jpg",
           "aka": "Spring Day",
-          "level": 12
+          "level": 15
         },
         {
           "title": "너의 의미",
@@ -2358,7 +2379,7 @@
           "duration": 196,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/30/1a/7b/301a7b9e-edf2-2db1-e4c5-64044774389a/KM0002740-_-0516.jpg/300x300bb.jpg",
           "aka": "Meaning of You",
-          "level": 10
+          "level": 12
         },
         {
           "title": "첫 눈",
@@ -2366,7 +2387,7 @@
           "duration": 208,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/ae/ae/5b/aeae5b60-57e1-a742-084c-06e4fcbc6707/asset.jpg/300x300bb.jpg",
           "aka": "The First Snow",
-          "level": 12
+          "level": 14
         },
         {
           "title": "Hype Boy",
@@ -2388,7 +2409,7 @@
           "duration": 206,
           "aka": "What The Spring??",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e5/93/a3/e593a327-755a-0ac3-157a-800389822c0c/5056005043981.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 15
         },
         {
           "title": "스토커",
@@ -2402,14 +2423,14 @@
           "artist": "10cm",
           "duration": 225,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/28/f1/35/28f13533-d39b-3c42-94b1-41bbad179926/cover_KM0018047_1.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 16
         },
         {
           "title": "Fire",
           "artist": "2NE1",
           "duration": 224,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/9c/1a/88/9c1a880a-3dbc-b23c-2853-a963884152d0/ANTCD-A0000015420.jpg/300x300bb.jpg",
-          "level": 22
+          "level": 26
         },
         {
           "title": "Lonely",
@@ -2423,7 +2444,7 @@
           "artist": "2NE1",
           "duration": 249,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/6d/7b/18/6d7b1854-a5df-5455-5f05-a8dc624d608a/8806384556049.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 11
         },
         {
           "title": "아파",
@@ -2431,14 +2452,14 @@
           "duration": 256,
           "aka": "It Hurts",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/44/b4/88/44b48832-27a1-939d-923e-e703c89c223a/8806384554595.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 10
         },
         {
           "title": "Savage",
           "artist": "aespa",
           "duration": 238,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/51/f7/85/51f7852b-7602-136b-ac15-8b3878260c64/4000aespa_M01_Savage_DC.jpg/300x300bb.jpg",
-          "level": 21
+          "level": 25
         },
         {
           "title": "라면인건가",
@@ -2446,7 +2467,7 @@
           "duration": 190,
           "aka": "Is It Ramen",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/72/a5/a6/72a5a6cd-12ab-fa61-866f-bb1d05a96788/8804775301919.jpg/300x300bb.jpg",
-          "level": 14
+          "level": 17
         },
         {
           "title": "어떻게 이별까지 사랑하겠어, 널 사랑하는 거지",
@@ -2454,7 +2475,7 @@
           "duration": 290,
           "aka": "How can I love the heartbreak, you're the one I love",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/e4/a2/80/e4a28015-490b-255a-ff26-aadd6257cfa1/AKMU_DS.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 16
         },
         {
           "title": "오랜 날 오랜 밤",
@@ -2462,7 +2483,7 @@
           "duration": 284,
           "aka": "Last Goodbye",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/9a/fa/45/9afa45ec-7823-7e58-5580-27c01cdd709d/akmu_cover.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 10
         },
         {
           "title": "1도 없어",
@@ -2470,7 +2491,7 @@
           "duration": 199,
           "aka": "I'm So Sick",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/a7/01/5d/a7015d38-b710-4135-6440-9498476ae7df/cover-Apink.jpg/300x300bb.jpg",
-          "level": 7
+          "level": 8
         },
         {
           "title": "LUV",
@@ -2491,63 +2512,63 @@
           "artist": "Apink",
           "duration": 220,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music69/v4/d6/0d/1b/d60d1b15-5690-1c70-1474-34ec29e277ee/COVER-_RGB.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 11
         },
         {
           "title": "LOVE me",
           "artist": "BE'O",
           "duration": 173,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/b7/a7/66/b7a766fc-3468-fe44-2ea6-ccbc9438b440/8804775225642_cover.jpg/300x300bb.jpg",
-          "level": 14
+          "level": 17
         },
         {
           "title": "Boogie On & On",
           "artist": "Beenzino",
           "duration": 211,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/72/92/96/729296cd-7de4-fe41-2ad1-4f7f09696648/888272077988_Cover.jpg/300x300bb.jpg",
-          "level": 17
+          "level": 21
         },
         {
           "title": "Break",
           "artist": "Beenzino",
           "duration": 185,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/65/3b/ff/653bff31-fd05-7719-bb0a-f71500c45178/8809484114829_Cover.jpg/300x300bb.jpg",
-          "level": 19
+          "level": 23
         },
         {
           "title": "Nike Shoes",
           "artist": "Beenzino",
           "duration": 272,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/72/92/96/729296cd-7de4-fe41-2ad1-4f7f09696648/888272077988_Cover.jpg/300x300bb.jpg",
-          "level": 26
+          "level": 30
         },
         {
           "title": "BIBI Vengeance",
           "artist": "BIBI",
           "duration": 165,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/95/be/df/95bedfdc-0405-7d0a-71e0-6f7acc515500/5054197381287.jpg/300x300bb.jpg",
-          "level": 14
+          "level": 17
         },
         {
           "title": "BAD BOY",
           "artist": "BIGBANG",
           "duration": 239,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/27/7c/6f/277c6f11-970b-9984-f447-d2964c89ee9c/dj.npuvapqi.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 13
         },
         {
           "title": "BAE BAE",
           "artist": "BIGBANG",
           "duration": 169,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/5b/9b/8e/5b9b8ef2-998e-1210-8454-dfebfbf6271c/BB_COVER_IMAGE_4000.jpg/300x300bb.jpg",
-          "level": 19
+          "level": 23
         },
         {
           "title": "Lovesick Girls",
           "artist": "BLACKPINK",
           "duration": 193,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/c3/64/46/c364465f-6271-8aae-93a8-b9979d2befe5/20UMGIM82075.rgb.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 11
         },
         {
           "title": "불장난",
@@ -2555,14 +2576,14 @@
           "duration": 199,
           "aka": "PLAYING WITH FIRE",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/89/eb/82/89eb82a7-52ec-9e02-87e9-fcc0ac7e0377/BLACKPINK_SQUARE2-1.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 12
         },
         {
           "title": "25",
           "artist": "BOL4",
           "duration": 196,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/c5/4e/16/c54e16b3-0d17-efc8-1734-7fef93332a2f/8804775134425.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 10
         },
         {
           "title": "나만 안되는 연애",
@@ -2570,28 +2591,28 @@
           "duration": 219,
           "aka": "Hard To Love",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/7b/af/8e/7baf8ec9-e0b5-726a-e763-61bcdb3f7371/jacket-585591.jpg/300x300bb.jpg",
-          "level": 8
+          "level": 9
         },
         {
           "title": "좋다고 말해",
           "artist": "BOL4",
           "duration": 202,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/b4/51/10/b45110c8-7ea4-ec86-26a7-1c59228f9222/6942248336944.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 12
         },
         {
           "title": "But I Like You",
           "artist": "BOYNEXTDOOR",
           "duration": 137,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/62/ad/c6/62adc699-bc38-f411-155c-349a68795794/196922402067_Cover.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 12
         },
         {
           "title": "One and Only",
           "artist": "BOYNEXTDOOR",
           "duration": 168,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/62/ad/c6/62adc699-bc38-f411-155c-349a68795794/196922402067_Cover.jpg/300x300bb.jpg",
-          "level": 16
+          "level": 20
         },
         {
           "title": "뭣 같아",
@@ -2599,56 +2620,56 @@
           "duration": 175,
           "aka": "But Sometimes",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/ef/8b/f6/ef8bf6a6-a293-6fed-fc15-3ca0f27ab1ff/196922595776_Cover.jpg/300x300bb.jpg",
-          "level": 15
+          "level": 19
         },
         {
           "title": "Sign",
           "artist": "Brown Eyed Girls",
           "duration": 205,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/63/da/93/63da936d-c2af-3be1-3da2-352136f3925f/cover_KM0002553_1.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 15
         },
         {
           "title": "Sixth Sense",
           "artist": "Brown Eyed Girls",
           "duration": 230,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/27/36/4e/27364e08-47cf-4120-f85f-ff00da2b25f9/cover_KM0001236_1.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 16
         },
         {
           "title": "어쩌다",
           "artist": "Brown Eyed Girls",
           "duration": 205,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/60/0a/01/600a013f-ea20-e046-99d0-a907b7f5db0e/cover_KM0002550_1.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 16
         },
         {
           "title": "I NEED U",
           "artist": "BTS",
           "duration": 211,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/f7/68/9c/f7689ce3-6d41-60cd-62d2-57a91ddf5b9d/196922067341_Cover.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 12
         },
         {
           "title": "METEOR",
           "artist": "CHANGMO",
           "duration": 197,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/33/06/13/33061351-c7c0-605d-71e3-65456553b8c6/8809704410885_Cover.jpg/300x300bb.jpg",
-          "level": 19
+          "level": 23
         },
         {
           "title": "Roller Coaster",
           "artist": "CHUNG HA",
           "duration": 212,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/39/19/dc/3919dc06-5e59-82e4-43fa-3a15e12e674a/8809534469367_Cover.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 11
         },
         {
           "title": "Snapping",
           "artist": "CHUNG HA",
           "duration": 213,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/07/b2/87/07b28758-2eb7-b211-5932-197953ff7d10/8809658312938_Cover.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 10
         },
         {
           "title": "Stay Tonight",
@@ -2670,7 +2691,7 @@
           "duration": 194,
           "aka": "NAPPA",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/8c/1d/80/8c1d8000-1214-1434-bc27-cb3c2f94b00b/191953045061.jpg/300x300bb.jpg",
-          "level": 19
+          "level": 23
         },
         {
           "title": "8282",
@@ -2699,7 +2720,7 @@
           "artist": "DAY6",
           "duration": 176,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/32/3a/47/323a4767-b7a0-08eb-ec50-5441f1ffd7ee/738676857047_Cover.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 13
         },
         {
           "title": "예뻤어",
@@ -2727,14 +2748,14 @@
           "artist": "Dynamicduo",
           "duration": 228,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/38/ec/97/38ec9762-ed4f-c8de-0729-bc7178b1d8f1/888272096767_Cover.jpg/300x300bb.jpg",
-          "level": 20
+          "level": 25
         },
         {
           "title": "Smoke",
           "artist": "Dynamicduo",
           "duration": 210,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/94/7a/00/947a0047-96bf-a1d9-1f6e-51b4efe8ae3c/8809704426992_Cover.jpg/300x300bb.jpg",
-          "level": 26
+          "level": 30
         },
         {
           "title": "죽일 놈",
@@ -2742,21 +2763,21 @@
           "duration": 225,
           "aka": "Guilty",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/ff/34/4f/ff344f3d-31b0-6c99-c28e-f3e241bf0a27/8809603545916_Cover.jpg/300x300bb.jpg",
-          "level": 18
+          "level": 22
         },
         {
           "title": "No Doubt",
           "artist": "ENHYPEN",
           "duration": 167,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/5f/c8/8c/5fc88cb7-faf5-483a-ea42-ebf112c5f3d7/198704187797_Cover.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 13
         },
         {
           "title": "Polaroid Love",
           "artist": "ENHYPEN",
           "duration": 185,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/41/28/1f/41281f48-8dc9-45aa-bc47-1ffaf7eb913a/192641819957_Cover.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 12
         },
         {
           "title": "XO",
@@ -2770,7 +2791,7 @@
           "artist": "EPIK HIGH",
           "duration": 231,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/c3/56/b2/c356b23d-6844-46a8-bbfc-1206dbfcde52/08809114102691_Cover.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 14
         },
         {
           "title": "술이 달다",
@@ -2778,7 +2799,7 @@
           "duration": 251,
           "aka": "Lovedrunk",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/75/7f/27/757f277c-9cfe-dea1-1942-98faafba8461/82155779.jpg/300x300bb.jpg",
-          "level": 20
+          "level": 25
         },
         {
           "title": "연애소설",
@@ -2786,21 +2807,21 @@
           "duration": 236,
           "aka": "LOVE STORY",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/19/00/dd/1900dd2f-2d37-f089-8fc0-bb2c07a81802/COVER_fin_4000X4000.jpg/300x300bb.jpg",
-          "level": 17
+          "level": 21
         },
         {
           "title": "Monster",
           "artist": "EXO",
           "duration": 221,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/18/72/72/1872721d-9086-d6a3-b823-06ddd1997096/EXO_03_RE_DIGITAL_COVER-03.jpg/300x300bb.jpg",
-          "level": 16
+          "level": 20
         },
         {
           "title": "Higher",
           "artist": "FIFTY FIFTY",
           "duration": 209,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/3d/c4/a7/3dc4a716-0d37-82d0-a6f8-6d884f08ce30/196872381870.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 13
         },
         {
           "title": "Pookie",
@@ -2814,21 +2835,21 @@
           "artist": "FIFTY FIFTY",
           "duration": 188,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/d9/17/a5/d917a51b-fead-dabd-3189-31ba223d2eff/196872382174.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 10
         },
         {
           "title": "Heartbreaker",
           "artist": "G-DRAGON",
           "duration": 203,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/54/37/ea/5437eada-464a-7769-c1d9-3dc092aab5f0/edit_8806384562965.jpg/300x300bb.jpg",
-          "level": 16
+          "level": 20
         },
         {
           "title": "HOME SWEET HOME",
           "artist": "G-DRAGON",
           "duration": 211,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a4/e1/84/a4e1846a-6158-6a43-30c7-0297e891905e/197342826099_cover.jpg/300x300bb.jpg",
-          "level": 18
+          "level": 22
         },
         {
           "title": "소년이여",
@@ -2836,7 +2857,7 @@
           "duration": 209,
           "aka": "A Boy",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/54/37/ea/5437eada-464a-7769-c1d9-3dc092aab5f0/edit_8806384562965.jpg/300x300bb.jpg",
-          "level": 17
+          "level": 21
         },
         {
           "title": "너 그리고 나",
@@ -2844,7 +2865,7 @@
           "duration": 194,
           "aka": "NAVILLERA",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/94/e1/5c/94e15ce9-8d5a-6921-2433-700553417da2/8804775072109_Cover.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 13
         },
         {
           "title": "유리구슬",
@@ -2852,7 +2873,7 @@
           "duration": 203,
           "aka": "Glass Bead",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/ea/8f/88/ea8f8830-e272-a14f-1936-0dc88ff69e85/888272019186_Cover.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 10
         },
         {
           "title": "해야",
@@ -2860,7 +2881,7 @@
           "duration": 216,
           "aka": "Sunrise",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/f4/02/8c/f4028c8b-35fc-1b43-f80e-61cb0f5dcbe1/8804775120398_Cover.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 12
         },
         {
           "title": "FOREVER 1",
@@ -2874,14 +2895,14 @@
           "artist": "Girls' Generation",
           "duration": 188,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/a4/82/8c/a4828c50-11fa-50f1-f158-7ce923fd2e37/asset.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 10
         },
         {
           "title": "The Boys",
           "artist": "Girls' Generation",
           "duration": 229,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/46/35/eb/4635eb60-b3df-ce45-2e40-6ff8ba3fa0a5/cover.png/300x300bb.jpg",
-          "level": 15
+          "level": 18
         },
         {
           "title": "다시 만난 세계",
@@ -2889,14 +2910,14 @@
           "duration": 265,
           "aka": "Into the New World",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/96/9b/d8/969bd840-2623-9385-81a6-2ee655e0447a/asset.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 11
         },
         {
           "title": "거짓말",
           "artist": "god",
           "duration": 242,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/64/8b/93/648b93b7-4a00-9862-4bb4-230179c7ab5f/8804524011205_cover.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 11
         },
         {
           "title": "길",
@@ -2910,7 +2931,7 @@
           "artist": "god",
           "duration": 262,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/90/fd/2e/90fd2e94-389a-6b10-a4d2-290f9a5d3039/8804775169885_cover.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 10
         },
         {
           "title": "You Are My Everything",
@@ -2925,14 +2946,14 @@
           "duration": 223,
           "aka": "Childish Adult",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/c7/15/ee/c715ee8d-ab5d-3bbe-f697-291fe8e90c85/8806197904600.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 15
         },
         {
           "title": "And July",
           "artist": "Heize",
           "duration": 226,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/a6/9e/ba/a69ebae6-e47c-ec13-c670-4f8a1ffa6584/8809484116656_Cover.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 16
         },
         {
           "title": "널 너무 모르고",
@@ -2940,7 +2961,7 @@
           "duration": 189,
           "aka": "Don't Know You",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/1b/c1/05/1bc105f3-72f2-03be-0d05-6e302f74d757/8809534465840_Cover.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 16
         },
         {
           "title": "비도 오고 그래서",
@@ -2948,21 +2969,21 @@
           "duration": 205,
           "aka": "You, Clouds, Rain",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/1b/c1/05/1bc105f3-72f2-03be-0d05-6e302f74d757/8809534465840_Cover.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 11
         },
         {
           "title": "Comes And Goes",
           "artist": "HYUKOH",
           "duration": 228,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/25/ae/83/25ae83a9-72a2-ed55-b2ef-9ac0927737cf/Untitled.png/300x300bb.jpg",
-          "level": 10
+          "level": 12
         },
         {
           "title": "TOMBOY",
           "artist": "HYUKOH",
           "duration": 242,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/20/de/43/20de43fe-733e-3734-cab9-7bd787411260/Cover_HYUKOH_23.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 12
         },
         {
           "title": "위잉위잉",
@@ -2978,35 +2999,35 @@
           "duration": 189,
           "aka": "Big Bird",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/25/ae/83/25ae83a9-72a2-ed55-b2ef-9ac0927737cf/Untitled.png/300x300bb.jpg",
-          "level": 10
+          "level": 12
         },
         {
           "title": "LATATA",
           "artist": "i-dle",
           "duration": 203,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/78/32/0e/78320ee9-3f98-aa6f-8efc-9bf598eabd5b/cover-.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 12
         },
         {
           "title": "Oh my god",
           "artist": "i-dle",
           "duration": 196,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/3f/da/3e/3fda3e46-be20-c065-1ae7-341b306b7af3/20UMGIM22107.rgb.jpg/300x300bb.jpg",
-          "level": 18
+          "level": 22
         },
         {
           "title": "TOMBOY",
           "artist": "i-dle",
           "duration": 174,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/4c/da/91/4cda91b0-6fa2-805e-fd1a-e89bf87bb969/8804775250422.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 15
         },
         {
           "title": "퀸카",
           "artist": "i-dle",
           "duration": 161,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/29/27/57/29275797-c35d-df22-1394-61189a2aae43/cover_KM0017301_1.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 15
         },
         {
           "title": "My World",
@@ -3020,28 +3041,28 @@
           "artist": "ITZY",
           "duration": 190,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/59/db/bd/59dbbdc8-9776-17e1-8bb5-b3b18b3ba461/192641939549_Cover.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 10
         },
         {
           "title": "LOCO",
           "artist": "ITZY",
           "duration": 191,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/e7/f3/d7/e7f3d7dc-4bf6-e15d-ca28-3105f713e693/192641938573_Cover.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 16
         },
         {
           "title": "SNEAKERS",
           "artist": "ITZY",
           "duration": 179,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/65/86/05/658605e1-1057-c6b7-fdc1-825ae50e6e2c/738676858761_Cover.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 11
         },
         {
           "title": "WANNABE",
           "artist": "ITZY",
           "duration": 191,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/40/b0/1a/40b01aff-1aa6-5dda-4263-00384501ae35/192641939570_Cover.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 11
         },
         {
           "title": "해야 (HEYA)",
@@ -3049,7 +3070,7 @@
           "duration": 190,
           "aka": "HEYA",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/33/6d/b4/336db418-00ea-9570-1aa5-2541c07e582e/198391557965.jpg/300x300bb.jpg",
-          "level": 14
+          "level": 17
         },
         {
           "title": "사랑하긴 했었나요 스쳐가는 인연이었나요 짧지않은 우리 함께했던 시간들이 자꾸 내 마음을 가둬두네",
@@ -3057,7 +3078,7 @@
           "duration": 202,
           "aka": "Baby I Need You",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music123/v4/1e/c8/09/1ec8097c-8a98-6123-ea5a-f630ecfad679/cover-_DS_NEW.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 10
         },
         {
           "title": "미안해 널 미워해",
@@ -3072,7 +3093,7 @@
           "artist": "Jaurim",
           "duration": 285,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/c7/33/d7/c733d734-7b29-64cc-ef29-a7e644c74cf6/8809550047594.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 14
         },
         {
           "title": "하하하쏭",
@@ -3080,7 +3101,7 @@
           "duration": 195,
           "aka": "Song of Ha Ha Ha",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/21/c2/80/21c28069-ce2e-e207-d322-450616b341ca/SS_Collection.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 13
         },
         {
           "title": "너였다면",
@@ -3088,7 +3109,7 @@
           "duration": 273,
           "aka": "If It Is You",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/66/4a/11/664a11b9-a062-8685-0787-17dae2bdb03d/8809484115420_Cover.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 11
         },
         {
           "title": "눈사람",
@@ -3096,7 +3117,7 @@
           "duration": 236,
           "aka": "The Snowman",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/96/0b/aa/960baa7d-6de5-218a-8eaf-ec2b53929350/80988378.jpg/300x300bb.jpg",
-          "level": 8
+          "level": 9
         },
         {
           "title": "보통의 하루",
@@ -3111,7 +3132,7 @@
           "artist": "KARA",
           "duration": 211,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/46/ca/1d/46ca1d50-fcb9-a349-19a7-4fdd534157b8/cover_KM0006585_1.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 10
         },
         {
           "title": "루팡",
@@ -3119,7 +3140,7 @@
           "duration": 192,
           "aka": "Lupin",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/e2/96/e8/e296e8fd-33b2-7da5-a443-cc323ac2e06d/cover-_Lupin.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 16
         },
         {
           "title": "숙녀가 못 돼",
@@ -3127,7 +3148,7 @@
           "duration": 186,
           "aka": "Damaged Lady",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music6/v4/ce/b5/84/ceb58441-588e-220c-74e0-bd7cd84eb222/COVER-_4.jpg/300x300bb.jpg",
-          "level": 17
+          "level": 21
         },
         {
           "title": "점핑",
@@ -3158,35 +3179,35 @@
           "artist": "Kim Kwang Seok",
           "duration": 205,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/03/13/b2/0313b2b9-2d60-a776-9820-c6940ed22714/jacket-334495.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 13
         },
         {
           "title": "사랑했지만",
           "artist": "Kim Kwang Seok",
           "duration": 267,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/03/13/b2/0313b2b9-2d60-a776-9820-c6940ed22714/jacket-334495.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 13
         },
         {
           "title": "서른 즈음에",
           "artist": "Kim Kwang Seok",
           "duration": 284,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/e6/77/ff/e677ff80-afb2-fdab-baaa-76b04f3a978c/jacket-3029.jpg/300x300bb.jpg",
-          "level": 6
+          "level": 7
         },
         {
           "title": "흐린 가을 하늘에 편지를 써",
           "artist": "Kim Kwang Seok",
           "duration": 284,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/03/13/b2/0313b2b9-2d60-a776-9820-c6940ed22714/jacket-334495.jpg/300x300bb.jpg",
-          "level": 19
+          "level": 23
         },
         {
           "title": "Bad News",
           "artist": "KISS OF LIFE",
           "duration": 160,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/83/40/88/834088da-6387-50e3-a1ad-cc092acdbb65/cover_KM0018390_1.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 14
         },
         {
           "title": "Get Loud",
@@ -3208,21 +3229,21 @@
           "artist": "LE SSERAFIM",
           "duration": 144,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/cb/5d/2c/cb5d2c9e-74e1-a562-6c40-04479aa0afdf/198704375187_Cover.jpg/300x300bb.jpg",
-          "level": 14
+          "level": 18
         },
         {
           "title": "광화문 연가",
           "artist": "Lee Moon Sae",
           "duration": 222,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/3b/d0/9a/3bd09aa0-eb77-2b02-f060-9947cb9208ff/191953031736.jpg/300x300bb.jpg",
-          "level": 23
+          "level": 28
         },
         {
           "title": "붉은 노을",
           "artist": "Lee Moon Sae",
           "duration": 228,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/b9/37/26/b9372647-9bbc-7a44-939a-41bdf2ff9242/8022772.jpg/300x300bb.jpg",
-          "level": 6
+          "level": 5
         },
         {
           "title": "소녀",
@@ -3237,14 +3258,14 @@
           "duration": 239,
           "aka": "Early Morning Discount",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/e5/5e/26/e55e26a9-47c4-3092-e198-e264e8e0a0b7/106877_1.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 14
         },
         {
           "title": "NOT SORRY",
           "artist": "LEE YOUNG JI",
           "duration": 236,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/10/7f/ca/107fca2f-ef01-4677-1ac7-3aad7120aa61/888272110418_Cover.jpg/300x300bb.jpg",
-          "level": 23
+          "level": 28
         },
         {
           "title": "광대",
@@ -3252,7 +3273,7 @@
           "duration": 227,
           "aka": "Clowns",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/44/7e/0b/447e0bfb-c136-533f-0b22-23e7f8f0827b/mzi.sktmewbr.jpg/300x300bb.jpg",
-          "level": 15
+          "level": 19
         },
         {
           "title": "헤어지지 못하는 여자, 떠나가지 못하는 남자",
@@ -3260,7 +3281,7 @@
           "duration": 285,
           "aka": "Can't Breakup Girl, Can't Breakaway Boy",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/18/db/f6/18dbf6d8-f8b8-637c-e114-f98b762bf3bd/8809829771748.jpg/300x300bb.jpg",
-          "level": 16
+          "level": 20
         },
         {
           "title": "Mr.애매모호",
@@ -3268,7 +3289,7 @@
           "duration": 221,
           "aka": "Mr. Ambiguous",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/28/63/8b/28638b69-76e9-fb16-e418-af3262640f8c/8809388746577_Cover.jpg/300x300bb.jpg",
-          "level": 15
+          "level": 18
         },
         {
           "title": "칠해줘",
@@ -3276,7 +3297,7 @@
           "duration": 219,
           "aka": "Paint Me",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/2e/04/bf/2e04bfe9-c8c9-4fe5-7c0e-0b5949c8eb04/cover-_DS.jpg/300x300bb.jpg",
-          "level": 17
+          "level": 21
         },
         {
           "title": "동화",
@@ -3292,7 +3313,7 @@
           "duration": 241,
           "aka": "Just Friends",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/92/bd/f4/92bdf45b-0dea-5a84-51e5-be3c4afca3b5/Melomance_Just_Friends_cover.jpg/300x300bb.jpg",
-          "level": 8
+          "level": 9
         },
         {
           "title": "인사",
@@ -3307,42 +3328,42 @@
           "artist": "NCT 127",
           "duration": 237,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/95/1c/89/951c8962-2d96-d06a-c39d-63a593613c8a/NCT-DIGITAL_COVER.jpg/300x300bb.jpg",
-          "level": 15
+          "level": 19
         },
         {
           "title": "Fact Check",
           "artist": "NCT 127",
           "duration": 185,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/f1/96/2a/f1962a29-9325-450d-f11a-49014622dcdf/00888735945144_Cover.jpg/300x300bb.jpg",
-          "level": 15
+          "level": 18
         },
         {
           "title": "Favorite",
           "artist": "NCT 127",
           "duration": 216,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/17/51/5e/17515e94-f42e-46de-b5de-e1f85b881dee/00888735939358_Cover.jpg/300x300bb.jpg",
-          "level": 17
+          "level": 22
         },
         {
           "title": "질주",
           "artist": "NCT 127",
           "duration": 230,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music123/v4/e9/25/70/e925703f-e8d3-12f9-f2e2-42aacda485a0/888735942822.png/300x300bb.jpg",
-          "level": 13
+          "level": 15
         },
         {
           "title": "Chewing Gum",
           "artist": "NCT DREAM",
           "duration": 197,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/56/69/b0/5669b02f-8fa5-3553-d620-a3cd4786e629/dj.wqagjyeg.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 15
         },
         {
           "title": "ISTJ",
           "artist": "NCT DREAM",
           "duration": 185,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/07/e2/74/07e27430-a849-9e28-ce33-35c9049cc033/00888735944307_Cover.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 16
         },
         {
           "title": "북극성",
@@ -3350,7 +3371,7 @@
           "duration": 213,
           "aka": "Never Goodbye",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/17/3a/82/173a823c-0fc9-48dd-ab7a-d847e39dfd81/NCTDREAM_02_Glitch_Mode_digital_cover.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 13
         },
         {
           "title": "Stay",
@@ -3365,7 +3386,7 @@
           "duration": 298,
           "aka": "The Day Before",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/12/97/51/129751e6-adb4-e8e7-d3e6-33ceb5c1d3ae/cover-_5.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 10
         },
         {
           "title": "Hurt",
@@ -3379,35 +3400,35 @@
           "artist": "NMIXX",
           "duration": 186,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/a7/5d/54/a75d54db-b997-d410-b6dd-25f7e766392a/8809928955148_Cover.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 12
         },
         {
           "title": "Heavy Serenade",
           "artist": "NMIXX",
           "duration": 180,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/d4/4b/ad/d44bad0b-9d7b-f68c-f6d7-3eca7036036d/8809928958262_Cover.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 12
         },
         {
           "title": "Love Me Like This",
           "artist": "NMIXX",
           "duration": 189,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/4f/92/32/4f9232bc-b05d-b467-edcb-41f39356045f/738676860504_Cover.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 16
         },
         {
           "title": "Dolphin",
           "artist": "OH MY GIRL",
           "duration": 177,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/02/06/55/02065564-03ec-1707-e9db-827e8887e6ab/cover_KM0019647_1.jpg/300x300bb.jpg",
-          "level": 14
+          "level": 18
         },
         {
           "title": "Dun Dun Dance",
           "artist": "OH MY GIRL",
           "duration": 221,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/96/2a/19/962a193a-1671-2799-2dbe-260335b8845a/cover_KM0019648_1.jpg/300x300bb.jpg",
-          "level": 14
+          "level": 17
         },
         {
           "title": "비밀정원",
@@ -3415,7 +3436,7 @@
           "duration": 244,
           "aka": "Secret Garden",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/3c/4f/de/3c4fde25-5d3d-33d6-efa1-0db2a2371c08/cover_KM0005928_1.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 13
         },
         {
           "title": "Goodbye",
@@ -3429,7 +3450,7 @@
           "artist": "Park Hyo Shin",
           "duration": 340,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/c8/0d/5a/c80d5a02-7cad-d3b3-5751-02bcaecb7e0f/8809649887872.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 14
         },
         {
           "title": "야생화",
@@ -3437,7 +3458,7 @@
           "duration": 312,
           "aka": "Wild Flower",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/0f/ce/b3/0fceb306-725e-99e3-7ee7-5231e47df034/1.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 14
         },
         {
           "title": "너를 만나",
@@ -3445,7 +3466,7 @@
           "duration": 280,
           "aka": "Me After You",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/a5/b2/8e/a5b28ea5-ca18-d328-dc68-87224279a84c/191953335933.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 14
         },
         {
           "title": "모든 날, 모든 순간",
@@ -3453,7 +3474,7 @@
           "duration": 210,
           "aka": "Every Day, Every Moment",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/fb/45/a5/fb45a5f3-e172-f3c7-05df-733d16c8fc31/OST3_A_Fin.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 11
         },
         {
           "title": "초록빛",
@@ -3461,7 +3482,7 @@
           "duration": 226,
           "aka": "Traffic Light",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/cd/e3/76/cde37606-98de-0c84-4861-d782440b651d/191953335940.jpg/300x300bb.jpg",
-          "level": 15
+          "level": 19
         },
         {
           "title": "Chroma Drift",
@@ -3475,42 +3496,42 @@
           "artist": "PLAVE",
           "duration": 162,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/72/6b/4a/726b4a3f-ec07-c604-b570-1b15ee1fe77c/PLAVE_ASTERUM_The_Shape_of_Things_to_Come.jpg/300x300bb.jpg",
-          "level": 8
+          "level": 9
         },
         {
           "title": "Pump Up The Volume!",
           "artist": "PLAVE",
           "duration": 179,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/80/11/4b/80114b2d-78df-e4be-0559-54dccb3fb4be/8800261898086_cover.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 11
         },
         {
           "title": "GENTLEMAN",
           "artist": "PSY",
           "duration": 194,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/da/68/20/da682064-b4ff-36a7-3ca1-f9706f0553e3/00602537388455.rgb.jpg/300x300bb.jpg",
-          "level": 22
+          "level": 26
         },
         {
           "title": "That That",
           "artist": "PSY",
           "duration": 175,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/05/3d/8c/053d8c68-eba1-3bb7-6445-39c085b91c1c/8809856802354.jpg/300x300bb.jpg",
-          "level": 15
+          "level": 18
         },
         {
           "title": "강남스타일",
           "artist": "PSY",
           "duration": 219,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/77/a3/98/77a39810-e45e-35de-fe20-dbe809ac789d/8806384535815.jpg/300x300bb.jpg",
-          "level": 17
+          "level": 21
         },
         {
           "title": "Discord",
           "artist": "QWER",
           "duration": 168,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/57/1b/2b/571b2b61-77b0-03b4-fa64-fdfef50beaad/cover_KM0018677_1.jpg/300x300bb.jpg",
-          "level": 15
+          "level": 19
         },
         {
           "title": "고민중독",
@@ -3518,7 +3539,7 @@
           "duration": 176,
           "aka": "T.B.H",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/75/54/38/75543853-92c7-064c-fe26-2cbf5eecc6d8/cover_KM0019655_1.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 16
         },
         {
           "title": "눈물참기",
@@ -3526,14 +3547,14 @@
           "duration": 202,
           "aka": "Dear",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f9/85/a2/f985a2a5-132b-00c9-784a-d22753495142/cover_KM0022917_1.jpg/300x300bb.jpg",
-          "level": 8
+          "level": 9
         },
         {
           "title": "Feel My Rhythm",
           "artist": "Red Velvet",
           "duration": 210,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/bc/ac/99/bcac9968-35ae-0cea-ce08-9eb11600532b/RV_Feel_My_Rhythm-Cover_4000x4000.jpg/300x300bb.jpg",
-          "level": 16
+          "level": 19
         },
         {
           "title": "행복",
@@ -3541,14 +3562,14 @@
           "duration": 221,
           "aka": "Happiness",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/4a/77/76/4a77761b-53e1-9e29-6937-3eea9c3f4210/0801_redvelvet_cover.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 15
         },
         {
           "title": "9 Days",
           "artist": "RIIZE",
           "duration": 160,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/81/9b/37/819b37c6-5b72-2549-a431-916e608ffa76/888735947469.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 11
         },
         {
           "title": "Get A Guitar",
@@ -3569,7 +3590,7 @@
           "artist": "RIIZE",
           "duration": 148,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/5f/6b/7b/5f6b7bc8-46fd-5333-15e3-03fe8cfb5f9d/888735947322.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 15
         },
         {
           "title": "Love Love Love",
@@ -3599,7 +3620,7 @@
           "artist": "SEVENTEEN",
           "duration": 178,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/69/81/dc/6981dcfb-7a02-7dbf-4564-e48f32e9dcb9/192641872518_Cover.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 10
         },
         {
           "title": "만세",
@@ -3607,21 +3628,21 @@
           "duration": 187,
           "aka": "Mansae",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/15/c3/c5/15c3c59b-22ce-699e-dcb1-23f006cf8410/cover-.jpg/300x300bb.jpg",
-          "level": 18
+          "level": 22
         },
         {
           "title": "Don't Call Me",
           "artist": "SHINee",
           "duration": 220,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/c4/e6/1b/c4e61b25-298a-87c1-1a07-cfebd35b8b8c/cover.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 15
         },
         {
           "title": "Ring Ding Dong",
           "artist": "SHINee",
           "duration": 233,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/6c/44/90/6c449066-229a-775c-9f9d-5ece1be8adc6/asset.jpg/300x300bb.jpg",
-          "level": 16
+          "level": 20
         },
         {
           "title": "데리러 가",
@@ -3629,7 +3650,7 @@
           "duration": 224,
           "aka": "Good Evening",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/9a/87/82/9a87825c-755b-af61-e749-516566ddecd6/SHINee_06_EP1_Digital_Cover.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 15
         },
         {
           "title": "방백",
@@ -3637,14 +3658,14 @@
           "duration": 224,
           "aka": "Aside",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/80/54/fc/8054fc85-f3cb-f53f-2fd2-75a722886573/SHINee_03A.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 15
         },
         {
           "title": "Give It To Me",
           "artist": "SISTAR",
           "duration": 201,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/41/1a/d3/411ad3d7-516b-1047-59ca-d267025e89b3/KM0002128-_Sistar_2_-0611.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 12
         },
         {
           "title": "I Swear",
@@ -3665,28 +3686,28 @@
           "artist": "Stray Kids",
           "duration": 192,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/b9/bc/58/b9bc58ce-2d5e-74a5-c1da-9c8e596a6625/738676860030_Cover.jpg/300x300bb.jpg",
-          "level": 17
+          "level": 21
         },
         {
           "title": "MIROH",
           "artist": "Stray Kids",
           "duration": 208,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/b1/fc/c1/b1fcc187-2298-a18b-ee68-06b23c0eefa6/192641939365_Cover.jpg/300x300bb.jpg",
-          "level": 14
+          "level": 17
         },
         {
           "title": "넌 감동이었어",
           "artist": "Sung Si Kyung",
           "duration": 262,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/dd/e1/2b/dde12b2e-696e-c744-f3e5-8a8fe91a5643/8809114100338_Cover.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 13
         },
         {
           "title": "두 사람",
           "artist": "Sung Si Kyung",
           "duration": 256,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/08/90/43/08904391-d938-2cbc-086b-25eb60b32775/8809784722922.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 13
         },
         {
           "title": "You can't sit with us",
@@ -3700,21 +3721,21 @@
           "artist": "SUNMI",
           "duration": 202,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Features114/v4/7c/01/88/7c018842-b659-7976-7371-517f7aec43d0/dj.gjaydicw.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 15
         },
         {
           "title": "Mr. Simple",
           "artist": "SUPER JUNIOR",
           "duration": 240,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music4/v4/b3/87/ca/b387ca13-d70b-3b39-779d-c4832ecba9f2/asset.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 15
         },
         {
           "title": "U",
           "artist": "SUPER JUNIOR",
           "duration": 227,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/5d/e5/a8/5de5a87c-be79-6ca6-57e1-019d83b40fb4/super_junior_U.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 12
         },
         {
           "title": "미인아",
@@ -3722,21 +3743,21 @@
           "duration": 239,
           "aka": "Bonamana",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/20/6a/b0/206ab07e-faad-c780-4a17-6bac4ad03f0e/asset.jpg/300x300bb.jpg",
-          "level": 14
+          "level": 17
         },
         {
           "title": "I NEED A GIRL",
           "artist": "TAEYANG",
           "duration": 220,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/3d/b9/56/3db95640-a9ba-e0df-0bf1-7379597414c8/edit_Taeyang_-_Solar_International.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 15
         },
         {
           "title": "WEDDING DRESS",
           "artist": "TAEYANG",
           "duration": 243,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/49/cf/c9/49cfc92a-4f0d-07f3-6905-bffad7849451/edit_Taeyang_-_Solar.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 12
         },
         {
           "title": "눈, 코, 입",
@@ -3744,14 +3765,14 @@
           "duration": 230,
           "aka": "Eyes, Nose, Lips",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/b1/93/47/b193475e-dab8-b946-f71a-953bfdb16581/T_RISE_F.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 12
         },
         {
           "title": "Rain",
           "artist": "TAEYEON",
           "duration": 222,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/b7/19/25/b7192532-3aaf-135a-50be-154718cafadc/dj.axrvzqrv.jpg/300x300bb.jpg",
-          "level": 16
+          "level": 20
         },
         {
           "title": "그대라는 시",
@@ -3796,7 +3817,7 @@
           "artist": "TVXQ!",
           "duration": 282,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music7/v4/4d/ea/e6/4deae60f-0602-3c6c-3b3a-aaf5da0a9f6a/8011132.jpg/300x300bb.jpg",
-          "level": 19
+          "level": 23
         },
         {
           "title": "왜",
@@ -3804,7 +3825,7 @@
           "duration": 239,
           "aka": "Keep Your Head Down",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music4/v4/21/6d/3b/216d3b95-6811-62ca-e717-af19278c232a/asset.jpg/300x300bb.jpg",
-          "level": 14
+          "level": 17
         },
         {
           "title": "풍선",
@@ -3819,49 +3840,49 @@
           "artist": "TWICE",
           "duration": 207,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/75/bb/cc/75bbcc8c-bc12-983b-196f-bb6e355cc978/00602508875281_Cover.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 12
         },
         {
           "title": "Heart Shaker",
           "artist": "TWICE",
           "duration": 187,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/24/de/3e/24de3e0e-e7b0-29a1-1e08-396652a6d0c3/00602508875076_Cover.jpg/300x300bb.jpg",
-          "level": 9
+          "level": 10
         },
         {
           "title": "0X1=LOVESONG",
           "artist": "TXT",
           "duration": 202,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/0f/55/85/0f558585-f65f-8793-a921-e041ce06a8ad/192641681523_Cover.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 16
         },
         {
           "title": "Deja Vu",
           "artist": "TXT",
           "duration": 171,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/9d/c4/16/9dc41676-d81e-b1ff-d62f-c3d7cd0757a6/196922842283_Cover.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 15
         },
         {
           "title": "Good Boy Gone Bad",
           "artist": "TXT",
           "duration": 191,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/75/be/f6/75bef6c9-3944-565e-9b24-1f75e8ce8100/8720355635253_Cover.jpg/300x300bb.jpg",
-          "level": 16
+          "level": 19
         },
         {
           "title": "Like this",
           "artist": "Wonder Girls",
           "duration": 193,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/a4/cf/14/a4cf1495-ec63-de63-84f2-6f31166307cf/799975599922.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 12
         },
         {
           "title": "Nobody",
           "artist": "Wonder Girls",
           "duration": 213,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/4b/6a/5e/4b6a5ed9-be10-aa8f-1140-ceef633a22eb/8804775031021_Cover.jpg/300x300bb.jpg",
-          "level": 4
+          "level": 5
         },
         {
           "title": "Tell Me",
@@ -3882,21 +3903,21 @@
           "artist": "Yerin Baek",
           "duration": 225,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music123/v4/7e/7f/a1/7e7fa149-6db3-9c0c-bb14-47e6f346e31b/Our_love_is_great_cover.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 15
         },
         {
           "title": "기다리다",
           "artist": "YOUNHA",
           "duration": 278,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/87/0b/4b/870b4b7a-5361-8ebb-098d-e41d2777dcfb/192994004321.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 16
         },
         {
           "title": "비밀번호 486",
           "artist": "YOUNHA",
           "duration": 228,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/33/e5/88/33e5888c-4fa9-e6bb-4448-f2fa132b1fca/cover_KAL099001_1.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 12
         },
         {
           "title": "우산",
@@ -3904,42 +3925,42 @@
           "duration": 292,
           "aka": "Umbrella",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/af/db/0e/afdb0ee1-0e7b-24e6-2f80-814ea0ae09af/8809388747604_Cover.jpg/300x300bb.jpg",
-          "level": 16
+          "level": 19
         },
         {
           "title": "혜성",
           "artist": "YOUNHA",
           "duration": 195,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/23/cd/66/23cd66af-f17d-fd53-e068-3f5d1fe74742/3000.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 12
         },
         {
           "title": "Artist",
           "artist": "ZICO",
           "duration": 193,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/33/0b/bb/330bbb00-4167-eac7-7a9e-bd10130c4712/cover_KM0021093_1.jpg/300x300bb.jpg",
-          "level": 20
+          "level": 25
         },
         {
           "title": "Boys And Girls",
           "artist": "ZICO",
           "duration": 200,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/9d/be/8d/9dbe8d1f-90fd-bb8f-5cc4-d9cad8466915/cover_KM0020983_1.jpg/300x300bb.jpg",
-          "level": 24
+          "level": 29
         },
         {
           "title": "SPOT!",
           "artist": "ZICO",
           "duration": 168,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/2e/2c/9c/2e2c9cb1-7352-867a-013c-9c885a9f7f4e/196922944741_Cover.jpg/300x300bb.jpg",
-          "level": 22
+          "level": 27
         },
         {
           "title": "No Make Up",
           "artist": "Zion.T",
           "duration": 189,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/e7/92/44/e7924428-fe16-c028-180b-a36e0e5f845b/8809603542755_Cover.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 14
         },
         {
           "title": "꺼내 먹어요",
@@ -3955,7 +3976,193 @@
           "duration": 217,
           "aka": "The Song",
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music111/v4/51/a0/ff/51a0ffc1-e683-6517-015d-73415da75b28/dj.yghonlgs.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 16
+        },
+        {
+          "title": "낙화",
+          "artist": "EPIK HIGH",
+          "duration": 385,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/d3/70/0d/d3700dea-ad51-4863-afaf-9fe8bc016010/08809231381580_Cover.jpg/300x300bb.jpg",
+          "level": 30
+        },
+        {
+          "title": "I LUV IT",
+          "artist": "PSY",
+          "duration": 189,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/e4/0e/d4/e40ed47b-9192-223d-100e-81b87f422c07/PSY_COVER_4000x4000.jpg/300x300bb.jpg",
+          "level": 30
+        },
+        {
+          "title": "가을 아침",
+          "artist": "IU",
+          "duration": 219,
+          "aka": "Autumn Morning",
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/b7/12/bc/b712bc53-60c9-9f1b-0c2d-48bb294e0cbf/cover-.jpg/300x300bb.jpg",
+          "level": 28
+        },
+        {
+          "title": "비",
+          "artist": "Paul Kim",
+          "duration": 237,
+          "aka": "Rain",
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/f0/88/dd/f088dd4e-9129-2d7a-1a62-09cb20b251d2/191953335827.jpg/300x300bb.jpg",
+          "level": 28
+        },
+        {
+          "title": "Nxde",
+          "artist": "i-dle",
+          "duration": 178,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1b/d6/16/1bd61685-ddd6-e982-c686-61f669354dad/196922202544.jpg/300x300bb.jpg",
+          "level": 28
+        },
+        {
+          "title": "에라 모르겠다",
+          "artist": "BIGBANG",
+          "duration": 232,
+          "aka": "FXXK IT",
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/5b/9b/8e/5b9b8ef2-998e-1210-8454-dfebfbf6271c/BB_COVER_IMAGE_4000.jpg/300x300bb.jpg",
+          "level": 27
+        },
+        {
+          "title": "고민보다 Go",
+          "artist": "BTS",
+          "duration": 236,
+          "aka": "Go Go",
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/ff/00/2c/ff002c29-6da9-1a26-16b3-282a73180366/192562871591_Cover.jpg/300x300bb.jpg",
+          "level": 26
+        },
+        {
+          "title": "평화의 날",
+          "artist": "EPIK HIGH",
+          "duration": 219,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/52/d4/68/52d4684a-af06-e2ab-fde1-2f505f771604/08809114100956_Cover.jpg/300x300bb.jpg",
+          "level": 26
+        },
+        {
+          "title": "아무노래",
+          "artist": "ZICO",
+          "duration": 227,
+          "aka": "Any Song",
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/14/1e/87/141e87bd-a541-e26a-bc74-c586d3e68d75/ZICO_cover_4000px.jpg/300x300bb.jpg",
+          "level": 26
+        },
+        {
+          "title": "챔피언",
+          "artist": "PSY",
+          "duration": 187,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/6a/8c/69/6a8c6943-d079-75a9-92d7-e9784abfc5d8/8809522701530.jpg/300x300bb.jpg",
+          "level": 26
+        },
+        {
+          "title": "No More Dream",
+          "artist": "BTS",
+          "duration": 222,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/71/b9/94/71b99453-1b0f-49c8-31ec-ebdb677bcd8d/8804775049590_Cover.jpg/300x300bb.jpg",
+          "level": 25
+        },
+        {
+          "title": "Left & Right",
+          "artist": "SEVENTEEN",
+          "duration": 202,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/fa/8d/ca/fa8dcafd-2f37-a08b-9a6d-f6b2e68ef5f5/08809704415170_Cover.jpg/300x300bb.jpg",
+          "level": 25
+        },
+        {
+          "title": "봄여름가을겨울",
+          "artist": "BIGBANG",
+          "duration": 188,
+          "aka": "Still Life",
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/f6/67/3a/f6673a7c-e2bc-8084-f8b6-523cad1ab277/BIGBANG_Still_Life.jpg/300x300bb.jpg",
+          "level": 25
+        },
+        {
+          "title": "연예인",
+          "artist": "PSY",
+          "duration": 205,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/4e/87/13/4e871373-e7b8-2133-9b3e-db4e95e85412/cover_KAL079001_1.jpg/300x300bb.jpg",
+          "level": 25
+        },
+        {
+          "title": "낙원",
+          "artist": "PSY",
+          "duration": 220,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/6a/8c/69/6a8c6943-d079-75a9-92d7-e9784abfc5d8/8809522701530.jpg/300x300bb.jpg",
+          "level": 25
+        },
+        {
+          "title": "삐삐",
+          "artist": "IU",
+          "duration": 194,
+          "aka": "Bbibbi",
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/8a/2a/fb/8a2afbb2-728b-f160-8210-ba43146e9d83/cover-_DS.jpg/300x300bb.jpg",
+          "level": 24
+        },
+        {
+          "title": "Back Door",
+          "artist": "Stray Kids",
+          "duration": 189,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/a8/99/a9/a899a9bb-bddc-1ce6-61d0-bea282420aa3/192641939464_Cover.jpg/300x300bb.jpg",
+          "level": 24
+        },
+        {
+          "title": "Girls",
+          "artist": "aespa",
+          "duration": 240,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/c9/7d/dd/c97ddd34-5962-8cf1-a55c-cf730d3069f5/888735941375.jpg/300x300bb.jpg",
+          "level": 23
+        },
+        {
+          "title": "사람들이 움직이는 게",
+          "artist": "AKMU",
+          "duration": 202,
+          "aka": "How People Move",
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/26/91/a5/2691a522-ccac-9eb4-e157-d58150175a38/160503_AKMU_DS.jpg/300x300bb.jpg",
+          "level": 23
+        },
+        {
+          "title": "예술이야",
+          "artist": "PSY",
+          "duration": 280,
+          "aka": "It's Art",
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ba/4e/6a/ba4e6aef-b532-f3f5-94b9-e18afa244db3/8809519881375_cover.jpg/300x300bb.jpg",
+          "level": 23
+        },
+        {
+          "title": "아버지",
+          "artist": "PSY",
+          "duration": 209,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/2f/d8/87/2fd88759-6773-df4c-5a54-92d2cca8eb2a/8809856760418.jpg/300x300bb.jpg",
+          "level": 23
+        },
+        {
+          "title": "\"O\"-正.反.合.",
+          "artist": "TVXQ!",
+          "duration": 256,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music7/v4/5f/e4/17/5fe41798-95d0-c4c6-6fc6-0f202aa36060/TVXQ.jpg/300x300bb.jpg",
+          "level": 23
+        },
+        {
+          "title": "버퍼링",
+          "artist": "NCT DREAM",
+          "duration": 207,
+          "aka": "Glitch Mode",
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/17/3a/82/173a823c-0fc9-48dd-ab7a-d847e39dfd81/NCTDREAM_02_Glitch_Mode_digital_cover.jpg/300x300bb.jpg",
+          "level": 23
+        },
+        {
+          "title": "삐그덕",
+          "artist": "NCT 127",
+          "duration": 192,
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/4c/b1/e3/4cb1e35d-5ce4-af40-7635-2a5e6a80c047/888735948176.png/300x300bb.jpg",
+          "level": 23
+        },
+        {
+          "title": "일탈",
+          "artist": "Jaurim",
+          "duration": 241,
+          "aka": "Deviation",
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/21/c2/80/21c28069-ce2e-e207-d322-450616b341ca/SS_Collection.jpg/300x300bb.jpg",
+          "level": 23
         }
       ]
     },
@@ -3971,63 +4178,63 @@
           "artist": "Mariah Carey",
           "rank": 14,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/c6/b7/27/c6b727f7-3a32-6b43-cee2-05bb71daf1cf/dj.itfmdeif.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 13
         },
         {
           "title": "Last Christmas (Single Version)",
           "artist": "Wham!",
           "rank": 23,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/eb/4a/f9/eb4af984-fc68-56ab-7b89-1d070c04e1dd/5099765318524.jpg/300x300bb.jpg",
-          "level": 8
+          "level": 10
         },
         {
           "title": "Underneath the Tree",
           "artist": "Kelly Clarkson",
           "rank": 36,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/d8/e3/a5/d8e3a5f3-9296-07cc-9714-26069c01fd44/886448741190.jpg/300x300bb.jpg",
-          "level": 8
+          "level": 9
         },
         {
           "title": "It's Beginning To Look a Lot Like Christmas",
           "artist": "Michael Bublé",
           "rank": 44,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/37/2d/6e/372d6e16-7a32-91f0-1a03-0f2d9dbe389e/093624942788.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 14
         },
         {
           "title": "Santa Tell Me",
           "artist": "Ariana Grande",
           "rank": 49,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/60/c8/2b/60c82b22-cd58-cdcd-5b51-6fad7a8b7055/14UMGIM55455.rgb.jpg/300x300bb.jpg",
-          "level": 8
+          "level": 10
         },
         {
           "title": "Jingle Bell Rock",
           "artist": "Bobby Helms",
           "rank": 50,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/e8/18/6b/e8186bf9-5696-e721-b273-a5f173caf8c1/18UMGIM07062.rgb.jpg/300x300bb.jpg",
-          "level": 17
+          "level": 24
         },
         {
           "title": "toxic till the end",
           "artist": "로제",
           "rank": 69,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/4d/cb/54/4dcb5453-7493-cd68-81f8-fc7ae28101ce/8800287299416_cover.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 14
         },
         {
           "title": "Sunflower (Spider-Man: Into the Spider-Verse)",
           "artist": "Post Malone & Swae Lee",
           "rank": 78,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/4b/30/2c/4b302cb6-7a14-5464-4e97-0577e9d0be49/18UMGIM82277.rgb.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 15
         },
         {
           "title": "Nicole Kidman",
           "artist": "ADÉLA",
           "rank": 82,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/5d/77/7b/5d777b87-e796-0b3e-cef6-d37d993dd8fe/26UMGIM82371.rgb.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 15
         },
         {
           "title": "The End Of The World (From “Avengers: Doomsday”)",
@@ -4050,14 +4257,14 @@
           "artist": "BESTie",
           "rank": 1,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music4/v4/3d/d6/3f/3dd63f74-ceba-a540-cb38-7de3f26f3628/KM0002907-_-0829.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 12
         },
         {
           "title": "NEON",
           "artist": "A2O & A2O LITE",
           "rank": 4,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/47/9c/af/479caf36-9941-3b8e-51f5-98e761463502/888272190403_Cover.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 15
         },
         {
           "title": "꿈꾸던 어른이 되었나요?",
@@ -4072,49 +4279,49 @@
           "artist": "RESCENE",
           "rank": 7,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/b3/df/b7/b3dfb7ba-715f-1f5a-5528-eb82acd5225a/888272191394_Cover.jpg/300x300bb.jpg",
-          "level": 16
+          "level": 19
         },
         {
           "title": "REDRED",
           "artist": "CORTIS",
           "rank": 9,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/9b/5f/47/9b5f4711-dc78-2dea-6721-d06709ea5121/198704992810_Cover.jpg/300x300bb.jpg",
-          "level": 20
+          "level": 24
         },
         {
           "title": "Heavy Serenade",
           "artist": "NMIXX",
           "rank": 10,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/fe/cd/64/fecd6408-3ace-12b5-7ad7-c5d2ac891168/8809928958262.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 12
         },
         {
           "title": "사랑한 만큼",
           "artist": "Tim",
           "rank": 11,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/a1/20/25/a120258f-237f-1e41-f0df-995487a0ecf4/8809856761217.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 11
         },
         {
           "title": "RUDE!",
           "artist": "Hearts2Hearts",
           "rank": 12,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/78/b9/fb/78b9fb30-169a-eab0-38e9-8df725f8f2d6/888735954603.png/300x300bb.jpg",
-          "level": 17
+          "level": 21
         },
         {
           "title": "LOVE ATTACK",
           "artist": "RESCENE",
           "rank": 15,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/43/0b/4c/430b4c8e-3cb8-da27-648f-435ec3b391a6/8804775334160.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 15
         },
         {
           "title": "It's Me",
           "artist": "ILLIT",
           "rank": 17,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/db/56/04/db5604ab-c7f4-b982-8c76-98ee766ac294/823375069195_Cover.jpg/300x300bb.jpg",
-          "level": 24
+          "level": 29
         }
       ]
     }

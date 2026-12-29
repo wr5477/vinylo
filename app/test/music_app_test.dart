@@ -323,8 +323,8 @@ void main() {
       expect(model.nowPlayingSong?.id, isNot(song.id));
       sessions.add(track('Morning', 120));
       await settle();
-      expect(model.banner?.message, question('Morning', '2:00'));
-      model.banner!.onAction!();
+      // Plainly the song: kept without a question (QA 12/29).
+      expect(model.banner?.message, isNot(startsWith('이 음원이')));
       expect(model.audioLink(song.id, 'youtube_music')?.title, 'Morning');
       expect(model.nowPlayingSong?.id, song.id);
       messenger.setMockMethodCallHandler(SystemChannels.platform, null);

@@ -2339,12 +2339,12 @@ class AppModel extends ChangeNotifier {
             p.timer = Timer(const Duration(minutes: 2), () {
               if (identical(_pendingStart, p)) _pendingStart = null;
             });
-            showBanner(AppBanner(tr('Spotify에서 ▶를 눌러 주세요.')));
+            // Spotify plays a track link it is opened on by itself (log, 12/29): nothing to say.
             return;
           }
         }
         if (identical(_pendingStart, p)) _pendingStart = null;
-        await findAudioManually(song, service, query: '${song.title} ${TrackNormalizer.primaryArtist(song.artist)}'.trim());
+        await findAudioManually(song, service, query: '${song.title} ${TrackNormalizer.primaryArtist(song.artist)}'.trim(), firstTime: true);
         return;
       }
       final err = await app.playFromSearch(searchQuery(song),
@@ -2699,7 +2699,7 @@ class AppModel extends ChangeNotifier {
 
   /// "직접 찾기" (§3): pauses, copies the title, opens the music app; what the user plays there
   /// in the next 10 minutes is asked about ([_askManualPick]).
-  Future<void> findAudioManually(Song song, String? service, {String? query}) async {
+  Future<void> findAudioManually(Song song, String? service, {String? query, bool firstTime = false}) async {
     showBanner(null);
     _pendingStart = null;
     if (_seek?.songID == song.id) _seek = null;
@@ -2722,6 +2722,10 @@ class AppModel extends ChangeNotifier {
       }
     } else {
       opened = await MusicAppSource.openSearch(pkg, link);
+    }
+    if (opened && firstTime) {
+      showBanner(AppBanner(tr('Spotify에서 이 곡을 한 번만 눌러 주세요. 다음부터는 바로 재생돼요.')));
+      return;
     }
     showBanner(AppBanner(opened
         ? tr('곡 이름을 복사해 두었어요. 음악 앱에서 틀고 이 화면으로 돌아와 주세요.')
@@ -2780,6 +2784,13 @@ class AppModel extends ChangeNotifier {
     m.lastAsked = snap.track;
     final link = _linkOf(_serviceOf(from, snap), snap);
     _linkPlaying(song, snap, keepLength: true);
+    // Plainly the song (artist, title, version and length): kept without a question, so it opens
+    // by itself next time (QA 12/29).
+    if (AudioMatch.judge(song.trackKey, snap.track, lyricsLength: _lyricsLength(song)) == AudioVerdict.match) {
+      _manualPick = null;
+      confirmAudio(song.id, link);
+      return;
+    }
     final b = _askAudio(
       song,
       link,

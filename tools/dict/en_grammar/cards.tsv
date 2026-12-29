@@ -309,3 +309,4 @@ plural_es	noun	4	A1	복수형 -es	~들 (kiss, kisses)	-s, -x, -z, -ch, -sh로 �
 plural_ies	noun	4	A1	복수형 -ies	~들 (memory, memories)	자음 + y로 끝나는 명사는 y를 i로 바꾸고 -es를 붙여요. 모음 + y면 그냥 -s예요 (boys, days).	Old memories keep me awake	오래된 기억들이 날 잠 못 들게 해	~IES
 plural_ves	noun	6	A2	복수형 -ves	~들 (leaf, leaves)	-f, -fe로 끝나는 명사 몇 개는 -ves로 바뀌어요 (life, lives / knife, knives). roofs, beliefs처럼 그냥 -s인 단어도 있어요.	The leaves are turning red	나뭇잎들이 빨갛게 물들고 있어	~VES
 plural_oes	noun	8	A2	복수형 -oes	~들 (hero, heroes)	자음 + o로 끝나는 명사 몇 개는 -es를 붙여요 (heroes, potatoes, echoes). photos, pianos처럼 그냥 -s인 단어도 있어요.	We don't need any heroes	우리에겐 영웅들이 필요 없어	~OES
+third_s	tense	2	A1	he / she / it + 동사-s	~해, ~한다	주어가 he, she, it이나 한 사람, 한 가지면 현재형 동사에 -s를 붙여요. -s, -x, -ch, -sh, -o로 끝나면 -es (kisses, goes), 자음 + y면 -ies예요 (cry, cries). have는 has가 돼요.	She leaves me every night	그녀는 매일 밤 나를 떠나	~THIRD

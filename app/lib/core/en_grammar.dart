@@ -1102,18 +1102,38 @@ class _Line {
     'VES': (RegExp(r'ves$'), RegExp(r'fe?$')),
     'OES': (RegExp(r'oes$'), RegExp(r'o$')),
   };
+  static const _both = 'kisses wishes leaves lives matches dresses touches bosses stitches lashes watches';
   bool _plural(String c, int i) {
     final w = t[i], before = at(i - 1);
     final (end, start) = _plurals[c]!;
     if (!end.hasMatch(w) || !start.hasMatch(base(w)) || _is(before, 'he she it who')) return false;
     // a verb as well: kisses, he leaves
-    if (_is(w, 'kisses wishes leaves lives matches dresses touches bosses stitches lashes watches')) {
+    if (_is(w, _both)) {
       return _is(before,
               'the a an my your his her its our their these those some any no of all both two three four five six seven many few more other thousand million hundred and with like in autumn') ||
           adj(before) ||
           ing(before);
     }
     return form(w).contains('복수형');
+  }
+
+  /// he leaves: a word in -s right after its subject, or one that is only a verb and has no noun's place.
+  bool _third(int i) {
+    final w = t[i], b = base(w), f = form(w), before = at(i - 1);
+    if (!w.endsWith('s') || b == w || _is(w, "does has is was 's")) return false;
+    if (_is(before, 'he she it who everybody everyone somebody someone nobody everything nothing something') ||
+        (i > 1 && _is(before, 'never always just really still only') && _is(at(i - 2), 'he she it who'))) {
+      return f.contains('3인칭') || f.contains('복수형');
+    }
+    return f.startsWith('3인칭') &&
+        !_is(before, 'the a an my your his her its our their these those some any no of two three four five six seven many few thousand million hundred with autumn') &&
+        !adj(before) &&
+        !ing(before) &&
+        !(pp(before) || (verb(before) && !pos(before).contains('명사'))) &&
+        !_is(w, _both) &&
+        !_is(w, 'ties signs rides moves cues rounds promises amends thanks waves lies cuddles counters trades bows kicks compliments smiles waters upsets hopes dreams cares winds sounds senses honors keeps') &&
+        !_is(before, 'me us them him you ya for up to at by on from make makes made say said') &&
+        at(i + 1) != 'of';
   }
 
   bool _class(String c, int i) {
@@ -1130,6 +1150,7 @@ class _Line {
         'ER' => (form(w) == '비교급' && !_is(w, _erNot)) || _is(w, 'better worse more less later'),
         'NOUN' => noun(w) && !_is(w, 'one more matter way good doubt'),
         'ES' || 'IES' || 'VES' || 'OES' => _plural(c, i),
+        'THIRD' => _third(i),
         'ANY' => true,
         _ => throw ArgumentError(c),
       };

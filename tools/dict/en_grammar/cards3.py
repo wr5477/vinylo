@@ -18,6 +18,16 @@ def plural(c,t,k):
     # a verb as well: kisses, he leaves
     if w in BOTH: return before in OF_N or adj(before) or ing(before)
     return '복수형' in f
+# he leaves: a word in -s right after its subject, or one that is only a verb and has no noun's place
+DET_N=OF_N-set('and all both other more like in'.split())
+NOUN_S=set('ties signs rides moves cues rounds promises amends thanks waves lies cuddles counters trades bows kicks compliments smiles waters upsets hopes dreams cares winds sounds senses honors keeps'.split())
+NOT_BEFORE=set('me us them him you ya for up to at by on from make makes made say said'.split())
+def third_s(t,k):
+    w=t[k]; f,b,_=forms(w); before=t[k-1] if k else ''; after=t[k+1] if k+1<len(t) else ''
+    if not w.endswith('s') or b==w or w in ('does','has','is','was',"'s"): return False
+    if before in ('he','she','it','who','everybody','everyone','somebody','someone','nobody','everything','nothing','something'): return '3인칭' in f or '복수형' in f
+    if before in ('never','always','just','really','still','only') and k>1 and t[k-2] in ('he','she','it','who'): return '3인칭' in f or '복수형' in f
+    return f.startswith('3인칭') and before not in DET_N and not adj(before) and not ing(before) and not (pp(before) or verb(before) and '명사' not in forms(before)[2]) and w not in BOTH and w not in NOUN_S and before not in NOT_BEFORE and after!='of'
 def cls(c,t,k):
     w=t[k]
     if w in PU: return False
@@ -31,6 +41,7 @@ def cls(c,t,k):
     if c=='ER': return forms(w)[0]=='비교급' and w not in ER_NO or w in ('better','worse','more','less','later')
     if c=='NOUN': return noun(w) and w not in ('one','more','matter','way','good','doubt')
     if c in PLURAL: return plural(c,t,k)
+    if c=='THIRD': return third_s(t,k)
     if c=='ANY': return True
     raise ValueError(c)
 def match(p,t,i):

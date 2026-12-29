@@ -1883,9 +1883,9 @@ class AppModel extends ChangeNotifier {
     // The music app has reported back after the seek, or the seek is stale.
     final caughtUp = snap != null && isNowPlaying(song) && snap.reportedAt.isAfter(o.at.add(const Duration(milliseconds: 800)));
     // Spotify can take a few seconds (search, play, its own status lag) to report a new song.
-    // A song asked for while the music app goes on playing another is shown only briefly: the
+    // A song asked for while the music app still has another (playing or paused) is shown only briefly: the
     // player doesn't claim a song the music app didn't start (QA 12/29).
-    final still = o.starting && snap != null && snap.isPlaying && !isNowPlaying(song);
+    final still = o.starting && snap != null && !isNowPlaying(song);
     if (caughtUp || DateTime.now().difference(o.at) > (still ? const Duration(seconds: 3) : const Duration(seconds: 10))) {
       _seek = null;
       return false;
@@ -2009,7 +2009,7 @@ class AppModel extends ChangeNotifier {
     }
     // Only asked for, not playing yet: the other song that plays is not paused or played instead,
     // and the wait for it isn't made longer (QA 12/29).
-    if (!isNowPlaying(song) && _seek?.starting == true && nowPlaying?.isPlaying == true && _seekValid(song)) return false;
+    if (!isNowPlaying(song) && _seek?.starting == true && nowPlaying != null && _seekValid(song)) return false;
     if (!isNowPlaying(song) && !_seekValid(song)) {
       if (playsElsewhere) return true;
       playSong(song);

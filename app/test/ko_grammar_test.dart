@@ -16,6 +16,7 @@ import 'package:lyrics_translator/core/ko_grammar.dart';
 import 'package:lyrics_translator/core/models.dart';
 import 'package:lyrics_translator/main.dart';
 import 'package:lyrics_translator/ui/grammar_section.dart';
+import 'package:lyrics_translator/ui/phrase_box.dart';
 import 'package:lyrics_translator/ui/word_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -62,13 +63,11 @@ void main() {
     expect(by['want'], '가고 싶어');
   });
 
-  test('the easiest unknown cards come first, two of them; known ones last', () {
+  test('the easiest cards come first, two of them', () {
     GrammarHit hit(String id, int level) => GrammarHit(GrammarCard(id: id, title: id, level: level, meaning: '', note: '', example: '', translation: ''));
     final hits = [hit('c', 9), hit('a', 1), hit('b', 3)];
-    var o = orderGrammar(hits, 'ko', const {});
+    final o = orderGrammar(hits);
     expect(([for (final h in o.hits) h.card.id].join(), o.first), ('abc', 2));
-    o = orderGrammar(hits, 'ko', {'ko:a', 'ko:b'});
-    expect(([for (final h in o.hits) h.card.id].join(), o.first), ('cab', 1));
   });
 
   test('the word card has a piece for each ending and particle', () {
@@ -80,10 +79,15 @@ void main() {
     expect(pieces('사랑'), '');
   });
 
-  test('known cards are kept with the settings', () {
-    final s = AppSettings()..knownGrammar = {'ko:want'};
-    expect(AppSettings.fromJson(jsonDecode(jsonEncode(s.toJson())) as Map).knownGrammar, {'ko:want'});
-    expect(AppSettings.fromJson({}).knownGrammar, isEmpty);
+  test('a saved card keeps its text, and is apart from a word of the same letters', () {
+    final card = grammar.find('눈이 오네').single.card;
+    final c = CollectionSnapshot(words: [SavedWord(text: '네', meaning: 'yes', lang: 'ko')]);
+    expect(c.isGrammarSaved(card.id, 'ko'), isFalse);
+    expect(c.toggleWord(SavedWord(text: card.title, meaning: card.meaning, kind: WordKind.grammar, lang: 'ko', grammar: card)), isTrue);
+    final back = CollectionSnapshot.fromJson(jsonDecode(jsonEncode(c.toJson(DateCodec.local))) as Map<String, dynamic>, DateCodec.local);
+    expect(back.words, hasLength(2));
+    expect(back.isGrammarSaved('oh', 'ko'), isTrue);
+    expect(back.words.last.grammar!.example, card.example);
   });
 
   Future<AppModel> app(WidgetTester t, String line, String translation, {String target = 'en'}) async {
@@ -149,7 +153,7 @@ void main() {
     expect(m.collection.words, isEmpty);
   });
 
-  testWidgets('two cards, an example under more, the rest behind a count, and one marked as known', (t) async {
+  testWidgets('two cards, an example under more, the rest behind a count, and one saved', (t) async {
     const line = '울지 말고 네가 보고 싶을 때마다 불러 줘';
     final m = await app(t, line, "Don't cry, call me every time you miss me");
     final n = grammar.find(line, translation: "Don't cry, call me every time you miss me").length;
@@ -163,13 +167,32 @@ void main() {
     await t.pumpAndSettle();
     expect(find.textContaining(RegExp(r'^Lv\.\d+$')), findsNWidgets(n));
     await shot(t, 'grammar_all');
-    await t.tap(find.text('Got it').first);
+    expect(find.text('Got it'), findsNothing);
+    await t.tap(find.byTooltip('Save to word book').first);
     await t.pumpAndSettle();
-    expect(m.settings.knownGrammar.single, startsWith('ko:'));
-    expect(find.text('Show again'), findsOneWidget);
-    await t.tap(find.text('Show again'));
+    expect(m.collection.words.single.kind, WordKind.grammar);
+  });
+
+  testWidgets('the saved box has grammar in a tab of its own', (t) async {
+    const line = '눈이 오네';
+    final m = await app(t, line, "Oh, it's snowing");
+    final card = grammar.find(line).single.card;
+    m.toggleWord(card.title, card.meaning, kind: WordKind.grammar, songID: 'ko', index: 0, lang: 'ko', grammar: card);
+    m.toggleWord('눈', 'snow', songID: 'ko', index: 0, lang: 'ko');
+    Navigator.of(t.element(find.byType(GrammarSection)), rootNavigator: true).push(MaterialPageRoute<void>(builder: (_) => const PhraseBoxView()));
     await t.pumpAndSettle();
-    expect(m.settings.knownGrammar, isEmpty);
+    await t.tap(find.text('Words 1', findRichText: true));
+    await t.pumpAndSettle();
+    expect(find.text('snow'), findsOneWidget);
+    expect(find.text(card.note), findsNothing);
+    await t.tap(find.text('Grammar 1', findRichText: true));
+    await t.pumpAndSettle();
+    expect(find.text(card.note), findsOneWidget);
+    expect(find.text('snow'), findsNothing);
+    await shot(t, 'saved_grammar');
+    await t.tap(find.byIcon(Icons.star_rounded).last);
+    await t.pumpAndSettle();
+    expect(m.collection.words.single.text, '눈');
   });
 
   testWidgets('no section for a line without grammar, or for readers of another language', (t) async {

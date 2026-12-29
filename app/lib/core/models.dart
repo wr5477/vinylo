@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'grammar.dart';
 
 // Core data model — SSRD Appendix A.III "Core data model".
 // Field names match the iOS LyricsCore models so export files (RQ-18) move between platforms.
@@ -407,6 +408,9 @@ class SavedWord {
   /// The language the word is in: en, ko, ja, es. Null in entries saved before 2026-12-24; see
   /// [language].
   final String? lang;
+
+  /// The whole card of a grammar entry, kept so it shows without the grammar files.
+  final GrammarCard? grammar;
   final DateTime savedAt;
 
   SavedWord({
@@ -421,6 +425,7 @@ class SavedWord {
     this.songTitle,
     this.artist,
     this.lang,
+    this.grammar,
     DateTime? savedAt,
   })  : id = id ?? newUUID(),
         savedAt = savedAt ?? DateTime.now();
@@ -429,10 +434,9 @@ class SavedWord {
   static String keyOf(String text) =>
       text.toLowerCase().replaceAll(RegExp(r"[^\p{L}\p{N}' ]", unicode: true), '').replaceAll(RegExp(r'\s+'), ' ').trim();
 
-  String get key => keyFor(text, kind);
-
   /// Grammar has keys of its own: the ending -네 is not the word 네.
-  static String keyFor(String text, WordKind kind) => kind == WordKind.grammar ? 'grammar:${keyOf(text)}' : keyOf(text);
+  String get key => kind == WordKind.grammar ? grammarKey(grammar?.id ?? keyOf(text)) : keyOf(text);
+  static String grammarKey(String id) => 'grammar:$id';
 
   /// What the letters alone say: ko, ja, or null.
   static String? scriptLanguage(String text) =>
@@ -469,6 +473,7 @@ class SavedWord {
         if (songTitle != null) 'songTitle': songTitle,
         if (artist != null) 'artist': artist,
         if (lang != null) 'lang': lang,
+        if (grammar != null) 'grammar': grammar!.toJson(),
         'savedAt': c.encode(savedAt),
       };
 
@@ -484,6 +489,7 @@ class SavedWord {
         songTitle: j['songTitle'] as String?,
         artist: j['artist'] as String?,
         lang: j['lang'] as String?,
+        grammar: j['grammar'] is Map ? GrammarCard.fromJson(Map<String, dynamic>.from(j['grammar'] as Map)) : null,
         savedAt: c.decode(j['savedAt']),
       );
 }

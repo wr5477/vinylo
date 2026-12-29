@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../app/app_model.dart';
 import '../app/dictionaries.dart';
@@ -9,7 +8,7 @@ import '../core/grammar.dart';
 import '../core/models.dart';
 
 /// The grammar cards of a line, under its explanation (QA #129): two at first, so they don't overwhelm,
-/// the rest and the known ones under "more". Nothing at all when the line has none.
+/// the rest under "more". Nothing at all when the line has none.
 class GrammarSection extends StatefulWidget {
   final String line;
 
@@ -31,14 +30,11 @@ class _GrammarSectionState extends State<GrammarSection> {
   List<GrammarHit> _hits = const [];
   String _language = '';
 
-  /// What was known when the section opened, by which it is ordered: a card marked now stays in its place.
-  Set<String> _known = const {};
   bool _all = false;
 
   @override
   void initState() {
     super.initState();
-    _known = {...context.readModel.settings.knownGrammar};
     _find();
   }
 
@@ -70,7 +66,7 @@ class _GrammarSectionState extends State<GrammarSection> {
   Widget build(BuildContext context) {
     if (_hits.isEmpty) return const SizedBox.shrink();
     final t = context.theme;
-    final (:hits, :first) = orderGrammar(_hits, _language, _known);
+    final (:hits, :first) = orderGrammar(_hits);
     final shown = _all ? hits : hits.take(first).toList();
     final left = hits.length - shown.length;
     return Padding(
@@ -123,10 +119,7 @@ class _GrammarTileState extends State<_GrammarTile> {
   @override
   Widget build(BuildContext context) {
     final t = context.theme;
-    final model = context.model;
     final c = widget.hit.card;
-    final key = grammarKey(widget.language, c);
-    final known = model.settings.knownGrammar.contains(key);
     final small = TextStyle(fontSize: 14, height: 20 / 14, letterSpacing: -0.2, color: t.textSecondary);
     return Container(
       width: double.infinity,
@@ -147,27 +140,15 @@ class _GrammarTileState extends State<_GrammarTile> {
         const SizedBox(height: 2),
         Text(c.note, style: small),
         if (_more) GrammarExample(c),
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          TextButton(
-            key: ValueKey('grammar-example-${c.id}'),
-            style: _flat(t),
-            onPressed: () => setState(() => _more = !_more),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(_more ? tr('접기') : tr('더보기'), style: _link(t)),
-              Icon(_more ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 18, color: t.textSecondary),
-            ]),
-          ),
-          TextButton.icon(
-            key: ValueKey('grammar-known-${c.id}'),
-            style: _flat(t),
-            onPressed: () {
-              HapticFeedback.lightImpact();
-              model.updateSettings((s) => known ? s.knownGrammar.remove(key) : s.knownGrammar.add(key));
-            },
-            icon: Icon(known ? Icons.undo_rounded : Icons.check_rounded, size: 16, color: t.textSecondary),
-            label: Text(known ? tr('다시 보기') : tr('알아요'), style: _link(t)),
-          ),
-        ]),
+        TextButton(
+          key: ValueKey('grammar-example-${c.id}'),
+          style: _flat(t),
+          onPressed: () => setState(() => _more = !_more),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Text(_more ? tr('접기') : tr('더보기'), style: _link(t)),
+            Icon(_more ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 18, color: t.textSecondary),
+          ]),
+        ),
       ]),
     );
   }
@@ -207,12 +188,12 @@ class GrammarStar extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.theme;
     final model = context.model;
-    final saved = model.collection.isWordSaved(card.title, lang: language, kind: WordKind.grammar);
+    final saved = model.collection.isGrammarSaved(card.id, language);
     return IconButton(
       key: ValueKey('grammar-star-${card.id}'),
       tooltip: saved ? tr('단어장에서 빼기') : tr('단어장에 저장'),
       icon: Icon(saved ? Icons.star_rounded : Icons.star_outline_rounded, size: 22, color: saved ? t.brand : t.textTertiary),
-      onPressed: () => model.toggleWord(card.title, card.meaning, kind: WordKind.grammar, songID: songID, index: index, lang: language),
+      onPressed: () => model.toggleWord(card.title, card.meaning, kind: WordKind.grammar, songID: songID, index: index, lang: language, grammar: card),
     );
   }
 }

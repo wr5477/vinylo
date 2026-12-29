@@ -11,6 +11,7 @@ import 'package:lyrics_translator/app/dictionaries.dart';
 import 'package:lyrics_translator/app/theme.dart';
 import 'package:lyrics_translator/core/collection.dart';
 import 'package:lyrics_translator/core/dictionary.dart';
+import 'package:lyrics_translator/core/en_japanese.dart';
 import 'package:lyrics_translator/core/japanese.dart';
 import 'package:lyrics_translator/core/japanese_meaning.dart';
 import 'package:lyrics_translator/core/ko_japanese.dart';
@@ -29,6 +30,7 @@ const _ko = ['너를 기다렸지만 오지 않는 밤', 'Baby come back to me',
 
 void main() {
   late KoDict ja, en;
+  late EnDict english;
   late Map<String, int> levels;
   late WordLanguage guess;
   setUpAll(() {
@@ -36,6 +38,7 @@ void main() {
     JapaneseMeaning.morph = JaMorph.fromJson(read('ja_morph'));
     ja = koDictInJapanese(read('ko_en'), read('ko_ja'));
     en = KoDict.fromJson(read('ko_en'));
+    english = enDictInJapanese(read('en_ko'), read('en_ja'));
     levels = read('ko_levels').map((k, v) => MapEntry(k, (v as num).toInt()));
     guess = WordLanguage.fromJson(read('es_en_words'));
   });
@@ -50,7 +53,7 @@ void main() {
       });
       AppTheme.fontFamilyOverride = 'KJ';
     }
-    Dictionaries.instance.useForTests(ko: en, koJapanese: ja, koLevels: levels, guess: guess);
+    Dictionaries.instance.useForTests(ko: en, koJapanese: ja, enJapanese: english, koLevels: levels, guess: guess);
     t.view.physicalSize = const Size(780, 1688);
     t.view.devicePixelRatio = 2;
     addTearDown(t.view.reset);
@@ -129,7 +132,7 @@ void main() {
     await shot(t, 'ko_ja_more');
   });
 
-  testWidgets('the line: Korean words tap', (t) async {
+  testWidgets('the line: Korean words tap, and English ones', (t) async {
     await app(t);
     Future<List<String>> tappable(int index) async {
       final key = GlobalKey();
@@ -151,6 +154,7 @@ void main() {
     }
 
     expect(await tappable(0), ['너를', '기다렸지만', '오지', '않는', '밤']);
+    expect(await tappable(1), ['Baby', 'come', 'back', 'to', 'me']);
   });
 
   testWidgets('read in English the card is as before', (t) async {

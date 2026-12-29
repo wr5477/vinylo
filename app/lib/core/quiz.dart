@@ -70,7 +70,8 @@ class QuizWord {
         reading = null;
 
   static const _contentPos = {'명사', '동사', '형용사', '부사', '명사/동사', '동사/명사', 'n', 'v', 'adj', 'adv', //
-    'sustantivo', 'verbo', 'adjetivo', 'adverbio', 'sustantivo/verbo', 'verbo/sustantivo'};
+    'sustantivo', 'verbo', 'adjetivo', 'adverbio', 'sustantivo/verbo', 'verbo/sustantivo',
+    '名詞', '動詞', '形容詞', '副詞', '名詞/動詞', '動詞/名詞'};
 
   factory QuizWord.of(DictCard card, int? level, {QuizIdiom? idiom}) => QuizWord(
         headword: card.headword,
@@ -79,7 +80,7 @@ class QuizWord {
         level: level,
         idiom: idiom,
         // "newed", "trued": a past form of an adjective is a slip of the word list, not a word.
-        content: _contentPos.contains(card.pos) && !((card.pos == '형용사' || card.pos == 'adjetivo') && (card.form ?? '').contains(RegExp('과거|pasado'))),
+        content: _contentPos.contains(card.pos) && !(const {'형용사', 'adjetivo', '形容詞'}.contains(card.pos) && (card.form ?? '').contains(RegExp('과거|pasado|過去'))),
       );
 }
 
@@ -1103,7 +1104,7 @@ class _Maker {
   /// A word as a chip: without the capital that says "I open the line".
   String show(String w) {
     if (RegExp(r"^I(['’]|$)").hasMatch(w) || _names.contains(QuizBuilder.fold(w))) return w;
-    if (const {'고유명사', 'nombre propio'}.contains(lookup?.call(w, null)?.pos)) return w;
+    if (const {'고유명사', 'nombre propio', '固有名詞'}.contains(lookup?.call(w, null)?.pos)) return w;
     return w.toLowerCase();
   }
 

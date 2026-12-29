@@ -176,7 +176,29 @@ class EsDict {
       if (_known('${bare}s')) yield '${bare}s';
       if (_bare['${bare}s'] case final b?) yield b;
     }
+    // tú quitastes, as many say it
+    if (bare.length > 6 && bare.endsWith('stes')) yield bare.substring(0, bare.length - 1);
+    // caja'e pollo: caja de
+    final of = RegExp(r"^(.{2,})'e$").firstMatch(w)?[1];
+    if (of != null) yield of;
+    // kiero, trankila; then one letter that sounds the same: nesesito, recoje
+    if (bare.contains('k')) {
+      final c = bare.replaceAllMapped(RegExp('k([ei])'), (x) => 'qu${x[1]}').replaceAll('k', 'c');
+      yield c;
+      if (_bare[c] case final b?) yield b;
+    }
+    if (bare.length >= 6) {
+      for (var i = 0; i < bare.length; i++) {
+        for (final o in _same[bare[i]] ?? const <String>[]) {
+          final t = bare.replaceRange(i, i + 1, o);
+          if (_known(t)) yield t;
+          if (_bare[t] case final b?) yield b;
+        }
+      }
+    }
   }
+
+  static const _same = {'b': ['v'], 'v': ['b'], 's': ['c', 'z'], 'c': ['s'], 'z': ['s', 'c'], 'j': ['g'], 'g': ['j']};
 
   List<EsReading> _direct(String w) {
     final out = <EsReading>[];
@@ -335,12 +357,39 @@ class EsDict {
   }();
 
   /// Words that may stand inside a phrase after its verb: te echo tanto de menos.
-  static const _gap = {'mucho', 'tanto', 'muy', 'ya', 'más', 'todo', 'siempre'};
+  static const _gap = {
+    'mucho', 'mucha', 'muchos', 'muchas', 'tanto', 'tanta', 'tantos', 'tantas', 'muy', 'ya', 'más', 'todo', 'toda', 'todos', 'siempre', 'nunca', //
+    'también', 'todavía', 'ni', 'ningún', 'ninguna', 'solo', 'sólo', 'hoy', 'ahora', 'yo', 'tú', 'usted', 'demasiado',
+  };
+
+  /// Whose heart it is: romper el corazón is also rompiste mi corazón.
+  static const _whose = {
+    'el': {'mi', 'tu', 'su', 'nuestro'}, 'la': {'mi', 'tu', 'su', 'nuestra'}, //
+    'los': {'mis', 'tus', 'sus', 'nuestros'}, 'las': {'mis', 'tus', 'sus', 'nuestras'},
+  };
+
+  /// The written word a sung one stands for: pa' -> para, gracia' -> gracias, corazon -> corazón.
+  String _written(String tok) {
+    if (_writtenOf.length > 2000) _writtenOf.clear();
+    return _writtenOf[tok] ??= _writtenIn(tok);
+  }
+
+  final _writtenOf = <String, String>{};
+  String _writtenIn(String tok) {
+    final bare = tok.replaceAll("'", '');
+    if (bare.isEmpty) return tok;
+    // the card of toa is todo's, but the phrase has toda la noche
+    if (const {'toa': 'toda', 'toas': 'todas', 'tos': 'todos', 'tós': 'todos'}[bare] case final all?) return all;
+    if (_sung[tok] ?? _sung[bare] case final full?) return full;
+    if (tok == bare && _known(tok)) return tok;
+    return _spellings(tok, bare).firstWhere(_known, orElse: () => tok);
+  }
 
   static final _reflexive = RegExp(r'(ar|er|ir|ír)se$');
 
-  bool _wordOk(String want, String tok, Set<String> bases) =>
+  bool _wordOk(String want, String tok, String written, Set<String> bases) =>
       tok == want ||
+      written == want ||
       (_infinitive.hasMatch(want) && bases.contains(want)) ||
       (_reflexive.hasMatch(want) && bases.contains(want.substring(0, want.length - 2)));
 
@@ -348,7 +397,8 @@ class EsDict {
   (String, List<int>)? phraseAt(List<String> words, int index) {
     final toks = [for (final w in words) token(w)];
     final cache = <int, Set<String>>{};
-    Set<String> bases(int i) => cache[i] ??= {for (final r in readings(toks[i])) if (_isVerb(r.headword)) r.headword};
+    final plain = [for (final t in toks) t.isEmpty ? t : _written(t)];
+    Set<String> bases(int i) => cache[i] ??= {if (toks[i] != 'dios') for (final r in readings(toks[i])) if (_isVerb(r.headword)) r.headword}; // not decir + os
     // a comma or a full stop ends a phrase
     bool open(int i) => !RegExp(r'[,.;:!?…]["”)]*$').hasMatch(words[i]);
     (String, List<int>)? best;
@@ -358,17 +408,22 @@ class EsDict {
       // "me doy cuenta" is darse cuenta, "da cuenta de" is dar cuenta de
       final self = (i > 0 && const {'me', 'te', 'se', 'nos', 'os'}.contains(toks[i - 1])) ||
           readings(toks[i]).any((r) => r.parts.skip(1).any((p) => RegExp(r'^(me|te|se|nos|os)\(').hasMatch(p)));
-      final heads = {toks[i], ...bases(i), if (self) for (final b in bases(i)) '${b}se'};
+      final heads = {toks[i], plain[i], ...bases(i), if (self) for (final b in bases(i)) '${b}se'};
       for (final h in heads) {
         for (final ws in _byFirst[h] ?? const <List<String>>[]) {
           final n = ws.length * 2 + (_reflexive.hasMatch(h) ? 3 : 0);
           if (n <= length) break;
           final idx = [i];
+          final verb = _infinitive.hasMatch(ws.first.replaceAll(RegExp(r'se$'), ''));
+          bool fits(String want, int j) =>
+              _wordOk(want, toks[j], plain[j], bases(j)) ||
+              // (ver la cara is a phrase, "ver tu cara" only seeing it)
+              (verb && ws.length > 2 && want != ws.last && ws.first != 'ver' && (_whose[want]?.contains(toks[j]) ?? false));
           var at = i, ok = true;
           for (final want in ws.skip(1)) {
             var j = at + 1;
-            if (j < toks.length && !_wordOk(want, toks[j], bases(j)) && idx.length == 1 && _infinitive.hasMatch(ws.first.replaceAll(RegExp(r'se$'), '')) && _gap.contains(toks[j])) j++;
-            if (j >= toks.length || !open(j - 1) || !_wordOk(want, toks[j], bases(j))) {
+            if (j < toks.length && !fits(want, j) && idx.length == 1 && verb && open(j - 1) && _gap.contains(plain[j])) j++;
+            if (j >= toks.length || !open(j - 1) || !fits(want, j)) {
               ok = false;
               break;
             }

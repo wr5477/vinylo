@@ -13,7 +13,9 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent))
 import conjugate  # noqa: E402
+import song_levels  # noqa: E402
 from wordfreq import top_n_list, zipf_frequency  # noqa: E402
 
 OUT = HERE.parents[2] / 'app/assets/dict'
@@ -249,7 +251,7 @@ def main(src):
     dic = {'v': 1, 'e': entries, 'f': forms, 'l': labels, 'first': fixes['first'], 'verb': fixes['verb'], 'sung': fixes['sung'], 'weak': [w for w in fixes['weak'] if w in entries]}
     write('es_ko', dic)
 
-    # ── levels: only by how often the word is used (the mean place in speech/news and in wordfreq)
+    # ── levels: song_levels.py; how common a word is elsewhere: the mean place in speech/news and in wordfreq
     words = [w for w in entries if ' ' not in w]
     wf = {w: i for i, w in enumerate(top_n_list('es', 60000, wordlist='large'))}
 
@@ -260,33 +262,30 @@ def main(src):
         a, b = 40000 if a is None else a, 60000 if b is None else b
         return (a * a * b) ** (1 / 3)  # freq counts all forms of a word together: it weighs double
 
-    steps = [(1000, 1), (2200, 6), (4500, 11), (8000, 16), (13500, 21), (len(words), 26)]
-    levels, start = {}, 0
-    ranked = sorted(words, key=lambda w: (place(w), w))
-    for end, lv in steps:
-        for i, w in enumerate(ranked[start:end]):
-            levels[w] = lv + i * 5 // max(1, len(ranked[start:end]))
-        start = end
+    songs = song_levels.counts(HERE / 'song_counts.tsv')
+    levels = song_levels.of_words(words, songs['w'], place, .5)
     for f, ls in ((f, l) for l in fixes['same_level'] for f in fixes['same_level'][l]):
         if f in levels and ls in levels:
             levels[f] = levels[ls]
-    for w, (_, _, level, _) in more.items():
-        if level and w in entries:
-            levels[w] = level
-    # words songs use far more than other writing does (perreo)
-    for w, l in fixes['level'].items():
-        if w in entries:
-            levels[w] = l
-    # phrases by how early a learner meets them and how hard they are to guess (AI's judgment): easy words
-    # don't make an easy idiom (hasta más no poder). One not judged yet: a little above its hardest word
+    # swear words are sung a lot, but are nothing to begin with
+    for w in fixes['rude']:
+        if w in levels:
+            levels[w] = max(levels[w], 12)
+    # phrases: how early a learner meets them and how hard they are to guess (AI's judgment, 1 to 30), else their words
     judged = dict(l.split('\t') for l in (HERE / 'phrase_levels.tsv').read_text(encoding='utf-8').splitlines())
+    judged.update({w: x[2] for w, x in more.items() if x[2] and ' ' in w})
     base = {}
     for l, row in forms.items():
         for f in row.split(','):
             base.setdefault(f.split(' ')[0], l)
-    for w in entries:
-        if ' ' in w and w not in fixes['level'] and not (w in more and more[w][2]):
-            levels[w] = int(judged[w]) if w in judged else min(30, 3 + max(levels.get(x) or levels.get(base.get(x, ''), 8) for x in w.split()))
+
+    def hard(w):
+        if w in judged:
+            return int(judged[w])
+        of = sorted((levels.get(x) or levels.get(base.get(x, ''), 8) for x in w.split()), reverse=True)
+        return min(30, 4 + of[0] * .8 + .1 * sum(of[1:]))
+
+    levels.update(song_levels.of_phrases([w for w in entries if ' ' in w], songs['p'], hard))
     write('es_levels', levels)
 
     # ── words that tell Spanish from English: how common each is in both (zipf x 10)

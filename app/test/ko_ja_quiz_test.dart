@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lyrics_translator/app/dictionaries.dart';
 import 'package:lyrics_translator/app/quiz_words.dart';
 import 'package:lyrics_translator/core/dictionary.dart';
+import 'package:lyrics_translator/core/en_japanese.dart';
 import 'package:lyrics_translator/core/japanese.dart';
 import 'package:lyrics_translator/core/japanese_meaning.dart';
 import 'package:lyrics_translator/core/ko_japanese.dart';
@@ -37,19 +38,21 @@ void main() {
     Dictionaries.instance.useForTests(
       ko: KoDict.fromJson(read('ko_en')),
       koJapanese: koDictInJapanese(read('ko_en'), read('ko_ja')),
+      enJapanese: enDictInJapanese(read('en_ko'), read('en_ja')),
       guess: WordLanguage.fromJson(read('es_en_words')),
       koLevels: levels,
     );
   });
 
-  test('Korean words with Japanese meanings, a level and their idiom; the English among them is never asked', () async {
+  test('Korean words with Japanese meanings, a level and their idiom; the English among them has its own', () async {
     final find = (await quizLookup(lines(_ko), 'ja'))!;
     final wind = find('바람이', _ja[2], '차가운 ', ' 창문을 두드려')!;
     expect((wind.headword, wind.content, wind.level), ('바람', true, levels['바람']));
     expect(wind.meanings.first, '風');
     expect(find('걸어', _ja[1], '너에게 다시 기대를 ', '')!.idiom!.key, '기대를 걸다');
     final baby = find('Baby', null, '', ' 오늘은 춤을 추고 싶어')!;
-    expect((baby.content, baby.meanings.length), (false, 0));
+    expect((baby.content, baby.pos), (true, '名詞'));
+    expect(RegExp('[가-힣]').hasMatch(baby.meanings.join()), isFalse);
   });
 
   test('every kind of question the song has in English, it has in Japanese', () async {

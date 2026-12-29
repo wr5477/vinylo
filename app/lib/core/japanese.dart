@@ -232,7 +232,7 @@ class JaDict {
   final Map<String, String> _spellings;
   final Map<String, JaPhrase> phrases;
 
-  /// first token -> the tokens after it, the last one in its base form, and the phrase.
+  /// first token -> the tokens after it, the last one in its base form (=as written), and the phrase.
   final Map<String, List<(List<String>, JaPhrase)>> _byFirst;
 
   JaDict._(this.morph, this.entries, this._spellings, this.phrases, this._byFirst);
@@ -327,6 +327,9 @@ class JaDict {
         if (x.surface == 'なら') return ('なら', '');
       case '動詞':
         if (x.surface == 'っ') return ('って', ''); // 行かないでって
+        if (x.base == 'す' && x.surface != 'す') return ('する', '');
+        // 涙した: a verb made of a noun
+        if (x.base.length > 1 && x.base.endsWith('す') && !_has(x.base) && _has(x.base.substring(0, x.base.length - 1))) return (x.base.substring(0, x.base.length - 1), '');
         // いらない is 要る; the splitter writes both いる, and いる itself is nearly always 있다
         if (x.base == 'いる' && x.surface != 'いる' && x.feature[3].startsWith('五段') && next?.base != 'れる') return ('要る', 'いる');
         // 雪が降り始めた: 降り is 降る or 降りる
@@ -337,6 +340,10 @@ class JaDict {
         }
       case '形容詞':
         if (!_has(x.base) && _has('${x.surface}い')) return ('${x.surface}い', '');
+        // 丸暗記: 丸, not 丸い; 遠すぎる, 怖さ, 儚げ are of the adjective
+        if (x.form == 'ガル接続' && _has(x.surface) && !(next != null && RegExp('^(さ|げ|すぎ|過ぎ|がり|がる|がら|そう|み|め|っ|ぇ|え)').hasMatch(next.surface))) return (x.surface, '');
+      case '名詞' when x.surface == 'した' && i > 0 && t[i - 1].end == x.start && t[i - 1].pos != '助詞':
+        return ('する', ''); // 溢した, not under
       default:
         // 本当は, one adverb for the splitter
         final n = x.surface.length - 1;
@@ -367,7 +374,7 @@ class JaDict {
       case '形容詞':
         return t.detail == '非自立';
       case '名詞':
-        return !te && t.detail == '接尾' && (t.feature[2] == '助動詞語幹' || t.surface == 'さ');
+        return !te && t.detail == '接尾' && (t.feature[2] == '助動詞語幹' || t.surface == 'さ' || t.surface == 'げ' && prev.pos == '形容詞');
       case '助詞':
         return !te && const {'て', 'で', 'ちゃ', 'じゃ', 'ば', 'ながら', 'つつ', 'たり', 'だり'}.contains(t.surface) && t.detail != '格助詞' ||
             // 悲しさ: read as 悲し + さ
@@ -405,7 +412,7 @@ class JaDict {
           ? (head.pos == '動詞' && base == head.surface && base != head.base ? 'n' : _kindOf(head)) // 終わり, a noun here
           : (t[i].pos == '助詞' ? 'p' : (_function(tail) ? 'd' : _kindOf(tail)));
       final from = last;
-      if (!(whole != null && _function(tail))) {
+      if (!(whole != null && _function(tail)) && head.pos != '助詞') {
         while (last + 1 < t.length && _attaches(t[last], t[last + 1])) {
           last++;
         }
@@ -432,7 +439,7 @@ class JaDict {
     'く': '~해 가다', 'くる': '~해 오다', 'おく': '~해 두다', 'とく': '~해 두다', 'ほしい': '~해 주면 좋겠다', 'そう': '~할 것 같다',
     'すぎる': '너무 ~하다', '過ぎる': '너무 ~하다', '始める': '~하기 시작하다', 'はじめる': '~하기 시작하다', '出す': '~하기 시작하다',
     'だす': '~하기 시작하다', '続ける': '계속 ~하다', 'つづける': '계속 ~하다', '終わる': '다 ~하다', '合う': '서로 ~하다', 'やすい': '~하기 쉽다',
-    'にくい': '~하기 어렵다', 'づらい': '~하기 힘들다', 'まい': '~하지 않겠다', 'さ': '~함', 'ある': '~되어 있다', 'なさる': '~하세요',
+    'にくい': '~하기 어렵다', 'づらい': '~하기 힘들다', 'まい': '~하지 않겠다', 'さ': '~함', 'げ': '~한 듯', 'ある': '~되어 있다', 'なさる': '~하세요',
     'くださる': '~해 주세요', 'がる': '~해하다', 'きる': '끝까지 ~하다', '切る': '끝까지 ~하다', 'べし': '~해야 하다',
   };
   static const _endings = {'ば': '~하면', 'ながら': '~하면서', 'つつ': '~하면서', 'たり': '~하거나', 'だり': '~하거나', 'ちゃ': '~하면'};
@@ -484,16 +491,18 @@ class JaDict {
       // (諦め)なければならない may start inside one
       if (!starts.contains(i) && t[i].base != 'ない') continue;
       for (final (rest, p) in _byFirst[t[i].surface] ?? const <(List<String>, JaPhrase)>[]) {
-        final end = i + rest.length;
-        if (end >= t.length) continue;
-        var ok = true;
-        for (var k = 0; k < rest.length && ok; k++) {
-          final x = t[i + 1 + k];
-          ok = k == rest.length - 1 ? x.base == rest[k] && !x.form.startsWith('仮定縮約') : x.surface == rest[k];
-        }
-        if (ok) {
+        if (_ends(t, i, rest) case final end?) {
           found.add((p, i, end));
           break; // the longest from here
+        }
+      }
+      // 背中押して, 声も聞こえない, 夢が今叶う: a phrase of a noun and a verb, sung a little otherwise
+      if (found.isEmpty || found.last.$2 != i) {
+        for (final (rest, p) in _byFirst[t[i].surface] ?? const <(List<String>, JaPhrase)>[]) {
+          if (_loosely(t, i, rest) case final end?) {
+            found.add((p, i, end));
+            break;
+          }
         }
       }
     }
@@ -507,6 +516,65 @@ class JaDict {
             return f;
           }()
     ];
+  }
+
+  /// Where the phrase of [rest] that begins at [i] ends, when it is written just as the dictionary has it.
+  static int? _ends(List<JaToken> t, int i, List<String> rest) {
+    final end = i + rest.length;
+    if (end >= t.length) return null;
+    for (var k = 0; k < rest.length; k++) {
+      final x = t[i + 1 + k];
+      final want = rest[k];
+      if (k == rest.length - 1 && !want.startsWith('=') ? x.base != want || x.form.startsWith('仮定縮約') : x.surface != (want.startsWith('=') ? want.substring(1) : want)) return null;
+    }
+    // なの, 그래? ends what is said: not 小さいなのに, なのは
+    if (t[i].surface == 'な' && rest.length == 1 && rest[0] == 'の' && end + 1 < t.length && t[end + 1].start == t[end].end && t[end + 1].pos != '記号' && !const {'ね', 'よ', 'さ'}.contains(t[end + 1].surface)) return null;
+    // そうさ is no そうする
+    if (t[end].base == 'する' && t[end].surface == 'さ' && (end + 1 >= t.length || !const {'せ', 'れ', 'せる', 'れる'}.contains(t[end + 1].surface))) return null;
+    return end;
+  }
+
+  static const _insteadOf = {'が': {'は', 'も', 'の', 'を'}, 'を': {'は', 'も', 'が'}, 'に': <String>{}, 'と': <String>{}};
+
+  /// The same for a noun, a particle and a verb or adjective (嘘 を つく) that the song has with another particle
+  /// (嘘はつかない) or none (嘘ついて), with も after it (気にもしない), an adverb between, or the verb spelled otherwise.
+  int? _loosely(List<JaToken> t, int i, List<String> rest) {
+    if (rest.length != 2 || t[i].pos != '名詞' || t[i].detail == '非自立') return null;
+    final others = _insteadOf[rest[0]];
+    if (others == null) return null;
+    bool next(int j) => j < t.length && t[j].start == t[j - 1].end;
+    var j = i + 1;
+    if (!next(j)) return null;
+    final particle = t[j].surface;
+    final same = particle == rest[0];
+    if (same || others.contains(particle) && t[j].pos == '助詞') {
+      j++;
+      if (others.isEmpty && next(j) && const {'は', 'も'}.contains(t[j].surface)) j++;
+    } else if (others.isEmpty || t[j].pos != '動詞' && t[j].pos != '形容詞') {
+      return null;
+    }
+    if (j < t.length && t[j].pos == '副詞') j++;
+    if (j >= t.length) return null;
+    final x = t[j], want = rest[1];
+    if (x.pos != '動詞' && x.pos != '形容詞' || x.form.startsWith('仮定縮約') || x.form == '文語基本形' || x.surface.startsWith('づ')) return null;
+    final can = _has(x.base) ? null : _can(x.base); // 息が切れる is not 息を切る
+    // 嘘がつけない is 嘘をつく; else が and を are two phrases (火がつく, 火をつける)
+    if (!same && (particle == 'が' || rest[0] == 'が' && particle == 'を')) return rest[0] == 'を' && can == want ? j : null;
+    return x.base == want || can == want || _sameWord(x.base, want) ? j : null;
+  }
+
+  /// 会える -> 会う.
+  static String? _can(String base) {
+    if (base.length < 2 || !base.endsWith('る')) return null;
+    final u = _toGodan[base[base.length - 2]];
+    return u == null ? null : base.substring(0, base.length - 2) + u;
+  }
+
+  /// Whether two spellings are of one word: つなぐ and 繋ぐ.
+  bool _sameWord(String a, String b) {
+    if (a.length < 2 || b.length < 2 || _kanji.hasMatch(a) && _kanji.hasMatch(b) && a[0] != b[0] && a.length != b.length) return false;
+    Set<String> of(String s) => {if (entries.containsKey(s)) s, ...?_spellings[s]?.split(' ')};
+    return of(a).intersection(of(b)).isNotEmpty;
   }
 
   // ── Looking up ──
@@ -534,8 +602,12 @@ class JaDict {
     'え': 'う', 'け': 'く', 'げ': 'ぐ', 'せ': 'す', 'て': 'つ', 'ね': 'ぬ', 'べ': 'ぶ', 'め': 'む', 'れ': 'る',
   };
 
+  static const _toU = {'い': 'う', 'き': 'く', 'ぎ': 'ぐ', 'し': 'す', 'ち': 'つ', 'に': 'ぬ', 'び': 'ぶ', 'み': 'む', 'り': 'る'};
+
   (List<String>, List<String>) _lookup(JaWord w) {
-    final keys = find(w.base, reading: w.reading, kind: w.kind);
+    var keys = find(w.base, reading: w.reading, kind: w.kind);
+    // a lone か or い is a piece of a sound or a word cut short, not a mosquito or a rank
+    if (w.surface.length == 1 && w.kind == 'n' && !_kanji.hasMatch(w.surface) && keys.isNotEmpty && shown(keys.first) != w.surface) keys = const [];
     // 会える is no entry of its own in most dictionaries: 会う, can.
     if (keys.isEmpty && w.kind == 'v' && w.base.length >= 3 && w.base.endsWith('る')) {
       final u = _toGodan[w.base[w.base.length - 2]];
@@ -547,6 +619,14 @@ class JaDict {
         }
       }
     }
+    // 夢を抱え, 花が咲き: the splitter takes the verb for a noun; ヤメ, キレ
+    if (keys.isEmpty && w.kind == 'n' && w.surface == w.base && w.surface.length > 1 && _kanji.hasMatch(w.surface)) {
+      final end = w.surface[w.surface.length - 1], stem = w.surface.substring(0, w.surface.length - 1);
+      for (final v in ['${w.surface}る', if (_toU[end] case final u?) '$stem$u']) {
+        final verb = find(v, kind: 'v');
+        if (verb.isNotEmpty && entries[verb.first]!.kinds.contains('v')) return (verb, const []);
+      }
+    }
     // アナタ, ココロ, セカイ: a word of our own written like a foreign one
     if (keys.isEmpty && w.surface.length >= (_plainKata.contains(w.surface) ? 2 : 3) && RegExp(r'^[ァ-ヺー]+$').hasMatch(w.surface)) {
       final own = find(_toHira(w.surface));
@@ -556,7 +636,8 @@ class JaDict {
   }
 
   /// Two letters are mostly a sound or a piece of a word (ラク, スネ); these are words.
-  static const _plainKata = {'コト', 'カゲ', 'ウソ', 'ヒト', 'モノ', 'トキ', 'キミ', 'ボク', 'オレ', 'ココ', 'ソレ', 'コレ', 'アレ', 'ドコ', 'ユメ', 'ソラ'};
+  static const _plainKata = {'コト', 'カゲ', 'ウソ', 'ヒト', 'モノ', 'トキ', 'キミ', 'ボク', 'オレ', 'ココ', 'ソレ', 'コレ', 'アレ', 'ドコ', 'ユメ', 'ソラ', 'ヤミ', 'ナゾ', 'ハデ', 'ナゼ', 'ムネ', 'カベ', //
+    'イマ', 'クツ', 'オト', 'ウチ', 'ソコ', 'コノ', 'ソノ', 'アノ', 'ハナ', 'ツメ', 'ウタ', 'ヨル', 'アサ', 'コエ', 'カゼ', 'フリ', 'ダメ', 'ワケ', 'モウ', 'マダ', 'ホラ', 'コイ', 'アイ', 'スキ'};
   static String _toHira(String s) => String.fromCharCodes([for (final c in s.runes) c >= 0x30A1 && c <= 0x30F6 ? c - 0x60 : c]);
 
   /// Whether a tap on [w] finds something.

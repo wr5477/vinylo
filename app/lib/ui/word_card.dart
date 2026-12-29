@@ -7,6 +7,7 @@ import '../app/dictionaries.dart';
 import '../app/i18n.dart';
 import '../app/theme.dart';
 import '../core/dictionary.dart';
+import '../core/en_japanese.dart';
 import '../core/japanese.dart';
 import '../core/models.dart';
 import 'say_button.dart';
@@ -14,7 +15,7 @@ import 'say_button.dart';
 /// The line in the line sheet with its words tappable for a dictionary card (QA #124, mockup A).
 /// Only words the dictionaries cover are tappable: Korean words in a song translated into
 /// English, English and Spanish words in a song translated into Korean, Spanish words in one translated into
-/// English, English words in one translated into Spanish, Korean words in one translated into Japanese. A Japanese line translated into
+/// English, English words in one translated into Spanish, Korean and English words in one translated into Japanese. A Japanese line translated into
 /// Korean is split into its words first (QA #129). Other lines stay selectable text.
 class TappableLine extends StatefulWidget {
   final String text;
@@ -71,7 +72,7 @@ class _TappableLineState extends State<TappableLine> {
   Widget build(BuildContext context) {
     if (_japanese) return _buildJapanese(context);
     final parts = [widget.text, widget.after];
-    final words = [for (final p in parts) _word.allMatches(p).toList()];
+    final words = [for (final p in parts) widget.target == 'ja' ? wordsBesideJapanese(p) : _word.allMatches(p).toList()];
     _readGuess();
     if (widget.gap == null && !words.expand((w) => w).any((m) => _opens(m[0]!))) {
       return SelectableText(widget.text, style: widget.style);
@@ -120,9 +121,9 @@ class _TappableLineState extends State<TappableLine> {
   bool _opens(String word) => Dictionaries.covers(word, widget.target) && (widget.target == 'ko' || !Dictionaries.latinWord(word) || Dictionaries.instance.opens(word, widget.target, song: _song, line: '${widget.text} ${widget.after}'));
   List<String> get _song => [for (final l in context.model.collection.linesFor(widget.songID)) l.text];
 
-  /// Translated into Spanish or English, the line's English words are told from its Spanish ones first.
+  /// Translated into Spanish, English or Japanese, the line's English words are told from its Spanish ones first.
   void _readGuess() {
-    if (!const {'es', 'en'}.contains(widget.target) || Dictionaries.instance.guessRead || _reading) return;
+    if (!const {'es', 'en', 'ja'}.contains(widget.target) || Dictionaries.instance.guessRead || _reading) return;
     if (!RegExp('[A-Za-z]').hasMatch('${widget.text}${widget.after}')) return;
     _reading = true;
     Dictionaries.instance.guess().then((_) {

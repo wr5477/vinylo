@@ -1,5 +1,7 @@
 import 'dart:convert';
 import 'dart:io' show gzip;
+
+import 'en_forms.dart';
 import 'grammar.dart';
 
 /// Word cards for lyric words (QA #124): English -> Korean and Korean -> English.
@@ -57,6 +59,9 @@ class DictCard {
   /// The language the word was read as, when the letters alone don't tell: 'es', 'ja'; else null.
   final String? language;
 
+  /// The forms of an English word, for readers of Korean: (과거, went), (과거분사, gone); see [englishForms].
+  final List<EnForm> forms;
+
   /// The endings and particles of the word, each with a grammar card (이다 and 네 of 오랜만이네); empty
   /// where there are no cards in the reader's language.
   final List<GrammarPiece> pieces;
@@ -77,13 +82,14 @@ class DictCard {
     this.reading,
     this.article,
     this.language,
+    this.forms = const [],
     this.pieces = const [],
   }) : lineIndex = lineIndex ?? (matchedTranslation ? 0 : null);
 
   /// This card with the grammar of its [parts].
   DictCard withPieces(List<GrammarPiece> pieces, {List<String>? parts}) => DictCard(
       word: word, headword: headword, parts: parts ?? this.parts, form: form, pos: pos, meanings: meanings, lineIndex: lineIndex, own: own,
-      idiom: idiom, others: others, span: span, reading: reading, article: article, language: language, pieces: pieces);
+      idiom: idiom, others: others, span: span, reading: reading, article: article, language: language, forms: forms, pieces: pieces);
 
   /// Whether the card knows the meaning this line uses.
   bool get matchedTranslation => lineIndex != null;
@@ -950,7 +956,15 @@ class EnDict {
       pos: (e['p'] as String?) ?? '',
       meanings: meanings,
       lineIndex: _lineIndex(meanings, translation),
+      forms: phrase == '숙어' ? _forms(base ?? k) : const [],
     );
+  }
+
+  List<EnForm> _forms(String head) {
+    final e = entries[head] as Map<String, dynamic>?;
+    if (e == null) return const [];
+    return englishForms(head, (e['p'] as String?) ?? '', [for (final m in (e['m'] as List? ?? const [])) m as String],
+        (form) => (entries[form] as Map<String, dynamic>?)?['b'] as String?);
   }
 
   int? _lineIndex(List<String> meanings, String? translation) {

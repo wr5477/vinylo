@@ -217,6 +217,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
 
   void _clear() {
     _voicePending = false;
+    _byVoice = false;
     placed = [];
     option = null;
     right = null;
@@ -365,7 +366,10 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
       right = tries.any((h) => h.right);
       near = tries.any((h) => h.near);
       // Words after a gap stay until something new is heard.
-      if (!listEquals(tries.first.chips, _kept)) setState(() => placed = tries.first.chips);
+      if (!listEquals(tries.first.chips, _kept)) {
+        setState(() => placed = tries.first.chips);
+        _byVoice = true;
+      }
     }
     if (right || near && settled) {
       _said();
@@ -400,8 +404,16 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
 
   void _checkIfRight() {
     if (answered) return;
-    if (_single ? _answerGiven : _isRight) _check();
+    // Every blank filled by hand and still wrong is wrong at once; not when the microphone filled
+    // some, since it may have misheard (QA 12/29).
+    if (_single ? _answerGiven : _isRight || _allFilled && !_byVoice) _check();
   }
+
+  /// Every blank has a word.
+  bool get _allFilled => q.isFill && placed.length >= q.slots.length && !placed.contains(_empty);
+
+  /// What the microphone heard filled some of the answer in.
+  bool _byVoice = false;
 
   /// The question is answered by saying its line: a speaking kind, or a next line picked right (J).
   bool get _speaks => speakingKinds.contains(q.kind) || q.kind == QuizKind.next && option != null && q.checkOption(option!);
@@ -801,7 +813,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
                   side: BorderSide(color: micOn ? t.brandInk : t.stroke, width: 1.5),
                   backgroundColor: micOn ? t.brand.withValues(alpha: 0.16) : null,
                 ),
-                icon: micOn ? _Wave(color: t.brandInk, height: 22) : Icon(Icons.mic_rounded, size: 24, color: t.textPrimary),
+                icon: Icon(Icons.record_voice_over_rounded, size: 24, color: micOn ? t.brandInk : t.textPrimary),
                 onPressed: _toggleMic,
               ),
               const SizedBox(width: 10),
@@ -838,7 +850,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
                 border: Border.all(color: speakOff ? t.stroke : t.brandInk, width: 1.5),
               ),
               child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-                speakOff ? Icon(Icons.mic_rounded, size: 28, color: t.textPrimary) : _Wave(color: t.brandInk, height: 36, bars: 7),
+                speakOff ? Icon(Icons.record_voice_over_rounded, size: 28, color: t.textPrimary) : _Wave(color: t.brandInk, height: 36, bars: 7),
                 const SizedBox(width: 14),
                 Text(speakOff ? tr('눌러서 말하기') : tr('듣고 있어요'),
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: speakOff ? t.textPrimary : t.brandInk)),

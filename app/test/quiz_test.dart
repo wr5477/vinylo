@@ -894,17 +894,14 @@ void main() {
       await tester.pump(const Duration(seconds: 5));
     });
 
-    testWidgets('a wrong tap counts at once, and a wrong order shows what was put where', (tester) async {
+    testWidgets('a wrong tap counts at once, a wrong order too, and shows what was put where', (tester) async {
       final state = await open(tester);
       final two = await goTo(tester, state, QuizKind.blanks);
       for (final i in two.answerChips.reversed) {
         await tester.tap(find.text(two.chips[i]).last);
         await tester.pump();
       }
-      expect(state.right, isNull); // the order can still be mended
-      await tester.tap(find.text('확인'));
-      await tester.pump();
-      expect(state.right, isFalse);
+      expect(state.right, isFalse); // every blank filled by hand and wrong: wrong at once (QA 12/29)
       expect(find.text('단어장에 저장'), findsNWidgets(2)); // both words asked have their card
       final at = [for (final w in two.slotWords) tester.getTopLeft(find.text(w).first)];
       expect(at[0].dy > at[1].dy || at[0].dy == at[1].dy && at[0].dx > at[1].dx, isTrue);

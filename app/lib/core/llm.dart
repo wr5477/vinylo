@@ -174,28 +174,38 @@ Respond only with JSON: {"lines":[{"i":0,"t":"...","r":"..."},{"i":1,"copy":true
 
   static String translationUser(List<LyricLine> lines) => lines.map((l) => '${l.index}\t${l.text}').join('\n');
 
-  static String explanationSystem(Language target) =>
+  /// [line] is the lyric, when known: small models keep to its language better when it is named.
+  static String explanationSystem(Language target, {String line = ''}) =>
       '''You pick out the words and expressions worth learning in one line of song lyrics, for a learner whose native language is ${target.englishName}.
 Write "meaning", "note" and "exampleMeaning" in ${target.englishName}, whatever language the lyric is in: an English lyric is still explained in ${target.englishName}. Only "phrase" and "example" stay in the lyric's language.
 What to pick, at most 3, best first:
 - Everyday expressions, idioms, phrasal verbs and slang the learner can use again.
 - A single word only when its meaning in this line is far from its usual dictionary meaning. The app has a dictionary for ordinary words, so leave those out.
-- Never grammar: no particles, verb endings, tenses or sentence patterns. The app teaches grammar elsewhere.
-- Fewer is better than filler. When nothing is worth learning, return {"expressions":[]}.
+- Never grammar: no particles, verb endings, tenses or sentence patterns (would have told, if I were). The app teaches grammar elsewhere.
+- Fewer is better than filler. A line that says a plain thing in plain words (We walked home in the rain) has nothing to pick: return {"expressions":[]}.
 The learner is learning the song's language, not ${target.englishName}: never pick an expression that is already in ${target.englishName}. When a line mixes languages (a Korean line with English words in it), pick only from the words in the other language.
 For each pick:
 - "phrase": quoted exactly as it appears in the lyric, as short as it can be.
-- "meaning": what it means in this line, in one word or a very short phrase. Not a sentence.
-- "note": one short, easy sentence on its nuance or when people say it. No grammar terms, and do not repeat "meaning".
-- "example": a new, short everyday sentence in the lyric's language that uses the expression in the same meaning, with easy words around it. Put the expression in square brackets, once. Do not reuse the lyric.
+- "meaning": what it means in this line, in one word or a very short phrase, so that it could stand in the expression's place there: keep who does what to whom. Not a sentence.
+- "note": one short, easy sentence on its nuance or when people say it. No grammar terms, and do not repeat "meaning".${target.code == 'ko' ? ' End it in the friendly 해요 style (써요, 말해요), never 합니다.' : ''}
+- "example": a new, short everyday sentence in the lyric's language that uses the expression in the same meaning, with easy words around it. It must sound like something a native speaker would really say: change the expression's ending, tense or pronoun to fit the sentence rather than forcing in the form from the lyric${target.code == 'ko' ? '' : ' (솔직해져 → 나한테는 [솔직하게] 말해 줘)'}. The whole sentence is in the lyric's language, never in ${target.englishName} with the expression dropped in. Put the expression in square brackets, once. Do not reuse the lyric.
 - "exampleMeaning": a natural translation of the example, without brackets.
 When an expression is profane or a slur, say so plainly in "note" and give a mild equivalent; do not repeat it in the example: use the mild equivalent there, in the brackets.
 Respond only with JSON:
-{"expressions":[{"phrase":"...","meaning":"...","note":"...","example":"... [...] ...","exampleMeaning":"..."}]}''';
+{"expressions":[{"phrase":"...","meaning":"<${target.englishName}>","note":"<${target.englishName}>","example":"<whole sentence in ${_scriptLanguage(line) ?? "the lyric's language"}, with the expression in [ ]>","exampleMeaning":"<that sentence in ${target.englishName}>"}]}''';
+
+  /// The language a line's letters give away; null for Latin letters.
+  static String? _scriptLanguage(String text) => RegExp('[가-힣]').hasMatch(text)
+      ? 'Korean'
+      : RegExp('[぀-ヿ]').hasMatch(text)
+          ? 'Japanese'
+          : RegExp('[㐀-鿿]').hasMatch(text)
+              ? 'Chinese'
+              : null;
 
   static String explanationUser(LyricLine line, List<LyricLine> context, [Language? target]) {
     final ctx = context.map((l) => (l.index == line.index ? '> ' : '  ') + l.text).join('\n');
-    final answerIn = target == null ? '' : '\n\nAnswer in ${target.englishName}.';
+    final answerIn = target == null ? '' : '\n\nEach "example" is a sentence in ${_scriptLanguage(line.text) ?? 'the language of that line'}, not in ${target.englishName}. Answer in ${target.englishName}.';
     return 'Stanza:\n$ctx\n\nExplain the line marked with >:\n${line.text}$answerIn';
   }
 
@@ -340,7 +350,28 @@ class OutputValidator {
     return Translated(index, t, reading: r.isEmpty || isDegenerate(r) ? null : r);
   }
 
-  static Explanation explanation(String text) {
+  /// Whether an example is in the lyric's language and its translation in the reader's, as far as
+  /// the scripts tell. Small models sometimes swap them ("오늘 [lowkey] 피곤해"), or write their
+  /// second thoughts into the example; then the expression is not marked exactly once.
+  static bool exampleFits(Expression x, String target) {
+    if (x.exampleBlank == null || x.example.length > 160 || x.example.contains('->')) return false;
+    final asian = RegExp('[぀-ヿ㐀-鿿가-힣]');
+    final script = switch (target) {
+      'ko' => RegExp('[가-힣]'),
+      'ja' => RegExp('[぀-ヿ]'),
+      'zh' => RegExp('[㐀-鿿]'),
+      _ => null,
+    };
+    if (script == null) {
+      // An English word or two is normal in a Korean sentence, but not "[밀당은 그만해] and just talk".
+      return !asian.hasMatch(x.phrase) ||
+          (asian.hasMatch(x.example) && RegExp('[A-Za-z]+').allMatches(x.example).length < 3 && !asian.hasMatch(x.exampleTranslation));
+    }
+    return script.hasMatch(x.exampleTranslation) && (script.hasMatch(x.phrase) || !script.hasMatch(x.example));
+  }
+
+  /// With [target], an example that does not fit ([exampleFits]) is left out; the expression stays.
+  static Explanation explanation(String text, {String? target}) {
     final json = extractJSON(text);
     if (json == null) throw const LLMError(LLMErrorKind.malformedOutput, detail: 'no JSON');
     Explanation e;
@@ -350,6 +381,11 @@ class OutputValidator {
       e = Explanation.fromJson(Map<String, dynamic>.from(m));
       // An empty list is an answer (nothing worth learning); a list of unusable entries is not.
       if (picks.isNotEmpty && e.expressions.isEmpty) throw const FormatException();
+      if (target != null) {
+        e = Explanation(expressions: [
+          for (final x in e.expressions) exampleFits(x, target) ? x : Expression(phrase: x.phrase, meaning: x.meaning, note: x.note),
+        ]);
+      }
     } catch (_) {
       throw const LLMError(LLMErrorKind.malformedOutput, detail: 'schema');
     }
@@ -657,15 +693,15 @@ abstract class CloudChatEngine implements TranslationEngine {
 
   @override
   Future<Explanation> explain(LyricLine line, List<LyricLine> context, Language target) async {
-    final system = Prompts.explanationSystem(target);
+    final system = Prompts.explanationSystem(target, line: line.text);
     final user = Prompts.explanationUser(line, context, target);
     final text = await withBackoff(() => complete(system: system, user: user, maxTokens: 1024));
     try {
-      return OutputValidator.explanation(text);
+      return OutputValidator.explanation(text, target: target.code);
     } on LLMError {
       // Invalid output is retried once, then surfaced as unavailable (RQ-11).
       final retry = await complete(system: '$system\nOutput valid JSON only.', user: user, maxTokens: 1024);
-      return OutputValidator.explanation(retry);
+      return OutputValidator.explanation(retry, target: target.code);
     }
   }
 
@@ -919,7 +955,8 @@ class GeminiEngine extends CloudChatEngine {
   Future<String> complete({required String system, required String user, required int maxTokens}) async {
     if (apiKey.isEmpty) throw LLMError.missingAPIKey;
     final models = await _models();
-    final working = _working[apiKey];
+    // An engine set to one model asks only that one.
+    final working = _fixedModel == null ? _working[apiKey] : null;
     final all = [?working, ...models.where((m) => m != working)];
     LLMError? last;
     // When every model is busy, wait a moment and go round once more before giving up.
@@ -949,6 +986,26 @@ class GeminiEngine extends CloudChatEngine {
       }
     }
     throw last ?? const LLMError(LLMErrorKind.server);
+  }
+
+  /// Explains Japanese lines. The newer 3.5 Flash-Lite writes their examples in the reader's language
+  /// with the Japanese word dropped in ("그 노래가 [頭から離れない]요"); 3.1 Flash-Lite does not
+  /// (tool/explain_check.dart). It sometimes hangs, so it gets [japaneseWait], then the usual models.
+  static const japaneseModel = 'gemini-3.1-flash-lite';
+  static Duration japaneseWait = const Duration(seconds: 8);
+
+  @override
+  Future<Explanation> explain(LyricLine line, List<LyricLine> context, Language target) async {
+    if (_fixedModel == null && RegExp('[぀-ヿ]').hasMatch(line.text) && (await _models()).contains(japaneseModel)) {
+      try {
+        return await GeminiEngine(apiKey, model: japaneseModel, client: client).explain(line, context, target).timeout(japaneseWait);
+      } on TimeoutException {
+        // the usual models answer
+      } on LLMError catch (e) {
+        if (e.kind == LLMErrorKind.invalidKey || e.kind == LLMErrorKind.refused) rethrow;
+      }
+    }
+    return super.explain(line, context, target);
   }
 
   Future<String> _ask(String model, String system, String user, int maxTokens) async {

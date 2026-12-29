@@ -136,6 +136,22 @@ void main() {
       }
     });
 
+    test('an example in the wrong language is left out, the expression stays', () {
+      String answer(String phrase, String example, String meaning) =>
+          '{"expressions":[{"phrase":"$phrase","meaning":"m","note":"n","example":"$example","exampleMeaning":"$meaning"}]}';
+      String kept(String target, String phrase, String example, String meaning) =>
+          OutputValidator.explanation(answer(phrase, example, meaning), target: target).expressions.single.example;
+      expect(kept('ko', 'lowkey', "I'm [lowkey] tired.", '은근히 피곤해.'), "I'm lowkey tired.");
+      expect(kept('ko', 'lowkey', '오늘 [lowkey] 피곤해.', '오늘 은근히 피곤해.'), '');
+      expect(kept('ko', 'would have', '다 [말해 줬]을 거야.', 'I would have told you.'), '');
+      expect(kept('ko', '離れない', '頭から[離れない]。', '머리에서 떠나지 않아.'), '頭から離れない。');
+      expect(kept('en', '눈치', '[눈치]가 빨라.', 'You catch on fast.'), '눈치가 빨라.');
+      expect(kept('en', '눈치', 'You have good [nunchi].', '눈치가 빨라.'), '');
+      expect(kept('en', '밀당', '[밀당]은 and tell me. Wait: correct: [밀당]은 그만해.', 'Stop playing games.'), '');
+      expect(kept('en', '밀당', '우리 [밀당]은 그만해 and just talk honestly.', 'Stop playing games.'), '');
+      expect(kept('es', 'take it easy', '[Take it easy].', 'Tómatelo con calma.'), 'Take it easy.');
+    });
+
     test('nothing worth learning is an answer; unusable entries are not', () {
       expect(OutputValidator.explanation('{"expressions":[]}').expressions, isEmpty);
       expect(() => OutputValidator.explanation('{"expressions":[{"phrase":"","meaning":""}]}'), throwsA(isA<LLMError>()));

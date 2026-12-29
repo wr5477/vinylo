@@ -8,6 +8,8 @@ void main() {
     expect(Prompts.explanationSystem(Language.korean), contains('an English lyric is still explained in Korean'));
     final line = LyricLine(songID: 's', index: 0, text: 'Take me for a joyride');
     expect(Prompts.explanationUser(line, [line], Language.korean), endsWith('Answer in Korean.'));
+    final ja = LyricLine(songID: 's', index: 0, text: '頭から離れない');
+    expect(Prompts.explanationUser(ja, [ja], Language.korean), contains('a sentence in Japanese, not in Korean'));
 
     Explanation e(String meaning, String note) =>
         Explanation(expressions: [Expression(phrase: 'joyride', meaning: meaning, note: note)]);

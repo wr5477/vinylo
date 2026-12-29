@@ -15,12 +15,13 @@ void main() {
     const heads = {
       'quiero': 'querer', 'Tengo': 'tener', 'soy': 'ser', 'estás': 'estar', 'fui': 'ir', 'sé': 'saber', 'ven': 'venir', 'hizo': 'hacer', 'digo': 'decir',
       'vuelve': 'volver', 'siento': 'sentir', 'durmió': 'dormir', 'bailando': 'bailar', 'podría': 'poder', 'noches': 'noche', 'luces': 'luz',
-      'hermosa': 'hermoso', 'olvidado': 'olvidar', 'visto': 'ver', 'hay': 'haber', 'he': 'haber', 'era': 'ser', 'llama': 'llamar', 'amo': 'amar',
+      'hermosa': 'hermoso', 'olvidado': 'olvidar', 'visto': 'ver', 'hay': 'hay', 'he': 'haber', 'era': 'ser', 'llama': 'llamar', 'amo': 'amar',
       'besitos': 'beso', 'corazoncito': 'corazón', '¿Dónde': 'dónde', 'corazon': 'corazón', 'nooo': 'no',
     };
     heads.forEach((w, h) => expect(card(w).headword, h, reason: w));
     expect(card('quiero').form, '현재 · 나');
     expect(card('noches').form, '복수');
+    expect(card('hay').meanings.first, '~가 있다'); // not haber's ~했다
     expect(card('noche').article, 'la');
     expect(card('agua').article, 'el (여성)');
   });

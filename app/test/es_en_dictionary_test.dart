@@ -46,6 +46,7 @@ void main() {
       final c = card(w);
       expect('${c.pos} ${c.form} ${c.article} ${c.parts} ${c.meanings} ${c.others}', isNot(matches(hangul)), reason: w);
     }
+    expect(card('hay').meanings.first, 'there is, there are');
     expect(card('quiero').form, 'present · I');
     expect(card('quiero').pos, 'verb');
     expect(card('agua').article, 'el (feminine)');

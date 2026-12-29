@@ -87,6 +87,26 @@ void main() {
 
   Finder word(String h) => find.byKey(ValueKey('word-card-open-$h'));
 
+  testWidgets('an English verb lists its past, past participle and future, a noun its plural', (t) async {
+    await app(t);
+    await open(t, 'go');
+    expect(find.text('과거 went  ·  과거분사 gone  ·  미래 will go', findRichText: true), findsOneWidget);
+    await shot(t, 'forms_go');
+    await close(t);
+    await open(t, 'children');
+    expect(find.text('복수 children', findRichText: true), findsOneWidget);
+    await close(t);
+    await open(t, 'photo');
+    expect(find.text('복수 photos', findRichText: true), findsOneWidget);
+    await close(t);
+    await open(t, 'book');
+    await shot(t, 'forms_book');
+    await close(t);
+    await open(t, 'music');
+    expect(find.byKey(const ValueKey('word-card-forms')), findsNothing);
+    await close(t);
+  });
+
   testWidgets('기대 걸어봐도: the idiom 기대를 걸다; 걸다, then 걷다 under 헷갈리는 단어, each opening its card', (t) async {
     await app(t);
     await open(t, '걸어봐도', before: '기대 ', translation: 'I put my hope in you');

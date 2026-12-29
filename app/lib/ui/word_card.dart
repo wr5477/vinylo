@@ -603,6 +603,18 @@ class _WordCardState extends State<_WordCard> {
           ),
       ]),
       if (build != null && !compact) Padding(padding: const EdgeInsets.only(top: 2, right: 8), child: Text(build, style: small)),
+      // go: 과거 went · 과거분사 gone
+      if (card != null && card.forms.isNotEmpty && !compact)
+        Padding(
+          key: const ValueKey('word-card-forms'),
+          padding: const EdgeInsets.only(top: 2, right: 8),
+          child: Text.rich(TextSpan(children: [
+            for (final (i, (name, form)) in card.forms.indexed) ...[
+              TextSpan(text: '${i == 0 ? '' : '  ·  '}$name '),
+              TextSpan(text: form, style: TextStyle(fontWeight: FontWeight.w600, color: t.textSecondary)),
+            ],
+          ]), style: small),
+        ),
       SizedBox(height: compact ? 4 : 10),
       if (card == null)
         Padding(padding: const EdgeInsets.only(right: 8), child: Text(tr('사전에서 찾지 못했어요.'), style: body.copyWith(color: t.textSecondary)))

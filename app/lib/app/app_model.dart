@@ -222,6 +222,9 @@ class AppSettings {
 
   /// 퀴즈 미니 플레이어 D안 along the top of a quiz (마이 → 실험중), off at first.
   bool quizMiniPlayer = false;
+
+  /// Writing questions (W1, W2) put together from letters or words instead of typed (QA 2026-12-29).
+  bool quizWriteChips = false;
   bool quizByKind = false; // the tab asks for a kind of question first (for trying them out)
 
   // Onboarding answers. Only on this phone.
@@ -279,6 +282,7 @@ class AppSettings {
         'homeGoldRim': homeGoldRim,
         'energyRing': energyRing,
         'quizMiniPlayer': quizMiniPlayer,
+        'quizWriteChips': quizWriteChips,
         'quizByKind': quizByKind,
         'certificateName': certificateName,
         'studiesKorean': studiesKorean,
@@ -339,6 +343,7 @@ class AppSettings {
     s.homeGoldRim = j['homeGoldRim'] != false;
     s.energyRing = j['energyRing'] != false;
     s.quizMiniPlayer = j['quizMiniPlayer'] == true;
+    s.quizWriteChips = j['quizWriteChips'] == true;
     s.quizByKind = j['quizByKind'] == true;
     return s;
   }

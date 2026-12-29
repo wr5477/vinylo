@@ -81,14 +81,14 @@ void main() {
 
   test('each kind and difficulty: at most ten, only that kind, inside its Lv., none twice', () {
     final bands = QuizBuilder.bands(lines: _lines(), translations: _tr(), lookup: _lookup);
-    expect(bands.keys.toSet(), QuizKind.values.toSet().difference({QuizKind.idiom})); // no idioms in this song
+    expect(bands.keys.toSet(), practiceKinds.difference({QuizKind.idiom})); // no idioms in this song
     for (final MapEntry(key: kind, value: of) in bands.entries) {
       for (var band = 0; band < 3; band++) {
         for (var seed = 0; seed < 20; seed++) {
           final qs = QuizBuilder.practice(lines: _lines(), translations: _tr(), lookup: _lookup, kind: kind, band: band, rng: Random(seed));
           expect(qs.length, inInclusiveRange(1, 10), reason: '$kind $band');
           expect(qs.map((q) => q.kind).toSet(), {kind});
-          expect({for (final q in qs) '${q.lineIndex} ${q.slots} ${q.prompt} ${(q.pairs.map((p) => p.$1).toList()..sort())}'}.length, qs.length);
+          expect({for (final q in qs) '${q.lineIndex} ${q.slots} ${q.typed} ${q.prompt} ${(q.pairs.map((p) => p.$1).toList()..sort())}'}.length, qs.length);
           for (final q in qs) {
             expect(q.lv!.$1, greaterThanOrEqualTo(of[band].from));
             expect(q.lv!.$2, lessThanOrEqualTo(of[band].to));

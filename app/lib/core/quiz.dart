@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'dictionary.dart';
 import 'english_match.dart';
+import 'grammar.dart';
 import 'japanese.dart';
 import 'japanese_meaning.dart';
 import 'llm.dart' show LanguageGuess;
@@ -9,8 +10,8 @@ import 'models.dart';
 import 'reading.dart';
 import 'spanish_match.dart';
 
-/// The kinds of question (Notion "퀴즈 아이디어"). All are answered by tapping, or by
-/// saying the line; none asks to type.
+/// The kinds of question (Notion "퀴즈 아이디어"). Answered by tapping, by saying the line, or
+/// (W1, W2) by writing.
 enum QuizKind {
   blank, // A 빈칸 고르기
   blanks, // B 빈칸 2개
@@ -23,14 +24,44 @@ enum QuizKind {
   echo, // L 듣고 따라 말하기
   next, // J 다음 줄 맞추기
   idiom, // M 숙어 채우기
+  listenBlank, // N 듣고 빈칸
+  grammarMeaning, // G1 문법 뜻 고르기
+  grammarFind, // G2 문법 찾기
+  write, // W1 단어 쓰기
+  dictate, // W2 받아쓰기
+}
+
+/// What a kind trains (퀴즈 영역별 개편, 2026-12-29), for showing skill by area later.
+enum QuizArea { vocab, listening, speaking, reading, grammar, writing }
+
+extension QuizKindArea on QuizKind {
+  /// The areas of the kind; the first is its own. W2 is writing and listening.
+  List<QuizArea> get areas => switch (this) {
+    QuizKind.blank || QuizKind.pairs || QuizKind.meaning || QuizKind.idiom => const [QuizArea.vocab],
+    QuizKind.listen || QuizKind.listenBlank => const [QuizArea.listening],
+    QuizKind.speak || QuizKind.echo || QuizKind.next => const [QuizArea.speaking],
+    QuizKind.blanks || QuizKind.build || QuizKind.half => const [QuizArea.reading],
+    QuizKind.grammarMeaning || QuizKind.grammarFind => const [QuizArea.grammar],
+    QuizKind.write => const [QuizArea.writing],
+    QuizKind.dictate => const [QuizArea.writing, QuizArea.listening],
+  };
+  QuizArea get area => areas.first;
 }
 
 /// The kinds the user answers by saying the line.
 const speakingKinds = {QuizKind.speak, QuizKind.echo};
 
 /// The kinds whose line is read aloud as soon as they are shown (QA, 2026-12-22).
-const readAloudKinds = {QuizKind.listen, QuizKind.echo, QuizKind.next};
+const readAloudKinds = {QuizKind.listen, QuizKind.echo, QuizKind.next, QuizKind.listenBlank, QuizKind.dictate};
 
+/// The kinds about a line's grammar cards (G1, G2): only in a stage, where the cards are found.
+const grammarKinds = {QuizKind.grammarMeaning, QuizKind.grammarFind};
+
+/// The kinds a quiz of one kind (유형별 보기) can ask.
+final practiceKinds = QuizKind.values.toSet().difference(grammarKinds);
+
+/// The kinds answered by writing a word or a few (W1, W2): typed, or put together from letters.
+const writingKinds = {QuizKind.write, QuizKind.dictate};
 /// An idiom of a line (give up, 기대를 걸다): its key, its meanings, and its words' places
 /// counted from the looked-up word, as the line splits at spaces.
 typedef QuizIdiom = ({String key, List<String> meanings, List<int> span, int? level});
@@ -175,6 +206,16 @@ class QuizQuestion {
   /// The idiom's meanings, to mark in the translation (M).
   final List<String> idiomMeanings;
 
+  /// The grammar card asked about (G1, G2).
+  final GrammarCard? grammar;
+
+  /// The tokens the card is about (G1 marks them; in G2 tapping one is right).
+  final List<int> marked;
+
+  /// The tokens to write (W1 one, W2 two or three in a row). For writing without a keyboard, the
+  /// [chips] are then their letters (W1) or words (W2), and a few that don't belong.
+  final List<int> typed;
+
   const QuizQuestion({
     required this.kind,
     required this.lineIndex,
@@ -191,9 +232,19 @@ class QuizQuestion {
     this.lv,
     this.before = const [],
     this.idiomMeanings = const [],
+    this.grammar,
+    this.marked = const [],
+    this.typed = const [],
   });
 
   bool get isFill => slots.isNotEmpty;
+  bool get isWrite => typed.isNotEmpty;
+
+  /// The words to write, in order (W1, W2).
+  List<String> get typedWords => [for (final i in typed) tokens[i].word];
+
+  /// How [written] answers word [n] of [typedWords]: see [QuizBuilder.written].
+  WrittenGrade gradeWritten(int n, String written) => QuizBuilder.written(typedWords[n], written);
   String get line => QuizToken.shown(parted);
 
   /// The line with its pieces apart, also where it is written without spaces; see [QuizToken.glue].
@@ -228,6 +279,9 @@ class QuizQuestion {
         lv: lv,
         before: before,
         idiomMeanings: idiomMeanings,
+    grammar: grammar,
+    marked: marked,
+    typed: typed,
       );
 
   /// The question for another try. A whole line comes back with its first half given.
@@ -376,6 +430,9 @@ class QuizQuestion {
 
 }
 
+/// How a written answer did: [nearly] is right with a slip, shown mended.
+enum WrittenGrade { wrong, nearly, right }
+
 /// What a song's lyrics are like, measured from the text alone: how many different words it
 /// sings (QA, 2026-12-22). Ad-libs (oh, yeah) don't count; Korean counts what stands between
 /// spaces (어절).
@@ -435,8 +492,9 @@ class QuizBand {
 /// Finishing all three conquers the song.
 class QuizBuilder {
   static const levels = 3;
-  static const perLevel = 12, perLevelShort = 10;
 
+  /// The most and fewest questions of a stage ([perStage]).
+  static const perLevel = 13, perLevelShort = 11;
   static const levelTitles = ['1단계 · 익히기', '2단계 · 채우기', '3단계 · 외우기'];
 
   static const _stop = {
@@ -499,6 +557,35 @@ class QuizBuilder {
   static String fold(String s) => s.trim().toLowerCase().replaceAll('’', "'");
   static bool same(String a, String b) => fold(a) == fold(b);
 
+  /// A written answer to [want] (W1, W2): case, punctuation, apostrophes and spaces don't count. An
+  /// English word of five letters or more may have one slip (QA, 2026-12-29); Korean is as it is
+  /// written, syllable by syllable.
+  static WrittenGrade written(String want, String got) {
+    String bare(String s) => s.toLowerCase().replaceAll(RegExp(r"[^\p{L}\p{N}]", unicode: true), '');
+    final a = bare(want), b = bare(got);
+    if (b.isEmpty) return WrittenGrade.wrong;
+    if (a == b) return WrittenGrade.right;
+    if (a.length >= 5 && _latin.hasMatch(a) && !_cjk.hasMatch(a) && _oneSlip(a, b)) return WrittenGrade.nearly;
+    return WrittenGrade.wrong;
+  }
+
+  /// One letter added, left out, changed, or two side by side swapped.
+  static bool _oneSlip(String a, String b) {
+    if ((a.length - b.length).abs() > 1) return false;
+    if (a.length == b.length) {
+      final diff = [
+        for (var i = 0; i < a.length; i++)
+          if (a[i] != b[i]) i,
+      ];
+      return diff.length == 1 || diff.length == 2 && diff[1] == diff[0] + 1 && a[diff[0]] == b[diff[1]] && a[diff[1]] == b[diff[0]];
+    }
+    final (long, short) = a.length > b.length ? (a, b) : (b, a);
+    for (var i = 0; i < long.length; i++) {
+      if (long.substring(0, i) + long.substring(i + 1) == short) return true;
+    }
+    return false;
+  }
+
   static final _kanji = RegExp(r'[㐀-鿿々]');
 
   /// Long enough to ask about: one kanji is a word already (夢).
@@ -558,9 +645,18 @@ class QuizBuilder {
     bool canSpeak = false,
     required int level,
     Random? rng,
-  }) =>
-      notAloudFirst(_Maker(lines, translations, readings, saved, explained, lookup, target, level, rng ?? Random()).make(canSpeak));
-
+    Map<int, List<GrammarHit>> grammar = const {},
+    List<GrammarCard> grammarCards = const [],
+    Set<String> knownGrammar = const {},
+    String grammarLanguage = 'ko',
+  }) => notAloudFirst(
+    (_Maker(lines, translations, readings, saved, explained, lookup, target, level, rng ?? Random())
+          ..grammar = grammar
+          ..grammarCards = grammarCards
+          ..knownGrammar = knownGrammar
+          ..grammarLanguage = grammarLanguage)
+        .make(canSpeak),
+  );
   /// A quiz doesn't open with a line read aloud: its voice is still being made then, and the
   /// first question would wait for it (QA 12/29). The first other one of a line goes first instead.
   static List<QuizQuestion> notAloudFirst(List<QuizQuestion> qs) {
@@ -586,6 +682,9 @@ class QuizBuilder {
     String target = 'ko',
     bool canSpeak = false,
     Random? rng,
+    Map<int, List<GrammarHit>> grammar = const {},
+    List<GrammarCard> grammarCards = const [],
+    Set<String> knownGrammar = const {},
   }) {
     final r = rng ?? Random();
     return [
@@ -601,7 +700,10 @@ class QuizBuilder {
               target: target,
               canSpeak: canSpeak,
               level: level,
-              rng: r);
+              rng: r,
+              grammar: grammar,
+              grammarCards: grammarCards,
+              knownGrammar: knownGrammar);
           if (all.length <= perReviewLevel) return all;
           return [for (var i = 0; i < perReviewLevel; i++) all[i * all.length ~/ perReviewLevel]];
         }(),
@@ -639,52 +741,108 @@ class QuizBuilder {
   static SongTraits traits(List<LyricLine> lines, {QuizLookup? lookup, String target = 'ko'}) =>
       _Maker(lines, const {}, const {}, const {}, const {}, lookup, target, 1, Random(0)).traits;
 
-  /// How many of each kind a stage asks, by the song's tier (하, 중, 상) and stage (기획안 v1,
-  /// 2026-12-22, then Jun's 12/22 feedback). Each stage has kinds it leans on and mixes in others.
-  /// Stage 1 hears a line now and then, but mostly fills it in: the reading voice is a voice, not
-  /// the song. At most three questions of a stage have to be said aloud ([spokenKinds]): the user
-  /// may be where they can't speak.
-  static const _table = <int, Map<int, Map<QuizKind, int>>>{
+  /// What a stage asks, by the song's tier (하, 중, 상) and stage (퀴즈 영역별 개편, Jun 12/29): for
+  /// each meeting with a line, how many of each kind. Stages 1 and 2 meet a line to know it (g1),
+  /// for its structure (g2), then to make it (g3); stage 3 goes over the song, g2 then g3 twice.
+  /// 하 (a short song) hears and says more, 상 reads more. The pairs close stages 1 and 3.
+  static const _groups = <int, Map<int, List<Map<QuizKind, int>>>>{
     0: {
-      1: {QuizKind.blank: 3, QuizKind.listen: 2, QuizKind.echo: 1, QuizKind.idiom: 1, QuizKind.half: 1, QuizKind.meaning: 1, QuizKind.pairs: 1},
-      2: {QuizKind.build: 3, QuizKind.blanks: 2, QuizKind.listen: 1, QuizKind.echo: 1, QuizKind.blank: 1, QuizKind.meaning: 1, QuizKind.idiom: 1},
-      3: {QuizKind.next: 2, QuizKind.build: 3, QuizKind.blanks: 2, QuizKind.blank: 1, QuizKind.idiom: 1, QuizKind.pairs: 1},
+      1: [
+        {QuizKind.blank: 2, QuizKind.listen: 2},
+        {QuizKind.listenBlank: 1, QuizKind.idiom: 1, QuizKind.half: 1, QuizKind.meaning: 1},
+        {QuizKind.echo: 1, QuizKind.build: 1},
+      ],
+      2: [
+        {QuizKind.listen: 2, QuizKind.listenBlank: 1, QuizKind.blank: 1},
+        {QuizKind.blanks: 1, QuizKind.grammarMeaning: 1, QuizKind.grammarFind: 1, QuizKind.idiom: 1},
+        {QuizKind.build: 2, QuizKind.echo: 1, QuizKind.write: 1},
+      ],
+      3: [
+        {QuizKind.blanks: 1, QuizKind.grammarMeaning: 1, QuizKind.grammarFind: 1, QuizKind.idiom: 1, QuizKind.blank: 1},
+        {QuizKind.next: 2, QuizKind.build: 2, QuizKind.echo: 1, QuizKind.write: 2},
+      ],
     },
     1: {
-      1: {QuizKind.blank: 4, QuizKind.listen: 2, QuizKind.meaning: 2, QuizKind.echo: 1, QuizKind.idiom: 1, QuizKind.half: 1, QuizKind.pairs: 1},
-      2: {QuizKind.build: 3, QuizKind.blanks: 2, QuizKind.meaning: 2, QuizKind.listen: 1, QuizKind.echo: 1, QuizKind.idiom: 1, QuizKind.blank: 1, QuizKind.half: 1},
-      3: {QuizKind.next: 2, QuizKind.build: 2, QuizKind.half: 2, QuizKind.blanks: 2, QuizKind.blank: 1, QuizKind.idiom: 1, QuizKind.meaning: 1, QuizKind.pairs: 1},
+      1: [
+        {QuizKind.blank: 2, QuizKind.listen: 1, QuizKind.meaning: 1},
+        {QuizKind.listenBlank: 1, QuizKind.idiom: 1, QuizKind.half: 1, QuizKind.meaning: 1},
+        {QuizKind.echo: 1, QuizKind.build: 1},
+      ],
+      2: [
+        {QuizKind.blank: 1, QuizKind.listen: 1, QuizKind.listenBlank: 1, QuizKind.meaning: 1},
+        {QuizKind.blanks: 1, QuizKind.grammarMeaning: 1, QuizKind.grammarFind: 1, QuizKind.idiom: 1},
+        {QuizKind.build: 1, QuizKind.half: 1, QuizKind.echo: 1, QuizKind.write: 1},
+      ],
+      3: [
+        {QuizKind.blanks: 1, QuizKind.grammarMeaning: 1, QuizKind.grammarFind: 1, QuizKind.idiom: 1, QuizKind.half: 1},
+        {QuizKind.next: 2, QuizKind.build: 2, QuizKind.half: 1, QuizKind.write: 1, QuizKind.dictate: 1},
+      ],
     },
     2: {
-      1: {QuizKind.blank: 4, QuizKind.half: 2, QuizKind.meaning: 2, QuizKind.listen: 1, QuizKind.echo: 1, QuizKind.idiom: 1, QuizKind.pairs: 1},
-      2: {QuizKind.blanks: 3, QuizKind.half: 3, QuizKind.blank: 2, QuizKind.meaning: 2, QuizKind.idiom: 1, QuizKind.listen: 1},
-      3: {QuizKind.next: 2, QuizKind.half: 3, QuizKind.blanks: 2, QuizKind.meaning: 2, QuizKind.blank: 1, QuizKind.idiom: 1, QuizKind.pairs: 1},
+      1: [
+        {QuizKind.blank: 2, QuizKind.meaning: 1, QuizKind.listen: 1},
+        {QuizKind.half: 2, QuizKind.idiom: 1, QuizKind.meaning: 1},
+        {QuizKind.build: 1, QuizKind.echo: 1},
+      ],
+      2: [
+        {QuizKind.blank: 1, QuizKind.meaning: 1, QuizKind.listenBlank: 1, QuizKind.listen: 1},
+        {QuizKind.blanks: 1, QuizKind.grammarMeaning: 1, QuizKind.grammarFind: 1, QuizKind.idiom: 1},
+        {QuizKind.half: 2, QuizKind.echo: 1, QuizKind.write: 1},
+      ],
+      3: [
+        {QuizKind.blanks: 2, QuizKind.grammarMeaning: 1, QuizKind.grammarFind: 1, QuizKind.idiom: 1},
+        {QuizKind.next: 2, QuizKind.half: 2, QuizKind.write: 1, QuizKind.dictate: 2},
+      ],
     },
+  };
+
+  /// The kinds each meeting may also ask when the line has none of the table's: g1 to know, g2
+  /// for structure, g3 to make.
+  static const meetingKinds = [
+    {QuizKind.blank, QuizKind.meaning, QuizKind.listen, QuizKind.listenBlank},
+    {QuizKind.blanks, QuizKind.half, QuizKind.idiom, QuizKind.grammarMeaning, QuizKind.grammarFind},
+    {QuizKind.build, QuizKind.half, QuizKind.echo, QuizKind.next, QuizKind.write, QuizKind.dictate},
+  ];
+
+  /// What a kind gives way to when the line has none of it: no grammar card, no voice to hear.
+  static const instead = {
+    QuizKind.grammarMeaning: QuizKind.blanks,
+    QuizKind.grammarFind: QuizKind.half,
+    QuizKind.listenBlank: QuizKind.blank,
+    QuizKind.dictate: QuizKind.listen,
+    QuizKind.write: QuizKind.blank,
+    QuizKind.echo: QuizKind.listen,
   };
 
   /// The kinds that are answered aloud: no more than [maxSpoken] of them in a stage.
   static const spokenKinds = {QuizKind.speak, QuizKind.echo, QuizKind.next};
   static const maxSpoken = 3;
 
-  /// The stage's mix for a song like this. Without a microphone the spoken kinds give way to ones
-  /// heard or tapped.
+  /// The meetings of a stage, each with its kinds. Without a microphone, L gives way to K.
+  static List<Map<QuizKind, int>> groups(int level, SongTraits s, {bool canSpeak = true}) => [
+    for (final g in _groups[s.tier]![level]!)
+      {for (final k in QuizKind.values) k: g[k] ?? 0}
+        ..addAll(canSpeak ? const {} : {QuizKind.listen: (g[QuizKind.listen] ?? 0) + (g[QuizKind.echo] ?? 0), QuizKind.echo: 0}),
+  ];
+
+  /// The pairs at the end of a stage: stages 1 and 3.
+  static int pairsOf(int level) => level == 2 ? 0 : 1;
+
+  /// The stage's mix for a song like this: all its meetings, and the pairs.
   static Map<QuizKind, int> mix(int level, SongTraits s, {bool canSpeak = true}) {
-    final m = {for (final k in QuizKind.values) k: _table[s.tier]![level]![k] ?? 0};
-    void move(QuizKind from, QuizKind to) {
-      m[to] = m[to]! + m[from]!;
-      m[from] = 0;
+    final m = {for (final k in QuizKind.values) k: 0};
+    for (final g in groups(level, s, canSpeak: canSpeak)) {
+      for (final MapEntry(:key, :value) in g.entries) {
+        m[key] = m[key]! + value;
+      }
     }
 
-    if (!canSpeak) {
-      move(QuizKind.echo, QuizKind.listen);
-      move(QuizKind.speak, level == 3 ? QuizKind.blanks : QuizKind.blank);
-    }
+    m[QuizKind.pairs] = pairsOf(level);
     return m;
   }
 
-  /// How many questions a stage of a song like this asks.
-  static int perStage(SongTraits s) => s.tier == 0 ? perLevelShort : perLevel;
-
+  /// How many questions stage [level] asks: 11, 12, 13.
+  static int perStage(int level) => 10 + level;
   /// Where the translation says the word: the piece of it (with its particle) that holds one of
   /// the [meanings], as (start, end). Null for a free translation, which is about half of them.
   /// [language] is the word's and [target] the translation's: a Spanish word's English meanings and an
@@ -930,6 +1088,13 @@ class _Maker {
 
   final lines = <_Line>[];
   final vocab = <String, _Vocab>{};
+
+  /// The grammar cards of the lines, by line (G1, G2); for now Korean lines read in English. All the
+  /// cards there are give the wrong choices, and those the reader knows come last.
+  Map<int, List<GrammarHit>> grammar = const {};
+  List<GrammarCard> grammarCards = const [];
+  Set<String> knownGrammar = const {};
+  String grammarLanguage = 'ko';
   final _asked = <String>{}; // words already used as an answer in this stage
   final _taught = <String, (String, QuizWord)>{}; // and what they meant there, for the pairs
   int _builds = 0;
@@ -1108,23 +1273,20 @@ class _Maker {
     return w.toLowerCase();
   }
 
-  /// A stage (Jun, 12/29, 기획안 4-1): four or five lines of its part of the song, met in lyric
-  /// order, each two or three times and harder each time (K·A·F, then B·M·D, then C·L·J), with two
-  /// or three questions between, as 1a 2a 1b 3a 2b 1c 4a 3b 2c 4b 3c 4c. Stage 3's lines were met
-  /// before, so it starts them at B·M·D. A blank opens a stage, and the pairs close it over its own
-  /// words.
+  /// A stage (Jun, 12/29, 기획안 4-1 and 퀴즈 영역별 개편): four or five lines of its part of the
+  /// song, met in lyric order, each two or three times and harder each time ([QuizBuilder.groups]),
+  /// with two or three questions between, as 1a 2a 1b 3a 2b 1c 4a 3b 2c 4b 3c 4c. A blank opens a
+  /// stage, and the pairs close it over its own words.
   List<QuizQuestion> make(bool canSpeak) {
     if (lines.length < 3) return const [];
-    final mix = QuizBuilder.mix(level, traits, canSpeak: canSpeak);
-    final used = <QuizKind, int>{};
+    final groups = QuizBuilder.groups(level, traits, canSpeak: canSpeak);
+    final used = [for (final _ in groups) <QuizKind, int>{}];
     final out = <QuizQuestion>[];
     int spoken() => out.where((q) => QuizBuilder.spokenKinds.contains(q.kind)).length;
-    final pairs = mix[QuizKind.pairs]!;
-    final total = mix.values.fold(0, (a, b) => a + b) - pairs;
-
-    // Stage 3 goes over lines the stages before asked: five of them, met from the second time on.
-    final n = total >= 12 || level == 3 ? 5 : 4;
-    final picked = _stageLines(n);
+    final pairs = QuizBuilder.pairsOf(level);
+    int sum(Map<QuizKind, int> g) => g.values.fold(0, (a, b) => a + b);
+    final total = groups.fold(0, (a, g) => a + sum(g));
+    final picked = _stageLines(sum(groups.first));
     // How many times each line comes: two, and three for some, saved lines first, else any. The
     // last line goes last: its third time would come right after its second.
     final meets = [for (var i = 0; i < picked.length; i++) 0];
@@ -1140,23 +1302,32 @@ class _Maker {
     QuizQuestion? meet(int line, int m, bool first) {
       final l = picked[line];
       final had = kinds.putIfAbsent(line, () => {});
-      final g0 = level == 3 ? min(m + 1, 2) : m;
-      final order = first ? const [0] : [g0, ...const [[1, 2], [2, 0], [1, 0]][g0]];
-      for (final g in order) {
-        final group = [...const [
-          [QuizKind.listen, QuizKind.blank, QuizKind.meaning],
-          [QuizKind.blanks, QuizKind.idiom, QuizKind.half],
-          [QuizKind.build, QuizKind.echo, QuizKind.next],
-        ][g]]
-          ..shuffle(r);
-        // The stage's mix shares out its kinds (Sainte-Laguë), then the least used. A kind the line had
-        // already, or a line put together twice (K, then C), goes last.
-        // A little chance, so that a song's stage isn't the same every time.
+      // Stage 3 has two meetings' kinds: the second is for the third time too.
+      final g0 = min(m, groups.length - 1);
+      final order = [
+        g0,
+        for (var d = 1; d < groups.length; d++) ...[if (g0 + d < groups.length) g0 + d, if (g0 - d >= 0) g0 - d],
+      ];
+      for (final g in first ? [0] : order) {
+        final mix = groups[g];
+        // The kinds of this meeting of the stage, then any its kind of meeting may ask.
+        final meeting = level == 3 ? g + 1 : g;
+        final group = {
+          ...[
+            for (final k in mix.keys)
+              if (mix[k]! > 0) k,
+          ],
+          ...QuizBuilder.meetingKinds[meeting],
+        }.toList();
+        // The table shares out its kinds (Sainte-Laguë), then the least used. A kind the line had
+        // already, or a line put together twice (K, then C), goes last; a little chance, so that a
+        // song's stage isn't the same every time.
         final cost = {
           for (final k in group)
             k: (() {
-              final want = mix[k] ?? 0, got = used[k] ?? 0;
-              return (got < want ? -10 - want / (2 * got + 1) : got.toDouble()) +
+              final want = mix[k] ?? 0, got = used[g][k] ?? 0;
+              // A kind the table doesn't have here comes only after those it has.
+              return (got < want ? -10 - want / (2 * got + 1) : got.toDouble() + (want == 0 ? 5 : 0)) +
                   (had.contains(k) ? 30 : 0) +
                   (k == QuizKind.build && had.contains(QuizKind.listen) ? 15 : 0) +
                   r.nextDouble() * 1.2;
@@ -1164,15 +1335,20 @@ class _Maker {
         };
         group.sort((a, b) => cost[a]!.compareTo(cost[b]!));
         for (final k in group) {
-          if (first && k != QuizKind.blank) continue;
+          // A blank opens the stage: not a line read aloud, whose voice is still being made.
+          if (first && k != QuizKind.blank && k != QuizKind.blanks) continue;
           if (k == QuizKind.next && level < 3) continue;
           if (k == QuizKind.echo && !canSpeak) continue;
-          if (QuizBuilder.spokenKinds.contains(k) && spoken() >= QuizBuilder.maxSpoken) continue;
-          final q = _at(l, k);
-          if (q == null) continue;
-          had.add(k);
-          used[k] = (used[k] ?? 0) + 1;
-          return q;
+          // The kind, or what it gives way to on this line (G1 → B, N → A, W2 → K).
+          for (final kind in [k, ?QuizBuilder.instead[k]]) {
+            if (QuizBuilder.spokenKinds.contains(kind) && (spoken() >= QuizBuilder.maxSpoken || !canSpeak)) continue;
+            if (kind == QuizKind.next && level < 3) continue;
+            final q = _at(l, kind);
+            if (q == null) continue;
+            had.add(kind);
+            used[g][k] = (used[g][k] ?? 0) + 1;
+            return q;
+          }
         }
       }
       return null;
@@ -1335,8 +1511,12 @@ class _Maker {
               for (final i in l.content)
                 if (l.infos[i] case final info? when info.level != null && info.meanings.isNotEmpty)
                   (key: info.headword, lv: info.level!, line: l, slots: [i]),
+            // idioms come up as words do (QA, 2026-12-22)
+            if (k == QuizKind.meaning)
+              for (final x in l.idioms)
+                if (x.idiom.meanings.isNotEmpty) (key: x.idiom.key, lv: x.idiom.level ?? _lineLv(l), line: l, slots: x.places),
             ],
-          QuizKind.blank => [
+          QuizKind.blank || QuizKind.listenBlank || QuizKind.write => [
               if (_canBlank(l, 1))
                 for (final i in l.content)
                   if (_lv(l, i) case final lv?) (key: _key(l, i), lv: lv, line: l, slots: [i]),
@@ -1354,6 +1534,8 @@ class _Maker {
           QuizKind.speak || QuizKind.echo => [if (_canSpeak(l)) whole(l)],
           QuizKind.listen => [if (_canBuild(l)) whole(l)],
           QuizKind.next => [if (_canNext(l)) whole(l)],
+          QuizKind.dictate => [if (_canDictate(l)) whole(l)],
+          QuizKind.grammarMeaning || QuizKind.grammarFind => [for (final h in _hitsOf(l)) (key: h.card.id, lv: h.card.level, line: l, slots: h.tokens)],
           QuizKind.idiom => [
               for (final x in l.idioms)
                 if (_canIdiom(l, x.places)) (key: x.idiom.key, lv: x.idiom.level ?? _lineLv(l), line: l, slots: x.places),
@@ -1411,6 +1593,13 @@ class _Maker {
           if (l.allWords.length >= (level == 1 ? 6 : 7) && level < 3) l.allWords.length ~/ 2,
         }, lv);
       case QuizKind.meaning:
+        if (slots.length > 1) {
+          final x = l.idioms.where((x) => x.places.join(' ') == slots.join(' ')).firstOrNull;
+          final info = x == null ? null : vocab[QuizBuilder.fold(x.idiom.key)]?.info;
+          if (x == null || info == null) return null;
+          final wrong = _otherMeanings(info, 3);
+          return wrong.length < 3 ? null : _askIdiomMeaning(l, x, info, wrong, lv);
+        }
         final wrong = _otherMeanings(l.infos[slots.single]!, 3);
         return wrong.length < 3 ? null : _askMeaning(l, slots.single, wrong, lv);
       case QuizKind.speak || QuizKind.echo:
@@ -1424,6 +1613,15 @@ class _Maker {
         return x == null ? null : _askIdiom(l, x, lv);
       case QuizKind.pairs:
         return null; // [_boards]
+      case QuizKind.listenBlank:
+        return _askBlank(QuizKind.listenBlank, l, slots, lv);
+      case QuizKind.write:
+        return _askWrite(l, slots, lv);
+      case QuizKind.dictate:
+        return _askDictate(l, lv);
+      case QuizKind.grammarMeaning || QuizKind.grammarFind:
+        final h = _hitsOf(l).where((h) => h.tokens.join(' ') == slots.join(' ')).firstOrNull;
+        return h == null ? null : (k == QuizKind.grammarMeaning ? _askGrammarMeaning(l, h, lv) : _askGrammarFind(l, h, lv));
     }
   }
 
@@ -1473,6 +1671,11 @@ class _Maker {
         QuizKind.listen => _listen(),
         QuizKind.next => _next(),
         QuizKind.idiom => _idiom(),
+    QuizKind.listenBlank => _blank(1, kind: QuizKind.listenBlank),
+    QuizKind.grammarMeaning => _grammarMeaning(),
+    QuizKind.grammarFind => _grammarFind(),
+    QuizKind.write => _write(),
+    QuizKind.dictate => _dictate(),
       };
 
   /// How far a word is from the third of the song's words this stage asks: 0 inside it.
@@ -1529,9 +1732,13 @@ class _Maker {
     return null;
   }
 
-  QuizQuestion? _blank(int n) {
-    // A word whose meaning the translation shows comes first: it can be coloured there.
-    double cost(_Line l, int i) => _off(_key(l, i)) * 6 + (_asked.contains(_key(l, i)) ? 4 : 0) + (l.said.contains(i) ? 0 : 5);
+  /// A word whose meaning the translation shows comes first: it can be coloured there.
+  double _blankCost(_Line l, int i) => _off(_key(l, i)) * 6 + (_asked.contains(_key(l, i)) ? 4 : 0) + (l.said.contains(i) ? 0 : 5);
+
+  /// A or B; [kind] N hears its line with a word left out, among words that sound like it.
+  QuizQuestion? _blank(int n, {QuizKind? kind}) {
+    final k = kind ?? (n == 1 ? QuizKind.blank : QuizKind.blanks);
+    double cost(_Line l, int i) => _blankCost(l, i);
     List<int> choose(_Line l) {
       final seen = <String>{};
       final c = {
@@ -1549,20 +1756,49 @@ class _Maker {
 
     return _best(picks.keys, (l) => _value(l) - picks[l]!.fold(0.0, (s, i) => s + cost(l, i)) / n, (l) {
       final slots = picks[l]!;
+      if (k == QuizKind.listenBlank && (!_canHear(l) || _others(l, [l.tokens[slots.single].word], 3).length < 3)) return null;
       final answers = [for (final i in slots) l.tokens[i].word];
       // At most four to choose from (QA, 2026-12-22).
       final others = _others(l, answers, n == 1 ? min(level + 1, 3) : 2);
       if (others.isEmpty) return null;
-      return (
-        'fill ${l.src.index} $slots',
-        () {
-          for (final i in slots) {
-            _teach(l, i);
-          }
-          return _fillIn(n == 1 ? QuizKind.blank : QuizKind.blanks, l, slots, others);
-        }
-      );
+      return ('${k == QuizKind.listenBlank ? 'hear' : 'fill'} ${l.src.index} $slots', () => _askBlank(k, l, slots, null));
     });
+  }
+
+  QuizQuestion _askBlank(QuizKind k, _Line l, List<int> slots, (int, int)? lv) {
+    for (final i in slots) {
+      _teach(l, i);
+    }
+    final answers = [for (final i in slots) l.tokens[i].word];
+    if (k != QuizKind.listenBlank) return _fillIn(k, l, slots, _others(l, answers, k == QuizKind.blank ? min(level + 1, 3) : min(level, 2)), lv: lv);
+    // N: heard, so the choices sound or look like the word (2×2); the translation comes after.
+    final q = _fillIn(k, l, slots, _soundsLike(l, answers.single, 3), lv: lv);
+    return QuizQuestion(kind: k, lineIndex: q.lineIndex, tokens: q.tokens, slots: q.slots, chips: q.chips, known: q.known, translation: q.translation, lv: lv);
+  }
+
+  /// A line the voice can read: in the language learned, not too long.
+  bool _canHear(_Line l) => l.foreign > 0.5 && l.whole && !l.rude && l.words.length <= 12;
+
+  /// Words of the song that sound or look like [word]: the same first letter, a near length.
+  List<String> _soundsLike(_Line l, String word, int count) {
+    final inLine = {for (final t in l.tokens) QuizBuilder.fold(t.word)};
+    final w = QuizBuilder.fold(word);
+    final cost = <String, double>{
+      for (final MapEntry(key: k, value: v) in vocab.entries)
+        if (!inLine.contains(k) && k != w && k.isNotEmpty)
+          v.shown:
+              (k[0] == w[0] ? 0.0 : 4.0) +
+              (k.length - w.length).abs() +
+              (k.length > 1 && w.length > 1 && k.substring(k.length - 2) == w.substring(w.length - 2) ? -1.5 : 0) +
+              r.nextDouble(),
+    };
+    final out = (cost.keys.toList()..sort((a, b) => cost[a]!.compareTo(cost[b]!))).take(count).toList();
+    return out.length < count
+        ? [
+            ...out,
+            ..._others(l, [word, ...out], count - out.length),
+          ]
+        : out;
   }
 
   void _teach(_Line l, int i) {
@@ -1877,6 +2113,190 @@ class _Maker {
       lv: lv,
       prompt: x.idiom.key,
       idiomMeanings: x.idiom.meanings,
+    );
+  }
+
+  // ── Grammar (G1, G2): the cards of a line, where the rule can tell where they are ──
+
+  /// The hits of a line that say where they are, with the tokens they fall in.
+  List<({GrammarCard card, List<int> tokens, String words})> _hitsOf(_Line l) {
+    final text = l.src.text;
+    // Where each token starts in the line as it is written.
+    final starts = <int>[];
+    var at = 0;
+    for (final t in l.tokens) {
+      final i = text.indexOf(t.raw, at);
+      starts.add(i < 0 ? at : i);
+      at = (i < 0 ? at : i) + t.raw.length;
+    }
+    return [
+      for (final h in grammar[l.src.index] ?? const <GrammarHit>[])
+        if ((h.start, h.end) case (final s?, final e?) when e > s)
+          if ([
+                for (final (i, t) in l.tokens.indexed)
+                  if (starts[i] < e && starts[i] + t.raw.length > s) i,
+              ]
+              case final ts when ts.isNotEmpty)
+            (card: h.card, tokens: ts, words: text.substring(s, e)),
+    ];
+  }
+
+  /// A card the reader doesn't know yet, of about this stage's Lv.; then the easiest unknown one;
+  /// then one they know.
+  double _cardCost(GrammarCard c) {
+    final known = knownGrammar.contains(grammarKey(grammarLanguage, c));
+    final want = const [4, 10, 16][level - 1];
+    return (known ? 100 : 0) + (c.level - want).abs() + r.nextDouble() * 2;
+  }
+
+  /// Meanings of other cards, none like this one's.
+  List<String> _otherCardMeanings(GrammarCard card, int count) {
+    final out = <String>[];
+    for (final c in [...grammarCards]..shuffle(r)) {
+      if (out.length == count) break;
+      if (c.id == card.id || _sameMeaning(c.meaning, card.meaning) || out.any((o) => _sameMeaning(o, c.meaning))) continue;
+      out.add(c.meaning);
+    }
+    return out;
+  }
+
+  bool _sameMeaning(String a, String b) {
+    final x = a.toLowerCase(), y = b.toLowerCase();
+    return x == y || x.contains(y) || y.contains(x);
+  }
+
+  QuizQuestion? _grammarMeaning() => _best(
+    [
+      for (final l in _pool)
+        for (final h in _hitsOf(l)) (l, h),
+    ],
+    (x) => -_cardCost(x.$2.card) * 2 + _value(x.$1) * 0.2,
+    (x) => _otherCardMeanings(x.$2.card, 3).length < 3 ? null : ('grammar ${x.$1.src.index} ${x.$2.card.id}', () => _askGrammarMeaning(x.$1, x.$2, null)),
+  );
+
+  QuizQuestion _askGrammarMeaning(_Line l, ({GrammarCard card, List<int> tokens, String words}) h, (int, int)? lv) {
+    l.used++;
+    return QuizQuestion(
+      kind: QuizKind.grammarMeaning,
+      lineIndex: l.src.index,
+      tokens: l.tokens,
+      prompt: h.words,
+      options: [h.card.meaning, ..._otherCardMeanings(h.card, 3)]..shuffle(r),
+      answer: h.card.meaning,
+      translation: translations[l.src.index],
+      lv: lv,
+      grammar: h.card,
+      marked: h.tokens,
+    );
+  }
+
+  /// G2: the card on top, the line's words to tap; the one the card is in is right.
+  QuizQuestion? _grammarFind() => _best(
+    [
+      for (final l in _pool)
+        if (l.tokens.length >= 3)
+          for (final h in _hitsOf(l))
+            if (h.tokens.length == 1) (l, h),
+    ],
+    (x) => -_cardCost(x.$2.card) * 2 + _value(x.$1) * 0.2,
+    (x) => ('find ${x.$1.src.index} ${x.$2.card.id}', () => _askGrammarFind(x.$1, x.$2, null)),
+  );
+
+  QuizQuestion _askGrammarFind(_Line l, ({GrammarCard card, List<int> tokens, String words}) h, (int, int)? lv) {
+    l.used++;
+    return QuizQuestion(
+      kind: QuizKind.grammarFind,
+      lineIndex: l.src.index,
+      tokens: l.tokens,
+      prompt: '${h.card.title} · ${h.card.meaning}',
+      options: [for (final t in l.tokens) t.raw],
+      answer: l.tokens[h.tokens.first].raw,
+      translation: translations[l.src.index],
+      lv: lv,
+      grammar: h.card,
+      marked: h.tokens,
+    );
+  }
+
+  // ── Writing (W1, W2) ──
+
+  /// W1: one word of the line to write, its translation shown.
+  QuizQuestion? _write() => _best(
+    [
+      for (final l in _pool)
+        if (l.pairable && l.words.length >= 3)
+          for (final i in l.content)
+            if (QuizBuilder.clean(l.tokens[i].word).length >= 2) (l, i),
+    ],
+    (x) => _value(x.$1) - _blankCost(x.$1, x.$2) + (_asked.contains(_key(x.$1, x.$2)) ? 3 : 0),
+    (x) => ('write ${x.$1.src.index} ${x.$2}', () => _askWrite(x.$1, [x.$2], null)),
+  );
+
+  QuizQuestion _askWrite(_Line l, List<int> slots, (int, int)? lv) {
+    l.used++;
+    final i = slots.single;
+    _teach(l, i);
+    final word = show(l.tokens[i].word);
+    final pieces = _letters(word);
+    // Two that don't belong, from the song's other words.
+    final spare = [for (final v in vocab.values) ..._letters(v.shown)]..shuffle(r);
+    final extra = <String>[];
+    for (final p in spare) {
+      if (extra.length == 2) break;
+      if (!pieces.contains(p) && !extra.contains(p)) extra.add(p);
+    }
+    return QuizQuestion(
+      kind: QuizKind.write,
+      lineIndex: l.src.index,
+      tokens: l.tokens,
+      typed: slots,
+      chips: [...pieces, ...extra]..shuffle(r),
+      translation: translations[l.src.index],
+      translationFirst: true,
+      lv: lv,
+    );
+  }
+
+  /// What a word is written with: its letters, or its syllables in Korean and Japanese.
+  static List<String> _letters(String word) => [
+    for (final c in word.runes.map(String.fromCharCode))
+      if (RegExp(r'[\p{L}\p{N}]', unicode: true).hasMatch(c)) c.toLowerCase(),
+  ];
+
+  /// W2: the line read aloud, two or three words in a row of it to write.
+  bool _canDictate(_Line l) => _canHear(l) && l.words.length >= 4;
+
+  QuizQuestion? _dictate() =>
+      _best(_pool.where(_canDictate), (l) => _value(l) - (l.words.length > 8 ? 3 : 0), (l) => ('dictate ${l.src.index}', () => _askDictate(l, null)!));
+
+  QuizQuestion? _askDictate(_Line l, (int, int)? lv) {
+    final ws = l.words;
+    final n = ws.length >= 7 ? 3 : 2;
+    // The run with the most words worth asking.
+    var best = 0, most = -1.0;
+    for (var s = 0; s + n <= ws.length; s++) {
+      final run = ws.sublist(s, s + n);
+      if (run.last - run.first != n - 1) continue; // in a row, nothing in brackets between
+      final worth = run.where(l.content.contains).length + r.nextDouble() * 0.5;
+      if (worth > most) (best, most) = (s, worth);
+    }
+    if (most < 1) return null;
+    l.used++;
+    final typed = ws.sublist(best, best + n);
+    for (final i in typed) {
+      if (l.content.contains(i)) _teach(l, i);
+    }
+    return QuizQuestion(
+      kind: QuizKind.dictate,
+      lineIndex: l.src.index,
+      tokens: l.tokens,
+      typed: typed,
+      chips: [
+        for (final i in typed) show(l.tokens[i].word),
+        ..._others(l, [for (final i in typed) l.tokens[i].word], 1),
+      ]..shuffle(r),
+      translation: translations[l.src.index],
+      lv: lv,
     );
   }
 

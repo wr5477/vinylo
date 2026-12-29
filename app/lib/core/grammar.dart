@@ -52,6 +52,9 @@ abstract interface class GrammarFinder {
   /// The cards of a [line], one hit each, those of level 0 left out. Its [translation] and the line
   /// [before] it help to tell words apart; both may be missing.
   List<GrammarHit> find(String line, {String? translation, String? before});
+
+  /// Every card it knows, for the wrong choices of a quiz question.
+  List<GrammarCard> get cards;
 }
 
 /// How a card is kept among those the reader knows ([AppSettings.knownGrammar]): ko:you_know.

@@ -105,6 +105,8 @@ void main() {
             } else if (q.kind == QuizKind.pairs) {
               expect(q.pairs.length, 4);
               expect(q.pairs.map((p) => p.$2).toSet().length, q.pairs.length);
+            } else if (q.isWrite) {
+              expect([for (final (n, w) in q.typedWords.indexed) q.gradeWritten(n, w.toUpperCase())], everyElement(WrittenGrade.right));
             } else if (!speakingKinds.contains(q.kind)) {
               expect(q.options.toSet().length, q.options.length);
               expect(q.options.where(q.checkOption).length, 1);
@@ -178,10 +180,14 @@ void main() {
   });
 
   test('a stage starts with a blank, meets a few lines again and again, harder, and closes with the words it asked', () {
-    const first = {QuizKind.listen, QuizKind.blank, QuizKind.meaning};
-    const second = {QuizKind.blanks, QuizKind.idiom, QuizKind.half};
     for (var seed = 0; seed < 30; seed++) {
       final qs = _build(1, seed);
+      // what each meeting may ask: the table's kinds for it, its kind of meeting's, and what they give way to
+      final groups = QuizBuilder.groups(1, QuizBuilder.traits(_lines(), lookup: _lookup));
+      Set<QuizKind> may(int m) {
+        final ks = {for (final k in groups[m].keys) if (groups[m][k]! > 0) k, ...QuizBuilder.meetingKinds[m]};
+        return {...ks, for (final k in ks) ?QuizBuilder.instead[k]};
+      }
       // a blank first: not read aloud while its voice is still being made (QA 12/29)
       expect(qs.first.kind, QuizKind.blank);
       expect(qs.where((q) => QuizBuilder.spokenKinds.contains(q.kind)).length, lessThanOrEqualTo(QuizBuilder.maxSpoken));
@@ -196,9 +202,10 @@ void main() {
       for (final l in lines.toSet()) {
         final kinds = [for (final q in qs) if (q.lineIndex == l) q.kind];
         expect(kinds.length, inInclusiveRange(2, 3));
-        expect(kinds.first, isIn(first));
-        expect(kinds[1], isNot(isIn(first)));
-        if (kinds.length == 3) expect(kinds[2], isNot(isIn({...first, ...second})));
+        expect(kinds.first, isIn(may(0)));
+        expect(kinds[1], isIn(may(1)));
+        expect(kinds[1], isNot(kinds.first));
+        if (kinds.length == 3) expect(kinds[2], isIn(may(2)));
       }
       expect(qs.last.kind, QuizKind.pairs);
       // the words of the lines the stage asked
@@ -444,23 +451,27 @@ void main() {
     expect(const SongTraits(uniqueLines: 0, totalLines: 0, vocabulary: 0, wordsPerLine: 0, words: 170).tier, 2);
     int total(Map<QuizKind, int> m) => m.values.reduce((a, b) => a + b);
     for (var level = 1; level <= 3; level++) {
-      expect(total(QuizBuilder.mix(level, few)), QuizBuilder.perLevelShort);
-      expect(total(QuizBuilder.mix(level, some)), QuizBuilder.perLevel);
-      expect(total(QuizBuilder.mix(level, many)), QuizBuilder.perLevel);
       for (final s in [few, some, many]) {
+        // 11, 12, 13 by stage (퀴즈 영역별 개편, 2026-12-29)
+        expect(total(QuizBuilder.mix(level, s)), QuizBuilder.perStage(level));
         expect(total(QuizBuilder.mix(level, s, canSpeak: false)), total(QuizBuilder.mix(level, s)));
         for (final k in speakingKinds) {
           expect(QuizBuilder.mix(level, s, canSpeak: false)[k], 0);
         }
-        expect(QuizBuilder.mix(1, s)[QuizKind.build], 0);
         expect(QuizBuilder.mix(level, s)[QuizKind.next], level == 3 ? 2 : 0); // J only in stage 3
         // at most three to say aloud; stage 1 hears a line now and then, and fills in more
         expect([for (final k in QuizBuilder.spokenKinds) QuizBuilder.mix(level, s)[k]!].reduce((a, b) => a + b), lessThanOrEqualTo(QuizBuilder.maxSpoken));
         expect(QuizBuilder.mix(level, s)[QuizKind.idiom], 1);
-        expect(QuizBuilder.mix(1, s)[QuizKind.blank]!, greaterThan(QuizBuilder.mix(1, s)[QuizKind.echo]! + 1));
         expect(QuizBuilder.mix(1, s)[QuizKind.half], greaterThan(0));
+        // writing and grammar from stage 2 on
+        for (final k in [...writingKinds, ...grammarKinds]) {
+          expect(QuizBuilder.mix(1, s)[k], 0);
+        }
+        expect(QuizBuilder.mix(level, s)[QuizKind.pairs], level == 2 ? 0 : 1);
       }
-      expect(QuizBuilder.mix(level, many)[QuizKind.build], 0); // long lines: their halves only
+      // a short song hears and says more, a long one reads more
+      expect(QuizBuilder.mix(level, few)[QuizKind.listen]! + QuizBuilder.mix(level, few)[QuizKind.echo]!,
+          greaterThanOrEqualTo(QuizBuilder.mix(level, many)[QuizKind.listen]! + QuizBuilder.mix(level, many)[QuizKind.echo]!));
     }
   });
 

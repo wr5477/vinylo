@@ -140,7 +140,7 @@ void main() {
         expect(q.sungTokens, isNotEmpty);
       }
     }
-    expect(readAloudKinds, {QuizKind.listen, QuizKind.echo, QuizKind.next});
+    expect(readAloudKinds, {QuizKind.listen, QuizKind.echo, QuizKind.next, QuizKind.listenBlank, QuizKind.dictate});
   });
 
   test('saved lines come up about once over the stages, never more than half a stage', () {

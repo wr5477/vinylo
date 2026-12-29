@@ -79,6 +79,9 @@ class KoGrammar implements GrammarFinder {
   }
 
   @override
+  List<GrammarCard> get cards => [for (final (c, _) in _rules) c];
+
+  @override
   List<GrammarHit> find(String line, {String? translation, String? before}) =>
       [for (final h in all(line, translation: translation)) if (h.card.level > 0) h];
 

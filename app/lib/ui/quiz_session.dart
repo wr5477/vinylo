@@ -17,6 +17,7 @@ import '../app/speech.dart';
 import '../app/theme.dart';
 import '../core/collection.dart' show ShelfEntry;
 import '../core/energy.dart';
+import '../core/grammar.dart';
 import '../core/japanese.dart';
 import '../core/japanese_quiz.dart';
 import '../core/models.dart';
@@ -163,6 +164,8 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     setState(() => run = null);
     lookup ??= await widget.words(lines, target);
     if (!mounted) return;
+    await _findGrammar(lines);
+    if (!mounted) return;
     final kind = widget.kind;
     final questions = widget.review
         ? QuizBuilder.review(
@@ -175,6 +178,9 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
             target: target,
             canSpeak: true,
             rng: widget.rng,
+            grammar: _grammar,
+            grammarCards: _grammarCards,
+            knownGrammar: model.settings.knownGrammar,
           )
         : kind != null
         ? QuizBuilder.practice(
@@ -198,6 +204,9 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
             level: level,
             canSpeak: true,
             rng: widget.rng,
+            grammar: _grammar,
+            grammarCards: _grammarCards,
+            knownGrammar: model.settings.knownGrammar,
           );
     setState(() {
       run = QuizRun(questions, rng: widget.rng);
@@ -215,6 +224,59 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     _checkEnergy();
   }
 
+
+  /// The grammar cards of the song's lines (G1, G2), where there is a finder for them.
+  Map<int, List<GrammarHit>> _grammar = const {};
+  List<GrammarCard> _grammarCards = const [];
+
+  Future<void> _findGrammar(List<LyricLine> lines) async {
+    final language = lines.map((l) => Dictionaries.grammarLanguage(l.text, target)).nonNulls.firstOrNull;
+    if (language == null) return;
+    final GrammarFinder? finder;
+    try {
+      finder = await Dictionaries.instance.grammar(language, target);
+    } catch (_) {
+      return;
+    }
+    if (finder == null || !mounted) return;
+    final translations = context.readModel.translationsFor(widget.songID);
+    String? before;
+    final out = <int, List<GrammarHit>>{};
+    for (final l in lines) {
+      if (Dictionaries.grammarLanguage(l.text, target) == language) {
+        final hits = finder.find(l.text, translation: translations[l.index], before: before);
+        if (hits.isNotEmpty) out[l.index] = hits;
+      }
+      before = l.text;
+    }
+    _grammar = out;
+    _grammarCards = finder.cards;
+  }
+
+  /// What is written for each word of a writing question (W1, W2), and which one is being written.
+  List<TextEditingController> _writes = [];
+  final _writeFocus = <FocusNode>[];
+  int _writing = 0;
+  int? _writesOf; // the step they are for
+
+  List<TextEditingController> _fieldsFor(QuizQuestion q) {
+    if (_writesOf != _step) {
+      for (final c in _writes) {
+        c.dispose();
+      }
+      for (final f in _writeFocus) {
+        f.dispose();
+      }
+      _writeFocus.clear();
+      _writes = [for (final _ in q.typed) TextEditingController()];
+      _writeFocus.addAll([for (final _ in q.typed) FocusNode()]);
+      _writing = 0;
+      _writesOf = _step;
+    }
+    return _writes;
+  }
+
+  bool get _writeChips => context.readModel.settings.quizWriteChips;
   void _clear() {
     _voicePending = false;
     _byVoice = false;
@@ -420,10 +482,11 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
 
   /// One tap is the whole answer, so right or wrong it is taken at once. Where words are put in
   /// order, a wrong one can still be mended.
-  bool get _single => q.kind == QuizKind.blank || q.kind == QuizKind.meaning;
-  bool get _answerGiven => q.isFill ? placed.any((i) => i != _empty) : option != null;
-  bool get _isRight => q.isFill ? q.checkWords([for (var n = 0; n < placed.length; n++) _wordAt(n) ?? '']) : option != null && q.checkOption(option!);
-
+  bool get _single => const {QuizKind.blank, QuizKind.meaning, QuizKind.listenBlank, QuizKind.grammarMeaning, QuizKind.grammarFind}.contains(q.kind);
+  bool get _answerGiven => q.isWrite ? _fieldsFor(q).any((c) => c.text.trim().isNotEmpty) : (q.isFill ? placed.any((i) => i != _empty) : option != null);
+  bool get _isRight => q.isWrite
+      ? [for (final (n, c) in _fieldsFor(q).indexed) q.gradeWritten(n, c.text)].every((g) => g != WrittenGrade.wrong)
+      : (q.isFill ? q.checkWords([for (var n = 0; n < placed.length; n++) _wordAt(n) ?? '']) : option != null && q.checkOption(option!));
   /// The word put in blank [n], if any.
   String? _wordAt(int n) => n < placed.length && placed[n] != _empty ? q.chips[placed[n]] : null;
 
@@ -688,6 +751,11 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
         QuizKind.listen => tr('듣고 가사를 순서대로 놓으세요'),
         QuizKind.echo => tr('듣고 따라 말해 보세요'),
         QuizKind.next => tr('다음에 오는 가사를 골라 소리 내어 말해 보세요'),
+    QuizKind.listenBlank => tr('듣고 빈칸에 들어갈 단어를 고르세요'),
+    QuizKind.grammarMeaning => tr('이 부분은 무슨 뜻일까요?'),
+    QuizKind.grammarFind => tr('이 문법이 쓰인 곳을 누르세요'),
+    QuizKind.write => tr('빈칸에 들어갈 단어를 쓰세요'),
+    QuizKind.dictate => tr('듣고 빈칸을 받아 쓰세요'),
       };
 
   Widget _question(AppTheme t, QuizRun run) {
@@ -912,13 +980,39 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
 
   List<Widget> _body(AppTheme t, QuizQuestion q) => switch (q.kind) {
         QuizKind.blank || QuizKind.blanks || QuizKind.half || QuizKind.build || QuizKind.idiom => [_sentence(t, q), const SizedBox(height: 32), _chips(q)],
-        QuizKind.listen => [
-            _again(t, q.line),
-            const SizedBox(height: 16),
-            _sentence(t, q),
-            const SizedBox(height: 32),
-            _chips(q),
-          ],
+    QuizKind.listen || QuizKind.listenBlank => [_again(t, q.line), const SizedBox(height: 16), _sentence(t, q), const SizedBox(height: 32), _chips(q)],
+    QuizKind.write || QuizKind.dictate => [
+      if (q.kind == QuizKind.dictate) ...[_again(t, q.line), const SizedBox(height: 16)],
+      _sentence(t, q),
+      const SizedBox(height: 28),
+      _writePanel(t, q),
+    ],
+    QuizKind.grammarMeaning => [_sentence(t, q, marked: q.marked.contains), const SizedBox(height: 28), ..._options(q)],
+    QuizKind.grammarFind => [
+      Container(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(12)),
+        child: Text(
+          q.prompt,
+          style: TextStyle(fontSize: 22, height: 30 / 22, fontWeight: FontWeight.w800, color: t.textPrimary),
+        ),
+      ),
+      const SizedBox(height: 28),
+      Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: [
+          for (final (i, o) in q.options.indexed)
+            _Chip(
+              o,
+              look: !answered
+                  ? _ChipLook.idle
+                  : (q.marked.contains(i) ? _ChipLook.right : (option == o && !q.checkOption(o) ? _ChipLook.wrong : _ChipLook.dim)),
+              onTap: answered ? null : () => _edit(() => option = o),
+            ),
+        ],
+      ),
+    ],
         QuizKind.next => [
             Container(
               padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
@@ -1094,7 +1188,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
 
   /// The line with its blanks; the other words open the word card. A blank's 발음 comes with the
   /// answer.
-  Widget _sentence(AppTheme t, QuizQuestion q, {double size = 22, bool Function(int token)? bold}) {
+  Widget _sentence(AppTheme t, QuizQuestion q, {double size = 22, bool Function(int token)? bold, bool Function(int token)? marked}) {
     final sounds = _lineReading(q);
     final style = TextStyle(fontSize: size, height: 1.4, color: bold == null ? t.textPrimary : t.textSecondary);
     final small = TextStyle(fontSize: 12, height: 16 / 12, color: t.textTertiary);
@@ -1102,20 +1196,29 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     final words = Wrap(spacing: 6, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.end, children: [
       for (final (i, w) in q.tokens.indexed)
         Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          if (q.slots.contains(i))
+              if (q.slots.contains(i) || q.typed.contains(i))
             Row(mainAxisSize: MainAxisSize.min, children: [
               if (w.prefix.isNotEmpty) Text(w.prefix, style: style),
-              _blank(t, q, q.slots.indexOf(i)),
+                    q.typed.contains(i) ? _typedBox(t, q, q.typed.indexOf(i)) : _blank(t, q, q.slots.indexOf(i)),
               if (w.suffix.isNotEmpty) Text(w.suffix, style: style),
             ])
+              else if (marked?.call(i) ?? false)
+                Container(
+                  decoration: BoxDecoration(color: t.marker, borderRadius: BorderRadius.circular(4)),
+                  child: _lineWord(t, q, i, style.merge(strong)),
+                )
           else
             _lineWord(t, q, i, sung.contains(i) ? style.merge(said) : (bold?.call(i) ?? false ? style.merge(strong) : style)),
-          if (sounds != null) Text(q.slots.contains(i) ? _blankReading(q, q.slots.indexOf(i), sounds[i].reading) : sounds[i].reading, style: small),
+              if (sounds != null)
+                Text(
+                  q.slots.contains(i) ? _blankReading(q, q.slots.indexOf(i), sounds[i].reading) : (q.typed.contains(i) && !answered ? '' : sounds[i].reading),
+                  style: small,
+                ),
         ]),
     ]);
     // A 발음 that doesn't pair word by word goes under the whole line, unless it would tell a blank:
     // then once the line is all there.
-    final whole = showReading && sounds == null && (q.slots.isEmpty || answered) ? readings[q.lineIndex] : null;
+    final whole = showReading && sounds == null && (q.slots.isEmpty && q.typed.isEmpty || answered) ? readings[q.lineIndex] : null;
     if (whole == null) return words;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [words, const SizedBox(height: 2), Text(whole, style: small)]);
   }
@@ -1184,6 +1287,178 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     );
   }
 
+  /// A word to write (W1, W2): what is written so far, then the right word, coloured by how it went.
+  Widget _typedBox(AppTheme t, QuizQuestion q, int n) {
+    final fields = _fieldsFor(q);
+    final written = fields[n].text.trim();
+    final grade = answered ? q.gradeWritten(n, written) : null;
+    final ink = switch (grade) {
+      WrittenGrade.right => t.brand,
+      WrittenGrade.nearly => t.gold,
+      WrittenGrade.wrong => _wrong,
+      null => t.brand,
+    };
+    final now = !answered && n == _writing;
+    return GestureDetector(
+      onTap: answered
+          ? null
+          : () {
+              setState(() => _writing = n);
+              if (!_writeChips) _writeFocus[n].requestFocus();
+            },
+      child: Container(
+        constraints: const BoxConstraints(minWidth: 72),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        decoration: BoxDecoration(
+          color: !answered ? t.surfaceRaised : ink.withValues(alpha: 0.2),
+          borderRadius: BorderRadius.circular(8),
+          border: Border(bottom: BorderSide(color: answered ? ink : (now ? t.brandInk : t.textTertiary), width: 2)),
+        ),
+        child: Text(
+          answered ? q.typedWords[n] : (written.isEmpty ? ' ' : written),
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 20, height: 1.4, fontWeight: FontWeight.w700, color: t.textPrimary),
+        ),
+      ),
+    );
+  }
+
+  /// Where the words are written: by keyboard, or from letters (W1) or words (W2) to tap. A button
+  /// switches between the two and the setting keeps it (설정 → 실험중 → 쓰기 문제).
+  Widget _writePanel(AppTheme t, QuizQuestion q) {
+    final fields = _fieldsFor(q);
+    final chips = _writeChips;
+    void typed() {
+      setState(() {});
+    }
+
+    final Widget input;
+    if (answered) {
+      // What was written, where it wasn't the word.
+      final off = [
+        for (final (n, c) in fields.indexed)
+          if (q.gradeWritten(n, c.text) != WrittenGrade.right) (n, c.text.trim(), q.gradeWritten(n, c.text)),
+      ];
+      input = off.isEmpty
+          ? const SizedBox.shrink()
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  tr('내가 쓴 답'),
+                  style: TextStyle(fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w600, color: t.textTertiary),
+                ),
+                const SizedBox(height: 4),
+                for (final (n, w, g) in off)
+                  Text(
+                    '${w.isEmpty ? '—' : w}  →  ${q.typedWords[n]}${g == WrittenGrade.nearly ? '  (${tr('철자 확인')})' : ''}',
+                    style: TextStyle(fontSize: 16, height: 24 / 16, color: g == WrittenGrade.nearly ? t.gold : _wrong, fontWeight: FontWeight.w600),
+                  ),
+              ],
+            );
+    } else if (!chips) {
+      input = Column(
+        children: [
+          for (final (n, c) in fields.indexed)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: TextField(
+                controller: c,
+                focusNode: _writeFocus[n],
+                autofocus: n == 0,
+                autocorrect: false,
+                enableSuggestions: false,
+                textInputAction: n + 1 < fields.length ? TextInputAction.next : TextInputAction.done,
+                style: TextStyle(fontSize: 18, color: t.textPrimary),
+                decoration: InputDecoration(
+                  hintText: fields.length > 1 ? tr('{0}번째 단어', [n + 1]) : tr('단어를 쓰세요'),
+                  filled: true,
+                  fillColor: t.surface,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: t.stroke),
+                  ),
+                ),
+                onTap: () => setState(() => _writing = n),
+                onChanged: (_) => typed(),
+                onSubmitted: (_) {
+                  if (n + 1 < fields.length) {
+                    setState(() => _writing = n + 1);
+                    _writeFocus[n + 1].requestFocus();
+                  } else if (_answerGiven) {
+                    _check();
+                  }
+                },
+              ),
+            ),
+        ],
+      );
+    } else {
+      // W1: letters, added to the word in order; W2: words, each to the next place.
+      final letters = q.kind == QuizKind.write;
+      final used = [...q.chips];
+      input = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final c in used)
+                _Chip(
+                  c,
+                  look: _ChipLook.idle,
+                  onTap: () => setState(() {
+                    final f = fields[_writing.clamp(0, fields.length - 1)];
+                    if (letters) {
+                      f.text += c;
+                    } else {
+                      f.text = c;
+                      if (_writing + 1 < fields.length) _writing++;
+                    }
+                  }),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () => setState(() {
+                final f = fields[_writing.clamp(0, fields.length - 1)];
+                if (f.text.isNotEmpty) {
+                  f.text = letters ? f.text.substring(0, f.text.length - 1) : '';
+                } else if (!letters && _writing > 0) {
+                  _writing--;
+                  fields[_writing].text = '';
+                }
+              }),
+              icon: const Icon(Icons.backspace_outlined, size: 18),
+              label: Text(tr('지우기')),
+            ),
+          ),
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        input,
+        if (!answered)
+          Center(
+            child: TextButton(
+              onPressed: () {
+                FocusScope.of(context).unfocus();
+                context.readModel.updateSettings((x) => x.quizWriteChips = !chips);
+                setState(() {});
+              },
+              child: Text(chips ? tr('키보드로 풀기') : tr('키보드 없이 풀기'), style: TextStyle(fontSize: 13, color: t.textTertiary)),
+            ),
+          ),
+      ],
+    );
+  }
+
   /// A placed word that can be picked up and is a place to bring another to.
   Widget _draggable({required int chip, required Widget feedback, required Widget child, required ValueChanged<int> onDrop}) =>
       DragTarget<int>(
@@ -1216,7 +1491,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
         }
       }
     }
-    final single = q.kind == QuizKind.blank;
+    final single = q.kind == QuizKind.blank || q.kind == QuizKind.listenBlank;
     return Wrap(spacing: 10, runSpacing: 10, children: [
       for (final (i, c) in q.chips.indexed)
         _Chip(
@@ -1278,10 +1553,14 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
           if (!QuizBuilder.same(w, _wordAt(n) ?? '')) n,
       ];
 
-  bool get _asksWords => q.kind == QuizKind.blank || q.kind == QuizKind.blanks;
-
+  bool get _asksWords => q.kind == QuizKind.blank || q.kind == QuizKind.blanks || q.kind == QuizKind.listenBlank;
   /// The words the question is about.
-  List<int> get _asked => _asksWords
+  List<int> get _asked => q.isWrite
+      ? [
+          for (final i in q.typed)
+            if (lookup?.call(q.tokens[i].word, q.translation) != null) i,
+        ]
+      : _asksWords
       ? q.slots
       : (q.kind == QuizKind.meaning ? q.tokens.indexed.where((t) => QuizBuilder.same(t.$2.word, q.prompt)).map((t) => t.$1).take(1).toList() : const []);
 
@@ -1298,7 +1577,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   String? get _speakable {
     if (q.lineIndex < 0) return null;
     // A line filled in is read whole, once it is all there (QA, 2026-12-22).
-    if (q.isFill || speakingKinds.contains(q.kind) || q.kind == QuizKind.next) return q.line;
+    if (q.isFill || q.isWrite || q.grammar != null || speakingKinds.contains(q.kind) || q.kind == QuizKind.next) return q.line;
     if (q.kind == QuizKind.meaning) return q.prompt;
     final cards = _explained;
     return cards.length == 1 ? q.tokens[cards.first].word : q.line;
@@ -1444,7 +1723,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
               curve: ok ? Curves.elasticOut : Curves.easeOutCubic,
               builder: (_, v, child) => Transform.scale(scale: v, alignment: Alignment.centerLeft, child: child),
               child: Text(
-                pairs ? tr('다 맞췄어요!') : (ok ? tr('정답이에요!') : tr('아쉬워요')),
+                    pairs ? tr('다 맞췄어요!') : (ok ? (_nearly ? tr('거의 맞았어요!') : tr('정답이에요!')) : tr('아쉬워요')),
                 style: TextStyle(fontSize: 17, height: 24 / 17, fontWeight: FontWeight.w700, color: ink),
               ),
             ),
@@ -1499,6 +1778,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
                   padding: const EdgeInsets.only(top: 2),
                   child: _translation(t, q, TextStyle(fontSize: 15, height: 22 / 15, color: t.textSecondary)),
                 ),
+                  if (q.grammar case final g?) ...[const SizedBox(height: 10), _grammarBox(t, g)],
               for (final i in _explained) ...[const SizedBox(height: 10), card(q.tokens[i].word, _info(i)!)],
               // an idiom asked (M, or its meaning in F) has its card like a word (QA, 2026-12-22)
               if (q.idiomMeanings.isNotEmpty && q.prompt.isNotEmpty) ...[
@@ -1519,6 +1799,40 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     );
   }
 
+
+  /// A written answer right but for a slip.
+  bool get _nearly => q.isWrite && [for (final (n, c) in _fieldsFor(q).indexed) q.gradeWritten(n, c.text)].contains(WrittenGrade.nearly);
+
+  /// The grammar card asked about, in short, and the way to all of the line's cards.
+  Widget _grammarBox(AppTheme t, GrammarCard g) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
+    decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(12)),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '${g.title} · ${g.meaning}',
+          style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w700, color: t.textPrimary),
+        ),
+        if (g.note.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Text(
+            g.note,
+            style: TextStyle(fontSize: 14, height: 20 / 14, color: t.textSecondary),
+          ),
+        ],
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            style: TextButton.styleFrom(padding: EdgeInsets.zero, visualDensity: VisualDensity.compact),
+            onPressed: () => showLineDetail(context, songID: widget.songID, index: q.lineIndex, canReplay: false),
+            child: Text(tr('문법 카드 보기'), style: const TextStyle(fontSize: 13)),
+          ),
+        ),
+      ],
+    ),
+  );
   // ── The end ──
 
   Widget _result(AppTheme t) {

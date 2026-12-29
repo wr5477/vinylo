@@ -79,14 +79,14 @@ void main() {
         expect(qs.length, greaterThan(6));
         qs.forEach(check);
       }
-      for (final k in QuizKind.values) {
+      for (final k in practiceKinds) {
         for (final band in [0, 1, 2]) {
           QuizBuilder.practice(lines: lines, translations: translations, lookup: lookup, target: 'en', kind: k, band: band, rng: Random(seed)).forEach(check);
         }
       }
     }
     // the same kinds as the Korean reader gets
-    expect(kinds, containsAll(QuizKind.values));
+    expect(kinds, containsAll(practiceKinds));
   });
 
   test('the meaning is found in the translation in its form there', () async {

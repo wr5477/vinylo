@@ -109,8 +109,8 @@ void main() {
 
   test('every kind of question can be asked, and answered', () {
     final bands = QuizBuilder.bands(lines: lines, translations: translations, lookup: lookup);
-    expect(bands.keys.toSet(), QuizKind.values.toSet());
-    for (final kind in QuizKind.values) {
+    expect(bands.keys.toSet(), practiceKinds);
+    for (final kind in practiceKinds) {
       var asked = 0;
       for (var band = 0; band < 3; band++) {
         for (final q in QuizBuilder.practice(lines: lines, translations: translations, lookup: lookup, kind: kind, band: band, rng: Random(band))) {
@@ -228,7 +228,7 @@ void main() {
       await t.pump(const Duration(seconds: 5));
     }
 
-    for (final kind in QuizKind.values) {
+    for (final kind in practiceKinds) {
       testWidgets('${kind.name}: shown without gaps in the text, right when answered right', (t) async {
         final state = await open(t, kind);
         final q = state.q as QuizQuestion;

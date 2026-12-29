@@ -1515,10 +1515,10 @@
 [
 "너에게 가는 중이야",
 "I'm on my way to you",
-"N:너+에게 V:가늘다+은 N:중+이다+야",
+"N:너+에게 V:가다+는 N:중+이다+야",
 [
 "to_person",
-"mod_past",
+"mod_now",
 "be",
 "middle"
 ]
@@ -2322,7 +2322,7 @@
 [
 "나 먼저 갈게",
 "I'm leaving first",
-"N:나 N:먼저 V:가늘다+을게",
+"N:나 N:먼저 V:가다+을게",
 [
 "promise"
 ]
@@ -2520,7 +2520,7 @@
 [
 "같이 갈래",
 "Wanna come with me",
-"N:같이 V:가늘다+을래",
+"N:같이 V:가다+을래",
 [
 "wanna"
 ]

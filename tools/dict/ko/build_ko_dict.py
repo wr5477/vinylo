@@ -115,6 +115,9 @@ LYRIC_SENSE = {
 
 # of two verbs that share a form and tie, the one lyrics mean: 사는 is 살다, seldom 사다
 PREFER = ['살다']
+# of two words that share a form, the one that gives way to the other whatever the length of its stem: 가는 is 가다,
+# seldom 가늘다 (thin); 줄게 is 주다, not 줄다 (shrink). The line's translation can still put it first.
+YIELD = {'가늘다': '가다', '줄다': '주다', '노랗다': '노래'}
 
 
 def looks_romanized(en, ko):
@@ -392,7 +395,7 @@ def form_bases(stem, forms):
         last = parts(f[-1])
         if f.endswith('니') and len(f) > 1:
             out.add((jamo(f[:-1]), 'u'))
-        elif f.endswith('는') and len(f) > 1:
+        elif f.endswith('는') and len(f) > 1 and len(f) > len(stem):  # not 가는, which is 가늘 + ㄴ
             b = f[:-1]
             out.add((jamo(b), 'c' if b == stem else 'd'))
         elif f.endswith('니다') or f.endswith('니까'):
@@ -594,7 +597,7 @@ def main(src, dst, en_card=None):
                     if g and g not in ms:
                         ms.append(g)
     data = {'v': 1, 'e': out_e, 'b': out_b, 'r': rest, 'aux': sorted(AUX), 'sp': SPECIAL, 'ki': idioms,
-            'co': co, 'cr': roles, 'cs': collocations.SKIP, 'pf': PREFER}
+            'co': co, 'cr': roles, 'cs': collocations.SKIP, 'pf': PREFER, 'yd': YIELD}
     raw = json.dumps(data, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
     with gzip.open(dst, 'wb', compresslevel=9) as fh:
         fh.write(raw)

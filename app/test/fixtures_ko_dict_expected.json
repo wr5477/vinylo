@@ -4689,5 +4689,546 @@
     "matched": true
    }
   ]
+ },
+ {
+  "word": "멀리",
+  "before": "",
+  "after": "가는 너를 잡지 못해",
+  "translation": "I can't hold you, going far away",
+  "idiom": null,
+  "readings": [
+   {
+    "lemma": "멀리",
+    "parts": [
+     "멀리"
+    ],
+    "meaning": "far",
+    "matched": true
+   },
+   {
+    "lemma": "멀다",
+    "parts": [
+     "멀다",
+     "으리"
+    ],
+    "meaning": "far",
+    "matched": true
+   }
+  ]
+ },
+ {
+  "word": "가는",
+  "before": "멀리",
+  "after": "너를 잡지 못해",
+  "translation": "I can't hold you, going far away",
+  "idiom": null,
+  "readings": [
+   {
+    "lemma": "가다",
+    "parts": [
+     "가다",
+     "는"
+    ],
+    "meaning": "go",
+    "matched": true
+   },
+   {
+    "lemma": "가늘다",
+    "parts": [
+     "가늘다",
+     "은"
+    ],
+    "meaning": "thin",
+    "matched": false
+   },
+   {
+    "lemma": "갈다",
+    "parts": [
+     "갈다",
+     "는"
+    ],
+    "meaning": "change",
+    "matched": false
+   }
+  ]
+ },
+ {
+  "word": "너를",
+  "before": "멀리 가는",
+  "after": "잡지 못해",
+  "translation": "I can't hold you, going far away",
+  "idiom": null,
+  "readings": [
+   {
+    "lemma": "너",
+    "parts": [
+     "너",
+     "를"
+    ],
+    "meaning": "you",
+    "matched": false
+   },
+   {
+    "lemma": "너르다",
+    "parts": [
+     "너르다",
+     "을"
+    ],
+    "meaning": "spacious",
+    "matched": false
+   }
+  ]
+ },
+ {
+  "word": "잡지",
+  "before": "멀리 가는 너를",
+  "after": "못해",
+  "translation": "I can't hold you, going far away",
+  "idiom": null,
+  "readings": [
+   {
+    "lemma": "잡다",
+    "parts": [
+     "잡다",
+     "지"
+    ],
+    "meaning": "hold",
+    "matched": true
+   },
+   {
+    "lemma": "잡지",
+    "parts": [
+     "잡지"
+    ],
+    "meaning": "magazine",
+    "matched": false
+   }
+  ]
+ },
+ {
+  "word": "못해",
+  "before": "멀리 가는 너를 잡지",
+  "after": "",
+  "translation": "I can't hold you, going far away",
+  "idiom": null,
+  "readings": [
+   {
+    "lemma": "못하다",
+    "parts": [
+     "못하다",
+     "어"
+    ],
+    "meaning": "be bad at",
+    "matched": true
+   }
+  ]
+ },
+ {
+  "word": "나는",
+  "before": "",
+  "after": "이제 간다",
+  "translation": "Now I'm leaving",
+  "idiom": null,
+  "readings": [
+   {
+    "lemma": "나",
+    "parts": [
+     "나",
+     "는"
+    ],
+    "meaning": "I",
+    "matched": false
+   },
+   {
+    "lemma": "나다",
+    "parts": [
+     "나다",
+     "는"
+    ],
+    "meaning": "happen",
+    "matched": false
+   },
+   {
+    "lemma": "날다",
+    "parts": [
+     "날다",
+     "는"
+    ],
+    "meaning": "fly",
+    "matched": false
+   }
+  ]
+ },
+ {
+  "word": "이제",
+  "before": "나는",
+  "after": "간다",
+  "translation": "Now I'm leaving",
+  "idiom": null,
+  "readings": [
+   {
+    "lemma": "이제",
+    "parts": [
+     "이제"
+    ],
+    "meaning": "now",
+    "matched": true
+   }
+  ]
+ },
+ {
+  "word": "간다",
+  "before": "나는 이제",
+  "after": "",
+  "translation": "Now I'm leaving",
+  "idiom": null,
+  "readings": [
+   {
+    "lemma": "가다",
+    "parts": [
+     "가다",
+     "은다"
+    ],
+    "meaning": "go",
+    "matched": false
+   },
+   {
+    "lemma": "갈다",
+    "parts": [
+     "갈다",
+     "은다"
+    ],
+    "meaning": "change",
+    "matched": false
+   },
+   {
+    "lemma": "가",
+    "parts": [
+     "가",
+     "이다 + 은다"
+    ],
+    "meaning": "edge",
+    "matched": false
+   }
+  ]
+ },
+ {
+  "word": "집에",
+  "before": "",
+  "after": "갑니다",
+  "translation": "I'm going home",
+  "idiom": null,
+  "readings": [
+   {
+    "lemma": "집",
+    "parts": [
+     "집",
+     "에"
+    ],
+    "meaning": "house",
+    "matched": false
+   }
+  ]
+ },
+ {
+  "word": "갑니다",
+  "before": "집에",
+  "after": "",
+  "translation": "I'm going home",
+  "idiom": null,
+  "readings": [
+   {
+    "lemma": "가다",
+    "parts": [
+     "가다",
+     "읍니다"
+    ],
+    "meaning": "go",
+    "matched": true
+   },
+   {
+    "lemma": "갈다",
+    "parts": [
+     "갈다",
+     "읍니다"
+    ],
+    "meaning": "change",
+    "matched": false
+   }
+  ]
+ },
+ {
+  "word": "가는데",
+  "before": "",
+  "after": "비가 와",
+  "translation": "It rains on my way",
+  "idiom": null,
+  "readings": [
+   {
+    "lemma": "가다",
+    "parts": [
+     "가다",
+     "는데"
+    ],
+    "meaning": "go",
+    "matched": false
+   },
+   {
+    "lemma": "가늘다",
+    "parts": [
+     "가늘다",
+     "은데"
+    ],
+    "meaning": "thin",
+    "matched": false
+   },
+   {
+    "lemma": "갈다",
+    "parts": [
+     "갈다",
+     "는데"
+    ],
+    "meaning": "change",
+    "matched": false
+   }
+  ]
+ },
+ {
+  "word": "비가",
+  "before": "가는데",
+  "after": "와",
+  "translation": "It rains on my way",
+  "idiom": null,
+  "readings": [
+   {
+    "lemma": "비",
+    "parts": [
+     "비",
+     "가"
+    ],
+    "meaning": "rain",
+    "matched": true
+   },
+   {
+    "lemma": "비가",
+    "parts": [
+     "비가"
+    ],
+    "meaning": "threnody",
+    "matched": false
+   }
+  ]
+ },
+ {
+  "word": "와",
+  "before": "가는데 비가",
+  "after": "",
+  "translation": "It rains on my way",
+  "idiom": null,
+  "readings": [
+   {
+    "lemma": "오다",
+    "parts": [
+     "오다",
+     "어"
+    ],
+    "meaning": "come",
+    "matched": true
+   },
+   {
+    "lemma": "와",
+    "parts": [
+     "와"
+    ],
+    "meaning": "wow",
+    "matched": false
+   }
+  ]
+ },
+ {
+  "word": "가늘고",
+  "before": "",
+  "after": "긴 손가락",
+  "translation": "Thin, long fingers",
+  "idiom": null,
+  "readings": [
+   {
+    "lemma": "가늘다",
+    "parts": [
+     "가늘다",
+     "고"
+    ],
+    "meaning": "thin",
+    "matched": true
+   }
+  ]
+ },
+ {
+  "word": "긴",
+  "before": "가늘고",
+  "after": "손가락",
+  "translation": "Thin, long fingers",
+  "idiom": null,
+  "readings": [
+   {
+    "lemma": "길다",
+    "parts": [
+     "길다",
+     "은"
+    ],
+    "meaning": "long",
+    "matched": true
+   },
+   {
+    "lemma": "기다",
+    "parts": [
+     "기다",
+     "은"
+    ],
+    "meaning": "crawl",
+    "matched": false
+   },
+   {
+    "lemma": "기",
+    "parts": [
+     "기",
+     "ㄴ"
+    ],
+    "meaning": "energy",
+    "matched": false
+   }
+  ]
+ },
+ {
+  "word": "손가락",
+  "before": "가늘고 긴",
+  "after": "",
+  "translation": "Thin, long fingers",
+  "idiom": null,
+  "readings": [
+   {
+    "lemma": "손가락",
+    "parts": [
+     "손가락"
+    ],
+    "meaning": "finger",
+    "matched": true
+   }
+  ]
+ },
+ {
+  "word": "가는",
+  "before": "",
+  "after": "허리",
+  "translation": "A thin waist",
+  "idiom": null,
+  "readings": [
+   {
+    "lemma": "가늘다",
+    "parts": [
+     "가늘다",
+     "은"
+    ],
+    "meaning": "thin",
+    "matched": true
+   },
+   {
+    "lemma": "가다",
+    "parts": [
+     "가다",
+     "는"
+    ],
+    "meaning": "go",
+    "matched": false
+   },
+   {
+    "lemma": "갈다",
+    "parts": [
+     "갈다",
+     "는"
+    ],
+    "meaning": "change",
+    "matched": false
+   }
+  ]
+ },
+ {
+  "word": "허리",
+  "before": "가는",
+  "after": "",
+  "translation": "A thin waist",
+  "idiom": null,
+  "readings": [
+   {
+    "lemma": "허리",
+    "parts": [
+     "허리"
+    ],
+    "meaning": "waist",
+    "matched": true
+   },
+   {
+    "lemma": "헐다",
+    "parts": [
+     "헐다",
+     "으리"
+    ],
+    "meaning": "demolish",
+    "matched": false
+   }
+  ]
+ },
+ {
+  "word": "다",
+  "before": "",
+  "after": "줄게",
+  "translation": "I'll give you everything",
+  "idiom": null,
+  "readings": [
+   {
+    "lemma": "다",
+    "parts": [
+     "다"
+    ],
+    "meaning": "everything",
+    "matched": true
+   }
+  ]
+ },
+ {
+  "word": "줄게",
+  "before": "다",
+  "after": "",
+  "translation": "I'll give you everything",
+  "idiom": null,
+  "readings": [
+   {
+    "lemma": "주다",
+    "parts": [
+     "주다",
+     "을게"
+    ],
+    "meaning": "give",
+    "matched": true
+   },
+   {
+    "lemma": "줄다",
+    "parts": [
+     "줄다",
+     "게"
+    ],
+    "meaning": "shrink",
+    "matched": false
+   },
+   {
+    "lemma": "주",
+    "parts": [
+     "주",
+     "이다 + 을게"
+    ],
+    "meaning": "week",
+    "matched": false
+   }
+  ]
  }
 ]

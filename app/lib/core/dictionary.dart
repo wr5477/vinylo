@@ -216,6 +216,9 @@ class KoDict {
   /// Of verbs that share a form and tie, the ones lyrics mean: 사는 is 살다, seldom 사다.
   final Set<String> _prefer;
 
+  /// A word that gives way to a commoner one of the same form: 가늘다 (thin) to 가다 in 가는.
+  final Map<String, String> _yields;
+
   /// Idioms, each a card of its own: 기대를 걸다 -> [put hope in].
   final Map<String, List<String>> idioms;
 
@@ -238,7 +241,7 @@ class KoDict {
   final String phrase;
   final bool Function(String meaning, String translation)? meaningIn;
 
-  KoDict._(this.entries, this.bases, this.rests, this.aux, this.special, this.collocations, this._roles, this._skip, this._prefer, this.idioms,
+  KoDict._(this.entries, this.bases, this.rests, this.aux, this.special, this.collocations, this._roles, this._skip, this._prefer, this._yields, this.idioms,
       this._literal, this.phrase, this.meaningIn);
 
   factory KoDict.fromJson(Map<String, dynamic> d, {String phrase = '숙어', bool Function(String meaning, String translation)? meaningIn}) {
@@ -272,7 +275,7 @@ class KoDict {
       for (final MapEntry(:key, :value) in ((d['ki'] ?? const <String, dynamic>{}) as Map<String, dynamic>).entries)
         key: [for (final m in value as List) m as String],
     };
-    return KoDict._(e, b, r, strings(d['aux']), sp, co, roles, strings(d['cs']), strings(d['pf']), ki, strings(d['kl']), phrase, meaningIn);
+    return KoDict._(e, b, r, strings(d['aux']), sp, co, roles, strings(d['cs']), strings(d['pf']), ((d['yd'] ?? const {}) as Map).cast<String, String>(), ki, strings(d['kl']), phrase, meaningIn);
   }
 
   static final _nonHangul = RegExp(r'[^가-힣]');
@@ -494,6 +497,11 @@ class KoDict {
       if (x.$2 != y.$2) return x.$2.compareTo(y.$2);
       return (_prefer.contains(a.lemma) ? 0 : 1).compareTo(_prefer.contains(b.lemma) ? 0 : 1);
     });
+    for (final MapEntry(key: low, value: high) in _yields.entries) {
+      if (!found.containsKey(low) || !found.containsKey(high)) continue;
+      final a = list.indexWhere((c) => c.lemma == low), b = list.indexWhere((c) => c.lemma == high);
+      if (a < b) list.insert(b, list.removeAt(a));
+    }
     return list;
   }
 
@@ -740,6 +748,7 @@ Iterable<String> englishTokens(String s) => _enToken.allMatches(s.toLowerCase())
 
 /// Crude English stem so "lifted" meets "lift" and "coming" meets "come".
 String stemEnglish(String t) {
+  if (const {'goes', 'going', 'gone', 'went'}.contains(t)) return 'go'; // too short for the rules below
   for (final (suf, rep) in const [('ies', 'y'), ('ing', ''), ('ed', ''), ('es', ''), ('s', '')]) {
     if (t.endsWith(suf) && t.length - suf.length >= (suf == 'ies' ? 2 : 3) && !(suf == 's' && t.endsWith('ss'))) {
       t = t.substring(0, t.length - suf.length) + rep;

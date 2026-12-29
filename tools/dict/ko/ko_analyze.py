@@ -26,6 +26,7 @@ class KoDict:
         self.e, self.b, self.r, self.aux = d['e'], d['b'], d['r'], set(d['aux'])
         self.sp = d.get('sp', {})
         self.co, self.skip, self.prefer = d.get('co', {}), set(d.get('cs', ())), set(d.get('pf', ()))
+        self.yields = d.get('yd', {})  # 가늘다 -> 가다
         self.roles = {r: set(ps) for r, ps in d.get('cr', {}).items()}
         self.idioms = d.get('ki', {})  # 기대를 걸다 -> meanings
 
@@ -188,7 +189,14 @@ class KoDict:
         def rank(c):
             best = min(c['entries'], key=lambda h: (h[1] or 9, POS_RANK.get(h[0], 6)))
             return (-c['score'], len(c['parts']), best[1] or 9, POS_RANK.get(best[0], 6), c['lemma'] not in self.prefer)
-        return sorted(found.values(), key=rank)
+        out = sorted(found.values(), key=rank)
+        # a word that gives way to a commoner one of the same form goes right after it
+        for low, high in self.yields.items():
+            if low in found and high in found:
+                a, b = out.index(found[low]), out.index(found[high])
+                if a < b:
+                    out.insert(b, out.pop(a))
+        return out
 
     def _compound(self, j, add):
         """A compound noun the dictionary lacks, read as two nouns, maybe with particles:
@@ -216,6 +224,8 @@ EN_STOP = set('the a an to of and or be is are was were it i you he she we they 
 
 def stem(t):
     """Crude English stem so 'lifted' meets 'lift' and 'coming' meets 'come'."""
+    if t in ('goes', 'going', 'gone', 'went'):
+        return 'go'  # too short for the rules below
     for suf, rep in (('ies', 'y'), ('ing', ''), ('ed', ''), ('es', ''), ('s', '')):
         if t.endswith(suf) and len(t) - len(suf) >= (2 if suf == 'ies' else 3) and not (suf == 's' and t.endswith('ss')):
             t = t[:len(t) - len(suf)] + rep

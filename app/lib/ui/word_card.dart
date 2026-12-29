@@ -10,6 +10,7 @@ import '../core/dictionary.dart';
 import '../core/en_japanese.dart';
 import '../core/japanese.dart';
 import '../core/models.dart';
+import 'grammar_section.dart';
 import 'say_button.dart';
 
 /// The line in the line sheet with its words tappable for a dictionary card (QA #124, mockup A).
@@ -693,6 +694,12 @@ class _WordCardState extends State<_WordCard> {
             const SizedBox(height: 2),
             Text(inLine.meaning, style: body),
           ]),
+        ),
+      // the word's endings and particles, each a card of its own; an idiom's card is about more than the word
+      if (card != null && card.pieces.isNotEmpty && card.own == null && !compact)
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: GrammarPieces(card.pieces, key: ValueKey(card.word), language: 'ko', songID: songID, index: index),
         ),
     ]);
   }

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io' show gzip;
+import 'grammar.dart';
 
 /// Word cards for lyric words (QA #124): English -> Korean and Korean -> English.
 ///
@@ -56,6 +57,10 @@ class DictCard {
   /// The language the word was read as, when the letters alone don't tell: 'es', 'ja'; else null.
   final String? language;
 
+  /// The endings and particles of the word, each with a grammar card (이다 and 네 of 오랜만이네); empty
+  /// where there are no cards in the reader's language.
+  final List<GrammarPiece> pieces;
+
   const DictCard({
     required this.word,
     required this.headword,
@@ -72,12 +77,13 @@ class DictCard {
     this.reading,
     this.article,
     this.language,
+    this.pieces = const [],
   }) : lineIndex = lineIndex ?? (matchedTranslation ? 0 : null);
 
-  /// This card with its [parts] written another way, with notes by them.
-  DictCard withParts(List<String> parts) => DictCard(
+  /// This card with the grammar of its [parts].
+  DictCard withPieces(List<GrammarPiece> pieces) => DictCard(
       word: word, headword: headword, parts: parts, form: form, pos: pos, meanings: meanings, lineIndex: lineIndex, own: own,
-      idiom: idiom, others: others, span: span, reading: reading, article: article, language: language);
+      idiom: idiom, others: others, span: span, reading: reading, article: article, language: language, pieces: pieces);
 
   /// Whether the card knows the meaning this line uses.
   bool get matchedTranslation => lineIndex != null;

@@ -16,6 +16,7 @@ import 'package:lyrics_translator/core/ko_grammar.dart';
 import 'package:lyrics_translator/core/models.dart';
 import 'package:lyrics_translator/main.dart';
 import 'package:lyrics_translator/ui/grammar_section.dart';
+import 'package:lyrics_translator/ui/word_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The grammar cards of Korean lines for readers of English (QA #129). The lines were written for the test.
@@ -70,11 +71,13 @@ void main() {
     expect(([for (final h in o.hits) h.card.id].join(), o.first), ('cab', 1));
   });
 
-  test('the word card says what endings and particles mean', () {
-    String parts(String w) => grammar.withNotes(ko.card(w))!.parts.join(' + ');
-    expect(parts('기다렸지만'), '기다리다 + 었 (past) + 지만 (but)');
-    expect(parts('나는'), '나 + 는 (as for)');
-    expect(parts('예쁜'), '예쁘다 + 은 (that is ~)');
+  test('the word card has a piece for each ending and particle', () {
+    String pieces(String w) => grammar.withPieces(ko.card(w))!.pieces.map((p) => '${p.card.title}: ${p.meaning}').join(', ');
+    expect(pieces('오랜만이네'), '이다: to be, -네: oh, ~!');
+    expect(pieces('기다렸지만'), '-았 / 었: past, -지만: but');
+    expect(pieces('나는'), '은 / 는: as for');
+    expect(pieces('예쁜'), '-ㄴ / 은 (adjective): that is ~');
+    expect(pieces('사랑'), '');
   });
 
   test('known cards are kept with the settings', () {
@@ -123,6 +126,28 @@ void main() {
     Directory(shots).createSync(recursive: true);
     File('$shots/$name.png').writeAsBytesSync(png!.buffer.asUint8List());
   }
+
+  testWidgets('each piece of a tapped word opens and is saved by its own star', (t) async {
+    const line = '참 오랜만이네 잠시 잊고 지낸 나의 바다';
+    final m = await app(t, line, "It's been a long time");
+    showWordCard(t.element(find.byType(GrammarSection)), at: const Offset(120, 60), word: '오랜만이네', target: 'en', translation: "It's been a long time", songID: 'ko', index: 0);
+    await t.pumpAndSettle();
+    expect(find.text('오랜만이네 = 오랜만 + 이다 + 네'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('grammar-piece-copula')));
+    await t.pumpAndSettle();
+    expect(find.text('벌써 봄이네'), findsOneWidget);
+    Finder star(String id) => find.descendant(of: find.byType(GrammarPieces), matching: find.byKey(ValueKey('grammar-star-$id')));
+    await t.tap(star('oh'));
+    await t.pumpAndSettle();
+    await shot(t, 'word_card');
+    final w = m.collection.words.single;
+    expect((w.text, w.meaning, w.kind, w.line), ('-네', 'oh, ~!', WordKind.grammar, line));
+    // the ending is not the word 네
+    expect(m.collection.isWordSaved('네', lang: 'ko'), isFalse);
+    await t.tap(star('oh'));
+    await t.pumpAndSettle();
+    expect(m.collection.words, isEmpty);
+  });
 
   testWidgets('two cards, an example under more, the rest behind a count, and one marked as known', (t) async {
     const line = '울지 말고 네가 보고 싶을 때마다 불러 줘';

@@ -45,6 +45,14 @@ class GrammarHit {
   String? words(String line) => start == null || end == null ? null : line.substring(start!, end!);
 }
 
+/// A part of a word with grammar of its own, a row of the word card: 네 of 오랜만이네. [meaning] is what
+/// it says in the word, [card] what opens from it and is kept by its star.
+class GrammarPiece {
+  final GrammarCard card;
+  final String meaning;
+  const GrammarPiece(this.card, this.meaning);
+}
+
 abstract interface class GrammarFinder {
   /// The language of the lines, which with a card's id names the card: ko.
   String get language;

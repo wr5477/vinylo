@@ -319,6 +319,8 @@ class _LineDetailViewState extends State<LineDetailView> {
     final text = model.collection.line(widget.songID, widget.index)?.text;
     if (text != null) {
       children.add(GrammarSection(
+        songID: widget.songID,
+        index: widget.index,
         line: text,
         before: model.collection.line(widget.songID, widget.index - 1)?.text,
         translation: model.translationSkipped(widget.songID) ? null : model.collection.translationText(widget.songID, widget.index, model.targetFor(widget.songID).code),

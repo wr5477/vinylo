@@ -383,9 +383,9 @@ class Phrase {
       );
 }
 
-/// What a word book entry is: one word (from the dictionary) or an expression (from a line's
-/// AI explanation). Both live in the same word book (QA #124).
-enum WordKind { word, expression }
+/// What a word book entry is: one word (from the dictionary), an expression (from a line's
+/// AI explanation) or a grammar card (-네). All live in the same word book (QA #124).
+enum WordKind { word, expression, grammar }
 
 /// A word or expression saved to the word book (QA #124). It keeps its own text, meaning and the
 /// lyric line it came from, so it still shows after its song is edited or deleted.
@@ -429,7 +429,10 @@ class SavedWord {
   static String keyOf(String text) =>
       text.toLowerCase().replaceAll(RegExp(r"[^\p{L}\p{N}' ]", unicode: true), '').replaceAll(RegExp(r'\s+'), ' ').trim();
 
-  String get key => keyOf(text);
+  String get key => keyFor(text, kind);
+
+  /// Grammar has keys of its own: the ending -네 is not the word 네.
+  static String keyFor(String text, WordKind kind) => kind == WordKind.grammar ? 'grammar:${keyOf(text)}' : keyOf(text);
 
   /// What the letters alone say: ko, ja, or null.
   static String? scriptLanguage(String text) =>

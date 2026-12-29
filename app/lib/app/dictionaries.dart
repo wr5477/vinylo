@@ -113,7 +113,7 @@ class Dictionaries {
       if (target == 'en') {
         // what the endings say, when the grammar can be read; the card does without if not
         final g = await grammar('ko', 'en').then<GrammarFinder?>((g) => g, onError: (Object _) => null);
-        if (g is KoGrammar) return (c) => g.withNotes(d.card(word, translation: c, before: before, after: after));
+        if (g is KoGrammar) return (c) => g.withPieces(d.card(word, translation: c, before: before, after: after));
       }
       return (c) => d.card(word, translation: c, before: before, after: after);
     }

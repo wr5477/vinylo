@@ -1061,7 +1061,7 @@ class AppModel extends ChangeNotifier {
   /// Puts back an entry removed from the word book (undo), as it was.
   void restoreWord(SavedWord w) {
     _mutate((s) {
-      if (!s.isWordSaved(w.text, lang: w.language)) s.toggleWord(w);
+      if (!s.isWordSaved(w.text, lang: w.language, kind: w.kind)) s.toggleWord(w);
     });
   }
 

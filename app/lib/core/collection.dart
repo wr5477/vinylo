@@ -115,8 +115,9 @@ class CollectionSnapshot {
 
   /// Whether this word or expression is in the word book (QA #124).
   /// [lang] ('en', 'es', …) tells English once from Spanish once; without it either counts.
-  bool isWordSaved(String text, {String? lang}) {
-    final key = SavedWord.keyOf(text);
+  /// A grammar card is asked for by its [kind]; words and expressions share theirs.
+  bool isWordSaved(String text, {String? lang, WordKind kind = WordKind.word}) {
+    final key = SavedWord.keyFor(text, kind);
     return _idx.words[key]?.any((w) => w.isFor(key, lang)) ?? false;
   }
 

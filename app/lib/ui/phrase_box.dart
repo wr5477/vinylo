@@ -396,7 +396,7 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
                   TextSpan(text: w.text, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: t.textPrimary)),
                   if (full != null) TextSpan(text: '  = $full', style: TextStyle(fontSize: 14, color: t.textTertiary)),
                 ])),
-                _wordLevel(model, w),
+                if (w.kind == WordKind.grammar) Text(tr('문법'), style: TextStyle(fontSize: 13, color: t.textTertiary)) else _wordLevel(model, w),
               ]),
               if (w.meaning.isNotEmpty) ...[
                 const SizedBox(height: 6),
@@ -421,7 +421,7 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
                     action: SnackBarAction(
                       label: tr('실행 취소'),
                       onPressed: () {
-                        if (!model.collection.isWordSaved(w.text, lang: w.language)) model.restoreWord(w);
+                        if (!model.collection.isWordSaved(w.text, lang: w.language, kind: w.kind)) model.restoreWord(w);
                       },
                     ),
                   ));

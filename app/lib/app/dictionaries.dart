@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../core/dictionary.dart';
+import '../core/en_grammar.dart';
 import '../core/en_japanese.dart';
 import '../core/en_spanish.dart';
 import '../core/es_dictionary.dart';
@@ -28,6 +29,8 @@ class Dictionaries {
   // Korean grammar for readers of English (ko_grammar).
   Future<KoGrammar>? _koGrammar;
   Future<EnDict>? _en;
+  // English grammar for readers of Korean (en_grammar_ko).
+  Future<EnGrammar>? _enGrammar;
   // English with Spanish meanings (en_es), for songs translated into Spanish.
   Future<EnDict>? _enSpanish;
   // English with Japanese meanings (en_ja), for songs translated into Japanese.
@@ -54,13 +57,14 @@ class Dictionaries {
   /// Tests hand in dictionaries already read, as the isolate that reads the assets does not run
   /// inside a widget test's fake time.
   @visibleForTesting
-  void useForTests({KoDict? ko, KoGrammar? koGrammar, KoDict? koSpanish, KoDict? koJapanese, Map<String, int>? koLevels, EnDict? en, EnDict? enSpanish, EnDict? enJapanese, EsDict? es, EsDict? esEnglish, WordLanguage? guess, Map<String, int>? enLevels, Map<String, int>? esLevels, JaDict? ja, Map<String, int>? jaLevels}) {
+  void useForTests({KoDict? ko, KoGrammar? koGrammar, KoDict? koSpanish, KoDict? koJapanese, Map<String, int>? koLevels, EnDict? en, EnGrammar? enGrammar, EnDict? enSpanish, EnDict? enJapanese, EsDict? es, EsDict? esEnglish, WordLanguage? guess, Map<String, int>? enLevels, Map<String, int>? esLevels, JaDict? ja, Map<String, int>? jaLevels}) {
     if (ko != null) _ko = Future.value(ko);
     if (koGrammar != null) _koGrammar = Future.value(koGrammar);
     if (koSpanish != null) _koSpanish = Future.value(koSpanish);
     if (koJapanese != null) _koJapanese = Future.value(koJapanese);
     if (koLevels != null) _koLevels = Future.value(_koLevelsNow = koLevels);
     if (en != null) _en = Future.value(en);
+    if (enGrammar != null) _enGrammar = Future.value(enGrammar);
     if (enSpanish != null) _enSpanish = Future.value(enSpanish);
     if (enJapanese != null) _enJapanese = Future.value(enJapanese);
     if (es != null) _es = Future.value(_esNow = es);
@@ -113,7 +117,7 @@ class Dictionaries {
       if (target == 'en') {
         // what the endings say, when the grammar can be read; the card does without if not
         final g = await grammar('ko', 'en').then<GrammarFinder?>((g) => g, onError: (Object _) => null);
-        if (g is KoGrammar) return (c) => g.withNotes(d.card(word, translation: c, before: before, after: after));
+        if (g is KoGrammar) return (c) => g.withPieces(d.card(word, translation: c, before: before, after: after));
       }
       return (c) => d.card(word, translation: c, before: before, after: after);
     }
@@ -132,11 +136,17 @@ class Dictionaries {
   /// What finds the grammar cards of lines in [language] for readers of [target]; null when there are none.
   Future<GrammarFinder?> grammar(String language, String target) => switch ((language, target)) {
         ('ko', 'en') => _koGrammar ??= _loadKoGrammar(),
+        ('en', 'ko') => _enGrammar ??= _loadEnGrammar(),
         _ => Future.value(null),
       };
 
   /// The language of a [line]'s grammar cards by its letters, when it is one [grammar] may have cards for.
-  static String? grammarLanguage(String line, String target) => target == 'en' && _hangul.hasMatch(line) ? 'ko' : null;
+  static String? grammarLanguage(String line, String target) => switch (target) {
+        'en' => _hangul.hasMatch(line) ? 'ko' : null,
+        // it may still be Spanish, for which the finder has no cards
+        'ko' => _latin.hasMatch(line) ? 'en' : null,
+        _ => null,
+      };
 
   Future<KoGrammar> _loadKoGrammar() async {
     try {
@@ -144,6 +154,18 @@ class Dictionaries {
       return KoGrammar.fromJson(decodeDictionary(await _read('assets/dict/ko_grammar.json.gz')), d);
     } catch (_) {
       _koGrammar = null;
+      rethrow;
+    }
+  }
+
+  Future<EnGrammar> _loadEnGrammar() async {
+    try {
+      final d = await en();
+      // without its word list Spanish lines are told by the English words they lack
+      await guess().then<void>((_) {}, onError: (Object _) {});
+      return EnGrammar.fromJson(decodeDictionary(await _read('assets/dict/en_grammar_ko.json.gz')), d, spanish: (line) => voiceNow(line, song: const []) == 'es');
+    } catch (_) {
+      _enGrammar = null;
       rethrow;
     }
   }

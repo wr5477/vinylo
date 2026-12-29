@@ -4,8 +4,8 @@
 const Map<String, Map<String, String>> uiStrings = {
   'en': {
     '문법': 'Grammar',
-    '알아요': 'Got it',
-    '다시 보기': 'Show again',
+    '문법 카드의 ☆를 눌러 문법을 모아보세요.': 'Tap ☆ on a grammar card to save it here.',
+    '문법을 삭제했어요': 'Grammar removed',
     '{0}개 더 보기': '{0} more',
     '어떤 언어로 앱을 쓸래요?': 'Which language do you want the app in?',
     '어떤 언어를 배울래요?': 'Which language do you want to learn?',
@@ -1118,8 +1118,8 @@ const Map<String, Map<String, String>> uiStrings = {
   },
   'zh': {
     '문법': '语法',
-    '알아요': '已掌握',
-    '다시 보기': '重新显示',
+    '문법 카드의 ☆를 눌러 문법을 모아보세요.': '点语法卡片上的 ☆，把语法收藏到这里。',
+    '문법을 삭제했어요': '已删除语法',
     '{0}개 더 보기': '还有 {0} 个',
     '어떤 언어로 앱을 쓸래요?': '想用哪种语言使用应用？',
     '어떤 언어를 배울래요?': '想学哪种语言？',
@@ -2232,8 +2232,8 @@ const Map<String, Map<String, String>> uiStrings = {
   },
   'ja': {
     '문법': '文法',
-    '알아요': '知ってる',
-    '다시 보기': 'もう一度表示',
+    '문법 카드의 ☆를 눌러 문법을 모아보세요.': '文法カードの☆を押すと、ここに集まります。',
+    '문법을 삭제했어요': '文法を削除しました',
     '{0}개 더 보기': 'あと{0}件',
     '어떤 언어로 앱을 쓸래요?': 'アプリを何語で使いますか？',
     '어떤 언어를 배울래요?': '何語を学びますか？',
@@ -3346,8 +3346,8 @@ const Map<String, Map<String, String>> uiStrings = {
   },
   'es': {
     '문법': 'Gramática',
-    '알아요': 'Ya la sé',
-    '다시 보기': 'Mostrar de nuevo',
+    '문법 카드의 ☆를 눌러 문법을 모아보세요.': 'Toca ☆ en una tarjeta de gramática para guardarla aquí.',
+    '문법을 삭제했어요': 'Gramática eliminada',
     '{0}개 더 보기': '{0} más',
     '어떤 언어로 앱을 쓸래요?': '¿En qué idioma quieres la app?',
     '어떤 언어를 배울래요?': '¿Qué idioma quieres aprender?',
@@ -4468,8 +4468,8 @@ const Map<String, Map<String, String>> uiStrings = {
   },
   'tr': {
     '문법': 'Dil bilgisi',
-    '알아요': 'Biliyorum',
-    '다시 보기': 'Tekrar göster',
+    '문법 카드의 ☆를 눌러 문법을 모아보세요.': 'Bir dil bilgisi kartını buraya kaydetmek için ☆ simgesine dokun.',
+    '문법을 삭제했어요': 'Dil bilgisi silindi',
     '{0}개 더 보기': '{0} tane daha',
     '어떤 언어로 앱을 쓸래요?': 'Uygulamayı hangi dilde kullanmak istersin?',
     '어떤 언어를 배울래요?': 'Hangi dili öğrenmek istersin?',

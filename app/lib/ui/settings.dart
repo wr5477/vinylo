@@ -78,7 +78,7 @@ class MyPageView extends StatelessWidget {
             songs: model.collection.songs.length,
             conquered: conquered.length,
             phrases: model.collection.phrases.length,
-            words: model.collection.words.length,
+            words: model.collection.words.where((w) => w.kind != WordKind.grammar).length,
             onSongs: () => model.selectTab(AppTab.library),
             onConquered: () => model.selectTab(AppTab.gallery),
             onPhrases: () => model.openPhrases(words: false),

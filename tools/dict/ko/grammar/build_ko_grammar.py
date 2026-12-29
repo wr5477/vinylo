@@ -69,18 +69,22 @@ def main():
     for l in open(os.path.join(HERE, 'cards.txt'), encoding='utf-8'):
         if l.strip() and l[0] != '#':
             i, title, level, meaning, note, ex, tr, rule = l.rstrip('\n').split('|', 7)
-            cards.append({'id': i, 'title': title, 'level': int(level), 'meaning': meaning, 'note': note, 'example': ex, 'translation': tr, 'rx': expression(rule)})
+            cards.append({'id': i, 'title': title, 'level': int(level), 'meaning': meaning, 'note': note, 'example': ex, 'translation': tr, 'rx': expression(rule) if rule else '(?!)'})
     ids = [c['id'] for c in cards]
     assert len(ids) == len(set(ids)), 'an id twice'
     assert not {h for k, v in HIDE.items() for h in (k, *v)} - set(ids), {h for k, v in HIDE.items() for h in (k, *v)} - set(ids)
-    notes = {'V': {}, 'A': {}, 'H': {}, 'N': {}}
+    notes, opens = {'V': {}, 'A': {}, 'H': {}, 'N': {}}, {'V': {}, 'A': {}, 'H': {}, 'N': {}}
     for l in open(os.path.join(HERE, 'endings.txt'), encoding='utf-8'):
         if l.strip() and l[0] != '#':
-            kind, labels, text = l.rstrip('\n').split('|')
+            kind, labels, text, card = l.rstrip('\n').split('|')
+            assert card in ids, card
             for x in labels.split():
                 notes[kind].setdefault(x, text)
+                opens[kind].setdefault(x, card)
     bad, fixtures = 0, []
     for c in cards:
+        if c['rx'] == '(?!)':
+            continue
         # every card must find its own example
         t = tokens(kd, c['example'].split(' = ')[0], c['translation'])
         got = cards_in(cards, t)
@@ -92,7 +96,7 @@ def main():
         line, tr = l.rstrip('\n').split('\t')
         t = tokens(kd, line, tr)
         fixtures.append([line, tr, t, cards_in(cards, t)])
-    data = {'v': 1, 'cards': cards, 'hide': {k: sorted(v) for k, v in HIDE.items() if v}, 'notes': notes}
+    data = {'v': 1, 'cards': cards, 'hide': {k: sorted(v) for k, v in HIDE.items() if v}, 'notes': notes, 'opens': opens}
     raw = json.dumps(data, ensure_ascii=False, separators=(',', ':')).encode()
     with open(os.path.join(APP, 'assets/dict/ko_grammar.json.gz'), 'wb') as f:
         f.write(gzip.compress(raw, 9, mtime=0))

@@ -8,6 +8,7 @@ import '../core/models.dart';
 import 'components.dart';
 import 'covers.dart';
 import 'film_scene.dart';
+import 'grammar_section.dart';
 import 'line_detail.dart';
 import 'phrase/caption_widgets.dart';
 import 'phrase_share.dart';
@@ -23,7 +24,7 @@ class PhraseBoxView extends StatefulWidget {
   State<PhraseBoxView> createState() => _PhraseBoxViewState();
 }
 
-enum _Tab { sentences, words }
+enum _Tab { sentences, words, grammar }
 
 /// Pronunciation with a saved line: where the song has it on, and for someone learning Korean from
 /// another app language, who may not read Hangul yet.
@@ -75,12 +76,14 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
       model.phrasesAsked = null;
       tab = words ? _Tab.words : _Tab.sentences;
     }
-    final words = model.collection.words;
+    final words = [for (final w in model.collection.words) if (w.kind != WordKind.grammar) w];
+    final grammar = [for (final w in model.collection.words) if (w.kind == WordKind.grammar) w];
+    final entries = tab == _Tab.grammar ? grammar : words;
     final sentences = tab == _Tab.sentences;
     final searching = _query != null;
     final shown = [for (final c in lines) if (_matches([c.text, c.translation, c.reading, c.songTitle, c.artist])) c];
-    final shownWords = [for (final w in words) if (_matches([w.text, w.meaning, w.line, w.songTitle, w.artist])) w];
-    final empty = sentences ? lines.isEmpty : words.isEmpty;
+    final shownWords = [for (final w in entries) if (_matches([w.text, w.meaning, w.grammar?.note, w.line, w.songTitle, w.artist])) w];
+    final empty = sentences ? lines.isEmpty : entries.isEmpty;
     return Scaffold(
       appBar: AppBar(
         title: searching
@@ -113,14 +116,15 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
             children: [
               Wrap(spacing: 16, children: [
                 _segment(t, tr('문장'), lines.length, _Tab.sentences),
-                _segment(t, tr('단어/표현'), words.length, _Tab.words),
+                _segment(t, tr('단어'), words.length, _Tab.words),
+                _segment(t, tr('문법'), grammar.length, _Tab.grammar),
               ]),
               if (!empty) ViewToggle(bySong: bySong, onChanged: (v) => setState(() => bySong = v)),
             ],
           )),
           const SizedBox(height: 8),
           if (empty)
-            sentences ? _emptyLines(model) : _note(tr('해설의 ☆를 눌러 모르는 단어와 표현을 모아보세요.'))
+            sentences ? _emptyLines(model) : _note(tab == _Tab.grammar ? tr('문법 카드의 ☆를 눌러 문법을 모아보세요.') : tr('해설의 ☆를 눌러 모르는 단어와 표현을 모아보세요.'))
           else if (sentences ? shown.isEmpty : shownWords.isEmpty)
             _note(tr('찾는 내용이 없어요'))
           else if (sentences) ...[
@@ -210,7 +214,7 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
         title: song?.title ?? (title.isEmpty ? tr('삭제된 노래') : title),
         artist: song?.artist ?? '',
         count: count,
-        countLabel: tab == _Tab.words ? '$count' : null,
+        countLabel: tab == _Tab.sentences ? null : '$count',
         cover: song?.coverPath == null ? null : CoverArt(path: song!.coverPath, radius: 6),
         expanded: open,
         conquered: song?.isConquered ?? false,
@@ -396,11 +400,19 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
                   TextSpan(text: w.text, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: t.textPrimary)),
                   if (full != null) TextSpan(text: '  = $full', style: TextStyle(fontSize: 14, color: t.textTertiary)),
                 ])),
-                _wordLevel(model, w),
+                if (w.kind != WordKind.grammar)
+                  _wordLevel(model, w)
+                else if (w.grammar case final g? when g.level > 0)
+                  Text('Lv.${g.level}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: t.textTertiary)),
               ]),
               if (w.meaning.isNotEmpty) ...[
                 const SizedBox(height: 6),
                 Text(w.meaning, style: TextStyle(fontSize: 15, height: 1.4, color: t.textPrimary)),
+              ],
+              if (w.grammar case final g?) ...[
+                const SizedBox(height: 2),
+                Text(g.note, style: TextStyle(fontSize: 14, height: 20 / 14, color: t.textSecondary)),
+                GrammarExample(g),
               ],
             ]),
           ),
@@ -412,16 +424,16 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
               tooltip: tr('저장 취소'),
               icon: Icon(Icons.star_rounded, color: t.brand),
               onPressed: () {
-                model.toggleWord(w.text, w.meaning, kind: w.kind, songID: w.songID, index: w.index, lang: w.language);
+                model.toggleWord(w.text, w.meaning, kind: w.kind, songID: w.songID, index: w.index, lang: w.language, grammar: w.grammar);
                 ScaffoldMessenger.of(context)
                   ..hideCurrentSnackBar()
                   ..showSnackBar(SnackBar(
                     duration: const Duration(seconds: 5),
-                    content: Text(tr('단어를 삭제했어요')),
+                    content: Text(w.kind == WordKind.grammar ? tr('문법을 삭제했어요') : tr('단어를 삭제했어요')),
                     action: SnackBarAction(
                       label: tr('실행 취소'),
                       onPressed: () {
-                        if (!model.collection.isWordSaved(w.text, lang: w.language)) model.restoreWord(w);
+                        if (!model.collection.isEntrySaved(w)) model.restoreWord(w);
                       },
                     ),
                   ));

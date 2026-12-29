@@ -16,6 +16,7 @@ import 'package:lyrics_translator/core/models.dart';
 import 'package:lyrics_translator/core/word_language.dart';
 import 'package:lyrics_translator/main.dart';
 import 'package:lyrics_translator/ui/grammar_section.dart';
+import 'package:lyrics_translator/ui/phrase_box.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The grammar cards of English lines for readers of Korean (QA #129). The lines were written for the test.
@@ -130,6 +131,22 @@ void main() {
     await t.pumpAndSettle();
     final w = m.collection.words.single;
     expect((w.kind, w.language, w.grammar!.title), (WordKind.grammar, 'en', w.text));
+
+    // the saved box shows it with its Korean note, and the star takes it out again
+    m.toggleSaved('en', 0); // the empty sentences tab has a picture too small for the test font
+    Navigator.of(t.element(find.byType(GrammarSection)), rootNavigator: true).push(MaterialPageRoute<void>(builder: (_) => const PhraseBoxView()));
+    await t.pumpAndSettle();
+    await t.tap(find.text('문법 1', findRichText: true));
+    await t.pumpAndSettle();
+    await shot(t, 'en_grammar_saved');
+    expect(find.text(w.text), findsWidgets);
+    expect(find.text(w.grammar!.note), findsWidgets);
+    Navigator.of(t.element(find.byType(PhraseBoxView)), rootNavigator: true).pop();
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip('단어장에서 빼기'));
+    await t.pumpAndSettle();
+    expect(m.collection.words, isEmpty);
+    expect(m.collection.isGrammarSaved(w.grammar!.id, 'en'), isFalse);
   });
 
   testWidgets('no section for a Spanish line, or for readers of another language', (t) async {

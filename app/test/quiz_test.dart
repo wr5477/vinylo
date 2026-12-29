@@ -124,11 +124,18 @@ void main() {
     });
 
     test('stages ask harder words', () {
+      // Lv. not by the place of the word in the song: stages 1 and 2 ask different parts of it.
+      int lvOf(String w) => 1 + QuizBuilder.fold(w).codeUnits.fold(0, (a, c) => a * 7 + c) % 30;
+      QuizWord? lookup(String word, String? translation, [String? before, String? after]) {
+        final w = _lookup(word, translation);
+        return w == null ? null : QuizWord(headword: w.headword, pos: w.pos, meanings: w.meanings, level: lvOf(word));
+      }
+
       double mean(int level) {
         final lv = [
           for (var seed = 0; seed < 40; seed++)
-            for (final q in _build(level, seed).where((q) => q.kind == QuizKind.blank || q.kind == QuizKind.blanks))
-              for (final w in q.slotWords) _lookup(w, null)!.level!,
+            for (final q in _build(level, seed, lookup: lookup).where((q) => q.kind == QuizKind.blank || q.kind == QuizKind.blanks))
+              for (final w in q.slotWords) lvOf(w),
         ];
         return lv.reduce((a, b) => a + b) / lv.length;
       }
@@ -170,16 +177,29 @@ void main() {
     });
   });
 
-  test('stage 1 starts with a line, puts none together, and closes with the words it asked', () {
+  test('a stage starts with a blank, meets a few lines again and again, harder, and closes with the words it asked', () {
+    const first = {QuizKind.listen, QuizKind.blank, QuizKind.meaning};
+    const second = {QuizKind.blanks, QuizKind.idiom, QuizKind.half};
     for (var seed = 0; seed < 30; seed++) {
       final qs = _build(1, seed);
-      expect(qs.map((q) => q.kind), isNot(contains(QuizKind.build)));
-      expect(qs.first.kind, isNot(isIn([QuizKind.meaning, QuizKind.pairs])));
-      // not read aloud first, while its voice is still being made (QA 12/29)
-      if (qs.any((q) => q.kind == QuizKind.blank)) expect(qs.first.kind, isNot(isIn(readAloudKinds)));
+      // a blank first: not read aloud while its voice is still being made (QA 12/29)
+      expect(qs.first.kind, QuizKind.blank);
       expect(qs.where((q) => QuizBuilder.spokenKinds.contains(q.kind)).length, lessThanOrEqualTo(QuizBuilder.maxSpoken));
-      // a meaning comes once the stage is under way, after its word may have come up
-      expect(qs.indexWhere((q) => q.kind == QuizKind.meaning) * 2, greaterThanOrEqualTo(qs.length - 1));
+      final lines = [for (final q in qs) if (q.lineIndex >= 0) q.lineIndex];
+      expect(lines.toSet().length, inInclusiveRange(4, 5));
+      // in lyric order the first time, never twice in a row, two or three times each, harder each time
+      final firsts = [for (final (i, l) in lines.indexed) if (lines.indexOf(l) == i) l];
+      expect(firsts, [...firsts]..sort());
+      for (var i = 1; i < lines.length; i++) {
+        expect(lines[i], isNot(lines[i - 1]));
+      }
+      for (final l in lines.toSet()) {
+        final kinds = [for (final q in qs) if (q.lineIndex == l) q.kind];
+        expect(kinds.length, inInclusiveRange(2, 3));
+        expect(kinds.first, isIn(first));
+        expect(kinds[1], isNot(isIn(first)));
+        if (kinds.length == 3) expect(kinds[2], isNot(isIn({...first, ...second})));
+      }
       expect(qs.last.kind, QuizKind.pairs);
       // the words of the lines the stage asked
       final asked = {
@@ -192,21 +212,27 @@ void main() {
     }
   });
 
-  test('stage 2 puts together only the chorus, stage 3 other lines too', () {
+  test('stage 1 asks the first verse and chorus, stage 2 the rest, stage 3 the whole song', () {
     const text = [
-      'Morning light is falling', 'Hold the silver moon', 'Paper boats are sailing', 'Every dream becomes a story', //
-      'I keep walking slowly', 'You never wanted gold', 'Sing my name tonight', 'The garden sleeps beneath',
+      'I keep walking slowly', 'You never wanted gold', 'Sing my name tonight', 'The garden sleeps beneath', //
+      'Morning light is falling', 'Hold the silver moon', 'Paper boats are sailing', 'Every dream becomes a story',
+      'We follow the harbor', 'Little stories never end', 'Quiet clouds are watching', 'Nobody answers here',
       'Morning light is falling', 'Hold the silver moon', 'Paper boats are sailing', 'Every dream becomes a story',
     ];
+    final front = {for (var i = 0; i < 8; i++) text[i]};
+    var three = <String>{};
     for (var seed = 0; seed < 20; seed++) {
-      List<int> built(int level) => [
+      Set<String> asked(int level) => {
             for (final q in QuizBuilder.build(lines: _lines(text), translations: _tr(text), lookup: _lookup, level: level, rng: Random(seed)))
-              if (q.kind == QuizKind.build) q.lineIndex,
-          ];
-      expect(built(2), everyElement(lessThan(4)));
-      expect(built(3).where((i) => i < 4), isNotEmpty);
-      expect(built(3).where((i) => i >= 4), isNotEmpty);
+              if (q.lineIndex >= 0) text[q.lineIndex],
+          };
+      expect(asked(1).difference(front), isEmpty);
+      // the chorus comes again in the back of the song
+      expect(asked(2).intersection(front.difference({'Morning light is falling', 'Hold the silver moon', 'Paper boats are sailing', 'Every dream becomes a story'})), isEmpty);
+      three = {...three, ...asked(3)};
     }
+    expect(three.intersection(front), isNotEmpty);
+    expect(three.difference(front), isNotEmpty);
   });
 
   test('a word whose meaning the translation shows is asked first', () {
@@ -385,7 +411,7 @@ void main() {
         for (final (i, q) in qs.indexed) {
           expect([...q.slotWords, ...q.chips, q.prompt, ...q.options], isNot(contains('fuck')));
           if (q.kind != QuizKind.build) continue;
-          expect(i * 5, greaterThanOrEqualTo(qs.length * 2 - 5));
+          expect(i, greaterThanOrEqualTo(2)); // a line put together once it was met
           expect(q.slots.length, lessThanOrEqualTo(5));
           expect(q.chips, hasLength(q.slots.length)); // no word that doesn't belong
           if (!q.line.endsWith('oh')) continue;
@@ -646,7 +672,7 @@ void main() {
     );
     await tester.pumpWidget(AppScope(
       model: model,
-      child: MaterialApp(home: QuizSessionView(songID: song.id, level: 2, words: (_, _) async => _lookup, rng: Random(3))),
+      child: MaterialApp(home: QuizSessionView(songID: song.id, level: 3, words: (_, _) async => _lookup, rng: Random(3))),
     ));
     await tester.pump();
     await tester.pump();
@@ -796,7 +822,7 @@ void main() {
     }
 
     testWidgets('a right answer counts at once, a wrong one waits, and the microphone stays on', (tester) async {
-      final state = await open(tester);
+      final state = await open(tester, level: 3);
       final q = await goTo(tester, state, QuizKind.build);
       await tester.tap(find.byTooltip('말해서 채우기'));
       await tester.pump();
@@ -875,7 +901,7 @@ void main() {
     });
 
     testWidgets('a short answer can be checked, and a right tap needs no 확인', (tester) async {
-      final state = await open(tester);
+      final state = await open(tester, level: 3);
       final q = await goTo(tester, state, QuizKind.build);
       await tester.tap(find.text(q.chips.first).last);
       await tester.pump();

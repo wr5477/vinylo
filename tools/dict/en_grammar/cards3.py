@@ -1,12 +1,23 @@
 """Cards found by a written pattern (cards.tsv, column find), on top of cards2. Pattern: alternatives ' | ', then slots split
 by spaces; a slot is words split by '|', '^' = clause start, '*N' = up to N words between, '~X' = a word class."""
-import cards as C, cards2 as D2
+import re, cards as C, cards2 as D2
 from cards2 import *
 from cards2 import subj_at
 X=[l.split('\t') for l in open(C.HERE+'/cards.tsv',encoding='utf-8').read().strip().split('\n')[1:]]
 PAT={r[0]:[a.split(' ') for a in r[9].split(' | ')] for r in X if r[9] not in ('rule','later')}
 PU=set(',.?!;:()"')
 ER_NO=set('ever never over other after together another forever under water number whether river'.split())
+# plurals made by a rule: the end of the word, and the end of its base
+PLURAL={'ES':(r'(s|x|z|ch|sh)es$',r'(s|x|z|ch|sh)$'),'IES':(r'ies$',r'[^aeiou]y$'),'VES':(r'ves$',r'fe?$'),'OES':(r'oes$',r'o$')}
+NOT_N=set('he she it who'.split())
+OF_N=set("the a an my your his her its our their these those some any no of all both two three four five six seven many few more other thousand million hundred and with like in autumn".split())
+BOTH=set('kisses wishes leaves lives matches dresses touches bosses stitches lashes watches'.split())
+def plural(c,t,k):
+    w=t[k]; end,base=PLURAL[c]; f,b,_=forms(w); before=t[k-1] if k else ''
+    if not re.search(end,w) or not re.search(base,b) or before in NOT_N: return False
+    # a verb as well: kisses, he leaves
+    if w in BOTH: return before in OF_N or adj(before) or ing(before)
+    return '복수형' in f
 def cls(c,t,k):
     w=t[k]
     if w in PU: return False
@@ -19,6 +30,7 @@ def cls(c,t,k):
     if c=='SUP': return forms(w)[0]=='최상급' or w in ('best','worst','most')
     if c=='ER': return forms(w)[0]=='비교급' and w not in ER_NO or w in ('better','worse','more','less','later')
     if c=='NOUN': return noun(w) and w not in ('one','more','matter','way','good','doubt')
+    if c in PLURAL: return plural(c,t,k)
     if c=='ANY': return True
     raise ValueError(c)
 def match(p,t,i):

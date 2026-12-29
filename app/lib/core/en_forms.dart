@@ -1,5 +1,5 @@
-/// The forms of an English word its card lists (QA #129): a verb's past, past participle and future
-/// (will go), and the plural of a noun that has one.
+/// The forms of an English word its card lists (QA #129): a verb's present, past and past participle
+/// (go went gone), and a plural that has to be learned by heart (children). Plurals made by a rule have grammar cards.
 library;
 
 /// A form's name in Korean, as the dictionary names them, and the form: (과거, went).
@@ -20,14 +20,11 @@ shut shut|sing sang sung|sink sank sunk|sit sat|slay slew slain|sleep slept|slid
 split split|spread spread|spring sprang sprung|stand stood|steal stole stolen|stick stuck|sting stung|stink stank stunk|stride strode stridden|strike struck
 string strung|strive strove striven|swear swore sworn|sweep swept|swell swelled swollen|swim swam swum|swing swung|take took taken|teach taught|tear tore torn
 tell told|think thought|throw threw thrown|thrust thrust|tread trod trodden|undergo underwent undergone|understand understood|undertake undertook undertaken
-undo undid undone|overlay overlaid|inlay inlaid|mislay mislaid|babysit babysat|partake partook partaken|smite smote smitten|beget begot begotten|forgo forwent forgone|befall befell befallen|uphold upheld|upset upset|wake woke woken|wear wore worn|weave wove woven|weep wept|win won|wind wound|withdraw withdrew withdrawn
+undo undid undone|lie lied|overlay overlaid|inlay inlaid|mislay mislaid|babysit babysat|partake partook partaken|smite smote smitten|beget begot begotten|forgo forwent forgone|befall befell befallen|uphold upheld|upset upset|wake woke woken|wear wore worn|weave wove woven|weep wept|win won|wind wound|withdraw withdrew withdrawn
 withhold withheld|withstand withstood|wring wrung|write wrote written|be was/were been|can could|will would
 burn burned/burnt|dream dreamed/dreamt|dwell dwelt/dwelled|kneel knelt/kneeled|lean leaned/leant|leap leaped/leapt|learn learned/learnt|light lit/lighted
 smell smelled/smelt|spell spelled/spelt|spill spilled/spilt|spoil spoiled/spoilt|sneak sneaked/snuck|bless blessed/blest|speed sped/speeded|bid bid
 prove proved proven/proved|show showed shown|sew sewed sewn|shave shaved shaved/shaven|sow sowed sown|mow mowed mown''';
-
-/// lie is two verbs: 거짓말하다, and 눕다.
-const _lie = [('과거', 'lied (거짓말하다), lay (눕다)'), ('과거분사', 'lied, lain')];
 
 const _plurals = '''
 man men|woman women|child children|foot feet|tooth teeth|goose geese|mouse mice|louse lice|ox oxen|person people|life lives|wife wives|knife knives|half halves
@@ -37,8 +34,7 @@ businessman businessmen|salesman salesmen|freshman freshmen|chairman chairmen|ma
 crisis crises|analysis analyses|basis bases|oasis oases|diagnosis diagnoses|hypothesis hypotheses|thesis theses|emphasis emphases|metamorphosis metamorphoses
 phenomenon phenomena|criterion criteria|stimulus stimuli|cactus cacti|fungus fungi|nucleus nuclei|bacterium bacteria|curriculum curricula|medium media
 millennium millennia|index indices/indexes|matrix matrices|appendix appendices|formula formulas/formulae|antenna antennas/antennae|sheep sheep|deer deer|fish fish
-species species|series series|aircraft aircraft|spacecraft spacecraft|offspring offspring|squid squid|trout trout|quiz quizzes|gas gases|sport sports|logo logos|axe axes|axis axes
-christian christians|mechanic mechanics|landlady landladies|stomachache stomachaches|café cafés|spokesperson spokespeople|craftsman craftsmen|nobleman noblemen|seaman seamen|postman postmen|foreman foremen
+species species|series series|aircraft aircraft|spacecraft spacecraft|offspring offspring|squid squid|trout trout|quiz quizzes|axis axes|spokesperson spokespeople|craftsman craftsmen|nobleman noblemen|seaman seamen|postman postmen|foreman foremen
 statesman statesmen|englishman englishmen|workman workmen|countryman countrymen|sportsman sportsmen|cameraman cameramen|snowman snowmen|parenthesis parentheses|synopsis synopses|synthesis syntheses''';
 
 Map<String, List<String>> _read(String table) => {
@@ -46,62 +42,6 @@ Map<String, List<String>> _read(String table) => {
         if (row.isNotEmpty) row.substring(0, row.indexOf(' ')): row.substring(row.indexOf(' ') + 1).split(' '),
     };
 final Map<String, List<String>> irregularVerbs = _read(_verbs), irregularPlurals = _read(_plurals);
-
-/// Nouns that are not counted in the sense a learner meets first (music, water): no plural is shown, though the
-/// dictionary knows the -s form. Chosen by hand (Claude, 2026-12-30); -ism words are left out by their ending.
-final Set<String> _uncounted = '''
-abundance abuse accountability accuracy acne acrylic advice affection aggression air alcohol ammo ammunition android anger anime anticipation apparel
-applause april architecture arithmetic armor armour attention attire austerity backlash bacon bail bandwidth baseball basketball bbq beef behavior
-behaviour biotechnology bitcoin blood bourbon brass bread bronze brotherhood brutality bullshit butter camouflage candy carbon cargo cash cctv cement
-cereal chalk champagne charcoal cheese chemistry chemotherapy chicken childhood chocolate christmas citizenship clay clothing coal coffee coke cola
-commonwealth competence confidence confusion congregation congress consciousness conservation consumption contamination cooperation copper corn
-corruption cotton countryside cream cricket crypto cultivation dairy damage daycare daylight decor dementia democracy denim dependence dependency
-despair determination devotion dew diesel dignity discrimination disgust disrespect divinity diy dna dope downtown dust dynamite earth easter ecology
-education efficacy efficiency elk employment encouragement enforcement english enjoyment enthusiasm equality equipment equity erosion eternity
-etiquette evasion eviction evidence evolution excitement existence exposure extinction fame fascination fatigue fauna feedback flexibility flora flour
-flu foam fog food footage football freedom freestyle frost frustration fuel fun furniture fury gameplay gas gear genocide geography geometry ginger
-glamour glory glue gold golf gore gossip grace grammar granite grass gravity grease greek grief grit guilt hail hair halloween ham handball harm
-hatred hay haze health heat heaven heritage history homework honey hostility housing humanity humor humour hunger hydrogen hypocrisy ice infinity
-information infrastructure ink instagram insulin intelligence internet intimacy involvement iq iron irony ivory jade jam jealousy jelly jewelry joy
-juice june junk justice karma kindness knowledge korean labor labour latin laundry lava leadership leather legislation lemonade lettuce liberty
-lightning linen liquor literacy literature litigation lore love loyalty luck luggage lumber lust machinery magic mail makeup management manga marble
-march masculinity maturity max mayo mc meat media merchandise mercy midnight milk mischief misconduct mist mitigation mobility modernization monday
-money moonlight moss motivation mud music mustard nature noon nylon offspring oil oppression optimization outrage outside oversight ownership oxygen
-pa parole participation pasta pathology peace people pepper perfume persecution philosophy phosphate photography photoshop pity plasma poker police
-pollution polo popcorn porcelain porn pottery precision presence pride procurement proficiency progress prominence proof prose psychology punctuation
-radiation rage rain rainfall ransom recreation regeneration rehab relaxation repression research resentment resistance respect respiration retail
-rhetoric rice rom roman rubbish rust safety sake salmon salt samurai sand satire satisfaction scenery science seafood seaweed security sex sexuality
-shale shame shampoo shit shrimp silk silver slang smoke snow snowfall soap soda software soil sorrow soup spacecraft spam sperm spirituality
-squid staff steam steel straw stuff stupidity sugar sun sweat swine symmetry sympathy tea terminology terror thanksgiving theology thirst throughput
-thunder timber tin tobacco toothpaste toxicity traffic transportation trash treason trout trust tuna turbulence turmoil twilight underwear unity
-upbringing usage uv vanity velvet vigor vinegar vinyl violence vis vocabulary vodka volatility water wax weather web wednesday weed wheat whiskey
-whisky wholesale wilderness wisdom wit wool yarn yesterday yeast yen yoga'''
- .split(RegExp(r'\s'))
-    .toSet();
-
-/// Plurals in -es after o, and in -s after a ch that is read k.
-const _oes = {
-  'potato', 'tomato', 'hero', 'superhero', 'antihero', 'echo', 'veto', 'torpedo', 'tornado', 'volcano', 'mosquito', 'mango', 'embargo', 'domino', 'negro', //
-  'buffalo', 'cargo',
-};
-const _hardCh = {'stomach', 'monarch', 'patriarch', 'matriarch', 'oligarch', 'epoch', 'eunuch', 'loch', 'tech', 'mech', 'biotech'};
-
-/// The regular plural: songs, cities, buses, heroes; and policewomen.
-String regularPlural(String w) {
-  if (w.endsWith('woman')) return '${w.substring(0, w.length - 3)}men';
-  if (RegExp(r'[^aeiou]y$').hasMatch(w)) return '${w.substring(0, w.length - 1)}ies';
-  if (_oes.contains(w) || (RegExp(r'(s|x|z|ch|sh)$').hasMatch(w) && !_hardCh.contains(w))) return '${w}es';
-  return '${w}s';
-}
-
-/// What a verb is after will: can has will be able to, and the other modals nothing.
-String? _future(String w, String pos) {
-  if (w == 'can') return 'will be able to';
-  if (w == 'must') return 'will have to';
-  return pos == '조동사' && !const {'be', 'do', 'have'}.contains(w) || const {'will', 'would', 'shall', 'should', 'may', 'might', 'could', 'ought'}.contains(w)
-      ? null
-      : 'will $w';
-}
 
 /// withhold is hold with a prefix: withheld.
 final _prefix = RegExp(r'^(over|out|re|un|mis|under|with|fore|up|inter|pre|be|breast|proof|type|off|hand|ghost|brow|back|for)(.{3,})$');
@@ -115,34 +55,31 @@ List<String>? _compound(String w) {
 /// The forms of [word], a dictionary form with its part of speech and Korean [meanings]. A regular past (loved) is
 /// shown only when [baseOf], the dictionary's word a form belongs to, knows it.
 List<EnForm> englishForms(String word, String pos, List<String> meanings, String? Function(String form) baseOf) {
-  final asVerb = pos == '동사' || pos == '조동사' || meanings.take(2).any((m) => m.endsWith('다'));
-  final out = <EnForm>[];
+  final isVerb = pos == '동사' || pos == '조동사';
   String show(String s) => s.replaceAll('/', ', ');
-  if (asVerb && word == 'lie') {
-    out.addAll(_lie);
-  } else if (asVerb) {
+  final out = <EnForm>[];
+  // a word that is a verb first (leave) has no plural to show
+  if (!isVerb) {
+    final plural = irregularPlurals[word]?.first ?? (word.endsWith('woman') ? '${word.substring(0, word.length - 3)}men' : null);
+    if (plural != null) out.add(('복수', show(plural)));
+  }
+  if (!isVerb && !meanings.take(2).any((m) => m.endsWith('다'))) return out;
+  var past = irregularVerbs[word];
+  if (past == null) {
     final twice = '$word${word[word.length - 1]}ed';
     // embed: the dictionary knows only embedded
     final regular = baseOf(twice) == word && baseOf('${word}ed') != word ? twice : regularPast(word);
     final known = word != 'id' && (_regularToo.contains(word) || regular.split('/').any((f) => baseOf(f) == word));
-    final past = irregularVerbs[word] ?? (known ? [regular] : (pos == '동사' ? _compound(word) : null) ?? const <String>[]);
-    if (pos == '조동사' && past.length == 1) {
-      out.add(('과거', show(past[0])));
-    } else if (past.length == 1) {
-      out.add(('과거·과거분사', show(past[0])));
-    } else if (past.length == 2) {
-      out.addAll([('과거', show(past[0])), ('과거분사', show(past[1]))]);
-    }
+    past = known ? [regular] : (pos == '동사' ? _compound(word) : null);
   }
-  if (_future(word, pos) case final f? when out.isNotEmpty || word == 'must') out.add(('미래', f));
-  // a word that is a verb first (leave) has no plural to show
-  if (pos != '동사' && pos != '조동사') {
-    final plural = regularPlural(word);
-    if (irregularPlurals[word] case final p?) {
-      out.insert(0, ('복수', show(p[0])));
-    } else if (pos == '명사' && !_uncounted.contains(word) && (!word.endsWith('ism') || const {'organism', 'mechanism', 'criticism'}.contains(word)) && (baseOf(plural) == word || word.endsWith('woman'))) {
-      out.insert(0, ('복수', plural));
-    }
+  if (past == null) return out;
+  out.addAll([('현재', word == 'be' ? 'am, are, is' : word), ('과거', show(past.first))]);
+  // can could: a modal has no past participle
+  if (word == 'lie') {
+    out.last = ('과거', 'lied (거짓말하다), lay (눕다)');
+    out.add(('과거분사', 'lied, lain'));
+  } else if (!const {'can', 'will'}.contains(word)) {
+    out.add(('과거분사', show(past.last)));
   }
   return out;
 }

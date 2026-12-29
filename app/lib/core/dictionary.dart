@@ -59,7 +59,7 @@ class DictCard {
   /// The language the word was read as, when the letters alone don't tell: 'es', 'ja'; else null.
   final String? language;
 
-  /// The forms of an English word, for readers of Korean: (과거, went), (과거분사, gone); see [englishForms].
+  /// The forms of an English word, for readers of Korean: (현재, go), (과거, went), (과거분사, gone); see [englishForms].
   final List<EnForm> forms;
 
   /// The endings and particles of the word, each with a grammar card (이다 and 네 of 오랜만이네); empty

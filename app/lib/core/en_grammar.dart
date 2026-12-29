@@ -1087,7 +1087,7 @@ class _Line {
       if (o == '~S') {
         next = subjAt(i);
       } else {
-        next = o.startsWith('~') ? (_class(o.substring(1), t[i]) ? i + 1 : null) : (o == t[i] ? i + 1 : null);
+        next = o.startsWith('~') ? (_class(o.substring(1), i) ? i + 1 : null) : (o == t[i] ? i + 1 : null);
       }
       if (next == null) continue;
       if (match(slots, next, a + 1) case final e?) return e;
@@ -1095,8 +1095,30 @@ class _Line {
     return null;
   }
 
-  bool _class(String c, String w) =>
-      !_punct(w) &&
+  /// Plurals made by a rule: the end of the word, and the end of its base.
+  static final _plurals = {
+    'ES': (RegExp(r'(s|x|z|ch|sh)es$'), RegExp(r'(s|x|z|ch|sh)$')),
+    'IES': (RegExp(r'ies$'), RegExp(r'[^aeiou]y$')),
+    'VES': (RegExp(r'ves$'), RegExp(r'fe?$')),
+    'OES': (RegExp(r'oes$'), RegExp(r'o$')),
+  };
+  bool _plural(String c, int i) {
+    final w = t[i], before = at(i - 1);
+    final (end, start) = _plurals[c]!;
+    if (!end.hasMatch(w) || !start.hasMatch(base(w)) || _is(before, 'he she it who')) return false;
+    // a verb as well: kisses, he leaves
+    if (_is(w, 'kisses wishes leaves lives matches dresses touches bosses stitches lashes watches')) {
+      return _is(before,
+              'the a an my your his her its our their these those some any no of all both two three four five six seven many few more other thousand million hundred and with like in autumn') ||
+          adj(before) ||
+          ing(before);
+    }
+    return form(w).contains('복수형');
+  }
+
+  bool _class(String c, int i) {
+    final w = t[i];
+    return !_punct(w) &&
       switch (c) {
         'V' => verb(w),
         'ING' => ing(w),
@@ -1107,7 +1129,9 @@ class _Line {
         'SUP' => form(w) == '최상급' || _is(w, 'best worst most'),
         'ER' => (form(w) == '비교급' && !_is(w, _erNot)) || _is(w, 'better worse more less later'),
         'NOUN' => noun(w) && !_is(w, 'one more matter way good doubt'),
+        'ES' || 'IES' || 'VES' || 'OES' => _plural(c, i),
         'ANY' => true,
         _ => throw ArgumentError(c),
       };
+  }
 }

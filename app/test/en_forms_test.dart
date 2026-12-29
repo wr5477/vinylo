@@ -9,27 +9,25 @@ void main() {
   setUpAll(() => en = EnDict(decodeDictionary(File('assets/dict/en_ko.json.gz').readAsBytesSync())));
   String forms(String w) => en.card(w)!.forms.map((f) => '${f.$1} ${f.$2}').join(' · ');
 
-  test('a verb has its past, past participle and future, from any of its forms', () {
-    expect(forms('go'), '과거 went · 과거분사 gone · 미래 will go');
-    expect(forms('gone'), '과거 went · 과거분사 gone · 미래 will go');
-    expect(forms('hold'), '과거·과거분사 held · 미래 will hold');
-    expect(forms('be'), '과거 was, were · 과거분사 been · 미래 will be');
-    expect(forms('can'), '과거 could · 미래 will be able to');
-    expect(forms('will'), isNot(contains('미래')));
+  test('a verb has its present, past and past participle, from any of its forms', () {
+    expect(forms('go'), '현재 go · 과거 went · 과거분사 gone');
+    expect(forms('gone'), '현재 go · 과거 went · 과거분사 gone');
+    expect(forms('hold'), '현재 hold · 과거 held · 과거분사 held');
+    expect(forms('be'), '현재 am, are, is · 과거 was, were · 과거분사 been');
+    expect(forms('can'), '현재 can · 과거 could');
     expect(forms('lie'), contains('lay (눕다)'));
+    expect(forms('overthrow'), contains('과거 overthrew · 과거분사 overthrown'));
     for (final (word, past) in [('cry', 'cried'), ('stop', 'stopped'), ('prefer', 'preferred'), ('open', 'opened'), ('travel', 'traveled, travelled'), //
         ('play', 'played'), ('mimic', 'mimicked'), ('embed', 'embedded'), ('withhold', 'withheld'), ('behave', 'behaved'), ('believe', 'believed'), ('babysit', 'babysat')]) {
-      expect(forms(word), contains('과거·과거분사 $past · 미래 will $word'), reason: word);
+      expect(forms(word), '현재 $word · 과거 $past · 과거분사 $past', reason: word);
     }
-    expect(forms('overthrow'), contains('과거 overthrew · 과거분사 overthrown'));
   });
 
-  test('a noun that is counted has its plural', () {
-    for (final (word, plural) in [('child', 'children'), ('feet', 'feet'), ('knife', 'knives'), ('heart', 'hearts'), ('city', 'cities'), ('bus', 'buses'), //
-        ('hero', 'heroes'), ('photo', 'photos'), ('boy', 'boys'), ('policewoman', 'policewomen'), ('stomach', 'stomachs'), ('quiz', 'quizzes'), ('human', 'humans'), ('organism', 'organisms')]) {
+  test('a noun has its plural only when it has to be learned by heart', () {
+    for (final (word, plural) in [('child', 'children'), ('feet', 'feet'), ('knife', 'knives'), ('policewoman', 'policewomen'), ('sheep', 'sheep'), ('quiz', 'quizzes')]) {
       expect(forms(word), startsWith('복수 $plural'), reason: word);
     }
-    for (final w in ['music', 'information', 'water', 'homework', 'racism', 'go', 'beautiful', 'the', 'never']) {
+    for (final w in ['heart', 'city', 'bus', 'hero', 'music', 'human', 'go', 'beautiful', 'the', 'never']) {
       expect(forms(w), isNot(contains('복수')), reason: w);
     }
     expect(en.card('give', before: 'never gonna', after: 'you up')!.forms, isEmpty, reason: 'a phrase has none');

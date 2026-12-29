@@ -87,22 +87,17 @@ void main() {
 
   Finder word(String h) => find.byKey(ValueKey('word-card-open-$h'));
 
-  testWidgets('an English verb lists its past, past participle and future, a noun its plural', (t) async {
+  testWidgets('an English verb lists its present, past and past participle, a noun only an odd plural', (t) async {
     await app(t);
     await open(t, 'go');
-    expect(find.text('과거 went  ·  과거분사 gone  ·  미래 will go', findRichText: true), findsOneWidget);
+    expect(find.text('현재 go  ·  과거 went  ·  과거분사 gone', findRichText: true), findsOneWidget);
     await shot(t, 'forms_go');
     await close(t);
     await open(t, 'children');
     expect(find.text('복수 children', findRichText: true), findsOneWidget);
+    await shot(t, 'forms_children');
     await close(t);
     await open(t, 'photo');
-    expect(find.text('복수 photos', findRichText: true), findsOneWidget);
-    await close(t);
-    await open(t, 'book');
-    await shot(t, 'forms_book');
-    await close(t);
-    await open(t, 'music');
     expect(find.byKey(const ValueKey('word-card-forms')), findsNothing);
     await close(t);
   });

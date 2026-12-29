@@ -603,7 +603,7 @@ class _WordCardState extends State<_WordCard> {
           ),
       ]),
       if (build != null && !compact) Padding(padding: const EdgeInsets.only(top: 2, right: 8), child: Text(build, style: small)),
-      // go: 과거 went · 과거분사 gone
+      // 현재 go · 과거 went · 과거분사 gone
       if (card != null && card.forms.isNotEmpty && !compact)
         Padding(
           key: const ValueKey('word-card-forms'),

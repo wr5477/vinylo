@@ -65,7 +65,7 @@ abstract interface class GrammarFinder {
   List<GrammarHit> find(String line, {String? translation, String? before});
 
   /// Every card it knows, for the wrong choices of a quiz question.
-  List<GrammarCard> get cards;
+  List<GrammarCard> get allCards;
 }
 
 /// The hits in the order they are shown, the easiest first, and how many of them at first: [max]

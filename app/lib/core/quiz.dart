@@ -1089,7 +1089,7 @@ class _Maker {
   final lines = <_Line>[];
   final vocab = <String, _Vocab>{};
 
-  /// The grammar cards of the lines, by line (G1, G2); for now Korean lines read in English. All the
+  /// The grammar cards of the lines, by line (G1, G2), where a finder has them. All the
   /// cards there are give the wrong choices, and those the reader knows come last.
   Map<int, List<GrammarHit>> grammar = const {};
   List<GrammarCard> grammarCards = const [];
@@ -2144,7 +2144,7 @@ class _Maker {
   /// A card the reader doesn't know yet, of about this stage's Lv.; then the easiest unknown one;
   /// then one they know.
   double _cardCost(GrammarCard c) {
-    final known = knownGrammar.contains(grammarKey(grammarLanguage, c));
+    final known = knownGrammar.contains(c.id);
     final want = const [4, 10, 16][level - 1];
     return (known ? 100 : 0) + (c.level - want).abs() + r.nextDouble() * 2;
   }

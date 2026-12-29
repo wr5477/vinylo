@@ -140,6 +140,18 @@ class Dictionaries {
         _ => Future.value(null),
       };
 
+  /// The grammar finder when it is loaded already, else null; it starts loading then.
+  GrammarFinder? grammarNow(String language, String target) {
+    final now = _grammarNow[(language, target)];
+    if (now != null) return now;
+    grammar(language, target).then((g) {
+      if (g != null) _grammarNow[(language, target)] = g;
+    }, onError: (Object _) {});
+    return null;
+  }
+
+  final _grammarNow = <(String, String), GrammarFinder>{};
+
   /// The language of a [line]'s grammar cards by its letters, when it is one [grammar] may have cards for.
   static String? grammarLanguage(String line, String target) => switch (target) {
         'en' => _hangul.hasMatch(line) ? 'ko' : null,

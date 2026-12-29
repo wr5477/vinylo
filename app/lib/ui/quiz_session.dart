@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -180,7 +181,6 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
             rng: widget.rng,
             grammar: _grammar,
             grammarCards: _grammarCards,
-            knownGrammar: model.settings.knownGrammar,
           )
         : kind != null
         ? QuizBuilder.practice(
@@ -206,7 +206,6 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
             rng: widget.rng,
             grammar: _grammar,
             grammarCards: _grammarCards,
-            knownGrammar: model.settings.knownGrammar,
           );
     setState(() {
       run = QuizRun(questions, rng: widget.rng);
@@ -232,11 +231,14 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   Future<void> _findGrammar(List<LyricLine> lines) async {
     final language = lines.map((l) => Dictionaries.grammarLanguage(l.text, target)).nonNulls.firstOrNull;
     if (language == null) return;
-    final GrammarFinder? finder;
-    try {
-      finder = await Dictionaries.instance.grammar(language, target);
-    } catch (_) {
-      return;
+    // In tests the cards are there only when the test gave them: a file read would never end there.
+    GrammarFinder? finder = Dictionaries.instance.grammarNow(language, target);
+    if (finder == null && !Platform.environment.containsKey('FLUTTER_TEST')) {
+      try {
+        finder = await Dictionaries.instance.grammar(language, target);
+      } catch (_) {
+        return;
+      }
     }
     if (finder == null || !mounted) return;
     final translations = context.readModel.translationsFor(widget.songID);
@@ -250,7 +252,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
       before = l.text;
     }
     _grammar = out;
-    _grammarCards = finder.cards;
+    _grammarCards = finder.allCards;
   }
 
   /// What is written for each word of a writing question (W1, W2), and which one is being written.

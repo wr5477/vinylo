@@ -22,6 +22,9 @@ class EnGrammar implements GrammarFinder {
   final EnDict dict;
   final Map<String, GrammarCard> cards;
 
+  @override
+  List<GrammarCard> get allCards => cards.values.toList();
+
   /// Cards found by a written pattern: alternatives, each a list of slots (see [_Line.match]).
   final Map<String, List<List<String>>> _patterns;
 

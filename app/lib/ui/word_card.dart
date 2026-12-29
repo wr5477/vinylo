@@ -692,6 +692,7 @@ class _WordCardState extends State<_WordCard> {
             ])),
             const SizedBox(height: 2),
             Text(inLine.meaning, style: body),
+            if (inLine.note.isNotEmpty) Text(inLine.note, style: small.copyWith(color: t.textSecondary)),
           ]),
         ),
     ]);

@@ -148,6 +148,10 @@ class Prompts {
   /// and "r" (sound) apart and stops copying lines in other scripts.
   static const version = 'p4';
 
+  /// Explanations have their own version: p5 gives each expression its note and example, and drops
+  /// the line's structure, usage and example.
+  static const explanationVersion = 'p5';
+
   /// The script a reader of [target] uses to read how a foreign line sounds (발음).
   static String readingScript(Language target) => switch (target.code) {
         'ko' => 'Hangul letters that spell the sound (발음)',
@@ -171,14 +175,23 @@ Respond only with JSON: {"lines":[{"i":0,"t":"...","r":"..."},{"i":1,"copy":true
   static String translationUser(List<LyricLine> lines) => lines.map((l) => '${l.index}\t${l.text}').join('\n');
 
   static String explanationSystem(Language target) =>
-      '''You explain one line of song lyrics to a learner whose native language is ${target.englishName}.
-Write every field in ${target.englishName}, whatever language the lyric is in: an English lyric is still explained in ${target.englishName}. Only the quoted expressions and the example sentence stay in the lyric's language.
-Quote original expressions as they appear in the lyric.
-Pick at most 3 key expressions, ranked by learning value (slang and idioms first).
+      '''You pick out the words and expressions worth learning in one line of song lyrics, for a learner whose native language is ${target.englishName}.
+Write "meaning", "note" and "exampleMeaning" in ${target.englishName}, whatever language the lyric is in: an English lyric is still explained in ${target.englishName}. Only "phrase" and "example" stay in the lyric's language.
+What to pick, at most 3, best first:
+- Everyday expressions, idioms, phrasal verbs and slang the learner can use again.
+- A single word only when its meaning in this line is far from its usual dictionary meaning. The app has a dictionary for ordinary words, so leave those out.
+- Never grammar: no particles, verb endings, tenses or sentence patterns. The app teaches grammar elsewhere.
+- Fewer is better than filler. When nothing is worth learning, return {"expressions":[]}.
 The learner is learning the song's language, not ${target.englishName}: never pick an expression that is already in ${target.englishName}. When a line mixes languages (a Korean line with English words in it), pick only from the words in the other language.
-When an expression is profane or a slur, say so plainly and give a mild equivalent; do not repeat it in the example sentence.
+For each pick:
+- "phrase": quoted exactly as it appears in the lyric, as short as it can be.
+- "meaning": what it means in this line, in one word or a very short phrase. Not a sentence.
+- "note": one short, easy sentence on its nuance or when people say it. No grammar terms, and do not repeat "meaning".
+- "example": a new, short everyday sentence in the lyric's language that uses the expression in the same meaning, with easy words around it. Put the expression in square brackets, once. Do not reuse the lyric.
+- "exampleMeaning": a natural translation of the example, without brackets.
+When an expression is profane or a slur, say so plainly in "note" and give a mild equivalent; do not repeat it in the example: use the mild equivalent there, in the brackets.
 Respond only with JSON:
-{"expressions":[{"phrase":"...","meaning":"..."}],"structure":"one line","usage":"when to use it","example":"an example sentence"}''';
+{"expressions":[{"phrase":"...","meaning":"...","note":"...","example":"... [...] ...","exampleMeaning":"..."}]}''';
 
   static String explanationUser(LyricLine line, List<LyricLine> context, [Language? target]) {
     final ctx = context.map((l) => (l.index == line.index ? '> ' : '  ') + l.text).join('\n');
@@ -203,7 +216,7 @@ Respond only with JSON:
       _ => null,
     };
     if (script == null) return false;
-    final text = [e.structure, e.usage, ...e.expressions.map((x) => x.meaning)].join(' ');
+    final text = [for (final x in e.expressions) '${x.meaning} ${x.note}'].join(' ');
     return text.trim().isNotEmpty && !script.hasMatch(text);
   }
 
@@ -333,15 +346,12 @@ class OutputValidator {
     Explanation e;
     try {
       final m = jsonDecode(json) as Map;
-      if (m['expressions'] is! List || m['structure'] is! String || m['usage'] is! String || m['example'] is! String) {
-        throw const FormatException();
-      }
+      final picks = m['expressions'] as List;
       e = Explanation.fromJson(Map<String, dynamic>.from(m));
+      // An empty list is an answer (nothing worth learning); a list of unusable entries is not.
+      if (picks.isNotEmpty && e.expressions.isEmpty) throw const FormatException();
     } catch (_) {
       throw const LLMError(LLMErrorKind.malformedOutput, detail: 'schema');
-    }
-    if (e.structure.isEmpty && e.expressions.isEmpty) {
-      throw const LLMError(LLMErrorKind.malformedOutput, detail: 'empty');
     }
     return e;
   }
@@ -506,10 +516,15 @@ class DemoEngine implements TranslationEngine {
     final words = line.text.split(' ').where((w) => w.isNotEmpty).toList();
     final phrase = words.take(min(3, words.length)).join(' ');
     return Explanation(
-      expressions: [Expression(phrase: phrase, meaning: '‘$phrase’의 뜻 설명 (데모 엔진)')],
-      structure: '문장 구조를 한 줄로 설명합니다.',
-      usage: '어떤 상황에서 쓰는 표현인지 설명합니다.',
-      example: 'Example sentence using “$phrase”.',
+      expressions: [
+        Expression(
+          phrase: phrase,
+          meaning: '‘$phrase’의 뜻 (데모 엔진)',
+          note: '어떤 상황에서 쓰는 표현인지 설명합니다.',
+          markedExample: 'Example sentence using [$phrase].',
+          exampleTranslation: '예문의 해석입니다.',
+        ),
+      ],
     );
   }
 

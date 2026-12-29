@@ -5,9 +5,6 @@ import 'package:lyrics_translator/ui/word_card.dart';
 
 Explanation _e(List<(String, String)> xs) => Explanation(
       expressions: [for (final (p, m) in xs) Expression(phrase: p, meaning: m)],
-      structure: '',
-      usage: '',
-      example: '',
     );
 
 void main() {

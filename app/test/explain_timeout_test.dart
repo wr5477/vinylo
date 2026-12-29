@@ -49,7 +49,7 @@ void main() {
     expect(find.textContaining('응답이 15초 넘게 오지 않았어요.'), findsOneWidget);
     expect(find.text('다시 시도'), findsOneWidget);
 
-    engine.answer.complete(Explanation(expressions: const [Expression(phrase: 'late', meaning: '늦게 온 해설')], structure: '', usage: '', example: ''));
+    engine.answer.complete(Explanation(expressions: const [Expression(phrase: 'late', meaning: '늦게 온 해설')]));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('늦게 온 해설'), findsOneWidget);

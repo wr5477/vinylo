@@ -64,9 +64,9 @@ void main() {
         snap.toggleSaved(song.id, 6);
         snap.cacheExplanation(ExplanationRecord(songID: song.id, index: 2, targetLanguage: 'ko', engineID: 'demo', promptVersion: Prompts.version,
             explanation: Explanation(expressions: const [
-              Expression(phrase: 'take it easy', meaning: '“너무 무리하지 마, 편하게 해”라는 뜻의 관용구예요.'),
-              Expression(phrase: 'let it go', meaning: '“그냥 놓아줘, 신경 쓰지 마”라는 뜻이에요.'),
-            ], structure: 'But + 주어 + said + 명령문 두 개를 쉼표로 이은 간접 인용이에요.', usage: '걱정하는 친구를 다독일 때 써요.', example: 'Take it easy, the deadline is next week.')));
+              Expression(phrase: 'take it easy', meaning: '편하게 해, 무리하지 마', note: '걱정하거나 지친 친구를 다독일 때 써요.', markedExample: '[Take it easy], the deadline is next week.', exampleTranslation: '편하게 해, 마감은 다음 주야.'),
+              Expression(phrase: 'let it go', meaning: '그냥 넘겨', note: '지나간 일에 매달리지 말라고 할 때 써요.', markedExample: 'It was a small mistake. [Let it go].', exampleTranslation: '작은 실수였잖아. 그냥 넘겨.'),
+            ])));
       }
     }
     final model = AppModel.test(collection: snap, settings: AppSettings()..hasOnboarded = true, prefs: prefs, baseDir: Directory.systemTemp.createTempSync());

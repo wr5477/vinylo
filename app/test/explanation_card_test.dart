@@ -1,0 +1,61 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lyrics_translator/app/app_model.dart';
+import 'package:lyrics_translator/core/collection.dart';
+import 'package:lyrics_translator/core/llm.dart';
+import 'package:lyrics_translator/core/lyrics.dart';
+import 'package:lyrics_translator/core/models.dart';
+import 'package:lyrics_translator/ui/line_detail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// The line sheet's explanation: meaning and note at first sight, the example under "더보기".
+void main() {
+  Future<void> open(WidgetTester tester, Explanation e) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final snap = CollectionSnapshot();
+    final song = Song(title: 'T', artist: 'A', duration: 52, lyricsType: LyricsType.synced, sourceProvider: 'demo', status: SongStatus.done, addedAt: DateTime(2026));
+    snap.addSong(song, LRCParser.parse(DemoContent.lrc));
+    final index = snap.linesFor(song.id).first.index;
+    snap.cacheExplanation(ExplanationRecord(
+        songID: song.id, index: index, targetLanguage: 'ko', engineID: 'x', promptVersion: Prompts.explanationVersion, explanation: e));
+    final model = AppModel.test(collection: snap, settings: AppSettings()..hasOnboarded = true, prefs: prefs, baseDir: Directory.systemTemp.createTempSync());
+    await tester.pumpWidget(AppScope(
+      model: model,
+      child: MaterialApp(home: Scaffold(body: LineDetailView(songID: song.id, index: index, canReplay: false))),
+    ));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+
+  testWidgets('the example and its translation open under 더보기', (tester) async {
+    await open(tester, Explanation(expressions: const [
+      Expression(phrase: 'take it easy', meaning: '편하게 해', note: '다독일 때 써요.', markedExample: 'Just [take it easy].', exampleTranslation: '그냥 편하게 해.'),
+      Expression(phrase: 'let it go', meaning: '예전 해설'),
+    ]));
+    expect(find.text('편하게 해'), findsOneWidget);
+    expect(find.text('다독일 때 써요.'), findsOneWidget);
+    expect(find.text('그냥 편하게 해.'), findsNothing);
+    expect(find.text('더보기'), findsOneWidget); // none for one kept from before, without an example
+
+    await tester.tap(find.text('더보기'));
+    await tester.pump();
+    expect(find.textContaining('Just take it easy.', findRichText: true), findsWidgets);
+    expect(find.text('그냥 편하게 해.'), findsOneWidget);
+
+    await tester.tap(find.text('접기'));
+    await tester.pump();
+    expect(find.text('그냥 편하게 해.'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('a line with nothing to learn says so', (tester) async {
+    await open(tester, Explanation(expressions: const []));
+    expect(find.text('이 줄에는 따로 배울 표현이 없어요.'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+}

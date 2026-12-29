@@ -121,9 +121,40 @@ void main() {
       expect(r.single, isA<Copied>());
     });
 
+    test('an expression keeps its note and example, with the blank for a quiz', () {
+      final e = OutputValidator.explanation(
+          '{"expressions":[{"phrase":"take it easy","meaning":"편하게 해","note":"다독일 때 써요.","example":"Just [take it easy] today.","exampleMeaning":"오늘은 편하게 해."}]}');
+      final x = Explanation.fromJson(e.toJson()).expressions.single; // as kept in the collection
+      expect((x.meaning, x.note, x.exampleTranslation), ('편하게 해', '다독일 때 써요.', '오늘은 편하게 해.'));
+      expect(x.example, 'Just take it easy today.');
+      expect(x.exampleBlank, (before: 'Just ', answer: 'take it easy', after: ' today.'));
+      // Without one marked place there is no blank, but the example still reads well.
+      for (final s in ['Just take it easy.', '[Take] it [easy].', 'Take it [easy.']) {
+        final y = Expression(phrase: 'p', meaning: 'm', markedExample: s);
+        expect(y.exampleBlank, isNull);
+        expect(y.example, isNot(contains('[')));
+      }
+    });
+
+    test('nothing worth learning is an answer; unusable entries are not', () {
+      expect(OutputValidator.explanation('{"expressions":[]}').expressions, isEmpty);
+      expect(() => OutputValidator.explanation('{"expressions":[{"phrase":"","meaning":""}]}'), throwsA(isA<LLMError>()));
+      expect(() => OutputValidator.explanation('{"other":1}'), throwsA(isA<LLMError>()));
+    });
+
+    test('an explanation kept from before p5 still opens', () {
+      final e = Explanation.fromJson({
+        'expressions': [
+          {'phrase': 'let it go', 'meaning': '그냥 놓아줘'},
+        ],
+        'structure': 's', 'usage': 'u', 'example': 'x',
+      });
+      expect((e.expressions.single.meaning, e.expressions.single.example), ('그냥 놓아줘', ''));
+    });
+
     test('explanation schema and max 3 expressions', () {
       final e = OutputValidator.explanation(
-          '{"expressions":[{"phrase":"a","meaning":"1"},{"phrase":"b","meaning":"2"},{"phrase":"c","meaning":"3"},{"phrase":"d","meaning":"4"}],"structure":"s","usage":"u","example":"x"}');
+          '{"expressions":[{"phrase":"a","meaning":"1"},{"phrase":"b","meaning":"2"},{"phrase":"c","meaning":"3"},{"phrase":"d","meaning":"4"}]}');
       expect(e.expressions.length, 3);
       expect(() => OutputValidator.explanation('no json'), throwsA(isA<LLMError>()));
     });

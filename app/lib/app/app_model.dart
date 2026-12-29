@@ -818,8 +818,8 @@ class AppModel extends ChangeNotifier {
         index: demo.spotlight,
         targetLanguage: target,
         engineID: DemoSong.provider,
-        promptVersion: Prompts.version,
-        explanation: Explanation(expressions: [for (final n in demo.notes) Expression(phrase: n.label, meaning: n.body)], structure: '', usage: '', example: ''),
+        promptVersion: Prompts.explanationVersion,
+        explanation: Explanation(expressions: [for (final n in demo.notes) Expression(phrase: n.label, meaning: n.body)]),
       ));
       if (saved) s.toggleSaved(song.id, demo.spotlight);
     });
@@ -1149,7 +1149,7 @@ class AppModel extends ChangeNotifier {
           index: index,
           targetLanguage: targetFor(songID).code,
           engineID: e.id,
-          promptVersion: Prompts.version,
+          promptVersion: Prompts.explanationVersion,
           explanation: explanation,
         )));
     return explanation;

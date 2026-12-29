@@ -4,6 +4,7 @@
 const Map<String, Map<String, String>> uiStrings = {
   'en': {
     '문법': 'Grammar',
+    '붙이는 법': 'How to attach it',
     '문법 카드의 ☆를 눌러 문법을 모아보세요.': 'Tap ☆ on a grammar card to save it here.',
     '문법을 삭제했어요': 'Grammar removed',
     '{0}개 더 보기': '{0} more',
@@ -1139,6 +1140,7 @@ const Map<String, Map<String, String>> uiStrings = {
   },
   'zh': {
     '문법': '语法',
+    '붙이는 법': '接续方法',
     '문법 카드의 ☆를 눌러 문법을 모아보세요.': '点语法卡片上的 ☆，把语法收藏到这里。',
     '문법을 삭제했어요': '已删除语法',
     '{0}개 더 보기': '还有 {0} 个',
@@ -2274,6 +2276,7 @@ const Map<String, Map<String, String>> uiStrings = {
   },
   'ja': {
     '문법': '文法',
+    '붙이는 법': '付け方',
     '문법 카드의 ☆를 눌러 문법을 모아보세요.': '文法カードの☆を押すと、ここに集まります。',
     '문법을 삭제했어요': '文法を削除しました',
     '{0}개 더 보기': 'あと{0}件',
@@ -3409,6 +3412,7 @@ const Map<String, Map<String, String>> uiStrings = {
   },
   'es': {
     '문법': 'Gramática',
+    '붙이는 법': 'Cómo se une',
     '문법 카드의 ☆를 눌러 문법을 모아보세요.': 'Toca ☆ en una tarjeta de gramática para guardarla aquí.',
     '문법을 삭제했어요': 'Gramática eliminada',
     '{0}개 더 보기': '{0} más',
@@ -4552,6 +4556,7 @@ const Map<String, Map<String, String>> uiStrings = {
   },
   'tr': {
     '문법': 'Dil bilgisi',
+    '붙이는 법': 'Nasıl eklenir',
     '문법 카드의 ☆를 눌러 문법을 모아보세요.': 'Bir dil bilgisi kartını buraya kaydetmek için ☆ simgesine dokun.',
     '문법을 삭제했어요': 'Dil bilgisi silindi',
     '{0}개 더 보기': '{0} tane daha',

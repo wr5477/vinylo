@@ -4,6 +4,7 @@ library;
 
 import 'dictionary.dart';
 import 'grammar.dart';
+import 'ko_join.dart';
 
 class KoGrammar implements GrammarFinder {
   final KoDict dict;
@@ -13,7 +14,13 @@ class KoGrammar implements GrammarFinder {
   /// By the kind of word an ending follows: what it says there, and the id of its card.
   final Map<String, Map<String, String>> _notes, _opens;
   late final _cards = {for (final (c, _) in _rules) c.id: c};
-  KoGrammar._(this.dict, this._rules, this._hide, this._notes, this._opens);
+
+  /// Why a word looks as it does, by the keys of [koJoin].
+  final Map<String, String> _why;
+
+  /// By an ending and the word after it, the card the two make: 어긋나 버린 is -아/어 버리다.
+  final Map<String, Map<String, String>> _next;
+  KoGrammar._(this.dict, this._rules, this._hide, this._notes, this._opens, this._why, this._next);
 
   /// [j] is ko_grammar.json.gz; the words are read with [dict], the Korean-English one.
   factory KoGrammar.fromJson(Map<String, dynamic> j, KoDict dict) => KoGrammar._(
@@ -22,6 +29,8 @@ class KoGrammar implements GrammarFinder {
         {for (final MapEntry(:key, :value) in (j['hide'] as Map).entries) key as String: [for (final v in value as List) v as String]},
         {for (final MapEntry(:key, :value) in (j['notes'] as Map).entries) key as String: (value as Map).cast<String, String>()},
         {for (final MapEntry(:key, :value) in (j['opens'] as Map).entries) key as String: (value as Map).cast<String, String>()},
+        (j['why'] as Map).cast<String, String>(),
+        {for (final MapEntry(:key, :value) in (j['next'] as Map).entries) key as String: (value as Map).cast<String, String>()},
       );
 
   @override
@@ -58,7 +67,7 @@ class KoGrammar implements GrammarFinder {
     return out;
   }
 
-  /// Every card of the line, also the quiet ones (level 0).
+  /// Every card of the line, also the quiet ones.
   List<GrammarHit> all(String line, {String? translation}) {
     final ts = tokens(line, translation: translation);
     if (ts.isEmpty) return const [];
@@ -87,26 +96,69 @@ class KoGrammar implements GrammarFinder {
 
   @override
   List<GrammarHit> find(String line, {String? translation, String? before}) =>
-      [for (final h in all(line, translation: translation)) if (h.card.level > 0) h];
+      [for (final h in all(line, translation: translation)) if (!h.card.quiet) h];
 
   /// The word card with a piece for each ending and particle: 이다 (to be) and 네 (oh, ~!) of 오랜만이네.
-  DictCard? withPieces(DictCard? c) {
+  /// [after] is the line after the word, which may make one grammar with its ending: 어긋나 버린.
+  DictCard? withPieces(DictCard? c, {String? after}) {
     if (c == null || c.parts.length < 2) return c;
     var predicate = _verbs.contains(c.pos), first = true;
     // two nouns read as one word (입 + 꼬리): the second is no particle
     final compound = c.pos == 'n' && c.word.startsWith('${c.parts[0]}${c.parts[1]}');
-    final pieces = <GrammarPiece>[];
-    for (final (i, part) in c.parts.indexed.skip(1)) {
-      if (compound && i == 1 && !_notes['N']!.containsKey(part)) continue;
-      for (final p in part.split(' + ')) {
-        final kind = (predicate ? [if (first && c.pos == 'adj') 'A', if (i == 1) 'H', 'V'] : const ['N', 'V']).where((k) => _notes[k]!.containsKey(p)).firstOrNull;
+    final word = c.word.replaceAll(_notHangul, '');
+    final all = [for (final p in c.parts.skip(1)) p.split(' + ')], flat = all.expand((p) => p).toList();
+    final pieces = <GrammarPiece>[], shown = [c.parts.first];
+    var n = 0;
+    for (final (i, part) in all.indexed) {
+      final labels = <String>[];
+      for (final p in part) {
+        n++;
+        labels.add(p);
+        if (compound && i == 0 && !_notes['N']!.containsKey(p)) continue;
+        final kind = (predicate ? [if (first && c.pos == 'adj') 'A', if (i == 0) 'H', 'V'] : const ['N', 'V']).where((k) => _notes[k]!.containsKey(p)).firstOrNull;
         if (kind != null) {
-          if (_cards[_opens[kind]![p]] case final card?) pieces.add(GrammarPiece(card, _notes[kind]![p]!));
+          // the first goes onto the word itself; 어 after 었 is the one other place with a rule of its own
+          final join = n > 1
+              ? null
+              : kind == 'H'
+                  ? _fused(c.parts.first, p, word)
+                  : koJoin(c.parts.first, p, word, noun: kind == 'N' || !predicate);
+          (String, String)? how;
+          if (join != null) {
+            if (kind != 'H') labels.last = join.ending;
+            how = ('${join.stem} + ${join.ending} → ${join.made}', _why[join.why]!);
+          } else if (n > 1 && p.startsWith('어') && const {'었', '겠'}.contains(flat[n - 2])) {
+            how = ('${flat[n - 2]} + $p → ${flat[n - 2]}$p', _why['after_past']!);
+          }
+          final joined = n == flat.length && predicate ? _joined(p, after) : null;
+          if (joined != null) {
+            pieces.add(GrammarPiece(joined, joined.meaning, how: how));
+          } else if (_cards[_opens[kind]![p]] case final card?) {
+            pieces.add(GrammarPiece(card, _notes[kind]![p]!, how: how));
+          }
         }
         if (p == '이다') predicate = true;
         if (predicate) first = false;
       }
+      shown.add(labels.join(' + '));
     }
-    return c.withPieces(pieces);
+    return c.withPieces(pieces, parts: shown);
+  }
+
+  /// A verb written together with a helper, 떠나버린: how the 아/어 between them went on. 가고있어 has none.
+  static KoJoin? _fused(String lemma, String helper, String word) {
+    if (!const {'가다', '오다', '내다', '놓다', '두다', '대다', '드리다', '버리다', '보다', '주다', '지다', '있다'}.contains(helper)) return null;
+    final j = koJoin(lemma, '어', word);
+    return j == null || word.length == j.made.length || (helper == '있다' && word[j.made.length] == '고') ? null : j;
+  }
+
+  GrammarCard? _joined(String ending, String? after) {
+    final next = _next[ending], word = after == null ? null : _word.firstMatch(after)?[0];
+    // a mark between the two parts them: 가, 버려
+    if (next == null || word == null || !after!.startsWith(RegExp(r'\s'))) return null;
+    for (final r in dict.read(word)) {
+      if (_cards[next[r.lemma]] case final card?) return card;
+    }
+    return null;
   }
 }

@@ -14,7 +14,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.join(HERE, '..', '..', '..', '..', 'app')
 sys.path.insert(0, os.path.join(HERE, '..'))
+sys.path.insert(1, HERE)
 from ko_analyze import KoDict
+from joins import forms
 
 # A card that says it all hides the smaller ones inside it: 좋겠어 after -(으)면 is "I wish", not "if" and "will".
 HIDE = {'wish':{'if','gess'},'no_way':{'not'},'afraid':{'shall'},'i_guess':{'ask','or_not'},'can':{'not','thing'},'before':{'noun_gi'},
@@ -65,13 +67,25 @@ def cards_in(cards, toks):
 def main():
     sys.stdout.reconfigure(encoding='utf-8')
     kd = KoDict(os.path.join(APP, 'assets/dict/ko_en.json.gz'))
+    joins, after = {'label': {}, 'why': {}}, {}
+    for l in open(os.path.join(HERE, 'joins.txt'), encoding='utf-8'):
+        if l.strip() and l[0] != '#':
+            kind, a, b, *card = l.rstrip('\n').split('|')
+            if kind != 'next':
+                joins[kind][a] = b
+                continue
+            for x in a.split():
+                for y in b.split():
+                    after.setdefault(x, {})[y] = card[0]
     cards = []
     for l in open(os.path.join(HERE, 'cards.txt'), encoding='utf-8'):
         if l.strip() and l[0] != '#':
-            i, title, level, meaning, note, ex, tr, rule = l.rstrip('\n').split('|', 7)
-            cards.append({'id': i, 'title': title, 'level': int(level), 'meaning': meaning, 'note': note, 'example': ex, 'translation': tr, 'rx': expression(rule) if rule else '(?!)'})
+            i, title, level, meaning, note, ex, tr, how, rule = l.rstrip('\n').split('|', 8)
+            cards.append({'id': i, 'title': title, 'level': int(level.lstrip('q')), **({'quiet': True} if level[0] == 'q' else {}), 'meaning': meaning, 'note': note, 'example': ex, 'translation': tr, 'forms': forms(how, joins['label']), 'rx': expression(rule) if rule else '(?!)'})
     ids = [c['id'] for c in cards]
     assert len(ids) == len(set(ids)), 'an id twice'
+    assert not {c for m in after.values() for c in m.values()} - set(ids)
+    assert all(when for c in cards for when, _ in c['forms'])
     assert not {h for k, v in HIDE.items() for h in (k, *v)} - set(ids), {h for k, v in HIDE.items() for h in (k, *v)} - set(ids)
     notes, opens = {'V': {}, 'A': {}, 'H': {}, 'N': {}}, {'V': {}, 'A': {}, 'H': {}, 'N': {}}
     for l in open(os.path.join(HERE, 'endings.txt'), encoding='utf-8'):
@@ -96,13 +110,13 @@ def main():
         line, tr = l.rstrip('\n').split('\t')
         t = tokens(kd, line, tr)
         fixtures.append([line, tr, t, cards_in(cards, t)])
-    data = {'v': 1, 'cards': cards, 'hide': {k: sorted(v) for k, v in HIDE.items() if v}, 'notes': notes, 'opens': opens}
+    data = {'v': 1, 'cards': cards, 'hide': {k: sorted(v) for k, v in HIDE.items() if v}, 'notes': notes, 'opens': opens, 'why': joins['why'], 'next': after}
     raw = json.dumps(data, ensure_ascii=False, separators=(',', ':')).encode()
     with open(os.path.join(APP, 'assets/dict/ko_grammar.json.gz'), 'wb') as f:
         f.write(gzip.compress(raw, 9, mtime=0))
     with open(os.path.join(APP, 'test/fixtures_ko_grammar.json'), 'w', encoding='utf-8') as f:
         json.dump(fixtures, f, ensure_ascii=False, indent=0)
-    print(sum(c['level'] > 0 for c in cards), 'cards,', sum(c['level'] == 0 for c in cards), 'quiet,', bad, 'examples not found')
+    print(sum('quiet' not in c for c in cards), 'cards,', sum('quiet' in c for c in cards), 'quiet,', bad, 'examples not found')
     sys.exit(bad > 0)
 
 

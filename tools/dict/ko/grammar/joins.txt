@@ -1,0 +1,78 @@
+# How endings are put on, in the reader's language. See joins.py.
+# label|key|when a form is used (the rows of a card)
+label|bright|last vowel ㅏ or ㅗ: add 아
+label|dark|other vowels: add 어
+label|ha|하다: becomes 해
+label|merged|ends in ㅏ, ㅓ or ㅐ: merges
+label|joined|ends in ㅗ, ㅜ, ㅣ: joins
+label|at_bright|last vowel ㅏ or ㅗ: add 았
+label|at_dark|other vowels: add 었
+label|at_ha|하다: becomes 했
+label|special|special stems
+label|vowel|after a vowel
+label|l|after ㄹ
+label|consonant|after other consonants
+label|any|any stem: just add it
+label|l_drop|after ㄹ: ㄹ drops
+label|verb|verbs
+label|adjective|adjectives
+label|noun|nouns
+label|any_noun|any noun: just add it
+label|noun_consonant|after a consonant
+label|noun_vowel|after a vowel
+label|set|set phrase
+label|end|end of a phrase: just add it
+# why|key|why the tapped word looks as it does; the keys are those of KoJoin in ko_join.dart
+why|bright|The last vowel is ㅏ or ㅗ, so it takes 아.
+why|dark|The last vowel is not ㅏ or ㅗ, so it takes 어.
+why|ha|하다 always becomes 해.
+why|same_a|The last vowel is ㅏ, so it takes 아. The two ㅏ merge into one.
+why|same_e|It takes 어, which melts into the vowel before it.
+why|fuse|The two vowels join into one.
+why|eu_drop|ㅡ drops out before 아 or 어.
+why|reu|르 becomes ㄹ on the syllable before it, plus 라 or 러.
+why|d|A special stem: ㄷ turns into ㄹ before a vowel.
+why|b|A special stem: ㅂ turns into 우 (or 오) before a vowel.
+why|s|A special stem: ㅅ drops out before a vowel.
+why|h|A special stem: ㅎ drops out and the vowel changes.
+why|h_drop|A special stem: ㅎ drops out.
+why|short|놓아 is usually shortened to 놔.
+why|vowel|The stem ends in a vowel, so 으 is not needed.
+why|consonant|The stem ends in a consonant, so 으 comes in between.
+why|l|After ㄹ, 으 is not needed.
+why|l_drop|ㄹ drops out before this ending.
+why|add|This ending goes straight onto the stem.
+why|after_past|After 았/었 and 겠 it is always 어.
+why|noun_consonant|The noun ends in a consonant.
+why|noun_vowel|The noun ends in a vowel.
+why|noun_l|The noun ends in ㄹ, so 으 is not needed.
+why|noun_short|Shortened: it slips under the noun's last vowel.
+why|copula|이다 goes straight onto the noun, and 다 changes.
+why|copula_drop|After a vowel, the 이 of 이다 can drop out.
+why|noun_add|This goes straight onto the noun.
+# next|the ending|the word after it|the card the two make: 어긋나 버린 is -아/어 버리다, not a sentence's end
+next|어|버리다|done
+next|어|주다 드리다|for_me
+next|어|보다|try
+next|어|있다 계시다|state
+next|어|가다 오다|keep_to
+next|어|두다 놓다|keep_done
+next|어|내다|manage
+next|어|대다|keep_on
+next|어|지다|become
+next|어|보이다|look
+next|어야 어야만|하다 되다|must
+next|어도|되다|may
+next|고|싶다|want
+next|고|있다 계시다|ing
+next|지 지는|말다|dont
+next|지 지도 지는 진|않다|not
+next|지 지도 지는 진|못하다|cant
+next|게|되다|end_up
+next|게|하다|make
+next|으면|좋다|wish
+next|으면|되다|enough
+next|을|수|can
+next|을|때|when
+next|기|전|before
+next|기|때문|because_gi

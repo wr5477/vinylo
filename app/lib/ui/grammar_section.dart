@@ -6,6 +6,7 @@ import '../app/i18n.dart';
 import '../app/theme.dart';
 import '../core/grammar.dart';
 import '../core/models.dart';
+import 'word_card.dart' show LevelChip;
 
 /// The grammar cards of a line, under its explanation (QA #129): two at first, so they don't overwhelm,
 /// the rest under "more". Nothing at all when the line has none.
@@ -130,7 +131,7 @@ class _GrammarTileState extends State<_GrammarTile> {
           Expanded(
             child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, runSpacing: 2, children: [
           Text(c.title, style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w700, letterSpacing: -0.24, color: t.textPrimary)),
-          Text('Lv.${c.level}', style: TextStyle(fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w600, color: t.textTertiary)),
+          LevelChip.of(context, c.level),
           if (widget.words case final w?) Text(w, style: TextStyle(fontSize: 13, height: 18 / 13, color: t.brandInk)),
             ]),
           ),
@@ -139,7 +140,7 @@ class _GrammarTileState extends State<_GrammarTile> {
         Text(c.meaning, style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w600, letterSpacing: -0.24, color: t.textPrimary)),
         const SizedBox(height: 2),
         Text(c.note, style: small),
-        if (_more) GrammarExample(c),
+        if (_more) ...[GrammarExample(c), GrammarForms(c)],
         TextButton(
           key: ValueKey('grammar-example-${c.id}'),
           style: _flat(t),
@@ -171,6 +172,32 @@ class GrammarExample extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         SelectableText(card.example, style: small.copyWith(fontSize: 15, color: t.textPrimary)),
         SelectableText(card.translation, style: small),
+      ]),
+    );
+  }
+}
+
+/// How a card's grammar is put on a word, a row for each case: other vowels: add 어, 먹다 → 먹어.
+class GrammarForms extends StatelessWidget {
+  final GrammarCard card;
+  const GrammarForms(this.card, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    if (card.forms.isEmpty) return const SizedBox.shrink();
+    final t = context.theme;
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(tr('붙이는 법'), style: TextStyle(fontSize: 13, height: 18 / 13, fontWeight: FontWeight.w600, color: t.textSecondary)),
+        for (final (at, examples) in card.forms)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(at, style: TextStyle(fontSize: 13, height: 18 / 13, color: t.textTertiary)),
+              Text(examples, style: TextStyle(fontSize: 15, height: 21 / 15, letterSpacing: -0.2, color: t.textPrimary)),
+            ]),
+          ),
       ]),
     );
   }
@@ -230,6 +257,7 @@ class _GrammarPiecesState extends State<GrammarPieces> {
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, runSpacing: 2, children: [
                     Text(p.card.title, style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w700, letterSpacing: -0.24, color: t.textPrimary)),
+                    LevelChip.of(context, p.card.level),
                     Text(p.meaning, style: TextStyle(fontSize: 15, height: 21 / 15, letterSpacing: -0.2, color: t.textPrimary)),
                     Icon(_open == i ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 18, color: t.textTertiary),
                   ]),
@@ -241,8 +269,22 @@ class _GrammarPiecesState extends State<GrammarPieces> {
               Padding(
                 padding: const EdgeInsets.only(right: 8, bottom: 12),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  // why this word looks as it does comes first: it is what the reader tapped
+                  if (p.how case (final how, final why))
+                    Container(
+                      width: double.infinity,
+                      margin: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+                      decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(8)),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(how, style: TextStyle(fontSize: 15, height: 21 / 15, fontWeight: FontWeight.w700, letterSpacing: -0.2, color: t.textPrimary)),
+                        const SizedBox(height: 2),
+                        Text(why, style: TextStyle(fontSize: 14, height: 20 / 14, letterSpacing: -0.2, color: t.textSecondary)),
+                      ]),
+                    ),
                   Text(p.card.note, style: TextStyle(fontSize: 14, height: 20 / 14, letterSpacing: -0.2, color: t.textSecondary)),
                   GrammarExample(p.card),
+                  GrammarForms(p.card),
                 ]),
               ),
           ]),

@@ -13,6 +13,7 @@ import 'package:lyrics_translator/core/collection.dart';
 import 'package:lyrics_translator/core/dictionary.dart';
 import 'package:lyrics_translator/core/grammar.dart';
 import 'package:lyrics_translator/core/ko_grammar.dart';
+import 'package:lyrics_translator/core/ko_join.dart';
 import 'package:lyrics_translator/core/models.dart';
 import 'package:lyrics_translator/main.dart';
 import 'package:lyrics_translator/ui/grammar_section.dart';
@@ -131,6 +132,65 @@ void main() {
     File('$shots/$name.png').writeAsBytesSync(png!.buffer.asUint8List());
   }
 
+  test('every card has a level and says how it is put on a word', () {
+    for (final c in grammar.allCards) {
+      expect(c.level, inInclusiveRange(1, 18), reason: c.id);
+      expect(c.forms, isNotEmpty, reason: c.id);
+    }
+  });
+
+  test('a tapped word says why it looks as it does', () {
+    String? how(String w, {String? after, String? translation}) {
+      final p = grammar.withPieces(ko.card(w, translation: translation), after: after)!.pieces.first;
+      return p.how == null ? null : '${p.how!.$1} | ${p.how!.$2}';
+    }
+
+    expect(how('어긋나'), '어긋나 + 아 → 어긋나 | The last vowel is ㅏ, so it takes 아. The two ㅏ merge into one.');
+    expect(how('먹어'), startsWith('먹 + 어 → 먹어'));
+    expect(how('사랑해'), startsWith('사랑하 + 여 → 사랑해'));
+    expect(how('갔어', translation: 'went'), startsWith('가 + 았 → 갔'));
+    expect(how('마셔'), startsWith('마시 + 어 → 마셔'));
+    expect(how('추워'), startsWith('춥 + 어 → 추워'));
+    expect(how('불러'), startsWith('부르 + 어 → 불러'));
+    expect(how('먹으면'), startsWith('먹 + 으면 → 먹으면'));
+    expect(how('오면'), startsWith('오 + 면 → 오면'));
+    expect(how('마지막까지'), startsWith('마지막 + 까지'));
+    expect(how('내어'), startsWith('내 + 어 → 내어'));
+    expect(how('떠나버린'), startsWith('떠나 + 아 → 떠나 |'));
+    expect(how('사랑이야'), startsWith('사랑 + 이다 → 사랑이- |'));
+    expect(how('하얀'), '하얗 + ㄴ → 하얀 | A special stem: ㅎ drops out.');
+    expect(how('바다는'), '바다 + 는 → 바다는 | The noun ends in a vowel.');
+    expect(grammar.withPieces(ko.card('어긋나'))!.parts, ['어긋나다', '아']);
+  });
+
+  test('an ending and the word after it can be one grammar', () {
+    String card(String w, String? after) => grammar.withPieces(ko.card(w), after: after)!.pieces.last.card.id;
+    expect(card('어긋나', ' 버린'), 'done');
+    expect(card('어긋나', null), 'casual');
+    expect(card('어긋나', ', 버린'), 'casual');
+    expect(card('보고', ' 싶어'), 'want');
+    expect(card('울지', ' 마'), 'dont');
+    expect(card('불러', ' 줘'), 'for_me');
+  });
+
+  test('the examples of the cards are what the word card would say', () {
+    // the endings as the analyzer names them, for the cards whose examples are bare forms
+    const endings = {'casual': '어', 'so': '어서', 'polite': '어요', 'if': '으면', 'mod_past': '은', 'mod_fut': '을', 'noun_m': '음', 'formal': '읍니다', 'since_so': '으니까', 'oh': '네', 'and': '고', 'mod_adj': '은', 'please_do': '으세요', 'have_to_do': '어야지'};
+    final by = {for (final c in grammar.allCards) c.id: c};
+    var n = 0;
+    for (final MapEntry(:key, :value) in endings.entries) {
+      for (final (_, examples) in by[key]!.forms) {
+        for (final e in examples.split(' · ')) {
+          final [from, to] = e.split(' → ');
+          if (value == '읍니다' && to.endsWith('습니다')) continue; // named 습니다
+          expect(koJoin(from, value, to)?.made, to, reason: '$key: $e');
+          n++;
+        }
+      }
+    }
+    expect(n, greaterThan(60));
+  });
+
   testWidgets('each piece of a tapped word opens and is saved by its own star', (t) async {
     const line = '참 오랜만이네 잠시 잊고 지낸 나의 바다';
     final m = await app(t, line, "It's been a long time");
@@ -151,6 +211,20 @@ void main() {
     await t.tap(star('oh'));
     await t.pumpAndSettle();
     expect(m.collection.words, isEmpty);
+  });
+
+  testWidgets('the word card shows the level, the reason and the ways to attach', (t) async {
+    const line = '마지막까지 어긋나 버린';
+    await app(t, line, 'gone wrong until the very end');
+    showWordCard(t.element(find.byType(GrammarSection)), at: const Offset(120, 40), word: '어긋나', before: '마지막까지 ', after: ' 버린', target: 'en', translation: 'gone wrong until the very end', songID: 'ko', index: 0);
+    await t.pumpAndSettle();
+    final piece = find.byKey(const ValueKey('grammar-piece-done'));
+    expect(find.descendant(of: piece, matching: find.text('Lv.7')), findsOneWidget);
+    await t.tap(piece);
+    await t.pumpAndSettle();
+    expect(find.text('어긋나 + 아 → 어긋나'), findsOneWidget);
+    expect(find.text('How to attach it'), findsOneWidget);
+    await shot(t, 'attach');
   });
 
   testWidgets('two cards, an example under more, the rest behind a count, and one saved', (t) async {

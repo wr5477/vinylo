@@ -81,8 +81,8 @@ class DictCard {
   }) : lineIndex = lineIndex ?? (matchedTranslation ? 0 : null);
 
   /// This card with the grammar of its [parts].
-  DictCard withPieces(List<GrammarPiece> pieces) => DictCard(
-      word: word, headword: headword, parts: parts, form: form, pos: pos, meanings: meanings, lineIndex: lineIndex, own: own,
+  DictCard withPieces(List<GrammarPiece> pieces, {List<String>? parts}) => DictCard(
+      word: word, headword: headword, parts: parts ?? this.parts, form: form, pos: pos, meanings: meanings, lineIndex: lineIndex, own: own,
       idiom: idiom, others: others, span: span, reading: reading, article: article, language: language, pieces: pieces);
 
   /// Whether the card knows the meaning this line uses.

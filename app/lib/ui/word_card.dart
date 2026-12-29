@@ -343,14 +343,14 @@ class LevelChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final now = Dictionaries.instance.levelNow(word, language: language);
-    if (now != null) return _chip(context, now);
+    if (now != null) return of(context, now);
     return FutureBuilder<int?>(
       future: Dictionaries.instance.level(word, language: language).catchError((Object _) => null),
-      builder: (context, snap) => snap.data == null ? const SizedBox.shrink() : _chip(context, snap.data!),
+      builder: (context, snap) => snap.data == null ? const SizedBox.shrink() : of(context, snap.data!),
     );
   }
 
-  static Widget _chip(BuildContext context, int level) {
+  static Widget of(BuildContext context, int level) {
     final t = context.theme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),

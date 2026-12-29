@@ -402,8 +402,8 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
                 ])),
                 if (w.kind != WordKind.grammar)
                   _wordLevel(model, w)
-                else if (w.grammar case final g? when g.level > 0)
-                  Text('Lv.${g.level}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: t.textTertiary)),
+                else if (w.grammar case final g?)
+                  LevelChip.of(context, g.level),
               ]),
               if (w.meaning.isNotEmpty) ...[
                 const SizedBox(height: 6),
@@ -413,6 +413,7 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
                 const SizedBox(height: 2),
                 Text(g.note, style: TextStyle(fontSize: 14, height: 20 / 14, color: t.textSecondary)),
                 GrammarExample(g),
+                GrammarForms(g),
               ],
             ]),
           ),

@@ -9,8 +9,11 @@ class GrammarCard {
   final String id;
   final String title;
 
-  /// Lv.1 to 30, on the same scale as the words. 0: too common for a card of its own (은/는).
+  /// Lv.1 to 30, on the same scale as the words.
   final int level;
+
+  /// Too common for a card under the line (은/는): only a row of the word card.
+  final bool quiet;
 
   /// The meaning in a word or two.
   final String meaning;
@@ -22,7 +25,10 @@ class GrammarCard {
   /// The [example] in the reader's language.
   final String translation;
 
-  const GrammarCard({required this.id, required this.title, required this.level, required this.meaning, required this.note, required this.example, required this.translation});
+  /// How it is put on a word: when, and examples: (other vowels: add 어, 먹다 → 먹어). May be empty.
+  final List<(String, String)> forms;
+
+  const GrammarCard({this.quiet = false, this.forms = const [], required this.id, required this.title, required this.level, required this.meaning, required this.note, required this.example, required this.translation});
 
   static GrammarCard fromJson(Map<String, dynamic> j) => GrammarCard(
         id: j['id'] as String,
@@ -32,10 +38,16 @@ class GrammarCard {
         note: j['note'] as String,
         example: j['example'] as String,
         translation: j['translation'] as String,
+        quiet: j['quiet'] == true,
+        forms: [for (final f in (j['forms'] as List?) ?? const []) ('${(f as List)[0]}', '${f[1]}')],
       );
 
   Map<String, dynamic> toJson() =>
-      {'id': id, 'title': title, 'level': level, 'meaning': meaning, 'note': note, 'example': example, 'translation': translation};
+      {
+        'id': id, 'title': title, 'level': level, 'meaning': meaning, 'note': note, 'example': example, 'translation': translation,
+        if (quiet) 'quiet': true,
+        if (forms.isNotEmpty) 'forms': [for (final (at, examples) in forms) [at, examples]],
+      };
 }
 
 /// A card found in a line, and where: the line's text from [start] to [end], when the rule can tell.
@@ -53,14 +65,17 @@ class GrammarHit {
 class GrammarPiece {
   final GrammarCard card;
   final String meaning;
-  const GrammarPiece(this.card, this.meaning);
+
+  /// How it went onto this very word, and why: (어긋나 + 아 → 어긋나, The two ㅏ merge into one.)
+  final (String, String)? how;
+  const GrammarPiece(this.card, this.meaning, {this.how});
 }
 
 abstract interface class GrammarFinder {
   /// The language of the lines, which with a card's id names the card: ko.
   String get language;
 
-  /// The cards of a [line], one hit each, those of level 0 left out. Its [translation] and the line
+  /// The cards of a [line], one hit each, the quiet ones left out. Its [translation] and the line
   /// [before] it help to tell words apart; both may be missing.
   List<GrammarHit> find(String line, {String? translation, String? before});
 

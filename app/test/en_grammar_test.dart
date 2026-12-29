@@ -113,7 +113,7 @@ void main() {
     File('$shots/$name.png').writeAsBytesSync(png!.buffer.asUint8List());
   }
 
-  testWidgets('two cards, the rest behind a count, and one marked as known', (t) async {
+  testWidgets('two cards, the rest behind a count, and one saved by its star', (t) async {
     const line = "I know that I'm not what you want, but I can't stop loving you";
     final m = await app(t, line, '네가 원하는 사람이 아니란 걸 알지만, 널 사랑하는 걸 멈출 수 없어');
     final n = grammar.find(line).length;
@@ -126,9 +126,10 @@ void main() {
     await t.tap(find.text('더보기').first);
     await t.pumpAndSettle();
     await shot(t, 'en_grammar_all');
-    await t.tap(find.text('알아요').first);
+    await t.tap(find.byTooltip('단어장에 저장').first);
     await t.pumpAndSettle();
-    expect(m.settings.knownGrammar.single, startsWith('en:'));
+    final w = m.collection.words.single;
+    expect((w.kind, w.language, w.grammar!.title), (WordKind.grammar, 'en', w.text));
   });
 
   testWidgets('no section for a Spanish line, or for readers of another language', (t) async {

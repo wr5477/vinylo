@@ -179,6 +179,7 @@ void main() {
     final card = grammar.find(line).single.card;
     m.toggleWord(card.title, card.meaning, kind: WordKind.grammar, songID: 'ko', index: 0, lang: 'ko', grammar: card);
     m.toggleWord('눈', 'snow', songID: 'ko', index: 0, lang: 'ko');
+    m.toggleSaved('ko', 0); // the empty sentences tab has a picture too small for the test font
     Navigator.of(t.element(find.byType(GrammarSection)), rootNavigator: true).push(MaterialPageRoute<void>(builder: (_) => const PhraseBoxView()));
     await t.pumpAndSettle();
     await t.tap(find.text('Words 1', findRichText: true));

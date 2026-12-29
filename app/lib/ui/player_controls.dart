@@ -52,7 +52,11 @@ class PlaybackControls extends StatefulWidget {
   /// After any seek (bar, ±5 s, line step), with the target position.
   final ValueChanged<double>? onSeek;
 
-  const PlaybackControls({super.key, required this.songID, this.compact = false, this.colors, this.onScrub, this.onSeek});
+  /// Where the bar was let go when the music app can't be moved (Apple Music for Android): only
+  /// the lyrics go there, to look around (QA 12/29).
+  final ValueChanged<double>? onBrowse;
+
+  const PlaybackControls({super.key, required this.songID, this.compact = false, this.colors, this.onScrub, this.onSeek, this.onBrowse});
 
   @override
   State<PlaybackControls> createState() => _PlaybackControlsState();
@@ -89,6 +93,7 @@ class _PlaybackControlsState extends State<PlaybackControls> with SingleTickerPr
 
   void _seek(AppModel model, Song song, double target, double duration) {
     final t = target.clamp(0.0, duration);
+    if (widget.onBrowse != null && model.isNowPlaying(song) && !model.canSeekNowPlaying) return widget.onBrowse!(t);
     if (model.seekSong(song, t)) {
       // iOS, another app chosen: the song is started there first (#104).
       showMusicAppDialog(context, song);
@@ -123,6 +128,8 @@ class _PlaybackControlsState extends State<PlaybackControls> with SingleTickerPr
 
     // iOS with another app than Apple Music: only play and pause (Vinylo can't move it).
     final onlyPlay = model.playsElsewhere;
+    // Apple Music for Android can't be moved: no steps that would (QA 12/29).
+    final canStep = model.canSeekNowPlaying || !model.isNowPlaying(song);
     final skipSongs = !widget.compact && !onlyPlay;
     final gap = widget.compact ? 28.0 : (skipSongs ? 20.0 : 44.0);
     final play = Semantics(
@@ -153,11 +160,15 @@ class _PlaybackControlsState extends State<PlaybackControls> with SingleTickerPr
               _ctrl(c, Icons.skip_previous_rounded, tr('이전 곡'), () => model.playAdjacent(song, -1), false),
               SizedBox(width: gap),
             ],
-            _ctrl(c, Icons.chevron_left_rounded, byLine ? tr('이전 줄') : tr('5초 뒤로'), active ? () => step(false) : null, widget.compact),
-            SizedBox(width: gap),
+            if (canStep) ...[
+              _ctrl(c, Icons.chevron_left_rounded, byLine ? tr('이전 줄') : tr('5초 뒤로'), active ? () => step(false) : null, widget.compact),
+              SizedBox(width: gap),
+            ],
             play,
-            SizedBox(width: gap),
-            _ctrl(c, Icons.chevron_right_rounded, byLine ? tr('다음 줄') : tr('5초 앞으로'), active ? () => step(true) : null, widget.compact),
+            if (canStep) ...[
+              SizedBox(width: gap),
+              _ctrl(c, Icons.chevron_right_rounded, byLine ? tr('다음 줄') : tr('5초 앞으로'), active ? () => step(true) : null, widget.compact),
+            ],
             if (skipSongs) ...[
               SizedBox(width: gap),
               _ctrl(c, Icons.skip_next_rounded, tr('다음 곡'), () => model.playAdjacent(song, 1), false),

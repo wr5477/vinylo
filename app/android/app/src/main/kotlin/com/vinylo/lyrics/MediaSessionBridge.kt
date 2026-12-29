@@ -293,21 +293,15 @@ class MediaSessionBridge(private val context: Context, messenger: BinaryMessenge
         }
     }
 
-    private fun sessionOf(pkg: String): MediaController? = callbacks.keys.firstOrNull { it.packageName == pkg }
-
     private fun playFromSearch(query: String, title: String?, artist: String?, album: String?, pkg: String?, only: Boolean, result: MethodChannel.Result, uri: String? = null) {
         val extras = searchExtras(query, title, artist, album)
         val c = current
-        // A track the app knows by id (Spotify: spotify:track:…) plays by it, through its session
-        // when one is there, else its link.
+        // A track the app knows by id opens on its own page (spotify:track:…, music.apple.com/…/song/…):
+        // their sessions ignore playFromUri as they ignore a search (12/2026).
         if (uri != null) {
-            val session = sessionOf(pkg ?: SPOTIFY)
-            if (session != null && (session.playbackState?.actions ?: 0L) and PlaybackState.ACTION_PLAY_FROM_URI != 0L) {
-                session.transportControls.playFromUri(android.net.Uri.parse(uri), null)
-                return result.success("uri")
-            }
+            val app = pkg ?: if (uri.startsWith("spotify:")) SPOTIFY else APPLE_MUSIC
             try {
-                context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(uri)).setPackage(pkg ?: SPOTIFY).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(uri)).setPackage(app).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 return result.success("link")
             } catch (_: ActivityNotFoundException) {
             }

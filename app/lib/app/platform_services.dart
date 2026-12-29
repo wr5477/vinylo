@@ -813,13 +813,14 @@ class MusicAppSource implements NowPlayingSource {
       AudioLink? known,
       Future<AudioLink?>? knownSoon,
       String? package,
+      String storefront = 'us',
       bool only = false,
       void Function()? opened,
       void Function()? notFound,
       void Function(CatalogSong, AudioVerdict)? picked}) async {
     if (want != null && MusicApp.picksCatalogSong) return _playCatalogSong(query, want, isrc, lyricsLength, known, knownSoon, notFound, picked);
     final isApple = (package ?? last?.appPackage) == appleMusicPackage;
-    String? title = want?.title, artist = want?.artist, album;
+    String? title = want?.title, artist = want?.artist, album, catalogID;
     var q = query;
     // The search runs while the server is asked (§2-1): a confirmed recording wins.
     final searching = known == null && want != null && isApple && catalog != null ? _appleMusicSong(query, want, isrc, lyricsLength) : null;
@@ -838,6 +839,7 @@ class MusicAppSource implements NowPlayingSource {
         final song = found.$1;
         picked?.call(song, found.$2);
         // Apple Music is asked by the names it shows in the storefront, with the album.
+        catalogID = song.id;
         title = song.localTitle ?? song.title;
         artist = song.localArtist ?? song.artist;
         album = song.localAlbum ?? song.album;
@@ -847,7 +849,18 @@ class MusicAppSource implements NowPlayingSource {
     // Spotify for Android plays a track it is given by id, but ignores a search from another app
     // (12/2026): a recording confirmed before plays by its id.
     final spotify = (package ?? last?.appPackage ?? MusicService.spotify.androidPackage) == MusicService.spotify.androidPackage;
-    final uri = spotify && known?.service == MusicService.spotify.id && known?.trackId != null ? 'spotify:track:${known!.trackId}' : null;
+    // Apple Music for Android opens a song's page from its catalog id (confirmed on an iPhone,
+    // where the id is known), the exact recording (QA 12/29).
+    final appleID = !isApple
+        ? null
+        : known?.service == MusicService.appleMusic.id && RegExp(r'^\d+$').hasMatch(known?.trackId ?? '')
+            ? known!.trackId
+            : catalogID;
+    final uri = spotify && known?.service == MusicService.spotify.id && known?.trackId != null
+        ? 'spotify:track:${known!.trackId}'
+        : appleID != null
+            ? 'https://music.apple.com/$storefront/song/$appleID'
+            : null;
     try {
       final how = await MusicApp.call('playFromSearch', {
         'uri': uri,

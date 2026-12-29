@@ -1269,7 +1269,7 @@ class AppModel extends ChangeNotifier {
   /// The mini player above the tab bar (QA #109): on iOS only for Apple Music (chosen, or no app
   /// chosen); Android follows any music app, so it always may show.
   /// Apple Music for Android does not move when asked to (7.1, 12/2026): no ±5 s buttons for it.
-  bool get canSeekNowPlaying => isIOS || nowPlaying?.appPackage != 'com.apple.android.music';
+  bool get canSeekNowPlaying => isIOS || (nowPlaying?.appPackage ?? musicService?.androidPackage) != 'com.apple.android.music';
 
   bool get showsMiniPlayer => !Platform.isIOS || musicService == null || musicService == MusicService.appleMusic;
 
@@ -1365,6 +1365,12 @@ class AppModel extends ChangeNotifier {
       }
     }
 
+    // A recording confirmed for the song (here or by others, on Android): its own page, which
+    // Spotify plays from (QA 12/29); else the search.
+    if (s == MusicService.spotify) {
+      final link = audioLink(song.id, s.id) ?? await _sharedLink(song, s.id).timeout(const Duration(milliseconds: 1500), onTimeout: () => null);
+      if (link?.trackId case final id? when await open(Uri.parse('spotify:track:$id'))) return;
+    }
     if (await open(s.searchLink(q))) return;
     if (s.appLink != null) {
       await Clipboard.setData(ClipboardData(text: q));
@@ -2354,6 +2360,7 @@ class AppModel extends ChangeNotifier {
           known: known,
           knownSoon: knownSoon,
           package: chosen ?? _lastMusicPackage,
+          storefront: _storefront,
           only: chosen != null,
           picked: (c, v) => p
             ..asked = c

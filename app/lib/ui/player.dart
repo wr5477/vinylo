@@ -206,7 +206,8 @@ class _PlayerViewState extends State<PlayerView> with TickerProviderStateMixin {
                 padding: const EdgeInsets.fromLTRB(21, 5, 21, 12),
                 child: _rec != null
                     ? _recordButton(model, song, lines)
-                    : PlaybackControls(songID: id, onScrub: (p) => _onScrub(song, lines, p), onSeek: (p) => _onSeek(song, lines, p)),
+                    : PlaybackControls(
+                        songID: id, onScrub: (p) => _onScrub(song, lines, p), onSeek: (p) => _onSeek(song, lines, p), onBrowse: (p) => _onBrowse(song, lines, p)),
               ),
             ]),
           ),
@@ -338,6 +339,15 @@ class _PlayerViewState extends State<PlayerView> with TickerProviderStateMixin {
       _placeList(i);
       setState(() {});
     }
+  }
+
+  /// The music app can't be moved (Apple Music for Android): the lyrics stay where the bar was
+  /// let go, and "현재 줄로 이동" brings them back to the music (QA 12/29).
+  void _onBrowse(Song song, List<LyricLine> lines, double position) {
+    final i = SyncEngine.lineIndex(position - song.offset, lines);
+    _resume?.cancel();
+    setState(() => _following = false);
+    if (i != null) WidgetsBinding.instance.addPostFrameCallback((_) => _placeList(i, at: 0.42));
   }
 
   /// Tap to sync: the tapped line is the one being heard, so the lyrics run from its time.

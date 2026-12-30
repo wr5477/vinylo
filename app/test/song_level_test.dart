@@ -32,6 +32,11 @@ const _korean = [
   '엄마가 주신 사과가 맛있어', '내일은 바다에 가고 싶어', '하늘을 보면 네 생각이 나', '밤에 책을 읽다가 잠이 들었어', '눈이 와서 길이 하얗게 변했어',
 ];
 
+const _spanish = [
+  'Quiero caminar contigo por la playa', 'El sol brilla sobre el mar', 'Mi hermana tiene un perro pequeño', 'Cuando llega la noche pienso en ti',
+  'La casa está cerca del río', 'Yo canto porque estoy feliz', 'Los amigos comen pan y queso', 'Mañana vamos a la escuela',
+];
+
 ShelfEntry _s(String title, String artist, [int? level]) => ShelfEntry(title, artist, null, level: level);
 
 void main() {
@@ -45,7 +50,7 @@ void main() {
       expect(hard, greaterThan(easy + 6));
       // a chorus sung again changes nothing
       expect(en.measure([..._easy, ..._easy, ..._easy]), easy);
-      expect(SongLevels.of([for (var i = 0; i < 200; i++) i % 10 + 1], [], 'en')!, greaterThan(SongLevels.of([for (var i = 0; i < 50; i++) i % 10 + 1], [], 'en')!));
+      expect(SongLevels.of([for (var i = 0; i < 200; i++) i % 10 + 1], [], 'en'), greaterThan(SongLevels.of([for (var i = 0; i < 50; i++) i % 10 + 1], [], 'en')));
     });
 
     test('levels are drawn apart above the easy ones, and keep their order', () {
@@ -61,20 +66,36 @@ void main() {
       expect([for (final d in [7, 11, 16, 25]) SongLevels.spread(d.toDouble(), 'ko')], [7, 13, 20, 30]);
     });
 
-    test('Korean songs have one too; a few words or another language have none', () {
+    test('Korean songs have one too; few words make it very low, none of a language Lv.0', () {
       expect(meter('ko').measure(_korean), inInclusiveRange(1, 12));
-      expect(meter('en').measure(_easy.take(3)), isNull);
-      expect(meter('en').measure(['xqzt vbnk plorf wuggit', for (var i = 0; i < 40; i++) 'zork${String.fromCharCode(97 + i % 26)}q blaf']), isNull);
+      expect(meter('en').measure(_hard.take(2)), lessThan(meter('en').measure(_hard)! ~/ 2 + 1));
+      expect(SongLevels.of([20, 20, 20], [], 'en'), 1);
+      expect(SongLevels.of([], [], 'en'), 0);
+      expect(meter('en').measure(['the xqzt vbnk plorf wuggit', for (var i = 0; i < 40; i++) 'the zork${String.fromCharCode(97 + i % 26)}q blaf']), isNull);
     });
 
-    test('the language learned: a Korean reader learns the English, others the Korean', () {
+    test('Spanish and Japanese songs have one', () {
+      expect(meter('es').measure(_spanish), inInclusiveRange(1, 15));
+      expect(meter('ja').measure(['君のことが好き', '空を見て歩く', '明日は海へ行きたい', '夜に本を読んで眠った', '友達とご飯を食べた']), inInclusiveRange(1, 15));
+    });
+
+    test('the language of a song is the foreign one with the most words', () {
       expect(SongLevels.languageFor(_easy, 'ko'), 'en');
-      expect(SongLevels.languageFor(_easy, 'en'), isNull);
+      expect(SongLevels.languageFor(_easy, 'en'), 'en'); // their own: Lv.0
+      expect(SongLevels.languageFor(_easy, 'es'), 'en');
       expect(SongLevels.languageFor(_korean, 'en'), 'ko');
-      expect(SongLevels.languageFor(_korean, 'ko'), isNull);
+      expect(SongLevels.languageFor(_korean, 'ko'), 'ko');
+      // K-pop: its English to a Korean, its Korean to others, however little there is
       expect(SongLevels.languageFor([..._korean, ..._easy], 'ko'), 'en');
-      expect(SongLevels.languageFor(['Quiero bailar contigo toda la noche', 'Tu corazón es mi hogar'], 'ko'), isNull);
-      expect(SongLevels.languageFor(['きみのことが すき', 'そらをみて you and the sky'], 'ko'), isNull);
+      expect(SongLevels.languageFor([_korean.first, ..._easy], 'en'), 'ko');
+      // Spanish with some English, and the other way round
+      expect(SongLevels.languageFor([..._spanish, ..._easy.take(3)], 'ko'), 'es');
+      expect(SongLevels.languageFor([..._easy, ..._spanish.take(3)], 'ko'), 'en');
+      expect(SongLevels.languageFor([..._spanish, ..._easy.take(3)], 'es'), 'en');
+      expect(SongLevels.languageFor(['きみのことが すき', 'そらをみて you and the sky'], 'ko'), 'ja');
+      // Korean in Latin letters, and no lyrics
+      expect(SongLevels.languageFor(['oneureun nalssiga joaseo', 'neowa geotgo sipeo', 'uri jip ape jageun namuga isseo'], 'en'), isNull);
+      expect(SongLevels.languageFor(['', ' '], 'ko'), isNull);
     });
 
     test('next to the learner', () {
@@ -226,7 +247,7 @@ void main() {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
       await tester.pump(const Duration(milliseconds: 20));
     }
-    expect(find.textContaining('Lv.'), findsNWidgets(2)); // a few words have no level
+    expect(find.textContaining('Lv.'), findsNWidgets(2)); // nothing but la la: no level
     expect(asked.toSet(), {'2', '3'}); // the suggested one was known
     // The number is kept, not the lyrics; the next search asks for nothing.
     expect(prefs.getString('song.levels.v1'), isNot(contains('sun')));

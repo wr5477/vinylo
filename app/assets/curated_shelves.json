@@ -120,7 +120,7 @@
           "artist": "ILLIT",
           "duration": 161,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/3e/49/1e/3e491e43-4961-21ab-2abe-37fb1c0feb40/196922879227_Cover.jpg/300x300bb.jpg",
-          "level": 15
+          "level": 14
         },
         {
           "title": "How You Like That",
@@ -261,14 +261,14 @@
           "artist": "Ed Sheeran",
           "duration": 259,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/2d/36/f9/2d36f9a7-2c3e-ce0f-7fb6-036feecb221f/825646974450.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 11
         },
         {
           "title": "Thinking Out Loud",
           "artist": "Ed Sheeran",
           "duration": 282,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/2d/36/f9/2d36f9a7-2c3e-ce0f-7fb6-036feecb221f/825646974450.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 10
         },
         {
           "title": "We Don't Talk Anymore",
@@ -506,7 +506,7 @@
           "artist": "Backstreet Boys",
           "duration": 230,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/d1/04/3f/d1043ff2-73b8-e7c5-3ed8-ae9b768bb24f/012414174321.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 9
         },
         {
           "title": "Intergalactic",
@@ -583,7 +583,7 @@
           "artist": "Billie Eilish",
           "duration": 200,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/2e/c1/e3/2ec1e3e2-12f5-2bc2-f9d5-b102d9efcb89/194491997700.jpg/300x300bb.jpg",
-          "level": 6
+          "level": 9
         },
         {
           "title": "when the party's over",
@@ -632,7 +632,7 @@
           "artist": "Bob Dylan",
           "duration": 341,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/34/6e/4d/346e4d1c-c9ef-cf7f-96d9-aad97286febb/074643323529.jpg/300x300bb.jpg",
-          "level": 23
+          "level": 22
         },
         {
           "title": "The Times They Are A-Changin'",
@@ -835,7 +835,7 @@
           "artist": "Cyndi Lauper",
           "duration": 239,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music/02/a7/e4/mzi.jvgpgugi.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 9
         },
         {
           "title": "Superpowers",
@@ -884,7 +884,7 @@
           "artist": "Drake",
           "duration": 218,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/bb/6d/8f/bb6d8f67-6d04-10b5-dd62-eb5809ac54fc/00602567879152.rgb.jpg/300x300bb.jpg",
-          "level": 17
+          "level": 16
         },
         {
           "title": "Be the One",
@@ -898,7 +898,7 @@
           "artist": "Elton John",
           "duration": 240,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/89/fe/2d/89fe2d04-f3d7-e1f9-eb1f-23fb08756e84/17UM1IM23523.rgb.jpg/300x300bb.jpg",
-          "level": 20
+          "level": 19
         },
         {
           "title": "Rocket Man",
@@ -1059,7 +1059,7 @@
           "artist": "Idina Menzel",
           "duration": 225,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/4c/5d/31/4c5d3166-3a4b-fb3c-473e-1776ff947466/13DMGIM04437.rgb.jpg/300x300bb.jpg",
-          "level": 17
+          "level": 16
         },
         {
           "title": "Believer",
@@ -1080,7 +1080,7 @@
           "artist": "Imagine Dragons",
           "duration": 187,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/11/7a/b8/117ab805-6811-8929-18b9-0fad7baf0c25/17UMGIM98210.rgb.jpg/300x300bb.jpg",
-          "level": 17
+          "level": 16
         },
         {
           "title": "Whatever It Takes",
@@ -1101,21 +1101,21 @@
           "artist": "J. Cole",
           "duration": 214,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/00/fd/ce/00fdceb3-c202-ae9a-052a-cce5c8622d5c/00810760037716.rgb.jpg/300x300bb.jpg",
-          "level": 24
+          "level": 23
         },
         {
           "title": "No Role Modelz",
           "artist": "J. Cole",
           "duration": 293,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/ee/28/67/ee286794-6c33-a8c2-5c37-c04f1cb5e8a6/21UM1IM54415.rgb.jpg/300x300bb.jpg",
-          "level": 21
+          "level": 20
         },
         {
           "title": "Better Together",
           "artist": "Jack Johnson",
           "duration": 208,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/fb/bb/2e/fbbb2e03-6f57-46dd-f7f5-ffd46eb9ab6e/00602498800331.rgb.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 12
         },
         {
           "title": "Impossible",
@@ -1227,7 +1227,7 @@
           "artist": "Kanye West",
           "duration": 237,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/0e/90/3c/0e903c43-9d81-f91b-90f1-727a58f7fb2c/00602498824030.rgb.jpg/300x300bb.jpg",
-          "level": 22
+          "level": 21
         },
         {
           "title": "Firework",
@@ -1248,7 +1248,7 @@
           "artist": "Katy Perry",
           "duration": 228,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/c8/d3/42/c8d342af-26d9-3ec2-c511-e1eaf860e299/13UABIM57787.rgb.jpg/300x300bb.jpg",
-          "level": 12
+          "level": 11
         },
         {
           "title": "Breakaway",
@@ -1311,7 +1311,7 @@
           "artist": "Kristen Bell",
           "duration": 208,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/4c/5d/31/4c5d3166-3a4b-fb3c-473e-1776ff947466/13DMGIM04437.rgb.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 10
         },
         {
           "title": "For the First Time in Forever",
@@ -1458,7 +1458,7 @@
           "artist": "Logic",
           "duration": 250,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/1c/2c/fc/1c2cfcd0-379f-064e-c108-599e1a3bf9bb/17UMGIM87027.rgb.jpg/300x300bb.jpg",
-          "level": 17
+          "level": 16
         },
         {
           "title": "What a Wonderful World",
@@ -1556,7 +1556,7 @@
           "artist": "NF",
           "duration": 212,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/6e/96/04/6e9604a8-3270-f86e-0c47-0127141545c3/17UM1IM17084.rgb.jpg/300x300bb.jpg",
-          "level": 19
+          "level": 20
         },
         {
           "title": "The Search",
@@ -1759,7 +1759,7 @@
           "artist": "R.E.M.",
           "duration": 320,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/fb/d9/e2/fbd9e203-818c-06cf-405d-8906f2eae6ec/00888072396258.rgb.jpg/300x300bb.jpg",
-          "level": 5
+          "level": 4
         },
         {
           "title": "It's the End of the World as We Know It (And I Feel Fine)",
@@ -1780,7 +1780,7 @@
           "artist": "Red Hot Chili Peppers",
           "duration": 321,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/4c/86/1d/4c861dab-5428-f3b7-8068-82bb69db5e89/093624932130.jpg/300x300bb.jpg",
-          "level": 23
+          "level": 22
         },
         {
           "title": "Can't Stop",
@@ -1850,7 +1850,7 @@
           "artist": "Saja Boys",
           "duration": 151,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/3a/36/dd/3a36dd92-7f45-ab62-1543-915fdc2f1622/25UM1IM25883.rgb.jpg/300x300bb.jpg",
-          "level": 7
+          "level": 11
         },
         {
           "title": "Your Idol",
@@ -1885,7 +1885,7 @@
           "artist": "Shawn Mendes",
           "duration": 199,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/dd/bb/b7/ddbbb775-836a-f7da-f89a-f33029f6ef4a/16UMGIM51585.rgb.jpg/300x300bb.jpg",
-          "level": 11
+          "level": 10
         },
         {
           "title": "Cheap Thrills",
@@ -2814,7 +2814,7 @@
           "artist": "EXO",
           "duration": 221,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/18/72/72/1872721d-9086-d6a3-b823-06ddd1997096/EXO_03_RE_DIGITAL_COVER-03.jpg/300x300bb.jpg",
-          "level": 20
+          "level": 19
         },
         {
           "title": "Higher",
@@ -2931,7 +2931,7 @@
           "artist": "god",
           "duration": 262,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/90/fd/2e/90fd2e94-389a-6b10-a4d2-290f9a5d3039/8804775169885_cover.jpg/300x300bb.jpg",
-          "level": 10
+          "level": 9
         },
         {
           "title": "You Are My Everything",
@@ -2953,7 +2953,7 @@
           "artist": "Heize",
           "duration": 226,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/a6/9e/ba/a69ebae6-e47c-ec13-c670-4f8a1ffa6584/8809484116656_Cover.jpg/300x300bb.jpg",
-          "level": 16
+          "level": 15
         },
         {
           "title": "널 너무 모르고",
@@ -3093,7 +3093,7 @@
           "artist": "Jaurim",
           "duration": 285,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/c7/33/d7/c733d734-7b29-64cc-ef29-a7e644c74cf6/8809550047594.jpg/300x300bb.jpg",
-          "level": 14
+          "level": 13
         },
         {
           "title": "하하하쏭",
@@ -3728,7 +3728,7 @@
           "artist": "SUPER JUNIOR",
           "duration": 240,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music4/v4/b3/87/ca/b387ca13-d70b-3b39-779d-c4832ecba9f2/asset.jpg/300x300bb.jpg",
-          "level": 15
+          "level": 14
         },
         {
           "title": "U",
@@ -4178,7 +4178,7 @@
           "artist": "Mariah Carey",
           "rank": 14,
           "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/c6/b7/27/c6b727f7-3a32-6b43-cee2-05bb71daf1cf/dj.itfmdeif.jpg/300x300bb.jpg",
-          "level": 13
+          "level": 12
         },
         {
           "title": "Last Christmas (Single Version)",

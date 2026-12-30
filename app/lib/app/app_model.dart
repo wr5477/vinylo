@@ -3253,8 +3253,8 @@ class AppModel extends ChangeNotifier {
   /// Song id -> (its lyrics and language, level), so that a rebuild costs next to nothing.
   final Map<String, (int, int?)> _songLevel = {};
 
-  /// Lv.1 to 30 of a song in the collection; null while it is worked out, and for one without a
-  /// level: too few words in the language learned, or another language than English and Korean.
+  /// Lv.1 to 30 of a song in the collection, Lv.0 for one all in the reader's own language; null while
+  /// it is worked out, and for one without a level: no lyrics, or none in a language there is a dictionary for.
   int? songLevel(String songID) {
     final target = targetFor(songID).code, texts = [for (final l in collection.linesFor(songID)) l.text];
     final of = Object.hash(target, Object.hashAll(texts));
@@ -3269,17 +3269,21 @@ class AppModel extends ChangeNotifier {
   /// ([SongFit.reached]).
   int get myLevel {
     final mine = switch (settings.readingLevel) { 1 => 4, 3 => 14, _ => 8 };
+    final studied = settings.studiesKorean || settings.target.code == 'en' ? 'ko' : 'en';
     final done = [for (final s in collection.songs) if (s.isConquered && !isDemo(s.id)) s]..sort((a, b) => a.conqueredAt!.compareTo(b.conqueredAt!));
-    return SongFit.reached(mine, [for (final s in done) ?songLevel(s.id)]);
+    return SongFit.reached(mine, [
+      for (final s in done)
+        // a Spanish song says nothing of the reader's English
+        if (songLevel(s.id) case final level? when _songLevels.language(s.id) == studied) level,
+    ]);
   }
 
   /// The level of a search result, when it is known: as a song of the collection, as a suggested one,
   /// or read before ([readHitLevel]). The first value is false when it is not known yet.
   (bool, int?) hitLevel(SongHit h) {
     if (collection.existingSong(h.trackKey) case final song?) return (true, songLevel(song.id));
-    final lang = settings.target.code == 'ko' ? 'en' : 'ko';
     for (final s in shelves) {
-      if (s.lang != lang) continue;
+      if (s.lang == settings.target.code) continue;
       for (final e in s.songs) {
         if (e.level != null && TrackMatcher.matches(e.trackKey, h.trackKey)) return (true, e.level);
       }

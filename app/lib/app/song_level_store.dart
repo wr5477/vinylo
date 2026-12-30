@@ -20,38 +20,38 @@ class SongLevelStore {
   final VoidCallback onReady;
   SongLevelStore(this.prefs, this.onReady);
 
-  /// Song id -> [what it was worked out from, level]. No level (null) is kept too.
-  late final Map<String, (String, int?)> _known = () {
+  /// Song id -> [what it was worked out from, level, language]. No level (null) is kept too.
+  late final Map<String, (String, int?, String?)> _known = () {
     try {
       final raw = jsonDecode(prefs.getString(_key) ?? '{}') as Map;
-      return {for (final e in raw.entries) e.key as String: ((e.value as List)[0] as String, (e.value as List)[1] as int?)};
+      return {for (final e in raw.entries) e.key as String: ((e.value as List)[0] as String, (e.value as List)[1] as int?, (e.value as List).elementAtOrNull(2) as String?)};
     } catch (_) {
-      return <String, (String, int?)>{};
+      return <String, (String, int?, String?)>{};
     }
   }();
-  final _waiting = <String, (String, String, List<String>)>{}; // id -> (from, language, lines)
+  final _waiting = <String, (String, String, List<String>)>{}; // id -> (from, target, lines)
   final _failed = <String>{};
   bool _busy = false;
 
-  Future<void> _save() => prefs.setString(_key, jsonEncode({for (final e in _known.entries) e.key: [e.value.$1, e.value.$2]}));
+  Future<void> _save() => prefs.setString(_key, jsonEncode({for (final e in _known.entries) e.key: [e.value.$1, e.value.$2, e.value.$3]}));
 
-  /// What a level depends on: the rules, the language learned and the lyrics.
-  static String _from(List<String> lines, String? language) {
+  /// What a level depends on: the rules, the reader's language and the lyrics.
+  static String _from(List<String> lines, String target) {
     var h = 0x811c9dc5;
     for (final c in lines.join('\n').codeUnits) {
       h = ((h ^ c) * 0x01000193) & 0xffffffff;
     }
-    return '${SongLevels.version}:$language:${h.toRadixString(16)}';
+    return '${SongLevels.version}:$target:${h.toRadixString(16)}';
   }
 
   /// The level of a song, or null while it is worked out (then [onReady]) and for a song without one.
   int? level(String id, List<String> lines, String target) {
     if (lines.isEmpty) return null;
-    final language = SongLevels.languageFor(lines, target), from = _from(lines, language);
+    final from = _from(lines, target);
     final known = _known[id];
     if (known != null && known.$1 == from) return known.$2;
-    if (language != null && !_failed.contains(from)) {
-      _waiting[id] = (from, language, lines);
+    if (!_failed.contains(from)) {
+      _waiting[id] = (from, target, lines);
       if (!_busy) {
         _busy = true;
         Future.microtask(_work);
@@ -60,23 +60,33 @@ class SongLevelStore {
     return null;
   }
 
+  /// The language the level of a song is about, once worked out; see [SongLevels.languageFor].
+  String? language(String id) => _known[id]?.$3;
+
   Future<void> _work() async {
     try {
       while (_waiting.isNotEmpty) {
-        final language = _waiting.values.first.$2;
-        final batch = {for (final e in _waiting.entries) if (e.value.$2 == language) e.key: e.value};
+        final target = _waiting.values.first.$2;
+        final batch = {for (final e in _waiting.entries) if (e.value.$2 == target) e.key: e.value};
         _waiting.removeWhere((id, _) => batch.containsKey(id));
+        final songs = {for (final e in batch.entries) e.key: e.value.$3};
+        final left = {...batch};
         try {
-          final found = await _measure(language, {for (final e in batch.entries) e.key: e.value.$3});
-          for (final e in batch.entries) {
-            _known[e.key] = (e.value.$1, found[e.key]);
+          final languages = await _languages(songs, target);
+          for (final language in languages.values.toSet()) {
+            final these = {for (final e in songs.entries) if (languages[e.key] == language) e.key: e.value};
+            final found = await _measure(language, target, these);
+            for (final id in these.keys) {
+              _known[id] = (batch[id]!.$1, found[id], language);
+              left.remove(id);
+            }
+            await _save();
+            onReady();
           }
-          await _save();
-          onReady();
         } catch (e) {
           // Without a level the song is as before; not tried again until the next start.
           debugPrint('song levels: $e');
-          _failed.addAll([for (final b in batch.values) b.$1]);
+          _failed.addAll([for (final b in left.values) b.$1]);
         }
       }
     } finally {
@@ -84,6 +94,9 @@ class SongLevelStore {
       _rest();
     }
   }
+
+  static Future<Map<String, String?>> _languages(Map<String, List<String>> songs, String target) =>
+      Isolate.run(() => {for (final e in songs.entries) e.key: SongLevels.languageFor(e.value, target)});
 
   // ── Search results ──
 
@@ -126,20 +139,19 @@ class SongLevelStore {
     }
     if (text == null) return null;
     final lines = [for (final l in LRCParser.parse(text).lines) l.text];
-    final language = SongLevels.languageFor(lines, target);
-    int? level;
-    if (language != null) {
-      try {
-        level = (await _measure(language, {'': lines}))[''];
-      } catch (e) {
-        debugPrint('song levels: $e');
-        return null;
-      } finally {
-        _rest();
-      }
+    final String? language;
+    final int? level;
+    try {
+      language = (await _languages({'': lines}, target))[''];
+      level = (await _measure(language, target, {'': lines}))[''];
+    } catch (e) {
+      debugPrint('song levels: $e');
+      return null;
+    } finally {
+      _rest();
     }
     _known.remove('$_hit$id');
-    _known['$_hit$id'] = (_hitFrom(target), level);
+    _known['$_hit$id'] = (_hitFrom(target), level, language);
     final hits = [for (final k in _known.keys) if (k.startsWith(_hit)) k];
     hits.take(hits.length > _hitsKept ? hits.length - _hitsKept : 0).toList().forEach(_known.remove);
     await _save();
@@ -168,7 +180,9 @@ class SongLevelStore {
       _meters.remove(language);
     });
 
-  Future<Map<String, int?>> _measure(String language, Map<String, List<String>> songs) async {
+  Future<Map<String, int?>> _measure(String? language, String target, Map<String, List<String>> songs) async {
+    if (language == null) return const {};
+    if (language == target) return {for (final id in songs.keys) id: 0}; // all in the reader's own
     _using++;
     try {
       return await (await _meter(language)).measure(songs);

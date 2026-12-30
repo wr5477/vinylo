@@ -29,7 +29,28 @@ enum QuizKind {
   grammarFind, // G2 문법 찾기
   write, // W1 단어 쓰기
   dictate, // W2 받아쓰기
+  multiBlank, // 14 여러 줄 빈칸: three lines in a row, a blank in each (Jun 12/30)
 }
+
+/// The kinds by number, as Jun and the design board call them (12/30): 01 뜻 고르기 … 16 문법 찾기.
+const quizKindNumbers = {
+  QuizKind.meaning: 1,
+  QuizKind.pairs: 2,
+  QuizKind.blank: 3,
+  QuizKind.blanks: 4,
+  QuizKind.half: 5,
+  QuizKind.build: 6,
+  QuizKind.idiom: 7,
+  QuizKind.listen: 8,
+  QuizKind.echo: 9,
+  QuizKind.next: 10,
+  QuizKind.listenBlank: 11,
+  QuizKind.write: 12,
+  QuizKind.dictate: 13,
+  QuizKind.multiBlank: 14,
+  QuizKind.grammarMeaning: 15,
+  QuizKind.grammarFind: 16,
+};
 
 /// What a kind trains (퀴즈 영역별 개편, 2026-12-29), for showing skill by area later.
 enum QuizArea { vocab, listening, speaking, reading, grammar, writing }
@@ -40,7 +61,7 @@ extension QuizKindArea on QuizKind {
     QuizKind.blank || QuizKind.pairs || QuizKind.meaning || QuizKind.idiom => const [QuizArea.vocab],
     QuizKind.listen || QuizKind.listenBlank => const [QuizArea.listening],
     QuizKind.speak || QuizKind.echo || QuizKind.next => const [QuizArea.speaking],
-    QuizKind.blanks || QuizKind.build || QuizKind.half => const [QuizArea.reading],
+    QuizKind.blanks || QuizKind.build || QuizKind.half || QuizKind.multiBlank => const [QuizArea.reading],
     QuizKind.grammarMeaning || QuizKind.grammarFind => const [QuizArea.grammar],
     QuizKind.write => const [QuizArea.writing],
     QuizKind.dictate => const [QuizArea.writing, QuizArea.listening],
@@ -216,6 +237,10 @@ class QuizQuestion {
   /// [chips] are then their letters (W1) or words (W2), and a few that don't belong.
   final List<int> typed;
 
+  /// The lines of 14, each a blank of its own (A) answered in turn; the question's own line is the
+  /// middle one.
+  final List<QuizQuestion> rows;
+
   const QuizQuestion({
     required this.kind,
     required this.lineIndex,
@@ -235,6 +260,7 @@ class QuizQuestion {
     this.grammar,
     this.marked = const [],
     this.typed = const [],
+    this.rows = const [],
   });
 
   bool get isFill => slots.isNotEmpty;
@@ -282,6 +308,7 @@ class QuizQuestion {
     grammar: grammar,
     marked: marked,
     typed: typed,
+    rows: [for (final x in rows) x.shuffled(r)],
       );
 
   /// The question for another try. A whole line comes back with its first half given.
@@ -754,11 +781,11 @@ class QuizBuilder {
       ],
       2: [
         {QuizKind.listen: 2, QuizKind.listenBlank: 1, QuizKind.blank: 1},
-        {QuizKind.blanks: 1, QuizKind.grammarMeaning: 1, QuizKind.grammarFind: 1, QuizKind.idiom: 1},
+        {QuizKind.multiBlank: 1, QuizKind.grammarMeaning: 1, QuizKind.grammarFind: 1, QuizKind.idiom: 1},
         {QuizKind.build: 2, QuizKind.echo: 1, QuizKind.write: 1},
       ],
       3: [
-        {QuizKind.blanks: 1, QuizKind.grammarMeaning: 1, QuizKind.grammarFind: 1, QuizKind.idiom: 1, QuizKind.blank: 1},
+        {QuizKind.multiBlank: 1, QuizKind.grammarMeaning: 1, QuizKind.grammarFind: 1, QuizKind.idiom: 1, QuizKind.blank: 1},
         {QuizKind.next: 2, QuizKind.build: 2, QuizKind.echo: 1, QuizKind.write: 2},
       ],
     },
@@ -770,11 +797,11 @@ class QuizBuilder {
       ],
       2: [
         {QuizKind.blank: 1, QuizKind.listen: 1, QuizKind.listenBlank: 1, QuizKind.meaning: 1},
-        {QuizKind.blanks: 1, QuizKind.grammarMeaning: 1, QuizKind.grammarFind: 1, QuizKind.idiom: 1},
+        {QuizKind.multiBlank: 1, QuizKind.grammarMeaning: 1, QuizKind.grammarFind: 1, QuizKind.idiom: 1},
         {QuizKind.build: 1, QuizKind.half: 1, QuizKind.echo: 1, QuizKind.write: 1},
       ],
       3: [
-        {QuizKind.blanks: 1, QuizKind.grammarMeaning: 1, QuizKind.grammarFind: 1, QuizKind.idiom: 1, QuizKind.half: 1},
+        {QuizKind.multiBlank: 1, QuizKind.grammarMeaning: 1, QuizKind.grammarFind: 1, QuizKind.idiom: 1, QuizKind.half: 1},
         {QuizKind.next: 2, QuizKind.build: 2, QuizKind.half: 1, QuizKind.write: 1, QuizKind.dictate: 1},
       ],
     },
@@ -786,11 +813,11 @@ class QuizBuilder {
       ],
       2: [
         {QuizKind.blank: 1, QuizKind.meaning: 1, QuizKind.listenBlank: 1, QuizKind.listen: 1},
-        {QuizKind.blanks: 1, QuizKind.grammarMeaning: 1, QuizKind.grammarFind: 1, QuizKind.idiom: 1},
+        {QuizKind.multiBlank: 1, QuizKind.grammarMeaning: 1, QuizKind.grammarFind: 1, QuizKind.idiom: 1},
         {QuizKind.half: 2, QuizKind.echo: 1, QuizKind.write: 1},
       ],
       3: [
-        {QuizKind.blanks: 2, QuizKind.grammarMeaning: 1, QuizKind.grammarFind: 1, QuizKind.idiom: 1},
+        {QuizKind.blanks: 1, QuizKind.multiBlank: 1, QuizKind.grammarMeaning: 1, QuizKind.grammarFind: 1, QuizKind.idiom: 1},
         {QuizKind.next: 2, QuizKind.half: 2, QuizKind.write: 1, QuizKind.dictate: 2},
       ],
     },
@@ -800,7 +827,7 @@ class QuizBuilder {
   /// for structure, g3 to make.
   static const meetingKinds = [
     {QuizKind.blank, QuizKind.meaning, QuizKind.listen, QuizKind.listenBlank},
-    {QuizKind.blanks, QuizKind.half, QuizKind.idiom, QuizKind.grammarMeaning, QuizKind.grammarFind},
+    {QuizKind.blanks, QuizKind.half, QuizKind.idiom, QuizKind.multiBlank, QuizKind.grammarMeaning, QuizKind.grammarFind},
     {QuizKind.build, QuizKind.half, QuizKind.echo, QuizKind.next, QuizKind.write, QuizKind.dictate},
   ];
 
@@ -812,6 +839,7 @@ class QuizBuilder {
     QuizKind.dictate: QuizKind.listen,
     QuizKind.write: QuizKind.blank,
     QuizKind.echo: QuizKind.listen,
+    QuizKind.multiBlank: QuizKind.blanks,
   };
 
   /// The kinds that are answered aloud: no more than [maxSpoken] of them in a stage.
@@ -1535,6 +1563,7 @@ class _Maker {
           QuizKind.listen => [if (_canBuild(l)) whole(l)],
           QuizKind.next => [if (_canNext(l)) whole(l)],
           QuizKind.dictate => [if (_canDictate(l)) whole(l)],
+          QuizKind.multiBlank => [if (_rowsAround(l) != null) whole(l)],
           QuizKind.grammarMeaning || QuizKind.grammarFind => [for (final h in _hitsOf(l)) (key: h.card.id, lv: h.card.level, line: l, slots: h.tokens)],
           QuizKind.idiom => [
               for (final x in l.idioms)
@@ -1619,6 +1648,9 @@ class _Maker {
         return _askWrite(l, slots, lv);
       case QuizKind.dictate:
         return _askDictate(l, lv);
+      case QuizKind.multiBlank:
+        final rows = _rowsAround(l);
+        return rows == null ? null : _askRows(l, rows, lv);
       case QuizKind.grammarMeaning || QuizKind.grammarFind:
         final h = _hitsOf(l).where((h) => h.tokens.join(' ') == slots.join(' ')).firstOrNull;
         return h == null ? null : (k == QuizKind.grammarMeaning ? _askGrammarMeaning(l, h, lv) : _askGrammarFind(l, h, lv));
@@ -1676,6 +1708,7 @@ class _Maker {
     QuizKind.grammarFind => _grammarFind(),
     QuizKind.write => _write(),
     QuizKind.dictate => _dictate(),
+    QuizKind.multiBlank => _multiBlank(),
       };
 
   /// How far a word is from the third of the song's words this stage asks: 0 inside it.
@@ -1774,6 +1807,53 @@ class _Maker {
     // N: heard, so the choices sound or look like the word (2×2); the translation comes after.
     final q = _fillIn(k, l, slots, _soundsLike(l, answers.single, 3), lv: lv);
     return QuizQuestion(kind: k, lineIndex: q.lineIndex, tokens: q.tokens, slots: q.slots, chips: q.chips, known: q.known, translation: q.translation, lv: lv);
+  }
+
+  /// 14: the line with the ones sung just before and after it, each with the word to leave out, or
+  /// null when the three aren't there: lyric neighbours, three different lines, a word in each.
+  List<(_Line, int)>? _rowsAround(_Line l) {
+    final at = lines.indexOf(l);
+    if (at < 1 || at + 1 >= lines.length) return null;
+    final three = [lines[at - 1], l, lines[at + 1]];
+    // Nothing sung between them: only empty lines (between verses) may come between.
+    for (final x in all) {
+      if (x.index > three[0].src.index && x.index < three[2].src.index && x.index != l.src.index && x.text.trim().isNotEmpty) return null;
+    }
+    if ({for (final x in three) QuizBuilder.clean(x.src.text)}.length < 3) return null;
+    final out = <(_Line, int)>[];
+    for (final x in three) {
+      if (!_canBlank(x, 1)) return null;
+      final c = [
+        for (final i in x.content)
+          if (_others(x, [x.tokens[i].word], 3).length == 3) i,
+      ]..sort((a, b) => _blankCost(x, a).compareTo(_blankCost(x, b)));
+      if (c.isEmpty) return null;
+      out.add((x, c.first));
+    }
+    return out;
+  }
+
+  QuizQuestion? _multiBlank() => _best(
+        [for (final l in _pool) if (_rowsAround(l) != null) l],
+        (l) => _value(l),
+        (l) => ('rows ${l.src.index}', () => _askRows(l, _rowsAround(l)!, null)),
+      );
+
+  QuizQuestion _askRows(_Line l, List<(_Line, int)> rows, (int, int)? lv) {
+    final asked = <QuizQuestion>[];
+    for (final (x, i) in rows) {
+      _teach(x, i);
+      asked.add(_fillIn(QuizKind.blank, x, [i], _others(x, [x.tokens[i].word], 3)));
+    }
+    final said = [for (final (x, _) in rows) translations[x.src.index]];
+    return QuizQuestion(
+      kind: QuizKind.multiBlank,
+      lineIndex: l.src.index,
+      tokens: l.tokens,
+      rows: asked,
+      translation: said.every((s) => s == null) ? null : [for (final s in said) s ?? ''].join('\n'),
+      lv: lv,
+    );
   }
 
   /// A line the voice can read: in the language learned, not too long.

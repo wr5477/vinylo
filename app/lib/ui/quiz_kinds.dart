@@ -14,44 +14,45 @@ import 'quiz_session.dart';
 // 유형별 보기 (마이페이지 → 실험중): one kind of question at a time, for trying the kinds out. Nothing here
 // counts towards a song's stages, the streak or any record.
 
-/// The kinds, the gentlest first.
-const quizKindsInOrder = [
-  QuizKind.meaning,
-  QuizKind.pairs,
-  QuizKind.blank,
-  QuizKind.blanks,
-  QuizKind.half,
-  QuizKind.build,
-  QuizKind.idiom,
-  QuizKind.listen,
-  QuizKind.echo,
-  QuizKind.next,
-  QuizKind.listenBlank,
-  QuizKind.write,
-  QuizKind.dictate,
+/// The kinds that can be tried here, by their numbers (01 … 14). 15 and 16 need a song's grammar
+/// cards, which only a stage looks up.
+final quizKindsInOrder = [
+  for (final k in quizKindGroups.expand((g) => g.$2))
+    if (k != QuizKind.grammarMeaning && k != QuizKind.grammarFind) k,
+]..sort((a, b) => quizKindNumbers[a]!.compareTo(quizKindNumbers[b]!));
+
+/// The kinds that are alike, together (Jun 12/30): words, sentences, listening, speaking, writing, grammar.
+const quizKindGroups = [
+  ('단어', [QuizKind.meaning, QuizKind.pairs, QuizKind.blank, QuizKind.idiom]),
+  ('문장', [QuizKind.blanks, QuizKind.half, QuizKind.build, QuizKind.multiBlank]),
+  ('듣기', [QuizKind.listen, QuizKind.listenBlank]),
+  ('말하기', [QuizKind.echo, QuizKind.next]),
+  ('쓰기', [QuizKind.write, QuizKind.dictate]),
+  ('문법', [QuizKind.grammarMeaning, QuizKind.grammarFind]),
 ];
 
 String quizKindLabel(QuizKind k) => switch (k) {
       QuizKind.meaning => tr('뜻 고르기'),
       QuizKind.pairs => tr('짝 맞추기'),
       QuizKind.blank => tr('빈칸 하나'),
-      QuizKind.blanks => tr('빈칸 두 개'),
+      QuizKind.blanks => tr('빈칸 여러 개'),
       QuizKind.half => tr('뒷부분 완성'),
-      QuizKind.build => tr('문장 전체 완성'),
+      QuizKind.build => tr('뜻 보고 가사 만들기'),
       QuizKind.speak => tr('소리 내어 말하기'),
       QuizKind.idiom => tr('숙어 채우기'),
       QuizKind.listen => tr('듣고 배치하기'),
       QuizKind.echo => tr('듣고 따라 말하기'),
-      QuizKind.next => tr('다음 줄 맞추기'),
+      QuizKind.next => tr('다음 가사 말하기'),
       QuizKind.listenBlank => tr('듣고 빈칸'),
       QuizKind.grammarMeaning => tr('문법 뜻 고르기'),
       QuizKind.grammarFind => tr('문법 찾기'),
       QuizKind.write => tr('단어 쓰기'),
       QuizKind.dictate => tr('받아쓰기'),
+      QuizKind.multiBlank => tr('여러 줄 빈칸'),
     };
 
-/// "3. 빈칸 하나": the same number in the list and in the rules, to talk about the kinds by.
-String quizKindNumbered(QuizKind k) => '${quizKindsInOrder.indexOf(k) + 1}. ${quizKindLabel(k)}';
+/// "03 빈칸 하나": the kind's own number, the same everywhere, to talk about the kinds by (Jun 12/30).
+String quizKindNumbered(QuizKind k) => '${quizKindNumbers[k].toString().padLeft(2, '0')} ${quizKindLabel(k)}';
 
 IconData _icon(QuizKind k) => switch (k) {
       QuizKind.meaning => Icons.lightbulb_outline_rounded,
@@ -70,6 +71,7 @@ IconData _icon(QuizKind k) => switch (k) {
       QuizKind.grammarFind => Icons.manage_search_rounded,
       QuizKind.write => Icons.keyboard_outlined,
       QuizKind.dictate => Icons.edit_note_rounded,
+      QuizKind.multiBlank => Icons.view_agenda_outlined,
     };
 
 /// 하, 중, 상.
@@ -89,7 +91,14 @@ class QuizKindsView extends StatelessWidget {
         children: [
           Text(tr('여기서 푼 문제는 정복이나 기록에 들어가지 않아요'), style: TextStyle(fontSize: 13, height: 18 / 13, color: t.textTertiary)),
           const SizedBox(height: 12),
-          for (final k in quizKindsInOrder) _tile(context, _icon(k), quizKindNumbered(k), () => QuizKindSongsView(kind: k)),
+          for (final (name, kinds) in quizKindGroups)
+            if (kinds.where(quizKindsInOrder.contains).toList() case final shown when shown.isNotEmpty) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 6, 4, 8),
+                child: Text(tr(name), style: TextStyle(fontSize: 13, height: 18 / 13, fontWeight: FontWeight.w700, color: context.theme.textSecondary)),
+              ),
+              for (final k in shown) _tile(context, _icon(k), quizKindNumbered(k), () => QuizKindSongsView(kind: k)),
+            ],
           const SizedBox(height: 14),
           _tile(context, Icons.menu_book_rounded, tr('문제 규칙 보기'), () => const QuizRulesView()),
           _tile(context, Icons.checklist_rounded, QuizFeedbackView.title, () => const QuizFeedbackView()),

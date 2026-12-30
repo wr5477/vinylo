@@ -758,13 +758,14 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     QuizKind.grammarFind => tr('이 문법이 쓰인 곳을 누르세요'),
     QuizKind.write => tr('빈칸에 들어갈 단어를 쓰세요'),
     QuizKind.dictate => tr('듣고 빈칸을 받아 쓰세요'),
+    QuizKind.multiBlank => tr('줄마다 빈칸을 채우세요'),
       };
 
   Widget _question(AppTheme t, QuizRun run) {
     final q = this.q;
     // Any answer can be checked, also a short one.
     final ready = _answerGiven;
-    final self = q.kind == QuizKind.pairs || speakingKinds.contains(q.kind) || q.kind == QuizKind.next; // answers itself, no check button
+    final self = q.kind == QuizKind.pairs || q.kind == QuizKind.multiBlank || speakingKinds.contains(q.kind) || q.kind == QuizKind.next; // answers itself, no check button
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (!context.model.settings.quizMiniPlayer) _Progress(value: run.bar, combo: run.combo),
       if (widget.kind != null) _placeRow(t, run),
@@ -1048,6 +1049,14 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
                 ),
               ),
             if (_speaks && !answered) ...[const SizedBox(height: 24), _speakPanel(t)],
+          ],
+        QuizKind.multiBlank => [
+            _RowsBoard(
+              key: ValueKey(_step),
+              rows: q.rows,
+              over: answered,
+              onDone: (slips) => _answer(slips == 0),
+            ),
           ],
         QuizKind.pairs => [
             _PairsBoard(
@@ -1578,6 +1587,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   /// What the sound button reads: the one word explained, or the whole line.
   String? get _speakable {
     if (q.lineIndex < 0) return null;
+    if (q.rows.isNotEmpty) return [for (final x in q.rows) x.line].join('\n'); // 14: the three read on
     // A line filled in is read whole, once it is all there (QA, 2026-12-22).
     if (q.isFill || q.isWrite || q.grammar != null || speakingKinds.contains(q.kind) || q.kind == QuizKind.next) return q.line;
     if (q.kind == QuizKind.meaning) return q.prompt;
@@ -2177,6 +2187,142 @@ class _FocusWord extends StatelessWidget {
 }
 
 /// E: words on the left, meanings on the right; tap one of each.
+/// 14: three lines in a row as the lyrics show them, a blank in each. The line on turn is big in
+/// the middle; once it is answered the next comes up from below (Jun 12/30).
+class _RowsBoard extends StatefulWidget {
+  final List<QuizQuestion> rows;
+
+  /// Looked at again: every line is already answered.
+  final bool over;
+
+  /// How many lines were missed.
+  final ValueChanged<int> onDone;
+  const _RowsBoard({super.key, required this.rows, this.over = false, required this.onDone});
+
+  @override
+  State<_RowsBoard> createState() => _RowsBoardState();
+}
+
+class _RowsBoardState extends State<_RowsBoard> {
+  late int at = widget.over ? widget.rows.length : 0;
+  final picked = <int, String>{};
+  Timer? _on;
+
+  static const _gap = 96.0;
+
+  @override
+  void dispose() {
+    _on?.cancel();
+    super.dispose();
+  }
+
+  bool _ok(int row) => QuizBuilder.same(picked[row] ?? '', widget.rows[row].slotWords.single);
+
+  void _pick(String chip) {
+    if (at >= widget.rows.length || picked.containsKey(at)) return;
+    final row = at;
+    setState(() => picked[row] = chip);
+    _ok(row) ? Haptics.success() : Haptics.wrong();
+    // A moment to see it, longer for a miss, then the next line comes up.
+    _on = Timer(Duration(milliseconds: _ok(row) ? 550 : 1100), () {
+      if (!mounted) return;
+      setState(() => at++);
+      if (at == widget.rows.length) widget.onDone([for (var i = 0; i < widget.rows.length; i++) i].where((i) => !_ok(i)).length);
+    });
+  }
+
+  Widget _row(AppTheme t, int i) {
+    final q = widget.rows[i], now = i == at, done = i < at || picked.containsKey(i) || widget.over;
+    final size = now ? 22.0 : 17.0;
+    final ink = now ? t.textPrimary : t.textTertiary;
+    final style = TextStyle(fontSize: size, height: 1.4, fontWeight: now ? FontWeight.w600 : FontWeight.w400, color: ink);
+    final slot = q.slots.single;
+    final answer = q.slotWords.single;
+    final got = widget.over ? answer : picked[i];
+    final right = got != null && QuizBuilder.same(got, answer);
+    final box = Container(
+      constraints: BoxConstraints(minWidth: now ? 72 : 48),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      decoration: BoxDecoration(
+        color: done ? (right ? t.brand : _wrong).withValues(alpha: 0.2) : (now ? t.surfaceRaised : Colors.transparent),
+        borderRadius: BorderRadius.circular(8),
+        border: Border(bottom: BorderSide(color: done ? (right ? t.brand : _wrong) : (now ? t.brandInk : t.textTertiary), width: 2)),
+      ),
+      child: Text(done ? answer : ' ', textAlign: TextAlign.center, style: style.copyWith(fontWeight: FontWeight.w700, color: done ? t.textPrimary : ink)),
+    );
+    final w = q.tokens[slot];
+    return Text.rich(
+      TextSpan(children: [
+        TextSpan(text: QuizToken.shown(QuizQuestion.textUpTo(q.tokens, slot)) + w.prefix),
+        WidgetSpan(alignment: PlaceholderAlignment.baseline, baseline: TextBaseline.alphabetic, child: box),
+        TextSpan(text: w.suffix + (slot + 1 < q.tokens.length && !q.tokens[slot + 1].glued ? ' ' : '') + QuizToken.shown(QuizQuestion.textAfter(q.tokens, slot))),
+      ]),
+      style: style,
+      maxLines: now ? 3 : 2,
+      overflow: TextOverflow.ellipsis,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.theme;
+    final n = widget.rows.length;
+    // The line on turn sits in the middle; when all are done the last one stays there.
+    final focus = min(at, n - 1).toDouble();
+    final q = at < n ? widget.rows[at] : null;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      SizedBox(
+        height: _gap * 3,
+        child: ClipRect(
+          child: Stack(children: [
+            for (var i = 0; i < n; i++)
+              AnimatedPositioned(
+                duration: const Duration(milliseconds: 380),
+                curve: Curves.easeOutCubic,
+                left: 0,
+                right: 0,
+                top: _gap * (1 + i - focus),
+                height: _gap,
+                child: AnimatedOpacity(
+                  duration: const Duration(milliseconds: 380),
+                  opacity: i == at || at >= n ? 1 : (i < at ? 0.55 : 0.35),
+                  child: Align(alignment: Alignment.centerLeft, child: _row(t, i)),
+                ),
+              ),
+          ]),
+        ),
+      ),
+      const SizedBox(height: 20),
+      if (q != null)
+        for (var c = 0; c < q.chips.length; c += 2)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: IntrinsicHeight(
+              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                for (final j in [c, c + 1]) ...[
+                  if (j == c + 1) const SizedBox(width: 10),
+                  Expanded(
+                    child: j >= q.chips.length
+                        ? const SizedBox()
+                        : _Chip(
+                            q.chips[j],
+                            wide: true,
+                            look: !picked.containsKey(at)
+                                ? _ChipLook.idle
+                                : (QuizBuilder.same(q.chips[j], q.slotWords.single)
+                                    ? _ChipLook.right
+                                    : (picked[at] == q.chips[j] ? _ChipLook.wrong : _ChipLook.dim)),
+                            onTap: picked.containsKey(at) ? null : () => _pick(q.chips[j]),
+                          ),
+                  ),
+                ],
+              ]),
+            ),
+          ),
+    ]);
+  }
+}
+
 class _PairsBoard extends StatefulWidget {
   final List<(String, String)> pairs;
   final Map<String, String> readings;

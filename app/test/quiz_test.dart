@@ -102,6 +102,18 @@ void main() {
               expect(q.line, _text[q.lineIndex]);
               if (q.kind == QuizKind.blank) expect(q.chips.length, min(level + 2, 4));
               expect(q.chips.length - q.slots.length, lessThanOrEqualTo(3)); // at most four to choose from
+            } else if (q.kind == QuizKind.multiBlank) {
+              // 14: three lines in a row, a word of four in each
+              expect(q.rows.length, 3);
+              for (var i = q.rows.first.lineIndex + 1; i < q.rows.last.lineIndex; i++) {
+                expect(i == q.lineIndex || _text[i].trim().isEmpty, isTrue, reason: 'line $i between'); // nothing sung between
+              }
+              expect(q.rows[1].lineIndex, q.lineIndex);
+              for (final x in q.rows) {
+                expect(x.chips.length, 4);
+                expect(x.chips.where((c) => QuizBuilder.same(c, x.slotWords.single)).length, 1);
+                expect(x.line, _text[x.lineIndex]);
+              }
             } else if (q.kind == QuizKind.pairs) {
               expect(q.pairs.length, 4);
               expect(q.pairs.map((p) => p.$2).toSet().length, q.pairs.length);

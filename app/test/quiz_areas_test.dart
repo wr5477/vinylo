@@ -241,4 +241,60 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 30));
   });
+
+  testWidgets('14 on screen: a blank in each of three lines, one after another, all right to be right', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final song = Song(title: 'Night Road', artist: 'Test', lyricsType: LyricsType.plain, sourceProvider: 'manual');
+    final model = AppModel.test(
+      collection: CollectionSnapshot()
+        ..songs.add(song)
+        ..lines.addAll([for (final (i, s) in _text.indexed) LyricLine(songID: song.id, index: i, text: s)]),
+      settings: AppSettings()..hasOnboarded = true,
+      prefs: await SharedPreferences.getInstance(),
+      baseDir: Directory.systemTemp.createTempSync(),
+    );
+    await tester.pumpWidget(
+      AppScope(
+        model: model,
+        child: MaterialApp(
+          home: QuizSessionView(songID: song.id, level: 2, kind: QuizKind.multiBlank, words: (_, _) async => _lookup, rng: Random(1)),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    final dynamic state = tester.state(find.byType(QuizSessionView));
+    var q = state.q as QuizQuestion;
+    expect(q.kind, QuizKind.multiBlank);
+    expect(find.text('줄마다 빈칸을 채우세요'), findsOneWidget);
+    expect(find.text('확인'), findsNothing); // a tap answers
+    for (final row in q.rows) {
+      await tester.tap(find.text(row.slotWords.single).last);
+      await tester.pump(const Duration(milliseconds: 700));
+    }
+    await tester.pump();
+    expect(state.right, isTrue);
+    expect(find.text('정답이에요!'), findsOneWidget);
+    await tester.tap(find.text('계속하기'));
+    await tester.pump(const Duration(milliseconds: 400));
+
+    // One line missed: the right word shows there, the rest go on, and it is wrong.
+    q = state.q as QuizQuestion;
+    final first = q.rows.first;
+    await tester.tap(find.text(first.chips.firstWhere((c) => !QuizBuilder.same(c, first.slotWords.single))).last);
+    await tester.pump(const Duration(milliseconds: 1200));
+    expect(state.right, isNull);
+    for (final row in q.rows.skip(1)) {
+      await tester.tap(find.text(row.slotWords.single).last);
+      await tester.pump(const Duration(milliseconds: 700));
+    }
+    await tester.pump();
+    expect(state.right, isFalse);
+    expect(find.text('아쉬워요'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 30));
+  });
 }

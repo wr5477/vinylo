@@ -17,6 +17,11 @@ on:
       build_number:
         description: 'Build number (blank = the one in pubspec.yaml)'
         required: false
+      runner:
+        description: 'xcode-27, or macos-latest (Xcode 26, until April 2027) when no xcode-27 machine is free'
+        type: choice
+        options: [xcode-27, macos-latest]
+        default: xcode-27
 
 concurrency:
   group: ios-release
@@ -28,7 +33,7 @@ env:
 
 jobs:
   testflight:
-    runs-on: xcode-27 # Apple takes only iOS 27 SDK builds from April 2027; macos-latest is still Xcode 26
+    runs-on: ${{ inputs.runner }} # Apple takes only iOS 27 SDK builds from April 2027; macos-latest is still Xcode 26
     environment: testflight
     timeout-minutes: 60
     defaults:

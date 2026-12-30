@@ -18,9 +18,9 @@ on:
         description: 'Build number (blank = the one in pubspec.yaml)'
         required: false
       runner:
-        description: 'xcode-27, or macos-latest (Xcode 26, until April 2027) when no xcode-27 machine is free'
+        description: 'xcode-27. When none is free: macos-latest or macos-26-intel, both Xcode 26 (until April 2027)'
         type: choice
-        options: [xcode-27, macos-latest]
+        options: [xcode-27, macos-latest, macos-26-intel]
         default: xcode-27
 
 concurrency:
@@ -71,37 +71,49 @@ jobs:
             ${NUMBER:+--build-number=$NUMBER} \
             --dart-define=VINYLO_API_URL=$VINYLO_API_URL
 
-      - name: Archive (signed)
+      # Not signed here: automatic signing would make a new development certificate on every machine,
+      # and Apple allows only a few. The export signs with the distribution certificate Apple keeps.
+      - name: Archive
         run: |
           xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Runner.xcarchive" \
-            DEVELOPMENT_TEAM=$TEAM_ID CODE_SIGN_STYLE=Automatic \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$ASC_KEY_PATH" \
-            -authenticationKeyID "${{ secrets.ASC_KEY_ID }}" \
-            -authenticationKeyIssuerID "${{ secrets.ASC_ISSUER_ID }}" \
+            DEVELOPMENT_TEAM=$TEAM_ID CODE_SIGNING_ALLOWED=NO \
             archive
+          # The export takes the app's rights (Sign in with Apple, notifications) from this signature.
+          codesign --force --sign - --entitlements ios/Runner/Runner.entitlements \
+            "$RUNNER_TEMP/Runner.xcarchive/Products/Applications/Runner.app"
 
-      - name: Export and upload to App Store Connect
+      - name: Sign, check and upload to App Store Connect
         run: |
-          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          export_app() {
+            cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0"><dict>
             <key>method</key><string>app-store-connect</string>
-            <key>destination</key><string>upload</string>
+            <key>destination</key><string>$1</string>
             <key>teamID</key><string>$TEAM_ID</string>
             <key>signingStyle</key><string>automatic</string>
             <key>manageAppVersionAndBuildNumber</key><false/>
             <key>uploadSymbols</key><true/>
           </dict></plist>
           EOF
-          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Runner.xcarchive" \
-            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$ASC_KEY_PATH" \
-            -authenticationKeyID "${{ secrets.ASC_KEY_ID }}" \
-            -authenticationKeyIssuerID "${{ secrets.ASC_ISSUER_ID }}"
+            xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Runner.xcarchive" \
+              -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/$1" \
+              -allowProvisioningUpdates \
+              -authenticationKeyPath "$ASC_KEY_PATH" \
+              -authenticationKeyID "${{ secrets.ASC_KEY_ID }}" \
+              -authenticationKeyIssuerID "${{ secrets.ASC_ISSUER_ID }}"
+          }
+          export_app export
+          unzip -q "$RUNNER_TEMP"/export/*.ipa -d "$RUNNER_TEMP/ipa"
+          APP="$RUNNER_TEMP/ipa/Payload/Runner.app"
+          codesign --verify --deep --strict "$APP"
+          codesign -d --entitlements - --xml "$APP" > "$RUNNER_TEMP/rights.plist"
+          plutil -p "$RUNNER_TEMP/rights.plist"
+          /usr/libexec/PlistBuddy -c 'Print :com.apple.developer.applesignin:0' "$RUNNER_TEMP/rights.plist"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :aps-environment' "$RUNNER_TEMP/rights.plist")" = production
+          export_app upload
 
       - name: Remove the key
         if: always()

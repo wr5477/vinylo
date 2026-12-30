@@ -10,6 +10,8 @@ A card of cards.txt says how in its `join` column: type:ending@words^before. The
   x   written out x:from>to,from>to                   y   the same, at the end of any phrase
 The words are the examples; left out, the ones of WORDS. A word not ending in 다 is a noun.
 """
+import re
+
 L, V, T = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ', ['', *'ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ']
 IRREGULAR = {'듣다', '걷다', '묻다', '짓다', '낫다', '줍다', '돕다', '춥다', '눕다', '아름답다', '어둡다', '하얗다', '부르다', '빠르다', '흐르다', '조르다', '모르다', '고르다'}
 ADJECTIVES = {'예쁘다', '작다', '춥다', '멀다', '하얗다', '조용하다', '슬프다', '비싸다', '흐리다', '젊다', '편하다', '어리다'}
@@ -153,3 +155,31 @@ def forms(spec, labels):
         rows.setdefault(group, []).append(f'{w} → {before}{made}')
     # 았/었 has labels of its own
     return [[labels.get(f'{kind}_{g}', labels.get(g)), ' · '.join(v)] for g, v in rows.items()]
+
+
+def read_glosses(path):
+    """glosses.txt: {'v': {'가다': [go, …]}, 'a': …, 'n': …, 'c': {'since_so': [verb, adjective, noun, {word: gloss}]}}"""
+    out = {'v': {}, 'a': {}, 'n': {}, 'c': {}}
+    for line in open(path, encoding='utf-8'):
+        if line.strip() and line[0] != '#':
+            kind, key, *rest = line.rstrip('\n').split('|')
+            assert key not in out[kind], key
+            if kind == 'c':
+                own = rest.pop() if rest and re.search('[가-힣][^|]*=', rest[-1]) else ''
+                rest = [*(rest + [''] * 3)[:3], dict(x.split('=', 1) for x in own.split(';') if x)]
+            out[kind][key] = rest
+    return out
+
+
+def meanings(card, examples, g):
+    """What each of "가다 → 가니까 · 먹다 → 먹으니까" means: ["go → because I go", …]."""
+    out = []
+    verb, adj, noun, own = g['c'][card]
+    for word in (e.split(' → ')[0] for e in examples.split(' · ')):
+        kind = next(k for k in 'van' if word in g[k])
+        w = g[kind][word]
+        places = dict(zip({'v': ('v', 's', 'd', 'n', 'g'), 'a': ('a',), 'n': ('w', 'the', 'an')}[kind], w))
+        said = own.get(word) or {'v': verb, 'a': adj, 'n': noun}[kind].format(**places)
+        assert said, (card, word)
+        out.append(f'{w[0]} → {said}')
+    return out

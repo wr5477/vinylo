@@ -25,8 +25,9 @@ class GrammarCard {
   /// The [example] in the reader's language.
   final String translation;
 
-  /// How it is put on a word: when, and examples: (other vowels: add 어, 먹다 → 먹어). May be empty.
-  final List<(String, String)> forms;
+  /// How it is put on a word: when, examples, and what each means: (other vowels: add 어, "먹다 → 먹어 · …", ["eat → I eat", …]).
+  /// May be empty, and so may the meanings, in a card saved before there were any.
+  final List<(String, String, List<String>)> forms;
 
   /// Cards of the same meaning in another form, by [id]: gotta of have to. May be empty.
   final List<String> related;
@@ -45,7 +46,7 @@ class GrammarCard {
         example: j['example'] as String,
         translation: j['translation'] as String,
         quiet: j['quiet'] == true,
-        forms: [for (final f in (j['forms'] as List?) ?? const []) ('${(f as List)[0]}', '${f[1]}')],
+        forms: [for (final f in (j['forms'] as List?) ?? const []) ('${(f as List)[0]}', '${f[1]}', [for (final m in f.length > 2 ? f[2] as List : const []) '$m'])],
         related: [for (final r in (j['related'] as List?) ?? const []) '$r'],
         fill: j['fill'] as String?,
       );
@@ -54,11 +55,15 @@ class GrammarCard {
   GrammarCard about(String note) => GrammarCard(
       id: id, title: title, level: level, meaning: meaning, note: note, example: example, translation: translation, quiet: quiet, forms: forms, related: related);
 
+  /// This card, saved some time ago, with what [now], the app's card of the same id, has gained since; its note stays, for it is about the line.
+  GrammarCard refreshed(GrammarCard now) => GrammarCard(
+      id: id, title: title, level: level, meaning: meaning, note: note, example: example, translation: translation, quiet: quiet, forms: now.forms, related: now.related);
+
   Map<String, dynamic> toJson() =>
       {
         'id': id, 'title': title, 'level': level, 'meaning': meaning, 'note': note, 'example': example, 'translation': translation,
         if (quiet) 'quiet': true,
-        if (forms.isNotEmpty) 'forms': [for (final (at, examples) in forms) [at, examples]],
+        if (forms.isNotEmpty) 'forms': [for (final (at, examples, means) in forms) [at, examples, if (means.isNotEmpty) means]],
         if (related.isNotEmpty) 'related': related,
       };
 }

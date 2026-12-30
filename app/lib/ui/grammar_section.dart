@@ -185,6 +185,23 @@ class GrammarExample extends StatelessWidget {
   }
 }
 
+/// Under a saved card: its example, its forms and the cards like it, as the app has them now.
+class SavedGrammar extends StatelessWidget {
+  final GrammarCard card;
+  final String language;
+  const SavedGrammar(this.card, {super.key, required this.language});
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<GrammarFinder?>(
+        future: Dictionaries.instance.grammar(language, language == 'ko' ? 'en' : 'ko'),
+        builder: (context, snap) {
+          final now = snap.data?.allCards.where((c) => c.id == card.id).firstOrNull;
+          final c = now == null ? card : card.refreshed(now);
+          return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [GrammarExample(c), GrammarForms(c), GrammarRelated(c, language: language)]);
+        },
+      );
+}
+
 /// How a card's grammar is put on a word, a row for each case: other vowels: add 어, 먹다 → 먹어.
 class GrammarForms extends StatelessWidget {
   final GrammarCard card;
@@ -198,12 +215,17 @@ class GrammarForms extends StatelessWidget {
       padding: const EdgeInsets.only(top: 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(tr('붙이는 법'), style: TextStyle(fontSize: 13, height: 18 / 13, fontWeight: FontWeight.w600, color: t.textSecondary)),
-        for (final (at, examples) in card.forms)
+        for (final (at, examples, means) in card.forms)
           Padding(
-            padding: const EdgeInsets.only(top: 6),
+            padding: const EdgeInsets.only(top: 8),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(at, style: TextStyle(fontSize: 13, height: 18 / 13, color: t.textTertiary)),
-              Text(examples, style: TextStyle(fontSize: 15, height: 21 / 15, letterSpacing: -0.2, color: t.textPrimary)),
+              // 가다 → 가니까, and under it go → because I go
+              for (final (i, x) in examples.split(' · ').indexed) ...[
+                if (i > 0) const SizedBox(height: 4),
+                Text(x, style: TextStyle(fontSize: 15, height: 21 / 15, letterSpacing: -0.2, color: t.textPrimary)),
+                if (i < means.length) Text(means[i], style: TextStyle(fontSize: 14, height: 19 / 14, letterSpacing: -0.2, color: t.textSecondary)),
+              ],
             ]),
           ),
       ]),

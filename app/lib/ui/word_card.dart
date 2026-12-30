@@ -603,6 +603,16 @@ class _WordCardState extends State<_WordCard> {
           ),
         );
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+      // First of all, what the tapped word is made of: the cards below are its parts.
+      if (build != null && !compact)
+        Padding(
+          key: const ValueKey('word-card-build'),
+          padding: const EdgeInsets.only(top: 6, right: 8),
+          child: Text.rich(TextSpan(children: [
+            TextSpan(text: card!.word, style: TextStyle(fontWeight: FontWeight.w700, color: t.textPrimary)),
+            TextSpan(text: build.substring(card.word.length)),
+          ]), style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w500, letterSpacing: -0.2, color: t.textSecondary)),
+        ),
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if (_opened.isNotEmpty)
           IconButton(
@@ -635,7 +645,6 @@ class _WordCardState extends State<_WordCard> {
             onPressed: () => model.toggleWord(headword, meaning, kind: WordKind.word, songID: songID, index: index, lang: lang),
           ),
       ]),
-      if (build != null && !compact) Padding(padding: const EdgeInsets.only(top: 2, right: 8), child: Text(build, style: small)),
       // 현재 go · 과거 went · 과거분사 gone
       if (card != null && card.forms.isNotEmpty && !compact)
         Padding(

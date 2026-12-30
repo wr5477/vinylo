@@ -36,6 +36,17 @@ void main() {
 
   List<String> ids(String line, [String? translation]) => [for (final h in grammar.find(line, translation: translation)) h.card.id];
 
+  test('an example of how to attach says what it means, and a card saved without that gets it', () {
+    final now = grammar.allCards.firstWhere((c) => c.id == 'since_so');
+    expect(now.forms.first, isA<(String, String, List<String>)>().having((f) => f.$2, 'examples', '가다 → 가니까').having((f) => f.$3, 'meanings', ['go → because I go']));
+    final old = GrammarCard.fromJson({...now.toJson(), 'note': 'About this line.', 'forms': [['after a vowel', '가다 → 가니까']]});
+    expect(old.forms.first.$3, isEmpty);
+    final fresh = old.refreshed(now);
+    expect(fresh.note, 'About this line.');
+    expect(fresh.forms.first.$3, ['go → because I go']);
+    expect(GrammarCard.fromJson(fresh.toJson()).forms.first.$3, ['go → because I go']);
+  });
+
   test('reads every check line as the build script does', () {
     final lines = jsonDecode(File('test/fixtures_ko_grammar.json').readAsStringSync()) as List;
     expect(lines.length, greaterThan(250));
@@ -136,6 +147,9 @@ void main() {
     for (final c in grammar.allCards) {
       expect(c.level, inInclusiveRange(1, 18), reason: c.id);
       expect(c.forms, isNotEmpty, reason: c.id);
+      for (final (_, examples, means) in c.forms) {
+        expect(means, hasLength(examples.split(' · ').length), reason: '${c.id}: every example has its meaning');
+      }
     }
   });
 
@@ -179,7 +193,7 @@ void main() {
     final by = {for (final c in grammar.allCards) c.id: c};
     var n = 0;
     for (final MapEntry(:key, :value) in endings.entries) {
-      for (final (_, examples) in by[key]!.forms) {
+      for (final (_, examples, _) in by[key]!.forms) {
         for (final e in examples.split(' · ')) {
           final [from, to] = e.split(' → ');
           if (value == '읍니다' && to.endsWith('습니다')) continue; // named 습니다
@@ -196,7 +210,8 @@ void main() {
     final m = await app(t, line, "It's been a long time");
     showWordCard(t.element(find.byType(GrammarSection)), at: const Offset(120, 60), word: '오랜만이네', target: 'en', translation: "It's been a long time", songID: 'ko', index: 0);
     await t.pumpAndSettle();
-    expect(find.text('오랜만이네 = 오랜만 + 이다 + 네'), findsOneWidget);
+    // what it is made of comes first, over the word itself
+    expect(t.getTopLeft(find.text('오랜만이네 = 오랜만 + 이다 + 네')).dy, lessThan(t.getTopLeft(find.text('오랜만')).dy));
     await t.tap(find.byKey(const ValueKey('grammar-piece-copula')));
     await t.pumpAndSettle();
     expect(find.text('벌써 봄이네'), findsOneWidget);

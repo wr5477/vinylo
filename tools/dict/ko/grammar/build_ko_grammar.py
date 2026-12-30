@@ -16,7 +16,7 @@ APP = os.path.join(HERE, '..', '..', '..', '..', 'app')
 sys.path.insert(0, os.path.join(HERE, '..'))
 sys.path.insert(1, HERE)
 from ko_analyze import KoDict
-from joins import forms
+from joins import forms, meanings, read_glosses
 
 # A card that says it all hides the smaller ones inside it: 좋겠어 after -(으)면 is "I wish", not "if" and "will".
 HIDE = {'wish':{'if','gess'},'no_way':{'not'},'afraid':{'shall'},'i_guess':{'ask','or_not'},'can':{'not','thing'},'before':{'noun_gi'},
@@ -90,15 +90,17 @@ def main():
             for x in a.split():
                 for y in b.split():
                     after.setdefault(x, {})[y] = card[0]
+    said = read_glosses(os.path.join(HERE, 'glosses.txt'))
     cards = []
     for l in open(os.path.join(HERE, 'cards.txt'), encoding='utf-8'):
         if l.strip() and l[0] != '#':
             i, title, level, meaning, note, ex, tr, how, rule = l.rstrip('\n').split('|', 8)
-            cards.append({'id': i, 'title': title, 'level': int(level.lstrip('q')), **({'quiet': True} if level[0] == 'q' else {}), 'meaning': meaning, 'note': note, 'example': ex, 'translation': tr, 'forms': forms(how, joins['label']) if how else [], **({'related': RELATED[i]} if i in RELATED else {}), 'rx': expression(rule) if rule else '(?!)'})
+            cards.append({'id': i, 'title': title, 'level': int(level.lstrip('q')), **({'quiet': True} if level[0] == 'q' else {}), 'meaning': meaning, 'note': note, 'example': ex, 'translation': tr, 'forms': [[at, x, meanings(i, x, said)] for at, x in forms(how, joins['label'])] if how else [], **({'related': RELATED[i]} if i in RELATED else {}), 'rx': expression(rule) if rule else '(?!)'})
     ids = [c['id'] for c in cards]
     assert len(ids) == len(set(ids)), 'an id twice'
+    assert not set(said['c']) - set(ids), set(said['c']) - set(ids)
     assert not {c for m in after.values() for c in m.values()} - set(ids)
-    assert all(when for c in cards for when, _ in c['forms'])
+    assert all(when for c in cards for when, *_ in c['forms'])
     assert not {x for i, v in RELATED.items() for x in (i, *v)} - set(ids)
     assert not {h for k, v in HIDE.items() for h in (k, *v)} - set(ids), {h for k, v in HIDE.items() for h in (k, *v)} - set(ids)
     notes, opens = {'V': {}, 'A': {}, 'H': {}, 'N': {}}, {'V': {}, 'A': {}, 'H': {}, 'N': {}}

@@ -443,9 +443,7 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
         if (w.grammar case final g?) ...[
           const SizedBox(height: 2),
           Text(g.note, style: TextStyle(fontSize: 14, height: 20 / 14, color: t.textSecondary)),
-          GrammarExample(g),
-          GrammarForms(g),
-          GrammarRelated(g, language: w.language ?? 'en'),
+          SavedGrammar(g, language: w.language ?? 'en'),
         ],
         if (w.line != null) ...[
           const SizedBox(height: 12),

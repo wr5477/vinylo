@@ -97,7 +97,7 @@ void main() {
     File('$shots/$name.png').writeAsBytesSync(png!.buffer.asUint8List());
   }
 
-  Finder containing(String s) => find.byWidgetPredicate((w) => w is Text && (w.data ?? '').contains(s));
+  Finder containing(String s) => find.byWidgetPredicate((w) => w is Text && (w.data ?? w.textSpan?.toPlainText() ?? '').contains(s));
 
   testWidgets('a line without spaces: each word opens its card, with reading, level and Japanese voice', (t) async {
     final m = await app(t, '君に会いたくて走った', translation: '너를 만나고 싶어서 달렸어');

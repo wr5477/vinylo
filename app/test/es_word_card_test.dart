@@ -99,7 +99,7 @@ void main() {
     File('$shots/$name.png').writeAsBytesSync(png!.buffer.asUint8List());
   }
 
-  Finder containing(String s) => find.byWidgetPredicate((w) => w is Text && (w.data ?? '').contains(s));
+  Finder containing(String s) => find.byWidgetPredicate((w) => w is Text && (w.data ?? w.textSpan?.toPlainText() ?? '').contains(s));
   final swap = find.byKey(const ValueKey('word-card-language'));
   String? voice(WidgetTester t) => t.widget<SayButton>(find.byType(SayButton).last).language;
 

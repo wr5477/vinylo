@@ -1,0 +1,362 @@
+# What the examples of "how to attach" mean: 가다 → 가니까 is go → because I go. Written by glosses() in joins.py.
+# v|word|go goes went gone going          {v} {s} {d} {n} {g}
+v|가다|go|goes|went|gone|going
+v|먹다|eat|eats|ate|eaten|eating
+v|살다|live|lives|lived|lived|living
+v|듣다|listen|listens|listened|listened|listening
+v|돕다|help|helps|helped|helped|helping
+v|말하다|speak|speaks|spoke|spoken|speaking
+v|쓰다|write|writes|wrote|written|writing
+v|부르다|call|calls|called|called|calling
+v|받다|receive|receives|received|received|receiving
+v|오다|come|comes|came|come|coming
+v|마시다|drink|drinks|drank|drunk|drinking
+v|찾다|find|finds|found|found|finding
+v|앉다|sit|sits|sat|sat|sitting
+v|참다|hold back|holds back|held back|held back|holding back
+v|눕다|lie down|lies down|lay down|lain down|lying down
+v|읽다|read|reads|read|read|reading
+v|사다|buy|buys|bought|bought|buying
+v|기다리다|wait|waits|waited|waited|waiting
+v|놀다|play|plays|played|played|playing
+v|적다|write down|writes down|wrote down|written down|writing down
+v|만들다|make|makes|made|made|making
+v|보다|see|sees|saw|seen|seeing
+v|울다|cry|cries|cried|cried|crying
+v|자다|sleep|sleeps|slept|slept|sleeping
+v|남다|be left|is left|was left|been left|being left
+v|피다|bloom|blooms|bloomed|bloomed|blooming
+v|취하다|get drunk|gets drunk|got drunk|gotten drunk|getting drunk
+v|서다|stand|stands|stood|stood|standing
+v|닮다|look alike|looks alike|looked alike|looked alike|looking alike
+v|늙다|grow old|grows old|grew old|grown old|growing old
+v|변하다|change|changes|changed|changed|changing
+v|자라다|grow|grows|grew|grown|growing
+v|지내다|get along|gets along|got along|gotten along|getting along
+v|흐르다|flow|flows|flowed|flowed|flowing
+v|입다|wear|wears|wore|worn|wearing
+v|감다|close (one's eyes)|closes|closed|closed|closing
+v|잠들다|fall asleep|falls asleep|fell asleep|fallen asleep|falling asleep
+v|남기다|leave behind|leaves behind|left behind|left behind|leaving behind
+v|얻다|get|gets|got|gotten|getting
+v|구하다|save|saves|saved|saved|saving
+v|이기다|win|wins|won|won|winning
+v|견디다|bear|bears|bore|borne|bearing
+v|웃다|laugh|laughs|laughed|laughed|laughing
+v|놀리다|tease|teases|teased|teased|teasing
+v|조르다|beg|begs|begged|begged|begging
+v|안다|hug|hugs|hugged|hugged|hugging
+v|걷다|walk|walks|walked|walked|walking
+v|알다|know|knows|knew|known|knowing
+v|놀라다|be startled|is startled|was startled|been startled|being startled
+v|고민하다|agonize|agonizes|agonized|agonized|agonizing
+v|안 오다|not come|doesn't come|didn't come|not come|not coming
+v|없다|not be there|isn't there|wasn't there|not been there|not being there
+v|날이 가다|days go by|days go by|days went by|gone by|going by
+# a|word|pretty                           {a}
+a|예쁘다|pretty
+a|작다|small
+a|춥다|cold
+a|멀다|far
+a|하얗다|white
+a|조용하다|quiet
+a|젊다|young
+a|편하다|comfortable
+a|비싸다|expensive
+a|흐리다|cloudy
+a|빠르다|fast
+a|어리다|young
+# n|word|night|the night|a night          {w} {the} {an}
+n|밤|night|the night|night
+n|노래|song|the song|a song
+n|너|you|you|you
+n|봄|spring|spring|spring
+n|바다|sea|the sea|the sea
+n|사랑|love|love|love
+n|친구|friend|my friend|a friend
+n|동생|younger sibling|my younger sibling|a younger sibling
+n|어제|yesterday|yesterday|yesterday
+n|꿈|dream|the dream|a dream
+n|사람|person|the person|a person
+n|집|home|home|home
+n|별|star|the star|a star
+n|비|rain|the rain|rain
+n|학교|school|school|a school
+n|아침|morning|the morning|morning
+n|이름|name|the name|a name
+n|하나|one|one|one
+n|하늘|sky|the sky|the sky
+n|말|words|words|words
+n|밥|rice|rice|rice
+n|바람|wind|the wind|wind
+n|서울|Seoul|Seoul|Seoul
+n|저도|me too|me too|me too
+n|정말|really|really|really
+n|지민|Jimin|Jimin|Jimin
+n|민호|Minho|Minho|Minho
+n|어른|adult|the adult|an adult
+n|청춘|youth|youth|youth
+n|한 번|once|once|once
+n|내일|tomorrow|tomorrow|tomorrow
+n|여름|summer|the summer|summer
+n|하루|a day|a day|a day
+n|선생님|teacher|my teacher|a teacher
+n|마음|heart|the heart|a heart
+n|날씨|weather|the weather|weather
+n|얼굴|face|the face|a face
+n|조금|a little|a little|a little
+n|잠시|a moment|a moment|a moment
+n|눈물|tears|tears|tears
+n|벽|wall|the wall|a wall
+n|종이|paper|the paper|paper
+n|딸|daughter|my daughter|a daughter
+n|웃음|laughter|laughter|laughter
+n|사람들|people|people|people
+n|작년|last year|last year|last year
+n|아픔|pain|the pain|pain
+# c|card|with a verb|with an adjective|with a noun|words said another way: 있다=…;…
+c|topic|||as for {the}
+c|subj|||{the} (subject)
+c|obj|||{the} (object)
+c|of|||{the}'s|너=your
+c|at|||at {the}
+c|from_in|||in {the}|집=at home, from home;학교=at school, from school
+c|to_person|||to {the}
+c|to_person2|||to {the}
+c|too|||{the} too
+c|only|||only {the}
+c|by|||to {the}|집=toward home
+c|with|||with {the}
+c|with_rang|||with {the}
+c|with_hago|||with {the}
+c|mod_now|who {s}
+c|mod_past|who {d}
+c|mod_fut|who will {v}
+c|casual|I {v}
+c|polite|I {v} (polite)
+c|past|I {d}
+c|copula|||it is {an}
+c|mod_be|||that is {an}
+c|mod_adj||{a} (one)
+c|yo|||{w} (polite)
+c|until|||until {w}
+c|since|||since {w}
+c|like|||like {an}
+c|than|||than {an}
+c|every|||every {w}
+c|nothing_but|||nothing but {the}|너=no one but you
+c|even|||not even {the}
+c|even_last|||even {the}
+c|at_least|||at least {an}
+c|call|||hey, {w}!
+c|just|||only {w}
+c|want|want to {v}
+c|dont|don't {v}
+c|not|not {v}|not {a}
+c|not_long|not {v}
+c|cant|can't {v}
+c|cant_long|can't {v}
+c|can|can {v}
+c|ing|be {g}
+c|state|be {g}|||남다=be left (still there);피다=be in bloom;취하다=be drunk;오다=be here (have come)
+c|for_me|{v} for me|||말하다=tell me;듣다=listen to me;부르다=call me
+c|try|try {g}
+c|done|end up {g}
+c|become|become {a}|become {a}
+c|keep_to|keep {g}|||닮다=look more and more alike;늙다=grow older and older
+c|keep_from|have been {g} until now|||흐르다=flow this way
+c|will|I'm going to {v}
+c|gess|I will {v}
+c|wish|I wish I could {v}
+c|must|have to {v}
+c|may|may {v}
+c|no_way|must not {v}
+c|seem|I think they {v}|it seems {a}|it seems to be {an}
+c|i_guess|I guess they {v}|I guess it's {a}|I guess it's {an}
+c|afraid|in case I {v}
+c|when|when I {v}
+c|before|before {g}
+c|because_of|||because of {the}
+c|end_up|come to {v}
+c|make|make (someone) {v}
+c|once|have {n} before
+c|since_then|since I {d}|||살다=since I began living
+c|thought|thought I would {v}
+c|pretend|pretend to {v}|pretend to be {a}|pretend to be {an}
+c|lets|let's {v}
+c|promise|I'll {v}
+c|wanna|wanna {v}?
+c|shall|shall we {v}?
+c|please_do|please {v}
+c|command|{v}!
+c|right|you {v}, right?
+c|you_know|I {v}, you know
+c|oh|oh, they {v}!
+c|aha|oh, so they {v}|oh, so it's {a}|oh, so it's {an}
+c|saw|I noticed they {v}
+c|cause_tell|because I {v}, you see
+c|ask|do you {v}?
+c|ask_polite|do you {v}? (polite)
+c|should_have|I should have {n}
+c|have_to_do|I should {v}
+c|plain|I {v}|it's {a}
+c|and|{v} and
+c|so|I {v}, so
+c|but|I {v}, but
+c|if|if I {v}
+c|while|while {g}
+c|since_so|because I {v}
+c|background|I {v}, but|it's {a}, but|it's {an}, but
+c|even_if|even if I {v}
+c|midway|while {g}
+c|so_that|so that I can {v}
+c|as_if|as if {g}
+c|in_order|in order to {v}
+c|go_to|(go) to {v}|||가다=to go
+c|or_do|{v} or
+c|more_more|the more I {v}
+c|used_to|who used to {v}
+c|said|that they {v}|that it's {a}
+c|hear|I heard they {v}|I heard it's {a}
+c|noun_gi|{g}
+c|thing|{g}, what I {v}|being {a}, a {a} one
+c|adv||{a}ly|||예쁘다=prettily;작다=small, in a small way
+c|be|||it's {an}
+c|plural|||{w}s|사람=people
+c|formal|I {v} (formal)
+c|suppose|if I were to {v}|if it were {a}
+c|whether|whether they {v}|whether it's {a}|whether it's {an}
+c|hope|I hope they {v}
+c|called|||what {w} is|너=what you are
+c|as_much|||as much as {the}
+c|as_is|as I {v}
+c|with_state|still {g}|||감다=with my eyes closed;잠들다=while still asleep
+c|would|I would {v}, but
+c|would_so|I'll {v}, so
+c|actually|I do {v}, you see|it's {a}, you see|it's {an}, you see
+c|after|after {g}
+c|after_n|after {g}
+c|end_go|end up {g}
+c|keep_done|{v} for later|||말하다=say in advance
+c|keep_done2|{v} and leave it so|||남기다=leave behind for later;찾다=find and keep ready
+c|manage|manage to {v}|||이기다=manage to overcome
+c|keep_on|keep {g}
+c|almost|almost {v}
+c|decide|decide to {v}
+c|worth|worth {g}|||듣다=worth listening to
+c|no_chance|there's no way I {v}
+c|might|might {v}
+c|no_choice|have no choice but to {v}
+c|dont_and|don't {v}, but
+c|only_does|only {v}
+c|habit|often {v}
+c|reason_gi|because I {v}
+c|look|look {a}|look {a}
+c|if_keep|if you keep {g}
+c|and_then|they {d}, and then
+c|whichever|whether you {v} or
+c|a_or_b|||{w} or
+c|each|||{w} each|하나=one by one
+c|about|||around {w}
+c|for_sake|||for {the}
+c|in_order_gi|in order to {v}
+c|toward|||toward {the}
+c|during|||during {the}|하루=for a day
+c|instead|||instead of {the}
+c|thanks|||thanks to {the}
+c|is_not|||it is not {an}
+c|become_n|||become {an}
+c|honor|{v} (respectful)
+c|despite|even though I {v}|even though it's {a}|even though it's {an}
+c|or_not|do they {v}?|is it {a}?|is it {an}?
+c|poetic_will|I shall {v}
+c|if_only|even if I do {v}|even if it is {a}
+c|try_effort|even if I {v}, it's no use
+c|ask_do|asking to {v}|||안다=asking for a hug;읽다=asking (someone) to read to me;말하다=asking (someone) to tell me;기다리다=asking (someone) to wait;듣다=asking (someone) to listen
+c|even_so|even if I {v}
+c|noun_m|{g}|||살다=life, living;돕다=help
+c|sang|||like {an}|사람=like a true person;너=just like you (as you should be)
+c|from_to_person|||from {the}
+c|from_to_person2|||from {the}
+c|depends|||depending on {the}
+c|had_to|only if I {v}
+c|how_much|how much I {v}|how {a} it is
+c|as_if_seem|||just like {an}
+c|no_matter|no matter how much I {v}
+c|nobody||||안 오다=no one comes;없다=no one is there
+c|not_only|||not only {the}
+c|soft_order|go on, {v}
+c|the_more||||가다=more and more (as it goes);날이 가다=more and more as the days go by
+c|if_want|if you want to {v}
+c|because_gi|because I {v}
+c|easy_hard|easy to {v}
+c|hard_to|hard to {v}
+c|hate_to|don't want to {v}
+c|nice_to|good for {g}
+c|also_does|also {v}
+c|middle|in the middle of {g}
+c|enough|you just need to {v}
+c|know_how|know how to {v}
+c|other_than|||not {the}, but
+c|he_wants|they want to {v}
+c|hoping|I'd like to {v}
+c|please_formal|please {v} (formal)
+c|lets_formal|let's {v} (formal)
+c|then_have|I {v}, and so
+c|as_soon|as soon as I {v}
+c|rather|rather than {g}
+c|small_but|||at least {w}|잠시=at least for a moment
+c|let_alone|||let alone {w}
+c|about_to|was about to {v}, but
+c|tends|tend to {v}|rather {a}
+c|while_at|while I'm {g} anyway
+c|whereas|whereas they {v}|whereas it's {a}
+c|as_good_as|as good as {g}
+c|due_to|||due to {the}
+c|bound_to|bound to {v}
+c|the_very|||{w} indeed|사랑=love above all;너=you of all people
+c|busy_ing|because I was busy {g}
+c|as_you_know||||알다=as you know;보다=as you can see
+c|and_yet|even while {g}
+c|remember_bg|I noticed they {v}, so
+c|fault|||because of {the}
+c|both_for|partly to {v}
+c|onto|||on {the}
+c|in_role|||as {an}
+c|by_means|||by means of {the}
+c|although|even after {g}
+c|leftover||||놀라다=so startled that;울다=cried so much that;참다=held back so long that
+c|looks_like|it looks like they {v}|it looks like it's {a}|it looks like it's {an}
+c|whether_do|should I {v} or not
+c|barely|almost {v}, but not quite
+c|to_degree|to the point that I {v}
+c|verge|on the verge of {g}
+c|just_because|just because I {v}|just because it's {a}
+c|must_not|must not {v}
+c|through|||through {an}
+c|about_topic|||about {w}
+c|admit_but|it's true that I {v}, but
+c|seeing_that|they {v}, so I
+c|surprise|I can't believe they {v}
+c|from_until|until I {v}
+c|insist|I'm telling you, I {v}|I'm telling you, it's {a}
+c|between|||between {w}s|사람들=between people
+c|per_line|||compared to {w}
+c|even_as|more and more as I {v}
+c|would_rather|rather than {v}
+c|nothing_more|simply {v}
+c|extremely||extremely {a}
+c|in_spite|||in spite of {the}
+c|now_that|now that I {v}
+c|only_after|only after {g}
+c|so_as_to|so that they {v}
+c|pretext|saying they {v}
+c|and_still|I {v}, but still
+c|at_times|while some {v}|while some are {a}
+c|not_as_good|||not as good as {an}
+c|wonder_if|I wonder if I should {v}
+c|how_could|how could I {v}?
+c|if_to|when I think of {g}
+c|no_room|room to {v}
+c|likely|likely to {v}
+c|in_process||||고민하다=after much agonizing;울다=after much crying;참다=after holding back so long

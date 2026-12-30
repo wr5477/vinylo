@@ -32,25 +32,28 @@ enum QuizKind {
   multiBlank, // 14 여러 줄 빈칸: three lines in a row, a blank in each (Jun 12/30)
 }
 
-/// The kinds by number, as Jun and the design board call them (12/30): 01 뜻 고르기 … 16 문법 찾기.
+/// The kinds by number, as Jun, the design board and Notion call them (12/30 night): 01 뜻 고르기 …
+/// 12 단어 쓰기. 03 빈칸 채우기 is one kind with four levels ([quizKindLevels]). W2 받아쓰기 is out.
 const quizKindNumbers = {
   QuizKind.meaning: 1,
   QuizKind.pairs: 2,
   QuizKind.blank: 3,
-  QuizKind.blanks: 4,
-  QuizKind.half: 5,
-  QuizKind.build: 6,
-  QuizKind.idiom: 7,
+  QuizKind.blanks: 3,
+  QuizKind.half: 3,
+  QuizKind.build: 3,
+  QuizKind.idiom: 4,
+  QuizKind.multiBlank: 5,
+  QuizKind.grammarMeaning: 6,
+  QuizKind.grammarFind: 7,
   QuizKind.listen: 8,
-  QuizKind.echo: 9,
-  QuizKind.next: 10,
-  QuizKind.listenBlank: 11,
+  QuizKind.listenBlank: 9,
+  QuizKind.echo: 10,
+  QuizKind.next: 11,
   QuizKind.write: 12,
-  QuizKind.dictate: 13,
-  QuizKind.multiBlank: 14,
-  QuizKind.grammarMeaning: 15,
-  QuizKind.grammarFind: 16,
 };
+
+/// The levels of 03 빈칸 채우기: one blank, two, the end of the line, the whole line from its meaning.
+const quizKindLevels = {QuizKind.blank: 1, QuizKind.blanks: 2, QuizKind.half: 3, QuizKind.build: 4};
 
 /// What a kind trains (퀴즈 영역별 개편, 2026-12-29), for showing skill by area later.
 enum QuizArea { vocab, listening, speaking, reading, grammar, writing }
@@ -270,7 +273,12 @@ class QuizQuestion {
   List<String> get typedWords => [for (final i in typed) tokens[i].word];
 
   /// How [written] answers word [n] of [typedWords]: see [QuizBuilder.written].
-  WrittenGrade gradeWritten(int n, String written) => QuizBuilder.written(typedWords[n], written);
+  WrittenGrade gradeWritten(int n, String written, {QuizLookup? lookup}) => QuizBuilder.written(
+        typedWords[n],
+        written,
+        head: lookup == null ? null : (w) => lookup(w, null)?.headword,
+        wantHead: lookup?.call(typedWords[n], translation, textUpTo(tokens, typed[n]))?.headword,
+      );
   String get line => QuizToken.shown(parted);
 
   /// The line with its pieces apart, also where it is written without spaces; see [QuizToken.glue].
@@ -587,30 +595,80 @@ class QuizBuilder {
   /// A written answer to [want] (W1, W2): case, punctuation, apostrophes and spaces don't count. An
   /// English word of five letters or more may have one slip (QA, 2026-12-29); Korean is as it is
   /// written, syllable by syllable.
-  static WrittenGrade written(String want, String got) {
+  ///
+  /// Jun 12/30: a few slips are fine (English 4–7 letters one, 8 or more two; Korean of 3 syllables
+  /// or more one syllable), and so is another form of the word: plural, past, -ing, 3rd person
+  /// (cried for cry), or for Korean the dictionary form or another ending. [head] gives a word's
+  /// dictionary form when the dictionary knows it; [wantHead] that of the word in the line. Both
+  /// are [WrittenGrade.nearly]: right, and the lyric's own form is shown with it.
+  static WrittenGrade written(String want, String got, {String? Function(String word)? head, String? wantHead}) {
     String bare(String s) => s.toLowerCase().replaceAll(RegExp(r"[^\p{L}\p{N}]", unicode: true), '');
     final a = bare(want), b = bare(got);
     if (b.isEmpty) return WrittenGrade.wrong;
     if (a == b) return WrittenGrade.right;
-    if (a.length >= 5 && _latin.hasMatch(a) && !_cjk.hasMatch(a) && _oneSlip(a, b)) return WrittenGrade.nearly;
+    final latin = _latin.hasMatch(a) && !_cjk.hasMatch(a), korean = _hangul.hasMatch(a);
+    final slips = latin ? (a.length >= 8 ? 2 : (a.length >= 4 ? 1 : 0)) : (korean && a.length >= 3 ? 1 : 0);
+    if (slips > 0 && _slips(a, b) <= slips) return WrittenGrade.nearly;
+    if (latin && _latin.hasMatch(b) && _englishBases(a).intersection(_englishBases(b)).isNotEmpty) return WrittenGrade.nearly;
+    final h = wantHead ?? head?.call(want);
+    if (h != null && h.isNotEmpty && bare(head?.call(got) ?? '') == bare(h)) return WrittenGrade.nearly;
     return WrittenGrade.wrong;
   }
 
-  /// One letter added, left out, changed, or two side by side swapped.
-  static bool _oneSlip(String a, String b) {
-    if ((a.length - b.length).abs() > 1) return false;
-    if (a.length == b.length) {
-      final diff = [
-        for (var i = 0; i < a.length; i++)
-          if (a[i] != b[i]) i,
-      ];
-      return diff.length == 1 || diff.length == 2 && diff[1] == diff[0] + 1 && a[diff[0]] == b[diff[1]] && a[diff[1]] == b[diff[0]];
+  /// Letters (or syllables) added, left out, changed, or two side by side swapped, to go from [a] to [b].
+  static int _slips(String a, String b) {
+    final d = List.generate(a.length + 1, (i) => List.generate(b.length + 1, (j) => i == 0 ? j : (j == 0 ? i : 0)));
+    for (var i = 1; i <= a.length; i++) {
+      for (var j = 1; j <= b.length; j++) {
+        final c = a[i - 1] == b[j - 1] ? 0 : 1;
+        d[i][j] = [d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c].reduce(min);
+        if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1]) d[i][j] = min(d[i][j], d[i - 2][j - 2] + 1);
+      }
     }
-    final (long, short) = a.length > b.length ? (a, b) : (b, a);
-    for (var i = 0; i < long.length; i++) {
-      if (long.substring(0, i) + long.substring(i + 1) == short) return true;
+    return d[a.length][b.length];
+  }
+
+  static const _irregular = {
+    'was': 'be', 'were': 'be', 'been': 'be', 'is': 'be', 'am': 'be', 'are': 'be', 'went': 'go', 'gone': 'go', 'did': 'do', 'done': 'do',
+    'had': 'have', 'has': 'have', 'made': 'make', 'said': 'say', 'got': 'get', 'gotten': 'get', 'knew': 'know', 'known': 'know',
+    'thought': 'think', 'took': 'take', 'taken': 'take', 'saw': 'see', 'seen': 'see', 'came': 'come', 'gave': 'give', 'given': 'give',
+    'told': 'tell', 'felt': 'feel', 'left': 'leave', 'kept': 'keep', 'held': 'hold', 'found': 'find', 'lost': 'lose', 'fell': 'fall',
+    'fallen': 'fall', 'ran': 'run', 'sang': 'sing', 'sung': 'sing', 'broke': 'break', 'broken': 'break', 'spoke': 'speak',
+    'spoken': 'speak', 'wrote': 'write', 'written': 'write', 'drove': 'drive', 'driven': 'drive', 'flew': 'fly', 'flown': 'fly',
+    'brought': 'bring', 'bought': 'buy', 'caught': 'catch', 'taught': 'teach', 'fought': 'fight', 'sought': 'seek', 'slept': 'sleep',
+    'meant': 'mean', 'met': 'meet', 'paid': 'pay', 'sent': 'send', 'spent': 'spend', 'stood': 'stand', 'understood': 'understand',
+    'won': 'win', 'woke': 'wake', 'wore': 'wear', 'worn': 'wear', 'began': 'begin', 'begun': 'begin', 'became': 'become',
+    'forgot': 'forget', 'forgotten': 'forget', 'chose': 'choose', 'chosen': 'choose', 'drew': 'draw', 'drawn': 'draw', 'grew': 'grow',
+    'grown': 'grow', 'threw': 'throw', 'thrown': 'throw', 'blew': 'blow', 'built': 'build', 'heard': 'hear', 'led': 'lead',
+    'lit': 'light', 'rode': 'ride', 'rose': 'rise', 'risen': 'rise', 'shook': 'shake', 'shone': 'shine', 'sat': 'sit', 'swam': 'swim',
+    'tore': 'tear', 'torn': 'tear', 'hid': 'hide', 'hidden': 'hide', 'bit': 'bite', 'ate': 'eat', 'eaten': 'eat', 'drank': 'drink',
+    'children': 'child', 'men': 'man', 'women': 'woman', 'feet': 'foot', 'teeth': 'tooth', 'mice': 'mouse', 'lives': 'life',
+    'knives': 'knife', 'wives': 'wife', 'leaves': 'leaf', 'wolves': 'wolf',
+  };
+
+  /// What an English word may be a form of: itself, without -s, -es, -ed, -ing (cried, crying, hoped,
+  /// stopped), or its irregular base (went → go).
+  static Set<String> _englishBases(String w) {
+    final out = {w, ?_irregular[w]};
+    void cut(String end, [String add = '']) {
+      if (w.length > end.length + 1 && w.endsWith(end)) {
+        final stem = w.substring(0, w.length - end.length);
+        if ((stem + add).length < 3) return; // his isn't hi
+        out.add(stem + add);
+        // stopped, running: one of a doubled letter
+        if (add.isEmpty && stem.length >= 3 && stem[stem.length - 1] == stem[stem.length - 2]) out.add(stem.substring(0, stem.length - 1));
+      }
     }
-    return false;
+    cut('s');
+    cut('es');
+    cut('ies', 'y');
+    cut('ed');
+    cut('ed', 'e');
+    cut('d');
+    cut('ied', 'y');
+    cut('ing');
+    cut('ing', 'e');
+    return out;
   }
 
   static final _kanji = RegExp(r'[㐀-鿿々]');
@@ -802,7 +860,7 @@ class QuizBuilder {
       ],
       3: [
         {QuizKind.multiBlank: 1, QuizKind.grammarMeaning: 1, QuizKind.grammarFind: 1, QuizKind.idiom: 1, QuizKind.half: 1},
-        {QuizKind.next: 2, QuizKind.build: 2, QuizKind.half: 1, QuizKind.write: 1, QuizKind.dictate: 1},
+        {QuizKind.next: 2, QuizKind.build: 2, QuizKind.half: 1, QuizKind.write: 2},
       ],
     },
     2: {
@@ -818,7 +876,7 @@ class QuizBuilder {
       ],
       3: [
         {QuizKind.blanks: 1, QuizKind.multiBlank: 1, QuizKind.grammarMeaning: 1, QuizKind.grammarFind: 1, QuizKind.idiom: 1},
-        {QuizKind.next: 2, QuizKind.half: 2, QuizKind.write: 1, QuizKind.dictate: 2},
+        {QuizKind.next: 2, QuizKind.half: 2, QuizKind.build: 1, QuizKind.write: 2},
       ],
     },
   };
@@ -828,7 +886,7 @@ class QuizBuilder {
   static const meetingKinds = [
     {QuizKind.blank, QuizKind.meaning, QuizKind.listen, QuizKind.listenBlank},
     {QuizKind.blanks, QuizKind.half, QuizKind.idiom, QuizKind.multiBlank, QuizKind.grammarMeaning, QuizKind.grammarFind},
-    {QuizKind.build, QuizKind.half, QuizKind.echo, QuizKind.next, QuizKind.write, QuizKind.dictate},
+    {QuizKind.build, QuizKind.half, QuizKind.echo, QuizKind.next, QuizKind.write},
   ];
 
   /// What a kind gives way to when the line has none of it: no grammar card, no voice to hear.
@@ -836,7 +894,6 @@ class QuizBuilder {
     QuizKind.grammarMeaning: QuizKind.blanks,
     QuizKind.grammarFind: QuizKind.half,
     QuizKind.listenBlank: QuizKind.blank,
-    QuizKind.dictate: QuizKind.listen,
     QuizKind.write: QuizKind.blank,
     QuizKind.echo: QuizKind.listen,
     QuizKind.multiBlank: QuizKind.blanks,

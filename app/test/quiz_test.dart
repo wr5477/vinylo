@@ -91,6 +91,7 @@ void main() {
           final qs = _build(level, seed);
           expect(qs.length, inInclusiveRange(QuizBuilder.perLevelShort, QuizBuilder.perLevel));
           for (final q in qs) {
+            expect(q.kind, isNot(QuizKind.dictate)); // 받아쓰기 is out (Jun 12/30)
             if (q.isFill) {
               final left = [...q.chips];
               for (final w in q.slotWords) {

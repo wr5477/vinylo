@@ -487,7 +487,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   bool get _single => const {QuizKind.blank, QuizKind.meaning, QuizKind.listenBlank, QuizKind.grammarMeaning, QuizKind.grammarFind}.contains(q.kind);
   bool get _answerGiven => q.isWrite ? _fieldsFor(q).any((c) => c.text.trim().isNotEmpty) : (q.isFill ? placed.any((i) => i != _empty) : option != null);
   bool get _isRight => q.isWrite
-      ? [for (final (n, c) in _fieldsFor(q).indexed) q.gradeWritten(n, c.text)].every((g) => g != WrittenGrade.wrong)
+      ? [for (final (n, c) in _fieldsFor(q).indexed) q.gradeWritten(n, c.text, lookup: lookup)].every((g) => g != WrittenGrade.wrong)
       : (q.isFill ? q.checkWords([for (var n = 0; n < placed.length; n++) _wordAt(n) ?? '']) : option != null && q.checkOption(option!));
   /// The word put in blank [n], if any.
   String? _wordAt(int n) => n < placed.length && placed[n] != _empty ? q.chips[placed[n]] : null;
@@ -1302,7 +1302,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   Widget _typedBox(AppTheme t, QuizQuestion q, int n) {
     final fields = _fieldsFor(q);
     final written = fields[n].text.trim();
-    final grade = answered ? q.gradeWritten(n, written) : null;
+    final grade = answered ? q.gradeWritten(n, written, lookup: lookup) : null;
     final ink = switch (grade) {
       WrittenGrade.right => t.brand,
       WrittenGrade.nearly => t.gold,
@@ -1348,7 +1348,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
       // What was written, where it wasn't the word.
       final off = [
         for (final (n, c) in fields.indexed)
-          if (q.gradeWritten(n, c.text) != WrittenGrade.right) (n, c.text.trim(), q.gradeWritten(n, c.text)),
+          if (q.gradeWritten(n, c.text, lookup: lookup) != WrittenGrade.right) (n, c.text.trim(), q.gradeWritten(n, c.text, lookup: lookup)),
       ];
       input = off.isEmpty
           ? const SizedBox.shrink()
@@ -1735,7 +1735,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
               curve: ok ? Curves.elasticOut : Curves.easeOutCubic,
               builder: (_, v, child) => Transform.scale(scale: v, alignment: Alignment.centerLeft, child: child),
               child: Text(
-                    pairs ? tr('다 맞췄어요!') : (ok ? (_nearly ? tr('거의 맞았어요!') : tr('정답이에요!')) : tr('아쉬워요')),
+                    pairs ? tr('다 맞췄어요!') : (ok ? tr('정답이에요!') : tr('아쉬워요')),
                 style: TextStyle(fontSize: 17, height: 24 / 17, fontWeight: FontWeight.w700, color: ink),
               ),
             ),
@@ -1812,8 +1812,6 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   }
 
 
-  /// A written answer right but for a slip.
-  bool get _nearly => q.isWrite && [for (final (n, c) in _fieldsFor(q).indexed) q.gradeWritten(n, c.text)].contains(WrittenGrade.nearly);
 
   /// The grammar card asked about, in short, and the way to all of the line's cards.
   Widget _grammarBox(AppTheme t, GrammarCard g) => Container(

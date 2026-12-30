@@ -228,7 +228,7 @@ void main() {
     await tester.tap(find.text('문제 규칙 보기'));
     await tester.pumpAndSettle();
     expect(find.text('모든 유형 공통'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('03 빈칸 하나'), 300, scrollable: find.byType(Scrollable).last);
+    await tester.scrollUntilVisible(find.text(quizKindNumbered(QuizKind.blank)), 300, scrollable: find.byType(Scrollable).last);
 
     await pump(tester, (_) => const QuizHomeView(), set: (s) => s.quizByKind = true);
     await tester.scrollUntilVisible(find.text('피드백할 때 볼 것'), 200, scrollable: find.byType(Scrollable).first);

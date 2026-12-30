@@ -14,35 +14,36 @@ import 'quiz_session.dart';
 // 유형별 보기 (마이페이지 → 실험중): one kind of question at a time, for trying the kinds out. Nothing here
 // counts towards a song's stages, the streak or any record.
 
-/// The kinds that can be tried here, by their numbers (01 … 14). 15 and 16 need a song's grammar
+/// The kinds that can be tried here, by their numbers (01 … 12). 06 and 07 need a song's grammar
 /// cards, which only a stage looks up.
 final quizKindsInOrder = [
   for (final k in quizKindGroups.expand((g) => g.$2))
     if (k != QuizKind.grammarMeaning && k != QuizKind.grammarFind) k,
-]..sort((a, b) => quizKindNumbers[a]!.compareTo(quizKindNumbers[b]!));
+]..sort((a, b) => (quizKindNumbers[a]! * 10 + (quizKindLevels[a] ?? 0)).compareTo(quizKindNumbers[b]! * 10 + (quizKindLevels[b] ?? 0)));
 
-/// The kinds that are alike, together (Jun 12/30): words, sentences, listening, speaking, writing, grammar.
+/// The kinds that are alike, together (Jun 12/30 night): words, sentences, grammar, listening,
+/// speaking, writing.
 const quizKindGroups = [
-  ('단어', [QuizKind.meaning, QuizKind.pairs, QuizKind.blank, QuizKind.idiom]),
-  ('문장', [QuizKind.blanks, QuizKind.half, QuizKind.build, QuizKind.multiBlank]),
+  ('단어', [QuizKind.meaning, QuizKind.pairs, QuizKind.idiom]),
+  ('문장', [QuizKind.blank, QuizKind.blanks, QuizKind.half, QuizKind.build, QuizKind.multiBlank]),
+  ('문법', [QuizKind.grammarMeaning, QuizKind.grammarFind]),
   ('듣기', [QuizKind.listen, QuizKind.listenBlank]),
   ('말하기', [QuizKind.echo, QuizKind.next]),
-  ('쓰기', [QuizKind.write, QuizKind.dictate]),
-  ('문법', [QuizKind.grammarMeaning, QuizKind.grammarFind]),
+  ('쓰기', [QuizKind.write]),
 ];
 
 String quizKindLabel(QuizKind k) => switch (k) {
       QuizKind.meaning => tr('뜻 고르기'),
       QuizKind.pairs => tr('짝 맞추기'),
       QuizKind.blank => tr('빈칸 하나'),
-      QuizKind.blanks => tr('빈칸 여러 개'),
+      QuizKind.blanks => tr('빈칸 두 개'),
       QuizKind.half => tr('뒷부분 완성'),
-      QuizKind.build => tr('뜻 보고 가사 만들기'),
+      QuizKind.build => tr('뜻 보고 문장 만들기'),
       QuizKind.speak => tr('소리 내어 말하기'),
-      QuizKind.idiom => tr('숙어 채우기'),
+      QuizKind.idiom => tr('숙어 빈칸'),
       QuizKind.listen => tr('듣고 배치하기'),
       QuizKind.echo => tr('듣고 따라 말하기'),
-      QuizKind.next => tr('다음 가사 말하기'),
+      QuizKind.next => tr('다음 줄 말하기'),
       QuizKind.listenBlank => tr('듣고 빈칸'),
       QuizKind.grammarMeaning => tr('문법 뜻 고르기'),
       QuizKind.grammarFind => tr('문법 찾기'),
@@ -51,8 +52,13 @@ String quizKindLabel(QuizKind k) => switch (k) {
       QuizKind.multiBlank => tr('여러 줄 빈칸'),
     };
 
-/// "03 빈칸 하나": the kind's own number, the same everywhere, to talk about the kinds by (Jun 12/30).
-String quizKindNumbered(QuizKind k) => '${quizKindNumbers[k].toString().padLeft(2, '0')} ${quizKindLabel(k)}';
+/// "01 뜻 고르기", "03 빈칸 채우기 Lv2 · 빈칸 두 개": the kind's own number, the same everywhere, to
+/// talk about the kinds by (Jun 12/30). 받아쓰기 has none: it is out.
+String quizKindNumbered(QuizKind k) {
+  final n = quizKindNumbers[k]?.toString().padLeft(2, '0') ?? '--';
+  final lv = quizKindLevels[k];
+  return lv == null ? '$n ${quizKindLabel(k)}' : '$n ${tr('빈칸 채우기')} Lv$lv · ${quizKindLabel(k)}';
+}
 
 IconData _icon(QuizKind k) => switch (k) {
       QuizKind.meaning => Icons.lightbulb_outline_rounded,

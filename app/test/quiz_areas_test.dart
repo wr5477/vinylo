@@ -125,10 +125,17 @@ void main() {
     expect(QuizBuilder.written('window', 'WINDOW!'), WrittenGrade.right);
     expect(QuizBuilder.written('window', 'windwo'), WrittenGrade.nearly);
     expect(QuizBuilder.written('window', 'windo'), WrittenGrade.nearly);
-    expect(QuizBuilder.written('rain', 'rian'), WrittenGrade.wrong); // short: as it is
+    expect(QuizBuilder.written('rain', 'rian'), WrittenGrade.nearly); // 4 letters: one slip
+    expect(QuizBuilder.written('sky', 'skt'), WrittenGrade.wrong); // short: as it is
+    expect(QuizBuilder.written('beautiful', 'beutifull'), WrittenGrade.nearly); // 8 or more: two
+    expect(QuizBuilder.written('cried', 'cry'), WrittenGrade.nearly); // another form
+    expect(QuizBuilder.written('stopped', 'stops'), WrittenGrade.nearly);
+    expect(QuizBuilder.written('went', 'go'), WrittenGrade.nearly);
+    expect(QuizBuilder.written('걸었어', '걷다', head: (w) => const {'걸었어': '걷다', '걷다': '걷다'}[w]), WrittenGrade.nearly);
     expect(QuizBuilder.written('window', 'wnidwo'), WrittenGrade.wrong);
     expect(QuizBuilder.written('걸어가고', '걸어 가고'), WrittenGrade.right);
-    expect(QuizBuilder.written('걸어가고', '걸어가구'), WrittenGrade.wrong);
+    expect(QuizBuilder.written('걸어가고', '걸어가구'), WrittenGrade.nearly); // 3 syllables or more: one
+    expect(QuizBuilder.written('걸어가고', '걸어오구'), WrittenGrade.wrong);
     expect(QuizBuilder.written('window', ''), WrittenGrade.wrong);
   });
 

@@ -78,7 +78,7 @@ abstract class TranslationEngine {
 
   /// Yields one result per line, in any order.
   Stream<LineResult> translateSong(List<LyricLine> lines, Language target);
-  Future<Explanation> explain(LyricLine line, List<LyricLine> context, Language target);
+  Future<Explanation> explain(LyricLine line, List<LyricLine> context, Language target, {String? song});
 }
 
 enum LLMErrorKind { missingAPIKey, invalidKey, outOfCredit, rateLimited, server, network, malformedOutput, refused, unavailable }
@@ -150,7 +150,7 @@ class Prompts {
 
   /// Explanations have their own version: p5 gives each expression its note and example, and drops
   /// the line's structure, usage and example.
-  static const explanationVersion = 'p5';
+  static const explanationVersion = 'p6';
 
   /// The script a reader of [target] uses to read how a foreign line sounds (발음).
   static String readingScript(Language target) => switch (target.code) {
@@ -175,7 +175,7 @@ Respond only with JSON: {"lines":[{"i":0,"t":"...","r":"..."},{"i":1,"copy":true
   static String translationUser(List<LyricLine> lines) => lines.map((l) => '${l.index}\t${l.text}').join('\n');
 
   /// [line] is the lyric, when known: small models keep to its language better when it is named.
-  static String explanationSystem(Language target, {String line = ''}) =>
+  static String explanationSystem(Language target, {String line = '', bool hidden = true}) =>
       '''You pick out the words and expressions worth learning in one line of song lyrics, for a learner whose native language is ${target.englishName}.
 Write "meaning", "note" and "exampleMeaning" in ${target.englishName}, whatever language the lyric is in: an English lyric is still explained in ${target.englishName}. Only "phrase" and "example" stay in the lyric's language.
 What to pick, at most 3, best first:
@@ -187,12 +187,20 @@ The learner is learning the song's language, not ${target.englishName}: never pi
 For each pick:
 - "phrase": quoted exactly as it appears in the lyric, as short as it can be.
 - "meaning": what it means in this line, in one word or a very short phrase, so that it could stand in the expression's place there: keep who does what to whom. Not a sentence.
-- "note": one short, easy sentence on its nuance or when people say it. No grammar terms, and do not repeat "meaning".${target.code == 'ko' ? ' End it in the friendly 해요 style (써요, 말해요), never 합니다.' : ''}
+- "note": one short, easy sentence on its nuance or when people say it. When it is slang, say that it is. No grammar terms, and do not repeat "meaning".${target.code == 'ko' ? ' End it in the friendly 해요 style (써요, 말해요), never 합니다.' : ''}
 - "example": a new, short everyday sentence in the lyric's language that uses the expression in the same meaning, with easy words around it. It must sound like something a native speaker would really say: change the expression's ending, tense or pronoun to fit the sentence rather than forcing in the form from the lyric${target.code == 'ko' ? '' : ' (솔직해져 → 나한테는 [솔직하게] 말해 줘)'}. The whole sentence is in the lyric's language, never in ${target.englishName} with the expression dropped in. Put the expression in square brackets, once. Do not reuse the lyric.
 - "exampleMeaning": a natural translation of the example, without brackets.
 When an expression is profane or a slur, say so plainly in "note" and give a mild equivalent; do not repeat it in the example: use the mild equivalent there, in the brackets.
-Respond only with JSON:
-{"expressions":[{"phrase":"...","meaning":"<${target.englishName}>","note":"<${target.englishName}>","example":"<whole sentence in ${_scriptLanguage(line) ?? "the lyric's language"}, with the expression in [ ]>","exampleMeaning":"<that sentence in ${target.englishName}>"}]}''';
+${hidden ? _hiddenRules(target) : ''}Respond only with JSON:
+{"expressions":[{"phrase":"...","meaning":"<${target.englishName}>","note":"<${target.englishName}>","example":"<whole sentence in ${_scriptLanguage(line) ?? "the lyric's language"}, with the expression in [ ]>","exampleMeaning":"<that sentence in ${target.englishName}>"}]${hidden ? ',"hidden":null or {"kind":"punchline" or "context","quote":"...","text":"<${target.englishName}>"}' : ''}}''';
+
+  static String _hiddenRules(Language target) =>
+      '''Then "hidden": what the marked line says beyond its words, that a learner would miss even after reading a translation. Most lines have none: use null. Only two kinds count:
+- "punchline": wordplay. The same words or sounds carry two meanings at once: a pun, a double meaning, or a word that belongs to two pictures. "text" names both meanings and the word that joins them.
+- "context": the words name or quote something outside the song: a real person, place, brand, event, film, book, saying or custom. Say what it is and what it adds here.
+A feeling, a mood, a plain metaphor or a paradox is not hidden: use null. What a word, idiom or slang means belongs in "expressions", not here. Never retell the line. Say only what is well known about the thing named; never mention interviews, or guess about the singer's life or why the song was written. When you are not sure it is really there, use null.
+"quote" is the words of the marked line that carry it, copied exactly and as short as they can be. "text" is one or two short, easy sentences in ${target.englishName}${target.code == 'ko' ? ', in the friendly 해요 style' : ''}. When the second meaning is crude, say so in mild words without spelling it out.
+''';
 
   /// The language a line's letters give away; null for Latin letters.
   static String? _scriptLanguage(String text) => RegExp('[가-힣]').hasMatch(text)
@@ -203,10 +211,10 @@ Respond only with JSON:
               ? 'Chinese'
               : null;
 
-  static String explanationUser(LyricLine line, List<LyricLine> context, [Language? target]) {
+  static String explanationUser(LyricLine line, List<LyricLine> context, [Language? target, String? song]) {
     final ctx = context.map((l) => (l.index == line.index ? '> ' : '  ') + l.text).join('\n');
     final answerIn = target == null ? '' : '\n\nEach "example" is a sentence in ${_scriptLanguage(line.text) ?? 'the language of that line'}, not in ${target.englishName}. Answer in ${target.englishName}.';
-    return 'Stanza:\n$ctx\n\nExplain the line marked with >:\n${line.text}$answerIn';
+    return '${song == null ? '' : 'Song: $song\n\n'}Stanza:\n$ctx\n\nExplain the line marked with >:\n${line.text}$answerIn';
   }
 
   /// An explanation kept from before (QA #143) written in another language than [target]'s
@@ -371,26 +379,46 @@ class OutputValidator {
   }
 
   /// With [target], an example that does not fit ([exampleFits]) is left out; the expression stays.
-  static Explanation explanation(String text, {String? target}) {
+  /// With [context], so is a hidden meaning whose quoted words are not in the lyric: made up.
+  static Explanation explanation(String text, {String? target, List<LyricLine>? context}) {
     final json = extractJSON(text);
     if (json == null) throw const LLMError(LLMErrorKind.malformedOutput, detail: 'no JSON');
     Explanation e;
     try {
       final m = jsonDecode(json) as Map;
-      final picks = m['expressions'] as List;
+      // A line with only a hidden meaning may come without the list.
+      final picks = (m['expressions'] ?? (m['hidden'] is Map ? const [] : null)) as List;
       e = Explanation.fromJson(Map<String, dynamic>.from(m));
       // An empty list is an answer (nothing worth learning); a list of unusable entries is not.
       if (picks.isNotEmpty && e.expressions.isEmpty) throw const FormatException();
       if (target != null) {
         e = Explanation(expressions: [
           for (final x in e.expressions) exampleFits(x, target) ? x : Expression(phrase: x.phrase, meaning: x.meaning, note: x.note),
-        ]);
+        ], hidden: e.hidden);
+      }
+      if (e.hidden case final h?
+          when (context != null && !_quoted(h.quote, context)) || (target != null && !_readable(h.text, target))) {
+        e = Explanation(expressions: e.expressions);
       }
     } catch (_) {
       throw const LLMError(LLMErrorKind.malformedOutput, detail: 'schema');
     }
     return e;
   }
+
+  static bool _quoted(String quote, List<LyricLine> context) {
+    String plain(String s) => s.toLowerCase().replaceAll(RegExp(r'[^\p{L}\p{N}]', unicode: true), '');
+    final q = plain(quote);
+    return q.isNotEmpty && plain(context.map((l) => l.text).join()).contains(q);
+  }
+
+  /// Whether a text is in the script of [target], as far as that tells.
+  static bool _readable(String text, String target) => switch (target) {
+        'ko' => RegExp('[가-힣]').hasMatch(text),
+        'ja' => RegExp('[぀-ヿ]').hasMatch(text),
+        'zh' => RegExp('[㐀-鿿]').hasMatch(text),
+        _ => RegExp('[A-Za-z]{2}').hasMatch(text),
+      };
 
   /// Detects runaway repetition such as "la la la la la la la la" produced by small models.
   static bool isDegenerate(String s) {
@@ -513,7 +541,7 @@ class UnavailableEngine implements TranslationEngine {
   @override
   Stream<LineResult> translateSong(List<LyricLine> lines, Language target) => Stream.error(LLMError(LLMErrorKind.unavailable, detail: reason));
   @override
-  Future<Explanation> explain(LyricLine line, List<LyricLine> context, Language target) async =>
+  Future<Explanation> explain(LyricLine line, List<LyricLine> context, Language target, {String? song}) async =>
       throw LLMError(LLMErrorKind.unavailable, detail: reason);
 }
 
@@ -547,7 +575,7 @@ class DemoEngine implements TranslationEngine {
   }
 
   @override
-  Future<Explanation> explain(LyricLine line, List<LyricLine> context, Language target) async {
+  Future<Explanation> explain(LyricLine line, List<LyricLine> context, Language target, {String? song}) async {
     if (lineDelay > Duration.zero) await Future.delayed(lineDelay * 4);
     final words = line.text.split(' ').where((w) => w.isNotEmpty).toList();
     final phrase = words.take(min(3, words.length)).join(' ');
@@ -692,16 +720,16 @@ abstract class CloudChatEngine implements TranslationEngine {
   // Streaming is used for translations; explanations stay single requests.
 
   @override
-  Future<Explanation> explain(LyricLine line, List<LyricLine> context, Language target) async {
-    final system = Prompts.explanationSystem(target, line: line.text);
-    final user = Prompts.explanationUser(line, context, target);
+  Future<Explanation> explain(LyricLine line, List<LyricLine> context, Language target, {String? song}) async {
+    final system = Prompts.explanationSystem(target, line: line.text, hidden: kind != EngineKind.onDevice);
+    final user = Prompts.explanationUser(line, context, target, song);
     final text = await withBackoff(() => complete(system: system, user: user, maxTokens: 1024));
     try {
-      return OutputValidator.explanation(text, target: target.code);
+      return OutputValidator.explanation(text, target: target.code, context: context);
     } on LLMError {
       // Invalid output is retried once, then surfaced as unavailable (RQ-11).
       final retry = await complete(system: '$system\nOutput valid JSON only.', user: user, maxTokens: 1024);
-      return OutputValidator.explanation(retry, target: target.code);
+      return OutputValidator.explanation(retry, target: target.code, context: context);
     }
   }
 
@@ -995,17 +1023,17 @@ class GeminiEngine extends CloudChatEngine {
   static Duration japaneseWait = const Duration(seconds: 8);
 
   @override
-  Future<Explanation> explain(LyricLine line, List<LyricLine> context, Language target) async {
+  Future<Explanation> explain(LyricLine line, List<LyricLine> context, Language target, {String? song}) async {
     if (_fixedModel == null && RegExp('[぀-ヿ]').hasMatch(line.text) && (await _models()).contains(japaneseModel)) {
       try {
-        return await GeminiEngine(apiKey, model: japaneseModel, client: client).explain(line, context, target).timeout(japaneseWait);
+        return await GeminiEngine(apiKey, model: japaneseModel, client: client).explain(line, context, target, song: song).timeout(japaneseWait);
       } on TimeoutException {
         // the usual models answer
       } on LLMError catch (e) {
         if (e.kind == LLMErrorKind.invalidKey || e.kind == LLMErrorKind.refused) rethrow;
       }
     }
-    return super.explain(line, context, target);
+    return super.explain(line, context, target, song: song);
   }
 
   Future<String> _ask(String model, String system, String user, int maxTokens) async {
@@ -1253,7 +1281,7 @@ class VinyloServerEngine implements TranslationEngine {
   }
 
   @override
-  Future<Explanation> explain(LyricLine line, List<LyricLine> context, Language target) async => throw const LLMError(
+  Future<Explanation> explain(LyricLine line, List<LyricLine> context, Language target, {String? song}) async => throw const LLMError(
       LLMErrorKind.unavailable,
       detail: 'Vinylo 서버는 번역 전용이에요. 해설은 온디바이스, 게이트웨이, Claude, Gemini 엔진에서 볼 수 있어요.');
 

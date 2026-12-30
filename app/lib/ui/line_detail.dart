@@ -90,7 +90,7 @@ class _LineDetailViewState extends State<LineDetailView> {
     final model = context.readModel;
     if (engine == null) {
       final cached = model.cachedExplanation(widget.songID, widget.index);
-      if (cached != null) {
+      if (cached != null && !model.explanationIsOld(widget.songID, widget.index)) {
         setState(() {
           explanation = cached;
           error = null;
@@ -390,7 +390,8 @@ class _LineDetailViewState extends State<LineDetailView> {
 
   Widget _explanationBody(Explanation e) {
     final t = context.theme;
-    if (e.expressions.isEmpty) {
+    final hidden = e.hidden;
+    if (e.expressions.isEmpty && hidden == null) {
       return _section(null, Text(tr('이 줄에는 따로 배울 표현이 없어요.'), style: _body(t).copyWith(color: t.textSecondary)));
     }
     return _section(
@@ -400,6 +401,38 @@ class _LineDetailViewState extends State<LineDetailView> {
           if (i > 0) const SizedBox(height: 20),
           _ExpressionCard(x, star: _wordStar(x), songID: widget.songID, index: widget.index),
         ],
+        if (hidden != null) ...[
+          if (e.expressions.isNotEmpty) const SizedBox(height: 24),
+          _HiddenCard(hidden),
+        ],
+      ]),
+    );
+  }
+}
+
+/// The line's punchline or the reference behind it; only lines that have one show this.
+class _HiddenCard extends StatelessWidget {
+  final HiddenMeaning h;
+  const _HiddenCard(this.h);
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.theme;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(border: Border.all(color: t.stroke), borderRadius: BorderRadius.circular(12)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(h.kind == HiddenKind.punchline ? Icons.bolt_rounded : Icons.travel_explore_rounded, size: 18, color: t.brandInk),
+          const SizedBox(width: 6),
+          Text(h.kind == HiddenKind.punchline ? tr('펀치라인') : tr('숨은 맥락'),
+              style: TextStyle(fontSize: 14, height: 18 / 14, fontWeight: FontWeight.w600, letterSpacing: -0.28, color: t.brandInk)),
+        ]),
+        const SizedBox(height: 8),
+        Text('“${h.quote}”', style: TextStyle(fontSize: 14, height: 20 / 14, letterSpacing: -0.2, color: t.textSecondary)),
+        const SizedBox(height: 4),
+        SelectableText(h.text, style: TextStyle(fontSize: 16, height: 22 / 16, letterSpacing: -0.24, color: t.textPrimary)),
       ]),
     );
   }

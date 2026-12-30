@@ -74,6 +74,7 @@ Future<String> _explain(TranslationEngine engine, Language target, int i, String
     return [
       '\n> $text  (${(watch.elapsedMilliseconds / 1000).toStringAsFixed(1)} s)',
       if (e.expressions.isEmpty) '  (nothing to learn)',
+      if (e.hidden case final h?) '  {${h.kind.name}} “${h.quote}” ${h.text}',
       for (final x in e.expressions)
         '  [${x.phrase}] ${x.meaning} — ${x.note}${text.contains(x.phrase) ? '' : '  (!) not in the line'}\n'
             '${x.example.isEmpty ? '    (!) no usable example' : '    ${x.markedExample}${x.exampleBlank == null ? '  (!) no blank' : ''}\n    ${x.exampleTranslation}'}',

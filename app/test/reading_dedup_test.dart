@@ -26,7 +26,7 @@ class _RecordingEngine implements TranslationEngine {
   }
 
   @override
-  Future<Explanation> explain(LyricLine line, List<LyricLine> context, Language target) => throw UnimplementedError();
+  Future<Explanation> explain(LyricLine line, List<LyricLine> context, Language target, {String? song}) => throw UnimplementedError();
 }
 
 List<LyricLine> _lines(List<String> texts) => [for (var i = 0; i < texts.length; i++) LyricLine(songID: 's', index: i, text: texts[i])];

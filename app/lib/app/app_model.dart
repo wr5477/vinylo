@@ -765,7 +765,10 @@ class AppModel extends ChangeNotifier {
     return k == null ? null : secureStore.value(k);
   }
 
-  TranslationEngine currentEngine() => EngineFactory.make(settings.engine, apiKey(settings.engine), settings.engineConfig);
+  @visibleForTesting
+  TranslationEngine? engineForTest;
+
+  TranslationEngine currentEngine() => engineForTest ?? EngineFactory.make(settings.engine, apiKey(settings.engine), settings.engineConfig);
 
   // ── Add flow (RQ-6, RQ-7) ──
 
@@ -1143,16 +1146,38 @@ class AppModel extends ChangeNotifier {
     return e == null || Prompts.explanationInOtherLanguage(e, target, line: line) ? null : e;
   }
 
+  /// Whether a line's kept explanation is from an earlier prompt and the engine now in use can write
+  /// a newer one. The on-device model writes no hidden meanings, so it has nothing to add.
+  bool explanationIsOld(String songID, int index) {
+    final r = collection.explanation(songID, index, targetFor(songID).code);
+    if (r == null || r.promptVersion == Prompts.explanationVersion || r.engineID == DemoSong.provider) return false;
+    final e = currentEngine();
+    return e.isAvailable && e.kind != EngineKind.onDevice;
+  }
+
+  static const _renewWait = Duration(seconds: 10);
+
+  /// An explanation from an earlier prompt is asked for again, and kept if no new one comes.
   Future<Explanation> explain(String songID, int index, {TranslationEngine? engine}) async {
     if (engine == null) {
       final cached = cachedExplanation(songID, index);
-      if (cached != null) return cached;
+      if (cached != null) {
+        if (!explanationIsOld(songID, index)) return cached;
+        try {
+          return await explain(songID, index, engine: currentEngine()).timeout(_renewWait);
+        } catch (_) {
+          return cached;
+        }
+      }
     }
     final lines = collection.linesFor(songID);
     final line = lines.where((l) => l.index == index).firstOrNull;
     if (line == null) throw LLMError(LLMErrorKind.unavailable, detail: tr('줄을 찾을 수 없어요.'));
     final e = engine ?? currentEngine();
-    final explanation = await e.explain(line, Prompts.context(line, lines), targetFor(songID));
+    // The title and artist help the model recognise wordplay and references.
+    final song = collection.song(songID);
+    final about = song == null || song.title.isEmpty ? null : [song.title, song.artist].where((s) => s.isNotEmpty).join(' — ');
+    final explanation = await e.explain(line, Prompts.context(line, lines), targetFor(songID), song: about);
     _mutate((s) => s.cacheExplanation(ExplanationRecord(
           songID: songID,
           index: index,

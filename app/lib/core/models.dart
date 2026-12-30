@@ -331,6 +331,29 @@ class Expression {
   }
 }
 
+enum HiddenKind { punchline, context }
+
+/// What a line says beyond its words: a pun or punchline, or a reference a listener could miss.
+/// Most lines have none.
+class HiddenMeaning {
+  final HiddenKind kind;
+
+  /// The words of the lyric that carry it.
+  final String quote;
+  final String text;
+
+  const HiddenMeaning({required this.kind, required this.quote, required this.text});
+
+  Map<String, dynamic> toJson() => {'kind': kind.name, 'quote': quote, 'text': text};
+
+  static HiddenMeaning? fromJson(Object? j) {
+    if (j is! Map) return null;
+    final kind = HiddenKind.values.asNameMap()['${j['kind']}'.trim()];
+    final quote = '${j['quote'] ?? ''}'.trim(), text = '${j['text'] ?? ''}'.trim();
+    return kind == null || quote.isEmpty || text.isEmpty ? null : HiddenMeaning(kind: kind, quote: quote, text: text);
+  }
+}
+
 /// Structured line explanation (RQ-11): the words and expressions worth learning, at most 3
 /// (Win-AGRE-7). Explanations kept from before p5 have only each expression's phrase and meaning.
 class Explanation {
@@ -338,15 +361,22 @@ class Explanation {
 
   final List<Expression> expressions;
 
-  Explanation({required List<Expression> expressions}) : expressions = expressions.take(maxExpressions).toList();
+  /// Null for most lines, and for explanations kept from before p6.
+  final HiddenMeaning? hidden;
 
-  Map<String, dynamic> toJson() => {'expressions': expressions.map((e) => e.toJson()).toList()};
+  Explanation({required List<Expression> expressions, this.hidden}) : expressions = expressions.take(maxExpressions).toList();
+
+  Map<String, dynamic> toJson() => {
+        'expressions': expressions.map((e) => e.toJson()).toList(),
+        if (hidden != null) 'hidden': hidden!.toJson(),
+      };
 
   factory Explanation.fromJson(Map<String, dynamic> j) => Explanation(
         expressions: ((j['expressions'] as List?) ?? const [])
             .map((e) => Expression.fromJson(Map<String, dynamic>.from(e as Map)))
             .where((e) => e.phrase.isNotEmpty && e.meaning.isNotEmpty)
             .toList(),
+        hidden: HiddenMeaning.fromJson(j['hidden']),
       );
 }
 

@@ -23,7 +23,7 @@ class _SlowEngine implements TranslationEngine {
   @override
   Stream<LineResult> translateSong(List<LyricLine> lines, Language target) => const Stream.empty();
   @override
-  Future<Explanation> explain(LyricLine line, List<LyricLine> context, Language target) => answer.future;
+  Future<Explanation> explain(LyricLine line, List<LyricLine> context, Language target, {String? song}) => answer.future;
 }
 
 void main() {

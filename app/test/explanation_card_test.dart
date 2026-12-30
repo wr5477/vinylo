@@ -52,6 +52,26 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
+  testWidgets('a hidden meaning has its own box, only when there is one', (tester) async {
+    const x = Expression(phrase: 'take it easy', meaning: '편하게 해');
+    await open(tester, Explanation(expressions: const [x]));
+    expect(find.text('펀치라인'), findsNothing);
+    expect(find.text('숨은 맥락'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+
+    await open(tester, Explanation(expressions: const [x], hidden: const HiddenMeaning(kind: HiddenKind.punchline, quote: 'low', text: '두 가지 뜻이에요.')));
+    expect(find.text('펀치라인'), findsOneWidget);
+    expect(find.text('두 가지 뜻이에요.'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+
+    // Without an expression it stands alone, not under "nothing to learn".
+    await open(tester, Explanation(expressions: const [], hidden: const HiddenMeaning(kind: HiddenKind.context, quote: 'low', text: '영화 이야기예요.')));
+    expect(find.text('숨은 맥락'), findsOneWidget);
+    expect(find.text('이 줄에는 따로 배울 표현이 없어요.'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
   testWidgets('a line with nothing to learn says so', (tester) async {
     await open(tester, Explanation(expressions: const []));
     expect(find.text('이 줄에는 따로 배울 표현이 없어요.'), findsOneWidget);

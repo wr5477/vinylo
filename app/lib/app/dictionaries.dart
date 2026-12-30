@@ -271,14 +271,16 @@ class Dictionaries {
   Future<void> japaneseMeanings() => _jaMeanings ??= () async {
         try {
           if (JapaneseMeaning.morph != null) return;
-          final b = await _read('assets/dict/ja_morph.json.gz');
-          JapaneseMeaning.morph = await Isolate.run(() => JaMorph.fromJson(decodeDictionary(b)));
+          JapaneseMeaning.morph = await _readMorph(await _read('assets/dict/ja_morph.json.gz'));
         } catch (_) {
           _jaMeanings = null;
           rethrow;
         }
       }();
   Future<void>? _jaMeanings;
+
+  /// On its own, so that what goes to the isolate does not hold this object, which can't be sent.
+  static Future<JaMorph> _readMorph(Uint8List b) => Isolate.run(() => JaMorph.fromJson(decodeDictionary(b)));
 
   /// The Japanese dictionary when it has been read already, else null; see [ja].
   JaDict? get jaNow => _jaNow;

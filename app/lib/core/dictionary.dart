@@ -66,6 +66,9 @@ class DictCard {
   /// where there are no cards in the reader's language.
   final List<GrammarPiece> pieces;
 
+  /// The grammar card shown in place of the meanings, for a word that is a grammar of its own (should); see [EnGrammar.of].
+  final GrammarCard? grammar;
+
   const DictCard({
     required this.word,
     required this.headword,
@@ -84,12 +87,13 @@ class DictCard {
     this.language,
     this.forms = const [],
     this.pieces = const [],
+    this.grammar,
   }) : lineIndex = lineIndex ?? (matchedTranslation ? 0 : null);
 
   /// This card with the grammar of its [parts].
-  DictCard withPieces(List<GrammarPiece> pieces, {List<String>? parts}) => DictCard(
+  DictCard withPieces(List<GrammarPiece> pieces, {List<String>? parts, GrammarCard? grammar}) => DictCard(
       word: word, headword: headword, parts: parts ?? this.parts, form: form, pos: pos, meanings: meanings, lineIndex: lineIndex, own: own,
-      idiom: idiom, others: others, span: span, reading: reading, article: article, language: language, forms: forms, pieces: pieces);
+      idiom: idiom, others: others, span: span, reading: reading, article: article, language: language, forms: forms, pieces: pieces, grammar: grammar);
 
   /// Whether the card knows the meaning this line uses.
   bool get matchedTranslation => lineIndex != null;

@@ -31,6 +31,7 @@ class Dictionaries {
   Future<EnDict>? _en;
   // English grammar for readers of Korean (en_grammar_ko).
   Future<EnGrammar>? _enGrammar;
+  EnGrammar? _enGrammarNow;
   // English with Spanish meanings (en_es), for songs translated into Spanish.
   Future<EnDict>? _enSpanish;
   // English with Japanese meanings (en_ja), for songs translated into Japanese.
@@ -64,7 +65,8 @@ class Dictionaries {
     if (koJapanese != null) _koJapanese = Future.value(koJapanese);
     if (koLevels != null) _koLevels = Future.value(_koLevelsNow = koLevels);
     if (en != null) _en = Future.value(en);
-    if (enGrammar != null) _enGrammar = Future.value(enGrammar);
+    if (enGrammar != null) _enGrammar = Future.value(_enGrammarNow = enGrammar);
+    if (enGrammar == null && en != null) _enGrammar = Future.value(_enGrammarNow = EnGrammar.empty(en));
     if (enSpanish != null) _enSpanish = Future.value(enSpanish);
     if (enJapanese != null) _enJapanese = Future.value(enJapanese);
     if (es != null) _es = Future.value(_esNow = es);
@@ -130,8 +132,16 @@ class Dictionaries {
     }
     if (target == 'en') return (_) => null; // an English word, or a Spanish one the dictionary lacks
     final d = await en(target);
+    if (target == 'ko') {
+      // should has its grammar card, if has the one of this line below its own
+      final g = await _enGrammarOr();
+      if (g != null) return (c) => g.of(d.card(word, translation: c, before: after == null ? null : before, after: after), word, translation: c, before: before, after: after);
+    }
     return (c) => d.card(word, translation: c, before: after == null ? null : before, after: after);
   }
+
+  /// The English grammar, or null when it can't be read: the word cards do without.
+  Future<EnGrammar?> _enGrammarOr() => (_enGrammar ??= _loadEnGrammar()).then<EnGrammar?>((g) => g, onError: (Object _) => null);
 
   /// What finds the grammar cards of lines in [language] for readers of [target]; null when there are none.
   Future<GrammarFinder?> grammar(String language, String target) => switch ((language, target)) {
@@ -175,7 +185,7 @@ class Dictionaries {
       final d = await en();
       // without its word list Spanish lines are told by the English words they lack
       await guess().then<void>((_) {}, onError: (Object _) {});
-      return EnGrammar.fromJson(decodeDictionary(await _read('assets/dict/en_grammar_ko.json.gz')), d, spanish: (line) => voiceNow(line, song: const []) == 'es');
+      return _enGrammarNow = EnGrammar.fromJson(decodeDictionary(await _read('assets/dict/en_grammar_ko.json.gz')), d, spanish: (line) => voiceNow(line, song: const []) == 'es');
     } catch (_) {
       _enGrammar = null;
       rethrow;
@@ -183,7 +193,7 @@ class Dictionaries {
   }
 
   /// A word's level, Lv.1 (easy) to Lv.30 (hard): Korean words by their dictionary form
-  /// (사랑하다), English words as written, lowercased (held has the level of hold). Null for a
+  /// (사랑하다), a word that is a grammar of its own by its card (should), English words as written, lowercased (held has the level of hold). Null for a
   /// word no level file has. An idiom has its own level (see [levelIn]). From
   /// assets/dict/*_levels.json.gz (tools/dict/levels.py, idioms by tools/dict/idiom_levels.py).
   Future<int?> level(String word, {String? language}) async {
@@ -192,6 +202,9 @@ class Dictionaries {
     if (!ko && language == 'es') {
       final d = _esEnglishNow ?? await es();
       if (d.levelIn(await (_esLevels ??= _loadLevels('es')), word) case final l?) return l;
+    }
+    if (!ko && language != 'es') {
+      if ((await _enGrammarOr())?.levelOf(word) case final l?) return l;
     }
     final map = await (ko ? (_koLevels ??= _loadLevels('ko')) : (_enLevels ??= _loadLevels('en')));
     return levelIn(map, word, korean: ko);
@@ -223,14 +236,19 @@ class Dictionaries {
     return null;
   }
 
-  /// The level when its file has been read already, else null; see [level].
-  int? levelNow(String word, {String? language}) {
+  /// The level when its file has been read already, else null; see [level]. With [plain] that of the level files alone,
+  /// by which the quiz picks its words.
+  int? levelNow(String word, {String? language, bool plain = false}) {
     if (_isJapanese(word, language)) return _jaLevelsNow == null ? null : _levelJa(_jaLevelsNow!, word);
     final ko = _hangul.hasMatch(word);
     if (!ko && language == 'es') {
       final d = _esNow ?? _esEnglishNow;
       if (d == null || _esLevelsNow == null) return null;
       if (d.levelIn(_esLevelsNow!, word) case final l?) return l;
+    }
+    if (!ko && language != 'es' && !plain) {
+      if (_enGrammarNow == null) return null; // not known yet whose level it is
+      if (_enGrammarNow!.levelOf(word) case final l?) return l;
     }
     final map = ko ? _koLevelsNow : _enLevelsNow;
     return map == null ? null : levelIn(map, word, korean: ko);

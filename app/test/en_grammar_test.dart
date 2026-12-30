@@ -12,6 +12,7 @@ import 'package:lyrics_translator/app/theme.dart';
 import 'package:lyrics_translator/core/collection.dart';
 import 'package:lyrics_translator/core/dictionary.dart';
 import 'package:lyrics_translator/core/en_grammar.dart';
+import 'package:lyrics_translator/core/grammar.dart';
 import 'package:lyrics_translator/core/models.dart';
 import 'package:lyrics_translator/core/word_language.dart';
 import 'package:lyrics_translator/main.dart';
@@ -172,6 +173,37 @@ void main() {
     Directory(shots).createSync(recursive: true);
     File('$shots/$name.png').writeAsBytesSync(png!.buffer.asUint8List());
   }
+
+  test('a word that is a grammar of its own has its card; one with more meanings has the line\'s below its own', () {
+    (String?, List<String>) of(String marked) {
+      final i = marked.indexOf('['), j = marked.indexOf(']');
+      final w = marked.substring(i + 1, j), b = marked.substring(0, i).trimRight(), a = marked.substring(j + 1).trimLeft();
+      final c = grammar.of(en.card(w, before: b, after: a), w, before: b, after: a);
+      return (c?.grammar?.id, [for (final p in c?.pieces ?? const <GrammarPiece>[]) p.card.id]);
+    }
+
+    void check(String line, String? own, List<String> below) {
+      final (o, b) = of(line);
+      expect(o, own, reason: line);
+      expect(b, below, reason: line);
+    }
+
+    check('you [should] go', 'should', []);
+    check('I [should] have told you', 'should', ['should_have']);
+    check('I feel [like] we all victims', 'feel_like', []);
+    check('[If] you go away', null, ['if_real']);
+    check('If you go, [if] you stay', null, ['if_real']);
+    check('I [like] you', null, []);
+    check('the girl [that] you love', null, ['rel_obj']);
+    // may and can only where they are the verbs
+    check('I [may] be wrong', 'may', []);
+    check('see you in [May]', null, []);
+    check('a [can] of beer', null, []);
+    check("[Let's] go", 'lets', []);
+    expect(grammar.levelOf('Should'), 7);
+    expect(grammar.levelOf('may'), isNull);
+    expect(grammar.levelOf('love'), isNull);
+  });
 
   testWidgets('two cards, the rest behind a count, and one saved by its star', (t) async {
     const line = "I know that I'm not what you want, but I can't stop loving you";

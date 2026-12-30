@@ -88,7 +88,7 @@ Future<QuizLookup?> quizLookup(List<LyricLine> lines, String target) async {
           }
           final card = korean ? ko?.card(word, translation: translation, before: before) : en?.card(word, translation: translation);
           if (card == null || card.meanings.isEmpty) return null;
-          final level = korean ? dicts.levelNow(card.headword) : dicts.levelNow(word) ?? dicts.levelNow(card.headword);
+          final level = korean ? dicts.levelNow(card.headword) : dicts.levelNow(word, plain: true) ?? dicts.levelNow(card.headword, plain: true);
           // The idiom the word is part of in its line, whatever card comes first (QA, 2026-12-22).
           QuizIdiom? idiom;
           if (korean) {
@@ -101,7 +101,7 @@ Future<QuizLookup?> quizLookup(List<LyricLine> lines, String target) async {
             final post = (after ?? '').trim().isEmpty ? <String>[] : after!.trim().split(RegExp(r'\s+'));
             final phrase = en.card(word, translation: translation, before: before, after: after);
             if (phrase != null && phrase.span.isNotEmpty && phrase.meanings.isNotEmpty && pre.length + post.length > 0) {
-              idiom = (key: phrase.headword, meanings: phrase.meanings, span: phrase.span, level: dicts.levelNow(phrase.headword));
+              idiom = (key: phrase.headword, meanings: phrase.meanings, span: phrase.span, level: dicts.levelNow(phrase.headword, plain: true));
             }
           }
           return QuizWord.of(card, level, idiom: idiom);

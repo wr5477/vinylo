@@ -8,6 +8,7 @@ import '../app/i18n.dart';
 import '../app/theme.dart';
 import '../core/dictionary.dart';
 import '../core/en_japanese.dart';
+import '../core/grammar.dart';
 import '../core/japanese.dart';
 import '../core/models.dart';
 import 'grammar_section.dart';
@@ -567,6 +568,8 @@ class _WordCardState extends State<_WordCard> {
   }
 
   Widget _body(BuildContext context, AppTheme t, DictCard? card, Expression? inLine) {
+    if (card?.grammar case final g? when !compact) return _grammarBody(t, card!, g);
+    if (card != null && card.grammar != null && card.meanings.isEmpty) card = null;
     final model = context.model;
     final headword = card?.headword ?? word.replaceAll(RegExp(r"[^\p{L}'’]", unicode: true), '');
     // The explanation's meaning is the word's own only when its phrase is the word; for a longer
@@ -767,7 +770,43 @@ class _WordCardState extends State<_WordCard> {
       if (card != null && card.pieces.isNotEmpty && card.own == null && !compact)
         Padding(
           padding: const EdgeInsets.only(top: 12),
-          child: GrammarPieces(card.pieces, key: ValueKey(card.word), language: 'ko', songID: songID, index: index),
+          child: GrammarPieces(card.pieces, key: ValueKey(card.word), language: Dictionaries.latinWord(card.word) ? 'en' : 'ko', songID: songID, index: index),
+        ),
+    ]);
+  }
+
+  /// A word that is a grammar of its own (should): its grammar card, with the one level and star it has everywhere.
+  Widget _grammarBody(AppTheme t, DictCard card, GrammarCard g) {
+    final small = TextStyle(fontSize: 14, height: 20 / 14, letterSpacing: -0.2, color: t.textSecondary);
+    return Column(key: ValueKey('word-card-grammar-${g.id}'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        if (_opened.isNotEmpty)
+          IconButton(
+            key: const ValueKey('word-card-back'),
+            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+            icon: Icon(Icons.arrow_back_rounded, size: 22, color: t.textTertiary),
+            onPressed: _back,
+          ),
+        Expanded(
+          child: Wrap(crossAxisAlignment: WrapCrossAlignment.end, spacing: 8, runSpacing: 2, children: [
+            Text(g.title, style: TextStyle(fontSize: 20, height: 26 / 20, fontWeight: FontWeight.w700, letterSpacing: -0.4, color: t.textPrimary)),
+            Padding(padding: const EdgeInsets.only(bottom: 3), child: Text(tr('문법'), style: TextStyle(fontSize: 13, height: 18 / 13, color: t.textTertiary))),
+          ]),
+        ),
+        SayButton(card.headword, color: t.textTertiary),
+        Padding(padding: const EdgeInsets.symmetric(horizontal: 2), child: LevelChip.of(context, g.level)),
+        GrammarStar(g, language: 'en', songID: songID, index: index),
+      ]),
+      const SizedBox(height: 6),
+      Text(g.meaning, style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w600, letterSpacing: -0.24, color: t.textPrimary)),
+      const SizedBox(height: 2),
+      Padding(padding: const EdgeInsets.only(right: 8), child: Text(g.note, style: small)),
+      Padding(padding: const EdgeInsets.only(right: 8), child: GrammarExample(g)),
+      GrammarRelated(g, language: 'en'),
+      if (card.pieces.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: GrammarPieces(card.pieces, key: ValueKey(card.word), language: 'en', songID: songID, index: index),
         ),
     ]);
   }

@@ -17,10 +17,18 @@ unknown = {x for k, v in hide.items() for x in [k, *v.split()]} - {r[0] for r in
 assert not unknown, unknown
 assert not set(fills) - have
 assert not {x for k, v in rel.items() for x in [k, *v]} - have
+words = {}  # a word that is a grammar of its own -> its card; with ? only where the line uses it so
+for l in open(os.path.join(Z.C.HERE, 'words.tsv'), encoding='utf-8'):
+    if l.strip() and l[0] != '#':
+        card, ws = l.rstrip('\n').split('\t')
+        assert card in have, card
+        for w in ws.split('|'):
+            assert w.rstrip('?') not in words, w
+            words[w.rstrip('?')] = card + '?' * w.endswith('?')
 def ids(line, prev=''): return {k: v for k, v in Z.find(line, prev).items() if k in have}
 bad = [(c['id'], list(ids(c['example']))) for c in cards if c['id'] not in ids(c['example'])]
 assert not bad, bad  # every card is found in its own example
-j = dict(cards=cards, patterns={k: ' | '.join(' '.join(a) for a in v) for k, v in Z.PAT.items()}, hide=hide, split=Z.SPLIT)
+j = dict(cards=cards, patterns={k: ' | '.join(' '.join(a) for a in v) for k, v in Z.PAT.items()}, hide=hide, split=Z.SPLIT, words=words)
 with open(os.path.join(APP, 'assets/dict/en_grammar_ko.json.gz'), 'wb') as f:
     f.write(gzip.compress(json.dumps(j, ensure_ascii=False, separators=(',', ':')).encode(), 9, mtime=0))
 lines = [('', c['example']) for c in cards] + [('', l) for l in open(os.path.join(Z.C.HERE, 'check_lines.txt'), encoding='utf-8').read().splitlines()]

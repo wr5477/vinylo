@@ -9,6 +9,7 @@
   - 나머지: 패턴. `|`는 "또는", `^`는 절의 시작, `$`는 절의 끝, `*3`은 사이에 단어 3개까지, `!단어`는 그 단어가 아님, `~V ~ING ~PP ~ADJ ~S`는 동사·-ing·p.p.·형용사·주어, `~ES ~IES ~VES ~OES`는 그렇게 끝나는 복수 명사, `~THIRD`는 he/she/it 뒤의 -s 동사 (`cards3.py`)
 - `check_lines.txt`: 확인용 문장. 직접 쓴 문장이고 실제 가사가 아니에요.
 - 만들기: `python tools/dict/en_grammar/build_en_grammar.py` → `app/assets/dict/en_grammar_ko.json.gz`, `app/test/fixtures_en_grammar.json`
+- `words.tsv`: should, feel like처럼 말 하나가 곧 문법인 것. 누르면 단어 카드 대신 문법 카드가 나오고 레벨도 카드 것이에요. if, like처럼 뜻이 여럿인 말은 단어 카드 밑에 그 줄의 문법 카드가 붙어요 (`EnGrammar.of`).
 - `fills.tsv`: 가사 속 말을 넣어 쓰는 설명 틀 ("God'll hand me"가 앞의 "blessings"를 꾸며요). 자리는 `app/lib/core/grammar.dart`의 `GrammarHit.fill`에 있고, 확실하지 않으면 보통 설명이 나와요.
 - 앱: `app/lib/core/en_grammar.dart`(찾기). 규칙을 바꾸면 Python과 Dart를 같이 바꿔요. 패턴·설명·레벨은 `cards.tsv`만 고치면 돼요.
 

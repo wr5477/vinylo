@@ -34,9 +34,13 @@ class EnGrammar implements GrammarFinder {
   /// A card -> the ones that take its place where the words found fit: as_if -> like_cl at "like I".
   final Map<String, List<(String, RegExp)>> _split;
 
+  /// A word or idiom that is a grammar of its own -> its card: should, feel like. With a ? at the end of the id only
+  /// where the line uses it so (may, not May).
+  final Map<String, String> _words;
+
   /// Whether a line is Spanish; those have no cards.
   final bool Function(String line)? spanish;
-  EnGrammar._(this.dict, this.cards, this._patterns, this._hide, this._split, this.spanish);
+  EnGrammar._(this.dict, this.cards, this._patterns, this._hide, this._split, this._words, this.spanish);
 
   /// [j] is en_grammar_ko.json.gz; word forms are read from [dict], the English-Korean one.
   factory EnGrammar.fromJson(Map<String, dynamic> j, EnDict dict, {bool Function(String line)? spanish}) => EnGrammar._(
@@ -51,8 +55,62 @@ class EnGrammar implements GrammarFinder {
           for (final MapEntry(:key, :value) in ((j['split'] as Map?) ?? const {}).entries)
             key as String: [for (final v in value as List) ((v as List)[0] as String, RegExp(v[1] as String))],
         },
+        {for (final MapEntry(:key, :value) in ((j['words'] as Map?) ?? const {}).entries) key as String: value as String},
         spanish,
       );
+
+  /// One that knows no grammar.
+  factory EnGrammar.empty(EnDict dict) => EnGrammar._(dict, const {}, const {}, const {}, const {}, const {}, null);
+
+  static String _plain(String w) => w.toLowerCase().replaceAll(_quotes, "'").replaceAll(RegExp(r"^[^a-z']+|[^a-z']+$"), '');
+
+  String? _wordCard(String w) {
+    final k = _plain(w);
+    return _words[k] ?? _words[k.replaceAll(RegExp(r"^'+|'+$"), '')];
+  }
+
+  /// The level of a word that is always a grammar of its own, which is its card's: should is Lv.7 wherever it shows.
+  int? levelOf(String word) => cards[_wordCard(word)]?.level;
+
+  /// Words with meanings of their own that a grammar is often seen by. Their dictionary card stays, and the
+  /// grammar this line makes of them comes below it: if + 현재.
+  static const _many =
+      "if when while before after since once as like that what who which whose where why how whatever whoever wherever whenever "
+      "however so such than too enough only even except provided for won't don't let used supposed there else";
+
+  /// The card of a tapped word with the line's grammar on it: the grammar card itself for a word that is one ([_words]),
+  /// else the cards of the line it is part of below its own. [card] is the dictionary's; [after] is null outside a line.
+  DictCard? of(DictCard? card, String word, {String? translation, String? before, String? after}) {
+    // "Let's go" is not let someone go
+    final idiom = card?.own != null && _plain(word) != "let's";
+    final id = _wordCard(idiom ? card!.headword : word), many = !idiom && _is(_plain(word), _many);
+    if (id == null && !many) return card;
+    final over = <GrammarHit>[];
+    var said = false; // somewhere in the line, the word is the grammar
+    if (after != null) {
+      final pre = '${before ?? ''} ', start = pre.length, end = start + word.length;
+      bool on(GrammarHit h, int from, int to) =>
+          h.start != null && h.start! < to && h.end! > from && (!_is(h.card.id, '$_noun $_adjective') || h.start! >= from);
+      final line = '$pre$word $after', hits = find(line, translation: translation);
+      over.addAll(hits.where((h) => on(h, start, end)));
+      said = over.isNotEmpty || hits.any((h) => h.card.id == id);
+      // a card is found once in a line: for the second if, the line from there
+      if (over.isEmpty && _is(_plain(word), 'if when while before after since once as like') && pre.toLowerCase().split(_space).contains(_plain(word))) {
+        over.addAll(find('$word $after', translation: translation).where((h) => on(h, 0, word.length)));
+      }
+    }
+    // a can of beer, the cause
+    if (_is(_plain((before ?? '').split(_space).lastWhere((w) => w.isNotEmpty, orElse: () => '')), 'a an the my your his her our their')) said = false;
+    final own = id == null || id.endsWith('?') && !said ? null : cards[id.replaceAll('?', '')];
+    if (own == null && !many) return card;
+    final pieces = [for (final h in orderGrammar(over).hits) if (h.card.id != own?.id) GrammarPiece(h.card, h.card.meaning)];
+    if (own == null && pieces.isEmpty) return card;
+    final base = (idiom || card?.own == null ? card : null) ?? DictCard(word: word, headword: _plain(word), parts: const [], pos: '', meanings: const []);
+    // told with this line's words where the finder did so
+    return base.withPieces(pieces, grammar: over.where((h) => h.card.id == own?.id).firstOrNull?.card ?? own);
+  }
+
+  static final _space = RegExp(r'\s+');
 
   @override
   String get language => 'en';

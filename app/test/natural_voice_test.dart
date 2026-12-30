@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lyrics_translator/app/platform_services.dart';
 import 'package:lyrics_translator/app/natural_voice.dart';
 import 'package:lyrics_translator/app/speech.dart';
 import 'package:lyrics_translator/ui/say_button.dart';
@@ -103,6 +104,21 @@ void main() {
     await Speech.instance.say('love');
     expect(phone, hasLength(1));
     expect(Speech.instance.speaking.value, isFalse);
+  });
+
+  // With the ducking option the engine hands the audio back when it has spoken, which starts music again.
+  test("iOS: the phone's own voice leaves music that Vinylo paused alone", () async {
+    const other = MethodChannel('vinylo/other_audio');
+    OtherAudio.debugSupported = true;
+    var holding = true;
+    messenger.setMockMethodCallHandler(other, (c) async => c.method == 'isHolding' && holding);
+    addTearDown(() {
+      OtherAudio.debugSupported = null;
+      messenger.setMockMethodCallHandler(other, null);
+    });
+    expect(await Speech.sessionOptions(), isEmpty);
+    holding = false;
+    expect(await Speech.sessionOptions(), hasLength(2));
   });
 
   // The real model: VOICE_DIR is a folder to work in, VOICE_LIB the native libraries.

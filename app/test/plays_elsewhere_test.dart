@@ -150,6 +150,30 @@ void main() {
     expect(model.positionOf(song), stopped);
   });
 
+  test('▶ that has to be pressed in the music app: the lyrics wait and go on 0.5 s later', () async {
+    const other = MethodChannel('vinylo/other_audio');
+    OtherAudio.debugSupported = true;
+    var sounds = false;
+    messenger.setMockMethodCallHandler(other, (call) async => call.method == 'isOtherAudioPlaying' ? sounds : null);
+    addTearDown(() => messenger.setMockMethodCallHandler(other, null));
+    model.startElsewhere(song, at: 10);
+    model.togglePlaySong(song);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    final paused = model.positionOf(song)!;
+    model.togglePlaySong(song); // the signal does nothing
+    await Future<void>.delayed(const Duration(milliseconds: 2200));
+    expect(model.isPlayingSong(song), isFalse);
+    expect(model.positionOf(song), closeTo(paused, 0.01));
+    model.handleLifecycle(AppLifecycleState.resumed); // back without playing it
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    expect(model.isPlayingSong(song), isFalse);
+    sounds = true;
+    model.handleLifecycle(AppLifecycleState.resumed);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(model.isPlayingSong(song), isTrue);
+    expect(model.positionOf(song), closeTo(paused + AppModel.resumeReturn, 0.3));
+  });
+
   group('song screen', () {
     Future<void> open(WidgetTester tester) async {
       tester.view.physicalSize = const Size(780, 1688);

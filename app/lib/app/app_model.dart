@@ -1028,6 +1028,7 @@ class AppModel extends ChangeNotifier {
       _resumeUnfinishedJobs();
       refreshSourceConnection();
       _startReturnedSong();
+      unawaited(_followResumedSong());
     }
   }
 
@@ -2091,6 +2092,7 @@ class AppModel extends ChangeNotifier {
     if (!isNowPlaying(song) && !_seekValid(song) && tapSynced(song)) {
       final clock = _tapSync!;
       final play = !clock.isPlaying;
+      _resumedOutside = null;
       if (!OtherAudio.supported) {
         clock.setPlaying(play);
         notifyListeners();
@@ -2098,8 +2100,9 @@ class AppModel extends ChangeNotifier {
       }
       // iOS: the music app itself pauses and resumes too (QA #47).
       if (play) {
+        final from = clock.position();
         clock.setPlaying(true, after: resumeLag);
-        unawaited(_resumeOtherApp());
+        unawaited(_resumeOtherApp(clock, from));
       } else {
         unawaited(_pauseOtherApp(clock));
       }
@@ -2121,6 +2124,31 @@ class AppModel extends ChangeNotifier {
     return false;
   }
 
+  /// The song the user went to start again in the music app, paused here until they are back.
+  TapSyncClock? _resumedOutside;
+
+  /// From ▶ in the music app to being back in Vinylo, for a song that goes on (Jun, 12/30).
+  static const resumeReturn = 0.5;
+
+  /// Back in Vinylo: when the music plays again, the lyrics go on from where it was paused, plus
+  /// [resumeReturn]. When it doesn't, they stay paused.
+  Future<void> _followResumedSong() async {
+    final clock = _resumedOutside;
+    if (clock == null) return;
+    final back = DateTime.now();
+    var playing = await OtherAudio.isPlaying();
+    if (!playing) {
+      // The music app can take a moment to sound.
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      playing = await OtherAudio.isPlaying();
+    }
+    if (!playing || clock != _resumedOutside) return;
+    _resumedOutside = null;
+    if (clock != _tapSync || clock.isPlaying) return;
+    clock.seek(clock.position() + resumeReturn, now: back);
+    notifyListeners();
+  }
+
   /// Spotify starts sounding about this long after ▶ (measured on an iPhone, 12/30).
   static const resumeLag = Duration(milliseconds: 150);
 
@@ -2136,8 +2164,15 @@ class AppModel extends ChangeNotifier {
 
   /// The music app gets the "resume" signal; when nothing plays within 1.5 s it is opened, so one
   /// tap on its ▶ starts the song again.
-  Future<void> _resumeOtherApp() async {
+  Future<void> _resumeOtherApp(TapSyncClock clock, double from) async {
     if (await OtherAudio.resumeOthers()) return;
+    // Nothing plays yet: the lyrics wait where the music is, until the user comes back.
+    if (clock == _tapSync && clock.isPlaying) {
+      clock.setPlaying(false);
+      clock.seek(from, keepPaused: true);
+      _resumedOutside = clock;
+      notifyListeners();
+    }
     final s = musicService;
     var opened = false;
     if (s != null) {

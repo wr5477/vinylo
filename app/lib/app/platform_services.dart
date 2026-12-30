@@ -650,6 +650,22 @@ class OtherAudio {
     } catch (_) {}
   }
 
+  /// Whether another app makes sound now (which one is not known).
+  static Future<bool> isPlaying() => _ask('isOtherAudioPlaying');
+
+  /// Whether Vinylo keeps another app paused: its own voices then must not hand the audio back, or
+  /// the music starts again.
+  static Future<bool> isHolding() => _ask('isHolding');
+
+  static Future<bool> _ask(String what) async {
+    if (!supported) return false;
+    try {
+      return await _channel.invokeMethod<bool>(what) == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Hands the audio back with the "resume" signal, then watches for up to [wait] whether
   /// another app makes sound again. False: nothing played (the app ignores the signal).
   static Future<bool> resumeOthers({

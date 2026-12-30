@@ -182,7 +182,7 @@ What to pick, at most 3, best first:
 - Everyday expressions, idioms, phrasal verbs and slang the learner can use again.
 - A single word only when its meaning in this line is far from its usual dictionary meaning. The app has a dictionary for ordinary words, so leave those out.
 - Never grammar: no particles, verb endings, tenses or sentence patterns (would have told, if I were). The app teaches grammar elsewhere.
-- Fewer is better than filler. A line that says a plain thing in plain words (We walked home in the rain) has nothing to pick: return {"expressions":[]}.
+- Fewer is better than filler. A line that says a plain thing in plain words (We walked home in the rain) has nothing to pick: return {"expressions":[]}. But a phrasal verb or set phrase whose words alone do not give its meaning is worth a pick, however common it is and whatever its form in the line (I ran into you → ran into).
 The learner is learning the song's language, not ${target.englishName}: never pick an expression that is already in ${target.englishName}. When a line mixes languages (a Korean line with English words in it), pick only from the words in the other language.
 For each pick:
 - "phrase": quoted exactly as it appears in the lyric, as short as it can be.

@@ -25,6 +25,8 @@ const samples = {
     "Your love hits different in the fall",
     'This damn song is stuck in my head',
     'Me tienes loco, no te hagas la dura',
+    'Nobody picks up when I call you', // picks up
+    'Turn off the light and hold me tight', // turn off
   ],
   'ja-ko': [
     '君のことが頭から離れない',

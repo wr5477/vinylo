@@ -405,6 +405,8 @@ class _LineDetailViewState extends State<LineDetailView> {
           if (e.expressions.isNotEmpty) const SizedBox(height: 24),
           _HiddenCard(hidden),
         ],
+        const SizedBox(height: 10),
+        Text(tr('AI 해설이라 틀릴 수 있어요.'), style: TextStyle(fontSize: 11, height: 14 / 11, color: t.textTertiary)),
       ]),
     );
   }

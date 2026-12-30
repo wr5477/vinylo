@@ -159,13 +159,13 @@ class _PlaybackControlsState extends State<PlaybackControls> with SingleTickerPr
         ? [
             // Lines the lyrics up with the music app by ear; the music itself is not moved.
             if (synced) ...[
-              _nudge(c, tr('싱크 0.5초 뒤로'), '-0.5', follows ? () => model.nudgeSync(song, -SyncEngine.offsetStep) : null),
+              _nudge(c, tr('싱크 0.5초 뒤로'), false, follows ? () => model.nudgeSync(song, -SyncEngine.offsetStep) : null),
               SizedBox(width: widget.compact ? 20 : 28),
             ],
             play,
             if (synced) ...[
               SizedBox(width: widget.compact ? 20 : 28),
-              _nudge(c, tr('싱크 0.5초 앞으로'), '+0.5', follows ? () => model.nudgeSync(song, SyncEngine.offsetStep) : null),
+              _nudge(c, tr('싱크 0.5초 앞으로'), true, follows ? () => model.nudgeSync(song, SyncEngine.offsetStep) : null),
             ],
           ]
         : [
@@ -281,38 +281,53 @@ class _PlaybackControlsState extends State<PlaybackControls> with SingleTickerPr
     ]);
   }
 
-  Widget _nudge(ControlColors c, String label, String text, VoidCallback? onTap) => Tooltip(
-        message: label,
-        child: Semantics(
-          button: true,
-          enabled: onTap != null,
-          label: label,
-          excludeSemantics: true,
-          onTap: onTap,
-          child: TextButton(
-            onPressed: onTap == null
-                ? null
-                : () {
-                    HapticFeedback.selectionClick();
-                    onTap();
-                  },
-            style: TextButton.styleFrom(
-              foregroundColor: c.fg,
-              disabledForegroundColor: c.placeholder,
-              backgroundColor: c.fg.withValues(alpha: 0.1),
-              disabledBackgroundColor: c.fg.withValues(alpha: 0.05),
-              minimumSize: const Size(80, 48),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-            ),
+  /// A round arrow with 0.5 in it and "싱크" below (Jun, 12/30): it moves the sync, not the song.
+  Widget _nudge(ControlColors c, String label, bool forward, VoidCallback? onTap) {
+    final color = onTap == null ? c.placeholder : c.fg;
+    final size = widget.compact ? 36.0 : 42.0;
+    return Tooltip(
+      message: label,
+      child: Semantics(
+        button: true,
+        enabled: onTap != null,
+        label: label,
+        excludeSemantics: true,
+        onTap: onTap,
+        child: InkResponse(
+          radius: 36,
+          onTap: onTap == null
+              ? null
+              : () {
+                  HapticFeedback.selectionClick();
+                  onTap();
+                },
+          child: SizedBox(
+            width: 64,
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text(tr('싱크'), style: const TextStyle(fontSize: 11, height: 14 / 11, fontWeight: FontWeight.w500)),
-              Text(tr('{0}초', [text]),
-                  style: const TextStyle(fontSize: 15, height: 20 / 15, fontWeight: FontWeight.w700, letterSpacing: -0.2, fontFeatures: [FontFeature.tabularFigures()])),
+              CustomPaint(
+                size: Size.square(size),
+                painter: _RoundArrowPainter(color, forward: forward),
+                child: SizedBox.square(
+                  dimension: size,
+                  child: Center(
+                    // Inside the ring, so it can't grow with the phone's text size.
+                    child: Text('0.5',
+                        textScaler: TextScaler.noScaling,
+                        style: TextStyle(fontSize: widget.compact ? 10.5 : 12, height: 1, fontWeight: FontWeight.w700, color: color, fontFeatures: const [FontFeature.tabularFigures()])),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(tr('싱크'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w500, color: onTap == null ? c.placeholder : c.subtle)),
             ]),
           ),
         ),
-      );
+      ),
+    );
+  }
 
   Widget _ctrl(ControlColors c, IconData icon, String label, VoidCallback? onTap, bool compact) => IconButton(
         tooltip: label,
@@ -322,6 +337,38 @@ class _PlaybackControlsState extends State<PlaybackControls> with SingleTickerPr
         disabledColor: c.line,
         icon: Icon(icon),
       );
+}
+
+/// An open ring whose arrowhead at the top points back (counter-clockwise) or forward.
+class _RoundArrowPainter extends CustomPainter {
+  final Color color;
+  final bool forward;
+  const _RoundArrowPainter(this.color, {required this.forward});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 48);
+    if (forward) {
+      canvas.translate(48, 0);
+      canvas.scale(-1, 1);
+    }
+    canvas.drawPath(
+        Path()
+          ..moveTo(24, 7)
+          ..arcToPoint(const Offset(7, 19), radius: const Radius.circular(18), largeArc: true)
+          ..moveTo(29, 1.8)
+          ..lineTo(23.5, 7)
+          ..lineTo(29, 12.2),
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.6
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round);
+  }
+
+  @override
+  bool shouldRepaint(_RoundArrowPainter old) => old.color != color || old.forward != forward;
 }
 
 /// Seek bar: elapsed fill, a faint tick for every lyric line, saved lines in the accent colour.

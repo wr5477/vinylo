@@ -200,7 +200,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 600));
       expect(find.byType(LineDetailView), findsOneWidget);
       expect(model.positionOf(song), kept);
-      await tester.tap(find.text('이 줄로 싱크 맞추기'));
+      await tester.tap(find.text('이 줄로 싱크'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
       expect(model.positionOf(song), 15);

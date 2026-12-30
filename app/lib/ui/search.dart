@@ -511,6 +511,6 @@ class _HitLevelState extends State<_HitLevel> {
   Widget build(BuildContext context) {
     const padding = EdgeInsets.only(left: 8);
     if (context.model.collection.existingSong(widget.hit.trackKey) case final song?) return SongLevelChip(song.id, padding: padding);
-    return _level == null ? const SizedBox.shrink() : Padding(padding: padding, child: LevelChip.of(context, _level!));
+    return _level == null ? const SizedBox.shrink() : Padding(padding: padding, child: LevelChip.song(context, _level!));
   }
 }

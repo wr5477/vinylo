@@ -567,7 +567,8 @@ class _HiddenCard extends StatelessWidget {
       decoration: BoxDecoration(border: Border.all(color: t.stroke), borderRadius: BorderRadius.circular(12)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Icon(h.kind == HiddenKind.punchline ? Icons.bolt_rounded : Icons.travel_explore_rounded, size: 18, color: t.brandInk),
+          // the same sparkle as on the AI's expressions (Jun, 2026-12-30)
+          Icon(Icons.auto_awesome, size: 16, color: t.brandInk, semanticLabel: 'AI'),
           const SizedBox(width: 6),
           Text(h.kind == HiddenKind.punchline ? tr('펀치라인') : tr('숨은 맥락'),
               style: TextStyle(fontSize: 14, height: 18 / 14, fontWeight: FontWeight.w600, letterSpacing: -0.28, color: t.brandInk)),

@@ -174,7 +174,7 @@ void main() {
       expect(model.positionOf(song), 15);
       expect(model.isPlayingSong(song), isFalse);
       expect(find.text('현재 줄로 이동'), findsNothing);
-      await tester.tap(find.byTooltip('0.5초 앞으로'));
+      await tester.tap(find.byTooltip('싱크 0.5초 앞으로'));
       await tester.pump();
       expect(model.positionOf(song), 15.5);
       await close(tester);

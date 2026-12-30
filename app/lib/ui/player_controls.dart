@@ -118,7 +118,7 @@ class _PlaybackControlsState extends State<PlaybackControls> with SingleTickerPr
     // The line popup has no lyrics to look around in, and the other music app can't be moved.
     final follows = model.followsElsewhere(song);
     final canSeek = synced && duration > 0 && !(follows && widget.onBrowse == null);
-    final timeStyle = TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: -0.18, color: c.subtle, fontFeatures: const [FontFeature.tabularFigures()]);
+    final timeStyle = TextStyle(fontFamily: AppTheme.fontFamilyOverride, fontSize: 12, height: 16 / 12, letterSpacing: -0.18, color: c.subtle, fontFeatures: const [FontFeature.tabularFigures()]);
 
     // QA #70: < and > go to the previous / next lyric line when the lyrics are synced, else 5 s.
     final byLine = synced && lines.any((l) => l.start != null);
@@ -159,13 +159,13 @@ class _PlaybackControlsState extends State<PlaybackControls> with SingleTickerPr
         ? [
             // Lines the lyrics up with the music app by ear; the music itself is not moved.
             if (synced) ...[
-              _nudge(c, tr('0.5초 뒤로'), '-0.5', follows ? () => model.nudgeSync(song, -SyncEngine.offsetStep) : null),
+              _nudge(c, tr('싱크 0.5초 뒤로'), '-0.5', follows ? () => model.nudgeSync(song, -SyncEngine.offsetStep) : null),
               SizedBox(width: widget.compact ? 20 : 28),
             ],
             play,
             if (synced) ...[
               SizedBox(width: widget.compact ? 20 : 28),
-              _nudge(c, tr('0.5초 앞으로'), '+0.5', follows ? () => model.nudgeSync(song, SyncEngine.offsetStep) : null),
+              _nudge(c, tr('싱크 0.5초 앞으로'), '+0.5', follows ? () => model.nudgeSync(song, SyncEngine.offsetStep) : null),
             ],
           ]
         : [
@@ -299,12 +299,17 @@ class _PlaybackControlsState extends State<PlaybackControls> with SingleTickerPr
             style: TextButton.styleFrom(
               foregroundColor: c.fg,
               disabledForegroundColor: c.placeholder,
-              minimumSize: const Size(64, 48),
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              shape: const StadiumBorder(),
+              backgroundColor: c.fg.withValues(alpha: 0.1),
+              disabledBackgroundColor: c.fg.withValues(alpha: 0.05),
+              minimumSize: const Size(80, 48),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             ),
-            child: Text(tr('{0}초', [text]),
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, letterSpacing: -0.2, fontFeatures: [FontFeature.tabularFigures()])),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text(tr('싱크'), style: const TextStyle(fontSize: 11, height: 14 / 11, fontWeight: FontWeight.w500)),
+              Text(tr('{0}초', [text]),
+                  style: const TextStyle(fontSize: 15, height: 20 / 15, fontWeight: FontWeight.w700, letterSpacing: -0.2, fontFeatures: [FontFeature.tabularFigures()])),
+            ]),
           ),
         ),
       );

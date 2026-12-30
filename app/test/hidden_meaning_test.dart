@@ -52,6 +52,22 @@ void main() {
     expect(read('none').hidden, isNull);
   });
 
+  test('a shortened word keeps its whole form; an English pick of a Korean line is not shown to an English reader', () {
+    final answer = jsonEncode({
+      'expressions': [
+        {'phrase': '따바라', 'full': '따뜻한 바닐라 라떼', 'meaning': 'hot vanilla latte'},
+        {'phrase': "kickin' in", 'full': "kickin' in", 'meaning': 'taking effect'},
+      ],
+    });
+    const korean = "따바라 한 모금, caffeine이 kickin' in";
+    final x = OutputValidator.explanation(answer, target: 'en', line: korean).expressions.single;
+    expect(x.full, '따뜻한 바닐라 라떼');
+    expect(Expression.fromJson(x.toJson()).full, x.full);
+    final both = OutputValidator.explanation(answer, target: 'es', line: korean).expressions;
+    expect(both, hasLength(2));
+    expect(both.last.full, isEmpty);
+  });
+
   test('the on-device prompt does not ask for one', () {
     expect(Prompts.explanationSystem(Language.korean), contains('"hidden"'));
     expect(Prompts.explanationSystem(Language.korean, hidden: false), isNot(contains('hidden')));

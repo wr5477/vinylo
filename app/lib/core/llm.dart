@@ -191,8 +191,9 @@ For each pick:
 - "example": a new, short everyday sentence in the lyric's language that uses the expression in the same meaning, with easy words around it. It must sound like something a native speaker would really say: change the expression's ending, tense or pronoun to fit the sentence rather than forcing in the form from the lyric${target.code == 'ko' ? '' : ' (솔직해져 → 나한테는 [솔직하게] 말해 줘)'}. The whole sentence is in the lyric's language, never in ${target.englishName} with the expression dropped in. Put the expression in square brackets, once. Do not reuse the lyric.
 - "exampleMeaning": a natural translation of the example, without brackets.
 When an expression is profane or a slur, say so plainly in "note" and give a mild equivalent; do not repeat it in the example: use the mild equivalent there, in the brackets.
+A shortened or coined word (Korean 얼죽아 = 얼어 죽어도 아이스 아메리카노, English idk) is easy to get wrong. Work out what each syllable stands for from the words around it in this stanza and give the whole form in "full". The meaning must fit the verbs and nouns beside it: what is sipped is a drink. If you do not know the word and nothing around it settles it, do not pick it: a wrong meaning is worse than none.
 ${hidden ? _hiddenRules(target) : ''}Respond only with JSON:
-{"expressions":[{"phrase":"...","meaning":"<${target.englishName}>","note":"<${target.englishName}>","example":"<whole sentence in ${_scriptLanguage(line) ?? "the lyric's language"}, with the expression in [ ]>","exampleMeaning":"<that sentence in ${target.englishName}>"}]${hidden ? ',"hidden":null or {"kind":"punchline" or "context","quote":"...","text":"<${target.englishName}>"}' : ''}}''';
+{"expressions":[{"phrase":"...","full":"<whole form of a shortened word, else leave out>","meaning":"<${target.englishName}>","note":"<${target.englishName}>","example":"<whole sentence in ${_scriptLanguage(line) ?? "the lyric's language"}, with the expression in [ ]>","exampleMeaning":"<that sentence in ${target.englishName}>"}]${hidden ? ',"hidden":null or {"kind":"punchline" or "context","quote":"...","text":"<${target.englishName}>"}' : ''}}''';
 
   static String _hiddenRules(Language target) =>
       '''Then "hidden": what the marked line says beyond its words, that a learner would miss even after reading a translation. Most lines have none: use null. Only two kinds count:
@@ -380,7 +381,7 @@ class OutputValidator {
 
   /// With [target], an example that does not fit ([exampleFits]) is left out; the expression stays.
   /// With [context], so is a hidden meaning whose quoted words are not in the lyric: made up.
-  static Explanation explanation(String text, {String? target, List<LyricLine>? context}) {
+  static Explanation explanation(String text, {String? target, List<LyricLine>? context, String line = ''}) {
     final json = extractJSON(text);
     if (json == null) throw const LLMError(LLMErrorKind.malformedOutput, detail: 'no JSON');
     Explanation e;
@@ -393,7 +394,10 @@ class OutputValidator {
       if (picks.isNotEmpty && e.expressions.isEmpty) throw const FormatException();
       if (target != null) {
         e = Explanation(expressions: [
-          for (final x in e.expressions) exampleFits(x, target) ? x : Expression(phrase: x.phrase, meaning: x.meaning, note: x.note),
+          for (final x in e.expressions)
+            // The English words of a Korean line are no news to an English reader ("kickin' in").
+            if (target != 'en' || !_asian.hasMatch(line) || _asian.hasMatch(x.phrase))
+              exampleFits(x, target) ? x : Expression(phrase: x.phrase, full: x.full, meaning: x.meaning, note: x.note),
         ], hidden: e.hidden);
       }
       if (e.hidden case final h?
@@ -405,6 +409,8 @@ class OutputValidator {
     }
     return e;
   }
+
+  static final _asian = RegExp('[぀-ヿ㐀-鿿가-힣]');
 
   static bool _quoted(String quote, List<LyricLine> context) {
     String plain(String s) => s.toLowerCase().replaceAll(RegExp(r'[^\p{L}\p{N}]', unicode: true), '');
@@ -725,11 +731,11 @@ abstract class CloudChatEngine implements TranslationEngine {
     final user = Prompts.explanationUser(line, context, target, song);
     final text = await withBackoff(() => complete(system: system, user: user, maxTokens: 1024));
     try {
-      return OutputValidator.explanation(text, target: target.code, context: context);
+      return OutputValidator.explanation(text, target: target.code, context: context, line: line.text);
     } on LLMError {
       // Invalid output is retried once, then surfaced as unavailable (RQ-11).
       final retry = await complete(system: '$system\nOutput valid JSON only.', user: user, maxTokens: 1024);
-      return OutputValidator.explanation(retry, target: target.code, context: context);
+      return OutputValidator.explanation(retry, target: target.code, context: context, line: line.text);
     }
   }
 

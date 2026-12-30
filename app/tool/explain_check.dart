@@ -48,6 +48,8 @@ const samples = {
     '나 혼자 북 치고 장구 치고',
     '썸만 타다 끝나 버린 우리',
     '오늘따라 네가 더 보고 싶어',
+    "따바라 한 모금에 잠이 깨, caffeine is kickin' in", // 따뜻한 바닐라 라떼; no English picks
+    '자만추라더니 매일 소개팅',
   ],
 };
 
@@ -76,7 +78,7 @@ Future<String> _explain(TranslationEngine engine, Language target, int i, String
       if (e.expressions.isEmpty) '  (nothing to learn)',
       if (e.hidden case final h?) '  {${h.kind.name}} “${h.quote}” ${h.text}',
       for (final x in e.expressions)
-        '  [${x.phrase}] ${x.meaning} — ${x.note}${text.contains(x.phrase) ? '' : '  (!) not in the line'}\n'
+        '  [${x.phrase}]${x.full.isEmpty ? '' : ' = ${x.full}'} ${x.meaning} — ${x.note}${text.contains(x.phrase) ? '' : '  (!) not in the line'}\n'
             '${x.example.isEmpty ? '    (!) no usable example' : '    ${x.markedExample}${x.exampleBlank == null ? '  (!) no blank' : ''}\n    ${x.exampleTranslation}'}',
     ].join('\n');
   } on LLMError catch (e) {

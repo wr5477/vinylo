@@ -289,6 +289,9 @@ class Translation {
 class Expression {
   final String phrase;
 
+  /// The whole form of a shortened word (얼죽아 → 얼어 죽어도 아이스 아메리카노); empty for others.
+  final String full;
+
   /// The meaning in this line, a word or a few.
   final String meaning;
 
@@ -299,7 +302,7 @@ class Expression {
   final String markedExample;
   final String exampleTranslation;
 
-  const Expression({required this.phrase, required this.meaning, this.note = '', this.markedExample = '', this.exampleTranslation = ''});
+  const Expression({required this.phrase, required this.meaning, this.full = '', this.note = '', this.markedExample = '', this.exampleTranslation = ''});
 
   /// The example as it is read, without the brackets.
   String get example => markedExample.replaceAll(RegExp(r'[\[\]]'), '');
@@ -314,6 +317,7 @@ class Expression {
   Map<String, dynamic> toJson() => {
         'phrase': phrase,
         'meaning': meaning,
+        if (full.isNotEmpty) 'full': full,
         if (note.isNotEmpty) 'note': note,
         if (markedExample.isNotEmpty) 'example': markedExample,
         if (exampleTranslation.isNotEmpty) 'exampleMeaning': exampleTranslation,
@@ -321,8 +325,10 @@ class Expression {
 
   factory Expression.fromJson(Map<String, dynamic> j) {
     String field(String k) => '${j[k] ?? ''}'.trim();
+    final full = field('full');
     return Expression(
       phrase: field('phrase'),
+      full: full == field('phrase') || full == 'null' ? '' : full,
       meaning: field('meaning'),
       note: field('note'),
       markedExample: field('example'),

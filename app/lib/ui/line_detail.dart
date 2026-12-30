@@ -471,7 +471,7 @@ class _ExpressionCardState extends State<_ExpressionCard> {
               decoration: BoxDecoration(color: t.marker, borderRadius: BorderRadius.circular(4)),
               child: Text(x.phrase, style: body.copyWith(fontWeight: FontWeight.w700, color: t.brandInk)),
             ),
-            if (SavedWord.fullForm(x.phrase) case final full?) Text('= $full', style: TextStyle(fontSize: 14, color: t.textTertiary)),
+            if (SavedWord.fullForm(x.phrase) ?? (x.full.isEmpty ? null : x.full) case final full?) Text('= $full', style: TextStyle(fontSize: 14, color: t.textTertiary)),
           ]),
         ),
         widget.star,

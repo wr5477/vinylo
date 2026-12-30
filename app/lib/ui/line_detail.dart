@@ -226,7 +226,6 @@ class _LineDetailViewState extends State<LineDetailView> {
   }
 
   Widget _footer(AppModel model, AppTheme t, bool saved) {
-    final song = model.collection.song(widget.songID);
     return SafeArea(
       top: false,
       child: Container(
@@ -237,22 +236,24 @@ class _LineDetailViewState extends State<LineDetailView> {
           PlaybackControls(songID: widget.songID, compact: true, colors: ControlColors.of(t)),
           const SizedBox(height: 8),
           Row(children: [
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: widget.canReplay ? () => Navigator.pop(context, true) : null,
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: t.textPrimary,
-                  side: BorderSide(color: t.stroke),
-                  minimumSize: const Size(0, 48),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            // Another music app on iOS can't be moved to the line (Jun, 12/30).
+            if (!model.playsElsewhere) ...[
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: widget.canReplay ? () => Navigator.pop(context, true) : null,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: t.textPrimary,
+                    side: BorderSide(color: t.stroke),
+                    minimumSize: const Size(0, 48),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  icon: const Icon(Icons.replay_rounded, size: 18),
+                  label: Text(tr('이 줄 다시 듣기'),
+                      maxLines: 1, softWrap: false, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                 ),
-                icon: Icon(song != null && model.followsElsewhere(song) ? Icons.sync_rounded : Icons.replay_rounded, size: 18),
-                // Another music app on iOS can't be moved to the line; the lyrics can be lined up to it.
-                label: Text(song != null && model.followsElsewhere(song) ? tr('이 줄로 싱크') : tr('이 줄 다시 듣기'),
-                    maxLines: 1, softWrap: false, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
               ),
-            ),
-            const SizedBox(width: 10),
+              const SizedBox(width: 10),
+            ],
             // A new explanation with the current engine, past the cache (QA #50); the line's
             // translation stays. Saving the line stays on the star in the header.
             Expanded(

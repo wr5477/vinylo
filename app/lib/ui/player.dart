@@ -840,7 +840,6 @@ class _PlayerViewState extends State<PlayerView> with TickerProviderStateMixin {
     final song = _model.collection.song(id);
     final line = _model.collection.line(id, index);
     if (song == null || line?.start == null) return;
-    if (_model.followsElsewhere(song)) return _syncToLine(song, _model.collection.linesFor(id), index);
     _setFollowing(true);
     _seekToLine(song, _model.collection.linesFor(id), line!);
     if (_model.isNowPlaying(song) && !_model.isPlayingSong(song)) _model.togglePlaySong(song);

@@ -200,11 +200,28 @@ void main() {
       await tester.pump(const Duration(milliseconds: 600));
       expect(find.byType(LineDetailView), findsOneWidget);
       expect(model.positionOf(song), kept);
-      await tester.tap(find.text('이 줄로 싱크'));
+      expect(find.text('이 줄 다시 듣기'), findsNothing, reason: 'the music app can\'t be moved to the line');
+      await close(tester);
+    });
+
+    testWidgets('next song opens its lyrics and asks for it in the music app, on a small phone too', (tester) async {
+      final next = Song(id: 'song-b', title: 'Evening', artist: 'Team', duration: 90, lyricsType: LyricsType.synced, sourceProvider: 'manual', status: SongStatus.done);
+      model.collection.addSong(next, LRCParser.parse('[00:05.00]Night falls'));
+      model.startElsewhere(song, at: 5.5);
+      await open(tester);
+      tester.view.physicalSize = const Size(640, 1136);
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(tester.takeException(), isNull);
+      expect(find.byTooltip('이전 곡'), findsOneWidget);
+      await tester.tap(find.byTooltip('다음 곡'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
-      expect(model.positionOf(song), 15);
-      expect(model.isPlayingSong(song), isFalse);
+      expect((model.libraryPath.last as PlayerRoute).songID, next.id);
+      expect(find.text('이미 듣고 있어요'), findsOneWidget);
+      await tester.tap(find.text('이미 듣고 있어요'));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(model.isPlayingSong(next), isTrue);
+      expect(model.positionOf(song), isNull);
       await close(tester);
     });
 

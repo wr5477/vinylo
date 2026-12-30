@@ -128,11 +128,12 @@ class _PlaybackControlsState extends State<PlaybackControls> with SingleTickerPr
       if (target != null) _seek(model, song, target, duration);
     }
 
-    // iOS with another app than Apple Music: only play and pause (Vinylo can't move it).
+    // iOS with another app than Apple Music: only play and pause (Vinylo can't move it). ⏮ / ⏭ open
+    // the song's lyrics, and the user starts it in their app (Jun, 12/30).
     final onlyPlay = model.playsElsewhere;
     // Apple Music for Android can't be moved: no steps that would (QA 12/29).
     final canStep = model.canSeekNowPlaying || !model.isNowPlaying(song);
-    final skipSongs = !widget.compact && !onlyPlay;
+    final skipSongs = !widget.compact;
     final gap = widget.compact ? 28.0 : (skipSongs ? 20.0 : 44.0);
     final play = Semantics(
         button: true,
@@ -157,15 +158,23 @@ class _PlaybackControlsState extends State<PlaybackControls> with SingleTickerPr
       );
     final transport = Row(mainAxisAlignment: MainAxisAlignment.center, children: onlyPlay
         ? [
+            if (skipSongs) ...[
+              _ctrl(c, Icons.skip_previous_rounded, tr('이전 곡'), () => model.playAdjacent(song, -1), false),
+              SizedBox(width: synced ? 6 : gap),
+            ],
             // Lines the lyrics up with the music app by ear; the music itself is not moved.
             if (synced) ...[
               _nudge(c, tr('싱크 0.5초 뒤로'), false, follows ? () => model.nudgeSync(song, -SyncEngine.offsetStep) : null),
-              SizedBox(width: widget.compact ? 20 : 28),
+              SizedBox(width: widget.compact ? 20 : 12),
             ],
             play,
             if (synced) ...[
-              SizedBox(width: widget.compact ? 20 : 28),
+              SizedBox(width: widget.compact ? 20 : 12),
               _nudge(c, tr('싱크 0.5초 앞으로'), true, follows ? () => model.nudgeSync(song, SyncEngine.offsetStep) : null),
+            ],
+            if (skipSongs) ...[
+              SizedBox(width: synced ? 6 : gap),
+              _ctrl(c, Icons.skip_next_rounded, tr('다음 곡'), () => model.playAdjacent(song, 1), false),
             ],
           ]
         : [
@@ -277,7 +286,8 @@ class _PlaybackControlsState extends State<PlaybackControls> with SingleTickerPr
       bar,
       Padding(padding: const EdgeInsets.only(top: 2), child: times),
       SizedBox(height: widget.compact ? 4 : 10),
-      transport,
+      // Never wider than a small phone.
+      FittedBox(fit: BoxFit.scaleDown, child: transport),
     ]);
   }
 

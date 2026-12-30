@@ -18,9 +18,9 @@ on:
         description: 'Build number (blank = the one in pubspec.yaml)'
         required: false
       runner:
-        description: 'xcode-27, or macos-latest (Xcode 26, until April 2027) when no xcode-27 machine is free'
+        description: 'xcode-27. When none is free: macos-latest or macos-26-intel, both Xcode 26 (until April 2027)'
         type: choice
-        options: [xcode-27, macos-latest]
+        options: [xcode-27, macos-latest, macos-26-intel]
         default: xcode-27
 
 concurrency:

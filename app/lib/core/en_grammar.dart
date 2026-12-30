@@ -1109,12 +1109,21 @@ class _Line {
     if (!end.hasMatch(w) || !start.hasMatch(base(w)) || _is(before, 'he she it who')) return false;
     // a verb as well: kisses, he leaves
     if (_is(w, _both)) {
+      if (_takesObject(i)) return false;
       return _is(before,
               'the a an my your his her its our their these those some any no of all both two three four five six seven many few more other thousand million hundred and with like in autumn') ||
           adj(before) ||
           ing(before);
     }
     return form(w).contains('복수형');
+  }
+
+  static const _nounsPlace = 'the a an my your his her its our their these those some any no of two three four five six seven many few thousand million hundred with autumn';
+
+  /// my baby leaves me: a word that is a noun as well, with somebody after it.
+  bool _takesObject(int i) {
+    final before = at(i - 1);
+    return _is(t[i], _both) && _is(at(i + 1), 'me you him her us them') && !_is(before, _nounsPlace) && !adj(before) && !ing(before);
   }
 
   /// he leaves: a word in -s right after its subject, or one that is only a verb and has no noun's place.
@@ -1125,8 +1134,9 @@ class _Line {
         (i > 1 && _is(before, 'never always just really still only') && _is(at(i - 2), 'he she it who'))) {
       return f.contains('3인칭') || f.contains('복수형');
     }
+    if (_takesObject(i)) return true;
     return f.startsWith('3인칭') &&
-        !_is(before, 'the a an my your his her its our their these those some any no of two three four five six seven many few thousand million hundred with autumn') &&
+        !_is(before, _nounsPlace) &&
         !adj(before) &&
         !ing(before) &&
         !(pp(before) || (verb(before) && !pos(before).contains('명사'))) &&

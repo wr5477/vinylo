@@ -16,9 +16,13 @@ def plural(c,t,k):
     w=t[k]; end,base=PLURAL[c]; f,b,_=forms(w); before=t[k-1] if k else ''
     if not re.search(end,w) or not re.search(base,b) or before in NOT_N: return False
     # a verb as well: kisses, he leaves
-    if w in BOTH: return before in OF_N or adj(before) or ing(before)
+    if w in BOTH: return not takes_obj(t,k) and before in OF_N or adj(before) or ing(before)
     return '복수형' in f
 # he leaves: a word in -s right after its subject, or one that is only a verb and has no noun's place
+# my baby leaves me: words that are a noun as well, with somebody after them
+def takes_obj(t,k):
+    before=t[k-1] if k else ''
+    return t[k] in BOTH and k+1<len(t) and t[k+1] in ('me','you','him','her','us','them') and before not in DET_N and not adj(before) and not ing(before)
 DET_N=OF_N-set('and all both other more like in'.split())
 NOUN_S=set('ties signs rides moves cues rounds promises amends thanks waves lies cuddles counters trades bows kicks compliments smiles waters upsets hopes dreams cares winds sounds senses honors keeps'.split())
 NOT_BEFORE=set('me us them him you ya for up to at by on from make makes made say said'.split())
@@ -27,6 +31,7 @@ def third_s(t,k):
     if not w.endswith('s') or b==w or w in ('does','has','is','was',"'s"): return False
     if before in ('he','she','it','who','everybody','everyone','somebody','someone','nobody','everything','nothing','something'): return '3인칭' in f or '복수형' in f
     if before in ('never','always','just','really','still','only') and k>1 and t[k-2] in ('he','she','it','who'): return '3인칭' in f or '복수형' in f
+    if takes_obj(t,k): return True
     return f.startswith('3인칭') and before not in DET_N and not adj(before) and not ing(before) and not (pp(before) or verb(before) and '명사' not in forms(before)[2]) and w not in BOTH and w not in NOUN_S and before not in NOT_BEFORE and after!='of'
 def cls(c,t,k):
     w=t[k]

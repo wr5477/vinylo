@@ -530,6 +530,12 @@
 ["", "Your smiles and your lies", {}],
 ["", "Love comes and goes", {"third_s": [1, 1]}],
 ["", "They leave the dishes", {"plural_es": [3, 3]}],
+["", "My baby leaves me", {"third_s": [2, 2]}],
+["", "Love leaves me blind", {"third_s": [1, 1]}],
+["", "Leaves me in the dark", {"third_s": [0, 0]}],
+["", "He smiles and leaves me", {"third_s": [1, 1]}],
+["", "The leaves you gave me", {"plural_ves": [1, 1], "rel_omit": [1, 4]}],
+["", "All the lives you changed", {"plural_ves": [2, 2]}],
 ["I never knew", "that you were mine", {"mine": [2, 3], "that_noun": [0, 3]}],
 ["I gave you", "what you wanted", {"what_obj": [0, 2]}],
 ["It was over.", "That is all", {}]

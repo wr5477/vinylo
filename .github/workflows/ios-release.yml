@@ -28,14 +28,14 @@ env:
 
 jobs:
   testflight:
-    runs-on: macos-latest
+    runs-on: xcode-27 # Apple takes only iOS 27 SDK builds from April 2027; macos-latest is still Xcode 26
     environment: testflight
     timeout-minutes: 60
     defaults:
       run:
         working-directory: app
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - uses: subosito/flutter-action@v2
         with:

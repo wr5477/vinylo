@@ -6,8 +6,8 @@ import 'package:flutter/material.dart';
 import '../app/i18n.dart';
 import '../app/theme.dart';
 
-/// While the AI writes a line's explanation (QA #50): a record turning in place under a tonearm
-/// that lowers and lifts, and a phrase below that steps through the work. No slides; with reduced
+/// While the AI writes a line's explanation (QA #50): a small record turning in place under a
+/// tonearm that lowers and lifts, and a phrase beside it that steps through the work. No slides; with reduced
 /// motion only the phrases change.
 class ExplainLoader extends StatefulWidget {
   const ExplainLoader({super.key});
@@ -20,7 +20,7 @@ class ExplainLoader extends StatefulWidget {
   /// After this long the phrase asks the user to wait a little more.
   static const patience = Duration(seconds: 8);
 
-  static const phrases = ['단어 뜻 찾는 중', '문법 짚는 중', '뉘앙스 다듬는 중'];
+  static const phrases = ['AI가 슬랭 찾는 중', 'AI가 숨은 맥락 찾는 중', 'AI가 뉘앙스 다듬는 중'];
   static const waitPhrase = '거의 다 됐어요';
 
   @override
@@ -80,17 +80,25 @@ class _ExplainLoaderState extends State<ExplainLoader> with TickerProviderStateM
     return Semantics(
       label: tr('해설을 불러오는 중'),
       liveRegion: true,
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        ExcludeSemantics(
-          child: CustomPaint(
-            size: const Size(96, 72),
-            painter: _TurntablePainter(spin: _spin, armAngle: _armAngle, theme: t),
+      child: Row(children: [
+        Expanded(
+          child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 300),
+          layoutBuilder: (current, previous) => Stack(alignment: Alignment.centerLeft, children: [...previous, ?current]),
+          child: Text(phrase, key: ValueKey(phrase), style: TextStyle(fontSize: 14, letterSpacing: -0.21, color: t.textSecondary)),
           ),
         ),
-        const SizedBox(height: 16),
-        AnimatedSwitcher(
-          duration: const Duration(milliseconds: 300),
-          child: Text(phrase, key: ValueKey(phrase), style: TextStyle(fontSize: 14, letterSpacing: -0.21, color: t.textSecondary)),
+        ExcludeSemantics(
+          child: SizedBox(
+            width: 48,
+            height: 36,
+            child: FittedBox(
+              child: CustomPaint(
+                size: const Size(96, 72),
+                painter: _TurntablePainter(spin: _spin, armAngle: _armAngle, theme: t),
+              ),
+            ),
+          ),
         ),
       ]),
     );

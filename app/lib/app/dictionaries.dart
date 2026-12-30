@@ -12,6 +12,8 @@ import '../core/grammar.dart';
 import '../core/ko_grammar.dart';
 import '../core/ko_japanese.dart';
 import '../core/ko_spanish.dart';
+import '../core/models.dart';
+import '../core/quiz.dart';
 import '../core/word_language.dart';
 import '../core/japanese.dart';
 import '../core/japanese_meaning.dart';
@@ -235,6 +237,76 @@ class Dictionaries {
     }
     return null;
   }
+
+  /// The words of a lyric [line] most worth learning, by the dictionaries alone: there while the AI works, and when it
+  /// can't (Jun, 2026-12-30). The hardest [most] by level, in the line's order; of a line of easy words (love) two; a
+  /// pronoun or the like (I, the) or a sung sound (oh) only when it has nothing else. Names, rude words and grammar cards,
+  /// which have their own place, never.
+  ///
+  /// With a [translation], the words whose meaning it shows come alone; when there are none, a single one comes that is not
+  /// [DictionaryPick.sure]: "crumb: 빵 부스러기" may be wrong in "left no crumbs".
+  Future<List<DictionaryPick>> picks(String line, String target, {required List<String> song, String? translation, int most = 3}) async {
+    final found = <(int, DictionaryPick, int)>[]; // place, pick, how much it is worth: 3 most, 0 a sung sound
+    final heads = <String>{};
+    Future<void> add(int at, int end, String word, DictCard? card, {required bool start}) async {
+      if (card == null || card.meanings.isEmpty || card.grammar != null || QuizBuilder.rude(word)) return;
+      final pos = card.pos.split('/').first;
+      if (_namePos.hasMatch(card.pos) || !heads.add(card.headword.toLowerCase())) return;
+      final lang = card.language ?? SavedWord.scriptLanguage(card.headword) ?? 'en';
+      final l = await level(card.headword, language: lang) ?? await level(word, language: lang);
+      // a rare word with a capital inside the line is a name
+      if (!start && (l == null || l >= 21) && RegExp('^[A-ZÀ-Þ]').hasMatch(word)) return;
+      final worth = QuizBuilder.adLib(word) || _sungPos.hasMatch(pos)
+          ? 0
+          : (_smallPos.hasMatch(pos) || _shortened.hasMatch(word) && card.headword.contains(' ')) && (l ?? 0) < 6
+              ? 1
+              : (l ?? 0) < 3
+                  ? 2
+                  : 3;
+      found.add((at, DictionaryPick(card, lang, l, start: at, end: end, sure: translation == null || card.lineIndex != null), worth));
+    }
+
+    Future<void> spaced(Iterable<RegExpMatch> words) async {
+      final all = words.toList();
+      final taken = <int>{}; // the words of a phrase found before: give … up
+      for (final (i, m) in all.indexed) {
+        final word = m[0]!.replaceAll(_wordEdge, '');
+        if (word.isEmpty || taken.contains(i) || !covers(word, target)) continue;
+        final language = await languageOf(word, song: song, line: line);
+        if (target != 'ko' && !opens(word, target, song: song, line: line)) continue;
+        final card = (await cardMaker(m[0]!, target, before: line.substring(0, m.start), after: line.substring(m.end), language: language))(translation);
+        if (card != null && card.span.length > 1) taken.addAll([for (final d in card.span) i + d]);
+        final last = card == null || card.span.length < 2 ? i : i + card.span.reduce((a, b) => a > b ? a : b);
+        await add(m.start, all[last < all.length ? last : i].end, word, card, start: i == 0);
+      }
+    }
+
+    if (target == 'ko' && hasJapaneseLetters(line) && isJapaneseLine(line, [line, ...song])) {
+      final d = await ja();
+      final read = d.line(line);
+      for (final w in read.words) {
+        if (w.kind == 'p' || latinWord(w.surface) || !d.knows(w, read)) continue;
+        await add(w.start, w.end, w.surface, d.cardAt(line, w.start, translation: translation), start: true);
+      }
+      await spaced(RegExp(r"[A-Za-z][A-Za-z'’]*").allMatches(line));
+    } else {
+      await spaced(target == 'ja' ? wordsBesideJapanese(line) : RegExp(r'\S+').allMatches(line));
+    }
+    if (found.isEmpty) return const [];
+    if (found.any((f) => f.$2.sure && f.$3 >= 2)) found.removeWhere((f) => !f.$2.sure);
+    final top = found.map((f) => f.$3).reduce((a, b) => a > b ? a : b);
+    final from = [for (final f in found) if (f.$3 == top) f]..sort((a, b) => (b.$2.level ?? 0).compareTo(a.$2.level ?? 0));
+    final best = from.take(!from.first.$2.sure ? 1 : top == 3 ? most : top == 2 ? 2 : 1).toList()..sort((a, b) => a.$1.compareTo(b.$1));
+    return [for (final f in best) f.$2];
+  }
+
+  // Parts of speech as the dictionaries name them: codes in the Korean one, else words in the reader's language.
+  static final _namePos = RegExp('고유명사|固有名詞|nombre propio|^name\$');
+  static final _sungPos = RegExp(r'^(int|감탄사|間投詞|interjection|interjección)$');
+  static final _shortened = RegExp("['’]"); // don't: do not
+  static final _smallPos = RegExp(r'^(pn|bn|av|aa|pt|det|대명사|전치사|접속사|한정사|조동사|代名詞|前置詞|接続詞|限定詞|助動詞|pronoun|preposition|conjunction|determiner'
+      r'|pronombre|preposición|conjunción|determinante|verbo auxiliar)$');
+  static final _wordEdge = RegExp(r"^[^\p{L}'’]+|[^\p{L}'’]+$", unicode: true);
 
   /// The level when its file has been read already, else null; see [level]. With [plain] that of the level files alone,
   /// by which the quiz picks its words.
@@ -508,4 +580,39 @@ class Dictionaries {
     final data = await rootBundle.load(path);
     return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
   }
+}
+
+/// A word of a line from the dictionaries, with its language and level; see [Dictionaries.picks].
+class DictionaryPick {
+  final DictCard card;
+  final String language;
+  final int? level;
+
+  /// Its place in the line; a phrase's from its first word to its last.
+  final int start, end;
+
+  /// Whether the line's translation shows its meaning, as far as that can be told.
+  final bool sure;
+  const DictionaryPick(this.card, this.language, this.level, {required this.start, required this.end, required this.sure});
+
+  static String _plain(String s) => s.toLowerCase().replaceAll('’', "'");
+
+  /// Whether [phrase], an expression the AI picked in the same [line], is about the same words: then the AI's meaning is
+  /// the one to show, as it has read the lines around.
+  bool sameWords(String phrase, String line) {
+    final p = _plain(phrase).trim();
+    if (p.isEmpty) return false;
+    final whole = _plain(line);
+    var known = false;
+    for (var at = whole.indexOf(p); at >= 0; at = whole.indexOf(p, at + 1)) {
+      known = true;
+      if (at < end && at + p.length > start) return true;
+    }
+    // not as it stands in the line: by its words
+    final words = p.split(RegExp(r"[^\p{L}\p{N}']+", unicode: true)).toSet();
+    return !known && (words.contains(_plain(card.word)) || p == _plain(card.headword) || words.contains(_plain(card.headword)));
+  }
+
+  /// The meaning this line uses, when it can be told, else the dictionary's first two.
+  String get meaning => card.lineIndex == null ? card.meanings.take(2).join(', ') : card.meanings[card.lineIndex!];
 }

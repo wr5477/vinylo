@@ -68,14 +68,14 @@ void main() {
     // Without an expression it stands alone, not under "nothing to learn".
     await open(tester, Explanation(expressions: const [], hidden: const HiddenMeaning(kind: HiddenKind.context, quote: 'low', text: '영화 이야기예요.')));
     expect(find.text('숨은 맥락'), findsOneWidget);
-    expect(find.text('이 줄에는 따로 배울 표현이 없어요.'), findsNothing);
+    expect(find.text('더 알아둘 슬랭이나 숨은 맥락은 없어요.'), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });
 
-  testWidgets('a line with nothing to learn says so', (tester) async {
+  testWidgets('an answer with nothing in it says so', (tester) async {
     await open(tester, Explanation(expressions: const []));
-    expect(find.text('이 줄에는 따로 배울 표현이 없어요.'), findsOneWidget);
+    expect(find.text('더 알아둘 슬랭이나 숨은 맥락은 없어요.'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });

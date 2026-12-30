@@ -73,7 +73,33 @@ class _LineDetailViewState extends State<LineDetailView> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _load(engine: widget.engine));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _load(engine: widget.engine);
+      _findPicks();
+    });
+  }
+
+  /// The line's words from the app's own dictionaries: there at once, while the AI works and when it can't.
+  List<DictionaryPick> _picks = const [];
+
+  Future<void> _findPicks() async {
+    final model = context.readModel;
+    final target = model.targetFor(widget.songID).code;
+    final line = model.collection.line(widget.songID, widget.index)?.text;
+    if (line == null) return;
+    try {
+      final picks = await Dictionaries.instance.picks(
+        line,
+        target,
+        song: [for (final l in model.collection.linesFor(widget.songID)) l.text],
+        translation: model.translationSkipped(widget.songID) ? null : model.collection.translationText(widget.songID, widget.index, target),
+        // the AI adds up to three of its own
+        most: model.currentEngine().isAvailable ? 2 : 3,
+      );
+      if (mounted) setState(() => _picks = picks);
+    } catch (e) {
+      debugPrint('dictionary picks: $e');
+    }
   }
 
   @override
@@ -283,30 +309,14 @@ class _LineDetailViewState extends State<LineDetailView> {
 
   Widget _content(AppModel model) {
     final t = context.theme;
-    final Widget main;
-    if (explanation case final e?) {
-      main = KeyedSubtree(key: ValueKey(e), child: _explanationBody(e));
-    } else if (error case final err?) {
-      main = Column(key: const ValueKey('error'), crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _section(tr('세부 설명'), Text(err.kind == LLMErrorKind.refused ? tr('현재 엔진에서는 이 해설을 제공할 수 없어요.') : tr('해설을 불러오지 못했어요 — {0}', [tr(err.userMessage)]), style: _body(t))),
-        Wrap(spacing: 8, children: [
-          TextButton(onPressed: () => _load(), child: Text(tr('다시 시도'), style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w600))),
-          if (model.settings.engine != EngineKind.onDevice)
-            TextButton(
-              onPressed: () => _load(engine: EngineFactory.make(EngineKind.onDevice, null)),
-              child: Text(tr('온디바이스로 시도'), style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w600)),
-            ),
-        ]),
-      ]);
-    } else {
-      main = _loading();
-    }
-    // The loader fades out as the explanation fades in, both from the top of the area.
+    final text = model.collection.line(widget.songID, widget.index)?.text;
+    // The words and expressions, then what the AI is doing or has found besides (Jun, 2026-12-30).
     final children = <Widget>[
+      ..._expressions(text ?? ''),
       AnimatedSwitcher(
         duration: const Duration(milliseconds: 200),
         layoutBuilder: (current, previous) => Stack(alignment: Alignment.topCenter, children: [...previous, ?current]),
-        child: main,
+        child: _aiPart(model),
       ),
     ];
 
@@ -319,7 +329,6 @@ class _LineDetailViewState extends State<LineDetailView> {
       ));
     }
     // Found on the phone, so there while the explanation loads, and without one too.
-    final text = model.collection.line(widget.songID, widget.index)?.text;
     if (text != null) {
       children.add(GrammarSection(
         songID: widget.songID,
@@ -333,31 +342,94 @@ class _LineDetailViewState extends State<LineDetailView> {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: children);
   }
 
-  TextStyle _body(AppTheme t) => TextStyle(fontSize: 16, height: 22 / 16, letterSpacing: -0.24, color: t.textPrimary);
-
-  Widget _section(String? title, Widget child) {
+  /// One list: the dictionary's words, where an expression of the AI about the same words takes their place, then the AI's
+  /// other ones, so that nothing the reader is looking at moves.
+  List<Widget> _expressions(String line) {
     final t = context.theme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 32),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        if (title != null) ...[
-          Text(title, style: TextStyle(fontSize: 14, height: 18 / 14, fontWeight: FontWeight.w500, letterSpacing: -0.28, color: t.textTertiary)),
-          const SizedBox(height: 8),
-        ],
-        child,
-      ]),
-    );
+    final left = [...?explanation?.expressions];
+    final placed = <Expression>[];
+    Widget ai(Expression x, [DictionaryPick? instead]) => _ExpressionCard(
+          x,
+          key: ValueKey('ai-${x.phrase}'),
+          // a word saved before the AI answered stays saved, with its star
+          star: instead != null && context.model.collection.isWordSaved(instead.card.headword, lang: instead.language) ? _pickStar(instead) : _wordStar(x),
+          language: _languageOf(x),
+          songID: widget.songID,
+          index: widget.index,
+        );
+    final cards = <Widget>[];
+    for (final p in _picks) {
+      if (placed.any((x) => p.sameWords(x.phrase, line))) continue;
+      final better = left.where((x) => p.sameWords(x.phrase, line)).firstOrNull;
+      if (better != null) {
+        left.remove(better);
+        placed.add(better);
+        cards.add(ai(better, p));
+      } else if (p.sure || !isLoading) {
+        // one that may be wrong here waits for the AI, which may know better
+        cards.add(_DictionaryCard(p, key: ValueKey('dict-${p.card.headword}'), star: _pickStar(p)));
+      }
+    }
+    cards.addAll(left.map(ai));
+    if (cards.isEmpty) return const [];
+    return [
+      Text(tr('이 줄의 단어와 표현'), style: TextStyle(fontSize: 14, height: 18 / 14, fontWeight: FontWeight.w500, letterSpacing: -0.28, color: t.textTertiary)),
+      const SizedBox(height: 8),
+      for (final (i, c) in cards.indexed) ...[if (i > 0) const SizedBox(height: 16), c],
+      const SizedBox(height: 20),
+    ];
   }
 
-  /// While the AI writes the explanation: the loader in the explanation area only, at its top so
-  /// the phrase shows at the sheet's first height, and about as tall as a short explanation so
-  /// little moves when it arrives (QA #50).
-  Widget _loading() => const SizedBox(
-        key: ValueKey('loading'),
-        width: double.infinity,
-        height: 240,
-        child: Align(alignment: Alignment.topCenter, child: ExplainLoader()),
-      );
+  /// Under the words: the AI at work, a retry when it failed, the hidden meaning it found, or that there is nothing more.
+  Widget _aiPart(AppModel model) {
+    final t = context.theme;
+    final small = TextStyle(fontSize: 14, height: 20 / 14, letterSpacing: -0.2, color: t.textSecondary);
+    Widget part(String key, List<Widget> children) => Padding(
+          key: ValueKey(key),
+          padding: const EdgeInsets.only(bottom: 28),
+          child: SizedBox(width: double.infinity, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children)),
+        );
+    if (explanation case final e?) {
+      final hidden = e.hidden;
+      if (hidden == null && e.expressions.isEmpty) {
+        return part('ai-nothing', [
+          _AiBox(child: Text(tr('더 알아둘 슬랭이나 숨은 맥락은 없어요.'), style: small)),
+        ]);
+      }
+      return part('ai-done', [
+        if (hidden != null) ...[_HiddenCard(hidden), const SizedBox(height: 6)],
+        // there for who looks for it, out of the way of who reads
+        Align(
+          alignment: Alignment.centerRight,
+          child: Text(tr('AI 해설이라 틀릴 수 있어요.'), style: TextStyle(fontSize: 10, height: 13 / 10, color: t.textTertiary)),
+        ),
+      ]);
+    }
+    if (error case final err?) {
+      return part('ai-error', [
+        _AiBox(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(err.kind == LLMErrorKind.refused ? tr('현재 엔진에서는 이 해설을 제공할 수 없어요.') : tr('해설을 불러오지 못했어요 — {0}', [tr(err.userMessage)]), style: small),
+            Wrap(spacing: 8, children: [
+              TextButton.icon(
+                onPressed: () => _load(),
+                style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(0, 40)),
+                icon: Icon(Icons.refresh_rounded, size: 18, color: t.textPrimary),
+                label: Text(tr('다시 시도'), style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w600)),
+              ),
+              if (model.settings.engine != EngineKind.onDevice)
+                TextButton(
+                  onPressed: () => _load(engine: EngineFactory.make(EngineKind.onDevice, null)),
+                  style: TextButton.styleFrom(minimumSize: const Size(0, 40)),
+                  child: Text(tr('온디바이스로 시도'), style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w600)),
+                ),
+            ]),
+          ]),
+        ),
+      ]);
+    }
+    return part('ai-loading', const [_AiBox(child: ExplainLoader())]);
+  }
 
   /// The language of an expression of this line, null when it can't be told.
   String? _languageOf(Expression x) {
@@ -400,31 +472,74 @@ class _LineDetailViewState extends State<LineDetailView> {
     );
   }
 
-  Widget _explanationBody(Explanation e) {
+  /// Saves a word of the dictionary as its card does.
+  Widget _pickStar(DictionaryPick p) {
+    final model = context.model;
     final t = context.theme;
-    final hidden = e.hidden;
-    if (e.expressions.isEmpty && hidden == null) {
-      return _section(null, Text(tr('이 줄에는 따로 배울 표현이 없어요.'), style: _body(t).copyWith(color: t.textSecondary)));
-    }
-    return _section(
-      null,
-      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        for (final (i, x) in e.expressions.indexed) ...[
-          if (i > 0) const SizedBox(height: 20),
-          _ExpressionCard(x, star: _wordStar(x), language: _languageOf(x), songID: widget.songID, index: widget.index),
-        ],
-        if (hidden != null) ...[
-          if (e.expressions.isNotEmpty) const SizedBox(height: 24),
-          _HiddenCard(hidden),
-        ],
-        const SizedBox(height: 6),
-        // there for who looks for it, out of the way of who reads
-        Align(
-          alignment: Alignment.centerRight,
-          child: Text(tr('AI 해설이라 틀릴 수 있어요.'), style: TextStyle(fontSize: 10, height: 13 / 10, color: t.textTertiary)),
-        ),
+    final saved = model.collection.isWordSaved(p.card.headword, lang: p.language);
+    return SizedBox(
+      width: 36,
+      height: 36,
+      child: IconButton(
+        padding: EdgeInsets.zero,
+        tooltip: saved ? tr('단어장에서 빼기') : tr('단어장에 저장'),
+        icon: Icon(saved ? Icons.star_rounded : Icons.star_outline_rounded, size: 22, color: saved ? t.brand : t.textTertiary),
+        onPressed: () => model.toggleWord(p.card.headword, savedMeaning(p.card) ?? p.meaning, songID: widget.songID, index: widget.index, lang: p.language),
+      ),
+    );
+  }
+}
+
+/// The frame of what the AI says under the words.
+class _AiBox extends StatelessWidget {
+  final Widget child;
+  const _AiBox({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.theme;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(border: Border.all(color: t.stroke), borderRadius: BorderRadius.circular(12)),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(padding: const EdgeInsets.only(top: 2), child: Icon(Icons.auto_awesome, size: 16, color: t.brandInk)),
+        const SizedBox(width: 8),
+        Expanded(child: child),
       ]),
     );
+  }
+}
+
+/// A word of the line with its dictionary meaning.
+class _DictionaryCard extends StatelessWidget {
+  final DictionaryPick p;
+  final Widget star;
+  const _DictionaryCard(this.p, {super.key, required this.star});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.theme;
+    final body = TextStyle(fontSize: 16, height: 22 / 16, letterSpacing: -0.24, color: t.textPrimary);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        Expanded(
+          child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+              decoration: BoxDecoration(color: t.marker, borderRadius: BorderRadius.circular(4)),
+              child: Text(p.card.headword, style: body.copyWith(fontWeight: FontWeight.w700, color: t.brandInk)),
+            ),
+            if (p.card.reading case final r? when r != p.card.headword) Text(r, style: TextStyle(fontSize: 14, color: t.textTertiary)),
+          ]),
+        ),
+        const SizedBox(width: 8),
+        if (p.level case final l?) LevelChip.of(context, l),
+        star,
+      ]),
+      const SizedBox(height: 4),
+      SelectableText(p.meaning, style: body.copyWith(fontWeight: FontWeight.w600)),
+    ]);
   }
 }
 
@@ -466,7 +581,7 @@ class _ExpressionCard extends StatefulWidget {
   final String? language;
   final String songID;
   final int index;
-  const _ExpressionCard(this.x, {required this.star, required this.language, required this.songID, required this.index});
+  const _ExpressionCard(this.x, {super.key, required this.star, required this.language, required this.songID, required this.index});
 
   @override
   State<_ExpressionCard> createState() => _ExpressionCardState();
@@ -491,6 +606,8 @@ class _ExpressionCardState extends State<_ExpressionCard> {
               child: Text(x.phrase, style: body.copyWith(fontWeight: FontWeight.w700, color: t.brandInk)),
             ),
             if (SavedWord.fullForm(x.phrase) ?? (x.full.isEmpty ? null : x.full) case final full?) Text('= $full', style: TextStyle(fontSize: 14, color: t.textTertiary)),
+            // from the AI, unlike the dictionary's
+            Icon(Icons.auto_awesome, size: 13, color: t.brandInk, semanticLabel: 'AI'),
           ]),
         ),
         const SizedBox(width: 8),

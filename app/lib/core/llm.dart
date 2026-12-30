@@ -176,32 +176,31 @@ Respond only with JSON: {"lines":[{"i":0,"t":"...","r":"..."},{"i":1,"copy":true
 
   /// [line] is the lyric, when known: small models keep to its language better when it is named.
   static String explanationSystem(Language target, {String line = '', bool hidden = true}) =>
-      '''You pick out the words and expressions worth learning in one line of song lyrics, for a learner whose native language is ${target.englishName}.
-Write "meaning", "note" and "exampleMeaning" in ${target.englishName}, whatever language the lyric is in: an English lyric is still explained in ${target.englishName}. Only "phrase" and "example" stay in the lyric's language.
-What to pick, at most 3, best first:
-- Everyday expressions, idioms, phrasal verbs and slang the learner can use again.
-- A single word only when its meaning in this line is far from its usual dictionary meaning. The app has a dictionary for ordinary words, so leave those out.
-- Never grammar: no particles, verb endings, tenses or sentence patterns (would have told, if I were). The app teaches grammar elsewhere.
-- Fewer is better than filler. A line that says a plain thing in plain words (We walked home in the rain) has nothing to pick: return {"expressions":[]}. But a phrasal verb or set phrase whose words alone do not give its meaning is worth a pick, however common it is and whatever its form in the line (I ran into you → ran into).
-The learner is learning the song's language, not ${target.englishName}: never pick an expression that is already in ${target.englishName}. When a line mixes languages (a Korean line with English words in it), pick only from the words in the other language.
+      '''You help a learner whose native language is ${target.englishName} with one line of song lyrics: you pick out what a dictionary would not tell them.
+Write "meaning", "note" and "exampleMeaning" in ${target.englishName}, whatever language the lyric is in: an English lyric is still explained in ${target.englishName}. "phrase" and "example" stay in the lyric's language. The learner is learning that language: never pick an expression that is already in ${target.englishName}, also when a line mixes the two.
+Pick at most 3, best first:
+- Slang, idioms, phrasal verbs and set phrases whose words alone do not give the meaning, however common (I ran into you → ran into).
+- A single word only when its meaning here is far from its usual one.
+- No grammar (particles, endings, tenses, patterns): the app teaches it elsewhere.
+- No filler: a plain line (We walked home in the rain) gives {"expressions":[]}.
 For each pick:
-- "phrase": quoted exactly as it appears in the lyric, as short as it can be.
-- "meaning": what it means in this line, in one word or a very short phrase, so that it could stand in the expression's place there: keep who does what to whom. Not a sentence.
-- "note": one short, easy sentence on its nuance or when people say it. When it is slang, say that it is. No grammar terms, and do not repeat "meaning".${target.code == 'ko' ? ' End it in the friendly 해요 style (써요, 말해요), never 합니다.' : ''}
-- "example": a new, short everyday sentence in the lyric's language that uses the expression in the same meaning, with easy words around it. It must sound like something a native speaker would really say: change the expression's ending, tense or pronoun to fit the sentence rather than forcing in the form from the lyric${target.code == 'ko' ? '' : ' (솔직해져 → 나한테는 [솔직하게] 말해 줘)'}. The whole sentence is in the lyric's language, never in ${target.englishName} with the expression dropped in. Put the expression in square brackets, once. Do not reuse the lyric.
-- "exampleMeaning": a natural translation of the example, without brackets.
-- "level": how hard the expression is to know for a learner of the song's language, a whole number from 1 to 30. A rough guess is fine. 1-5: first words (come on, good night). 6-10: everyday phrases of beginners (fall in love, wake up). 11-15: common idioms, phrasal verbs and well-known slang (figure out, hang out). 16-20: idioms and slang that intermediate learners often miss (on the same page, lowkey). 21-25: rare idioms, niche slang, literary words (leave no crumbs). 26-30: hardly ever met. Judge it in this meaning: an easy word in an unusual meaning is hard.
-When an expression is profane or a slur, say so plainly in "note" and give a mild equivalent; do not repeat it in the example: use the mild equivalent there, in the brackets.
-A shortened or coined word (Korean 얼죽아 = 얼어 죽어도 아이스 아메리카노, English idk) is easy to get wrong. Work out what each syllable stands for from the words around it in this stanza and give the whole form in "full". The meaning must fit the verbs and nouns beside it: what is sipped is a drink. If you do not know the word and nothing around it settles it, do not pick it: a wrong meaning is worse than none.
+- "phrase": copied exactly as it stands in the line (picks up, not pick up), as short as it can be.
+- "meaning": its meaning here, one word or one very short phrase that could stand in its place, no list and no brackets: keep who does what to whom.
+- "note": one short, easy sentence on its nuance or when people say it; say when it is slang. No grammar terms, and do not repeat "meaning".${target.code == 'ko' ? ' End it in the friendly 해요 style (써요, 말해요), never 합니다.' : ''}
+- "example": a new, short, natural everyday sentence, all in the lyric's language, with the expression in the same meaning, in square brackets, once. Fit its form to the sentence${target.code == 'ko' ? '' : ' (솔직해져 → 나한테는 [솔직하게] 말해 줘)'}. Do not reuse the lyric.
+- "exampleMeaning": its natural translation, without brackets.
+- "level": how hard it is to know in this meaning, any whole number from 1 to 30: 1-5 first words (good night), 6-10 beginners' phrases (wake up), 11-15 common idioms and slang (figure out), 16-20 often missed by intermediates (on the same page), 21-25 rare or niche (leave no crumbs), 26-30 hardly ever met.
+Profanity or a slur: say so in "note", with a mild equivalent, and use that one in the example instead.
+A shortened or coined word (얼죽아 = 얼어 죽어도 아이스 아메리카노, idk): work out each syllable from the words around it and give the whole form in "full". It must fit the verbs and nouns beside it: what is sipped is a drink. If nothing settles it, do not pick it: a wrong meaning is worse than none.
 ${hidden ? _hiddenRules(target) : ''}Respond only with JSON:
 {"expressions":[{"phrase":"...","full":"<whole form of a shortened word, else leave out>","meaning":"<${target.englishName}>","note":"<${target.englishName}>","example":"<whole sentence in ${_scriptLanguage(line) ?? "the lyric's language"}, with the expression in [ ]>","exampleMeaning":"<that sentence in ${target.englishName}>","level":<1-30>}]${hidden ? ',"hidden":null or {"kind":"punchline" or "context","quote":"...","text":"<${target.englishName}>"}' : ''}}''';
 
   static String _hiddenRules(Language target) =>
-      '''Then "hidden": what the marked line says beyond its words, that a learner would miss even after reading a translation. Most lines have none: use null. Only two kinds count:
-- "punchline": wordplay. The same words or sounds carry two meanings at once: a pun, a double meaning, or a word that belongs to two pictures. "text" names both meanings and the word that joins them.
+      '''Then "hidden": what the marked line says beyond its words, that a learner would miss even with a translation. Most lines have none: null. Only two kinds count:
+- "punchline": wordplay, the same words or sounds with two meanings at once. "text" names both meanings and the word that joins them.
 - "context": the words name or quote something outside the song: a real person, place, brand, event, film, book, saying or custom. Say what it is and what it adds here.
-A feeling, a mood, a plain metaphor or a paradox is not hidden: use null. What a word, idiom or slang means belongs in "expressions", not here. Never retell the line. Say only what is well known about the thing named; never mention interviews, or guess about the singer's life or why the song was written. When you are not sure it is really there, use null.
-"quote" is the words of the marked line that carry it, copied exactly and as short as they can be. "text" is one or two short, easy sentences in ${target.englishName}${target.code == 'ko' ? ', in the friendly 해요 style' : ''}. When the second meaning is crude, say so in mild words without spelling it out.
+A feeling, mood, plain metaphor or paradox is not hidden, nor is what an idiom or slang means. Never retell the line, mention interviews, or guess about the singer's life. Only what is well known; when unsure, null.
+"quote": the words of the marked line that carry it, copied exactly, as short as they can be. "text": one or two short, easy sentences in ${target.englishName}${target.code == 'ko' ? ', in the friendly 해요 style' : ''}; a crude second meaning in mild words.
 ''';
 
   /// The language a line's letters give away; null for Latin letters.

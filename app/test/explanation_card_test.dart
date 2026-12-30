@@ -62,7 +62,7 @@ void main() {
     await open(tester, Explanation(expressions: const [x], hidden: const HiddenMeaning(kind: HiddenKind.punchline, quote: 'low', text: '두 가지 뜻이에요.')));
     expect(find.text('펀치라인'), findsOneWidget);
     expect(find.text('두 가지 뜻이에요.'), findsOneWidget);
-    expect(find.text('AI 해설이라 틀릴 수 있어요.'), findsOneWidget);
+    expect(find.text('AI 해설은 틀릴 수 있어요.'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
 
     // Without an expression it stands alone, not under "nothing to learn".

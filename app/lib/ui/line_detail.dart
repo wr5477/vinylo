@@ -93,8 +93,8 @@ class _LineDetailViewState extends State<LineDetailView> {
         target,
         song: [for (final l in model.collection.linesFor(widget.songID)) l.text],
         translation: model.translationSkipped(widget.songID) ? null : model.collection.translationText(widget.songID, widget.index, target),
-        // the AI adds up to three of its own
-        most: model.currentEngine().isAvailable ? 2 : 3,
+        // the hardest one alone, as the AI adds up to three of its own (Jun, 2026-12-30)
+        most: model.currentEngine().isAvailable ? 1 : 3,
       );
       if (mounted) setState(() => _picks = picks);
     } catch (e) {
@@ -123,12 +123,12 @@ class _LineDetailViewState extends State<LineDetailView> {
         });
         return;
       }
+      explanation ??= cached; // there while a newer one is asked for
     }
     final attempt = ++_attempt;
     setState(() {
       isLoading = true;
       error = null;
-      if (engine != null) explanation = null;
     });
     final pending = model.explain(widget.songID, widget.index, engine: engine);
     bool current() => mounted && attempt == _attempt;
@@ -365,8 +365,7 @@ class _LineDetailViewState extends State<LineDetailView> {
         left.remove(better);
         placed.add(better);
         cards.add(ai(better, p));
-      } else if (p.sure || !isLoading) {
-        // one that may be wrong here waits for the AI, which may know better
+      } else {
         cards.add(_DictionaryCard(p, key: ValueKey('dict-${p.card.headword}'), star: _pickStar(p)));
       }
     }
@@ -384,51 +383,62 @@ class _LineDetailViewState extends State<LineDetailView> {
   Widget _aiPart(AppModel model) {
     final t = context.theme;
     final small = TextStyle(fontSize: 14, height: 20 / 14, letterSpacing: -0.2, color: t.textSecondary);
-    Widget part(String key, List<Widget> children) => Padding(
-          key: ValueKey(key),
-          padding: const EdgeInsets.only(bottom: 28),
-          child: SizedBox(width: double.infinity, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children)),
-        );
-    if (explanation case final e?) {
-      final hidden = e.hidden;
-      if (hidden == null && e.expressions.isEmpty) {
-        return part('ai-nothing', [
-          _AiBox(child: Text(tr('더 알아둘 슬랭이나 숨은 맥락은 없어요.'), style: small)),
-        ]);
-      }
-      return part('ai-done', [
-        if (hidden != null) ...[_HiddenCard(hidden), const SizedBox(height: 6)],
-        // there for who looks for it, out of the way of who reads
-        Align(
-          alignment: Alignment.centerRight,
-          child: Text(tr('AI 해설이라 틀릴 수 있어요.'), style: TextStyle(fontSize: 10, height: 13 / 10, color: t.textTertiary)),
-        ),
-      ]);
-    }
+    // What there is stays while a new answer is asked for, and when none comes.
+    final e = explanation;
+    final hidden = e?.hidden;
+    final found = hidden != null || e != null && e.expressions.isNotEmpty;
+    final Widget? status;
+    final String state;
     if (error case final err?) {
-      return part('ai-error', [
-        _AiBox(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(err.kind == LLMErrorKind.refused ? tr('현재 엔진에서는 이 해설을 제공할 수 없어요.') : tr('해설을 불러오지 못했어요 — {0}', [tr(err.userMessage)]), style: small),
-            Wrap(spacing: 8, children: [
-              TextButton.icon(
-                onPressed: () => _load(),
-                style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(0, 40)),
-                icon: Icon(Icons.refresh_rounded, size: 18, color: t.textPrimary),
-                label: Text(tr('다시 시도'), style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w600)),
+      state = 'error';
+      status = _AiBox(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(err.kind == LLMErrorKind.refused ? tr('현재 엔진에서는 이 해설을 제공할 수 없어요.') : tr('해설을 불러오지 못했어요 — {0}', [tr(err.userMessage)]), style: small),
+          Wrap(spacing: 8, children: [
+            TextButton.icon(
+              onPressed: () => _load(engine: e == null ? null : model.currentEngine()),
+              style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(0, 40)),
+              icon: Icon(Icons.refresh_rounded, size: 18, color: t.textPrimary),
+              label: Text(tr('다시 시도'), style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w600)),
+            ),
+            if (model.settings.engine != EngineKind.onDevice)
+              TextButton(
+                onPressed: () => _load(engine: EngineFactory.make(EngineKind.onDevice, null)),
+                style: TextButton.styleFrom(minimumSize: const Size(0, 40)),
+                child: Text(tr('온디바이스로 시도'), style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w600)),
               ),
-              if (model.settings.engine != EngineKind.onDevice)
-                TextButton(
-                  onPressed: () => _load(engine: EngineFactory.make(EngineKind.onDevice, null)),
-                  style: TextButton.styleFrom(minimumSize: const Size(0, 40)),
-                  child: Text(tr('온디바이스로 시도'), style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w600)),
-                ),
-            ]),
           ]),
-        ),
-      ]);
+        ]),
+      );
+    } else if (isLoading || e == null) {
+      state = 'loading';
+      status = const _AiBox(child: ExplainLoader());
+    } else if (!found) {
+      state = 'nothing';
+      status = _AiBox(child: Text(tr('더 알아둘 슬랭이나 숨은 맥락은 없어요.'), style: small));
+    } else {
+      state = 'done';
+      status = null;
     }
-    return part('ai-loading', const [_AiBox(child: ExplainLoader())]);
+    return Padding(
+      key: ValueKey('ai-$state-${hidden != null}'),
+      padding: const EdgeInsets.only(bottom: 28),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (hidden != null) _HiddenCard(hidden),
+        if (hidden != null && status != null) const SizedBox(height: 10),
+        ?status,
+        // there for who looks for it, out of the way of who reads
+        if (found)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+              Icon(Icons.auto_awesome, size: 10, color: t.brandInk),
+              const SizedBox(width: 4),
+              Flexible(child: Text(tr('AI 해설은 틀릴 수 있어요.'), style: TextStyle(fontSize: 10, height: 13 / 10, color: t.textTertiary))),
+            ]),
+          ),
+      ]),
+    );
   }
 
   /// The language of an expression of this line, null when it can't be told.

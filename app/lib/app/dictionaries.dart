@@ -244,7 +244,7 @@ class Dictionaries {
   /// which have their own place, never.
   ///
   /// With a [translation], the words whose meaning it shows come alone; when there are none, a single one comes that is not
-  /// [DictionaryPick.sure]: "crumb: 빵 부스러기" may be wrong in "left no crumbs".
+  /// [DictionaryPick.sure]: "crumb: 빵 부스러기" may be wrong in "left no crumbs", until the AI's takes its place.
   Future<List<DictionaryPick>> picks(String line, String target, {required List<String> song, String? translation, int most = 3}) async {
     final found = <(int, DictionaryPick, int)>[]; // place, pick, how much it is worth: 3 most, 0 a sung sound
     final heads = <String>{};
@@ -296,7 +296,7 @@ class Dictionaries {
     if (found.any((f) => f.$2.sure && f.$3 >= 2)) found.removeWhere((f) => !f.$2.sure);
     final top = found.map((f) => f.$3).reduce((a, b) => a > b ? a : b);
     final from = [for (final f in found) if (f.$3 == top) f]..sort((a, b) => (b.$2.level ?? 0).compareTo(a.$2.level ?? 0));
-    final best = from.take(!from.first.$2.sure ? 1 : top == 3 ? most : top == 2 ? 2 : 1).toList()..sort((a, b) => a.$1.compareTo(b.$1));
+    final best = from.take(!from.first.$2.sure ? 1 : top == 3 ? most : top == 2 && most > 1 ? 2 : 1).toList()..sort((a, b) => a.$1.compareTo(b.$1));
     return [for (final f in best) f.$2];
   }
 
@@ -307,6 +307,21 @@ class Dictionaries {
   static final _smallPos = RegExp(r'^(pn|bn|av|aa|pt|det|대명사|전치사|접속사|한정사|조동사|代名詞|前置詞|接続詞|限定詞|助動詞|pronoun|preposition|conjunction|determiner'
       r'|pronombre|preposición|conjunción|determinante|verbo auxiliar)$');
   static final _wordEdge = RegExp(r"^[^\p{L}'’]+|[^\p{L}'’]+$", unicode: true);
+
+  /// A level for an expression that neither the app's files nor the engine gave one, so that every one shows one (Jun,
+  /// 2026-12-30): from its hardest word, as the English idioms in the level files go (the median of 1,007). One whose
+  /// words no file has is new slang, mostly.
+  Future<int> estimatedLevel(String phrase, {String? language}) async {
+    int? hardest;
+    final words = phrase.split(RegExp(r'\s+')).map((w) => w.replaceAll(_wordEdge, '')).where((w) => w.isNotEmpty).toList();
+    for (final w in words) {
+      final l = await level(w, language: language);
+      if (l != null && l > (hardest ?? 0)) hardest = l;
+    }
+    if (hardest == null) return 18;
+    if (words.length == 1) return hardest;
+    return hardest <= 3 ? 13 : hardest <= 8 ? 18 : hardest <= 15 ? 20 : 24;
+  }
 
   /// The level when its file has been read already, else null; see [level]. With [plain] that of the level files alone,
   /// by which the quiz picks its words.

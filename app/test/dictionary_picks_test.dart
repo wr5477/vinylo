@@ -174,16 +174,40 @@ void main() {
     await close(t);
   });
 
-  testWidgets('a word that may be wrong waits for the AI', (t) async {
+  testWidgets('a line always has a word while the AI works, though it may be wrong until then', (t) async {
     final (_, engine, _) = await open(t, 'She ate and left no crumbs', '그녀는 완벽하게 해냈어');
-    expect(find.text('이 줄의 단어와 표현'), findsNothing);
+    expect(find.text('이 줄의 단어와 표현'), findsOneWidget);
+    expect(find.text('crumb'), findsOneWidget);
+    await shot(t, '5-slang-waiting');
     engine.answer.complete(Explanation(
-      expressions: const [Expression(phrase: 'ate and left no crumbs', meaning: '완벽하게 해내다', note: '무대나 옷차림이 흠잡을 데 없을 때 쓰는 슬랭이에요.', level: 23)],
+      expressions: const [Expression(phrase: 'ate and left no crumbs', meaning: '완벽하게 해내다', note: '무대나 옷차림이 흠잡을 데 없을 때 쓰는 슬랭이에요.')],
     ));
     await settle(t);
     expect(find.text('완벽하게 해내다'), findsOneWidget);
-    expect(find.byIcon(Icons.auto_awesome), findsOneWidget); // the AI's alone
+    expect(find.text('crumb'), findsNothing);
+    expect(find.textContaining('Lv.'), findsOneWidget); // the engine gave none: estimated
     await shot(t, '5-slang');
+    await close(t);
+  });
+
+  testWidgets('one card before the AI answers: the hardest', (t) async {
+    final (_, engine, _) = await open(t, "I'm a baker, I need that dough", '난 제빵사야, 그 돈이 필요해');
+    expect(find.textContaining('Lv.'), findsOneWidget);
+    engine.answer.complete(Explanation(expressions: const []));
+    await settle(t);
+    await close(t);
+  });
+
+  testWidgets('a retry hides nothing: not the words, nor what the AI had found', (t) async {
+    final (_, engine, _) = await open(t, 'She ate and left no crumbs', '그녀는 완벽하게 해냈어');
+    engine.answer.completeError(const LLMError(LLMErrorKind.unavailable));
+    await settle(t);
+    expect(find.text('crumb'), findsOneWidget);
+    engine.answer = Completer();
+    await t.tap(find.text('다시 시도'));
+    await t.pump(const Duration(milliseconds: 50));
+    expect(find.text('crumb'), findsOneWidget);
+    await settle(t);
     await close(t);
   });
 

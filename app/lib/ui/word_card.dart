@@ -373,7 +373,8 @@ class LevelChip extends StatelessWidget {
   static Widget _text(int level, Color color) => Text('Lv.$level', style: TextStyle(fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w700, color: color));
 }
 
-/// The level of an expression of an explanation: the app's own when its files have one, else [guess], the engine's.
+/// The level of an expression of an explanation: the app's own when its files have one, else [guess], the engine's,
+/// else one estimated from its words.
 class ExpressionLevel extends StatefulWidget {
   final String phrase, target;
   final String? meaning, language;
@@ -387,19 +388,29 @@ class ExpressionLevel extends StatefulWidget {
 class _ExpressionLevelState extends State<ExpressionLevel> {
   late var _level = _find();
 
-  Future<int?> _find() => Dictionaries.instance.expressionLevel(widget.phrase, widget.target, language: widget.language, meaning: widget.meaning);
+  Future<int?> _find() async {
+    final w = widget;
+    final dicts = Dictionaries.instance;
+    final own = await dicts.expressionLevel(w.phrase, w.target, language: w.language, meaning: w.meaning) ?? w.guess;
+    if (own != null) return own;
+    try {
+      return await dicts.estimatedLevel(w.phrase, language: w.language);
+    } catch (_) {
+      return null; // the level files can't be read
+    }
+  }
 
   @override
   void didUpdateWidget(ExpressionLevel old) {
     super.didUpdateWidget(old);
-    if (old.phrase != widget.phrase || old.language != widget.language || old.target != widget.target) _level = _find();
+    if (old.phrase != widget.phrase || old.language != widget.language || old.target != widget.target || old.guess != widget.guess) _level = _find();
   }
 
   @override
   Widget build(BuildContext context) => FutureBuilder<int?>(
         future: _level,
         // nothing until it is known whose level it is, so that the number does not change before the reader's eyes
-        builder: (context, snap) => switch (snap.connectionState == ConnectionState.done ? snap.data ?? widget.guess : null) {
+        builder: (context, snap) => switch (snap.connectionState == ConnectionState.done ? snap.data : null) {
           final l? => LevelChip.of(context, l),
           _ => const SizedBox.shrink(),
         },

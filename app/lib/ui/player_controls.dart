@@ -52,8 +52,8 @@ class PlaybackControls extends StatefulWidget {
   /// After any seek (bar, ±5 s, line step), with the target position.
   final ValueChanged<double>? onSeek;
 
-  /// Where the bar was let go when the music app can't be moved (Apple Music for Android): only
-  /// the lyrics go there, to look around (QA 12/29).
+  /// Where the bar was let go when the music app can't be moved (Apple Music for Android, any
+  /// other app than Apple Music on iOS): only the lyrics go there, to look around (QA 12/29).
   final ValueChanged<double>? onBrowse;
 
   const PlaybackControls({super.key, required this.songID, this.compact = false, this.colors, this.onScrub, this.onSeek, this.onBrowse});
@@ -93,7 +93,7 @@ class _PlaybackControlsState extends State<PlaybackControls> with SingleTickerPr
 
   void _seek(AppModel model, Song song, double target, double duration) {
     final t = target.clamp(0.0, duration);
-    if (widget.onBrowse != null && model.isNowPlaying(song) && !model.canSeekNowPlaying) return widget.onBrowse!(t);
+    if (widget.onBrowse != null && (model.playsElsewhere || (model.isNowPlaying(song) && !model.canSeekNowPlaying))) return widget.onBrowse!(t);
     if (model.seekSong(song, t)) {
       // iOS, another app chosen: the song is started there first (#104).
       showMusicAppDialog(context, song);
@@ -115,7 +115,9 @@ class _PlaybackControlsState extends State<PlaybackControls> with SingleTickerPr
     final position = (_scrub ?? live ?? 0).clamp(0.0, duration);
     final active = live != null;
     final isPlaying = active && model.isPlayingSong(song);
-    final canSeek = synced && duration > 0;
+    // The line popup has no lyrics to look around in, and the other music app can't be moved.
+    final follows = model.followsElsewhere(song);
+    final canSeek = synced && duration > 0 && !(follows && widget.onBrowse == null);
     final timeStyle = TextStyle(fontSize: 12, height: 16 / 12, letterSpacing: -0.18, color: c.subtle, fontFeatures: const [FontFeature.tabularFigures()]);
 
     // QA #70: < and > go to the previous / next lyric line when the lyrics are synced, else 5 s.
@@ -154,7 +156,18 @@ class _PlaybackControlsState extends State<PlaybackControls> with SingleTickerPr
         ),
       );
     final transport = Row(mainAxisAlignment: MainAxisAlignment.center, children: onlyPlay
-        ? [play]
+        ? [
+            // Lines the lyrics up with the music app by ear; the music itself is not moved.
+            if (synced) ...[
+              _nudge(c, tr('0.5초 뒤로'), '-0.5', follows ? () => model.nudgeSync(song, -SyncEngine.offsetStep) : null),
+              SizedBox(width: widget.compact ? 20 : 28),
+            ],
+            play,
+            if (synced) ...[
+              SizedBox(width: widget.compact ? 20 : 28),
+              _nudge(c, tr('0.5초 앞으로'), '+0.5', follows ? () => model.nudgeSync(song, SyncEngine.offsetStep) : null),
+            ],
+          ]
         : [
             if (skipSongs) ...[
               _ctrl(c, Icons.skip_previous_rounded, tr('이전 곡'), () => model.playAdjacent(song, -1), false),
@@ -267,6 +280,34 @@ class _PlaybackControlsState extends State<PlaybackControls> with SingleTickerPr
       transport,
     ]);
   }
+
+  Widget _nudge(ControlColors c, String label, String text, VoidCallback? onTap) => Tooltip(
+        message: label,
+        child: Semantics(
+          button: true,
+          enabled: onTap != null,
+          label: label,
+          excludeSemantics: true,
+          onTap: onTap,
+          child: TextButton(
+            onPressed: onTap == null
+                ? null
+                : () {
+                    HapticFeedback.selectionClick();
+                    onTap();
+                  },
+            style: TextButton.styleFrom(
+              foregroundColor: c.fg,
+              disabledForegroundColor: c.placeholder,
+              minimumSize: const Size(64, 48),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              shape: const StadiumBorder(),
+            ),
+            child: Text(tr('{0}초', [text]),
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, letterSpacing: -0.2, fontFeatures: [FontFeature.tabularFigures()])),
+          ),
+        ),
+      );
 
   Widget _ctrl(ControlColors c, IconData icon, String label, VoidCallback? onTap, bool compact) => IconButton(
         tooltip: label,

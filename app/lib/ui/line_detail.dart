@@ -226,6 +226,7 @@ class _LineDetailViewState extends State<LineDetailView> {
   }
 
   Widget _footer(AppModel model, AppTheme t, bool saved) {
+    final song = model.collection.song(widget.songID);
     return SafeArea(
       top: false,
       child: Container(
@@ -245,8 +246,9 @@ class _LineDetailViewState extends State<LineDetailView> {
                   minimumSize: const Size(0, 48),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                icon: const Icon(Icons.replay_rounded, size: 18),
-                label: Text(tr('이 줄 다시 듣기'),
+                icon: Icon(song != null && model.followsElsewhere(song) ? Icons.sync_rounded : Icons.replay_rounded, size: 18),
+                // Another music app on iOS can't be moved to the line; the lyrics can be lined up to it.
+                label: Text(song != null && model.followsElsewhere(song) ? tr('이 줄로 싱크 맞추기') : tr('이 줄 다시 듣기'),
                     maxLines: 1, softWrap: false, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
               ),
             ),

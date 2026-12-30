@@ -212,10 +212,11 @@ class TapSyncClock {
       _playing ? _anchor + max(0, (now ?? DateTime.now()).difference(_at).inMicroseconds / 1e6) : _anchor;
 
   /// Moves the clock to [position] and runs it, as after a tap on the line being sung.
-  void seek(double position, {DateTime? now}) {
+  /// With [keepPaused] a paused clock stays paused there.
+  void seek(double position, {bool keepPaused = false, DateTime? now}) {
     _anchor = max(0, position);
     _at = now ?? DateTime.now();
-    _playing = true;
+    if (!keepPaused) _playing = true;
   }
 
   void setPlaying(bool on, {DateTime? now}) {

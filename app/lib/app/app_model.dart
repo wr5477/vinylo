@@ -2003,6 +2003,25 @@ class AppModel extends ChangeNotifier {
   /// [song] runs on tap to sync the user turned on; the player shows the tap-sync note only then.
   bool tapSyncedByUser(Song song) => _tapSyncByUser && tapSynced(song);
 
+  /// iOS, another music app: the clock stands for where the music is in that app. Vinylo can only
+  /// play and pause it, so looking at another line leaves the clock alone; only [syncElsewhere]
+  /// and [nudgeSync] move it.
+  bool followsElsewhere(Song song) => playsElsewhere && tapSynced(song);
+
+  /// The user says the music is at [position] now. A paused song stays paused.
+  void syncElsewhere(Song song, double position) {
+    if (!followsElsewhere(song)) return;
+    _tapSync!.seek(position, keepPaused: true);
+    notifyListeners();
+  }
+
+  /// The −0.5 s / +0.5 s buttons: moves where Vinylo thinks the music is, for this listen only.
+  /// The lyrics' own times ([setOffset]) stay as they are.
+  void nudgeSync(Song song, double delta) {
+    if (!followsElsewhere(song)) return;
+    syncElsewhere(song, _tapSync!.position() + delta);
+  }
+
   /// The user tapped the line being sung: the lyrics run from [position] (seconds).
   void startTapSync(Song song, double position) {
     _seek = null;
@@ -2037,7 +2056,8 @@ class AppModel extends ChangeNotifier {
     final linked = isNowPlaying(song);
     final at = max(0.0, position);
     if (!linked && tapSynced(song)) {
-      _tapSync!.seek(at);
+      // The music app stays paused, so the lyrics do too.
+      _tapSync!.seek(at, keepPaused: playsElsewhere);
       notifyListeners();
       // Only the lyrics moved; the other music app stays where it is (#104).
       if (playsElsewhere) _noteOtherAppControl();

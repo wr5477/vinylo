@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lyrics_translator/app/app_model.dart';
 import 'package:lyrics_translator/app/platform_services.dart';
@@ -10,6 +10,9 @@ import 'package:lyrics_translator/core/collection.dart';
 import 'package:lyrics_translator/core/lyrics.dart';
 import 'package:lyrics_translator/core/models.dart';
 import 'package:lyrics_translator/core/music_service.dart';
+import 'package:lyrics_translator/main.dart';
+import 'package:lyrics_translator/ui/line_detail.dart';
+import 'package:lyrics_translator/ui/player_controls.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// QA #104: on iOS with another music app chosen, Vinylo never starts Apple Music; the user plays
@@ -96,6 +99,122 @@ void main() {
     model.songScreenOpened();
     model.seekSong(song, 50);
     expect(model.banner, isNotNull);
+  });
+
+  test('−0.5 s / +0.5 s move the clock only, keep it paused or playing, and never go below 0', () {
+    model.nudgeSync(song, 0.5); // nothing runs yet
+    expect(model.positionOf(song), isNull);
+    model.startElsewhere(song, at: 1);
+    model.nudgeSync(song, 0.5);
+    expect(model.positionOf(song), closeTo(1.5, 0.2));
+    expect(model.isPlayingSong(song), isTrue);
+    model.togglePlaySong(song);
+    model.nudgeSync(song, -0.5);
+    expect(model.positionOf(song), closeTo(1, 0.2));
+    expect(model.isPlayingSong(song), isFalse);
+    model.nudgeSync(song, -5);
+    expect(model.positionOf(song), 0);
+    expect(model.collection.song(song.id)!.offset, 0, reason: 'the lyrics keep their own times');
+  });
+
+  test('a paused song stays paused when the lyrics are moved', () {
+    model.startElsewhere(song);
+    model.togglePlaySong(song);
+    model.seekSong(song, 30);
+    expect(model.isPlayingSong(song), isFalse);
+    expect(model.positionOf(song), 30);
+    model.syncElsewhere(song, 10);
+    expect(model.isPlayingSong(song), isFalse);
+    expect(model.positionOf(song), 10);
+  });
+
+  group('song screen', () {
+    Future<void> open(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(780, 1688);
+      tester.view.devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(LyricsTranslatorApp(model: model));
+      model.push(PlayerRoute(song.id));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+    }
+
+    Future<void> close(WidgetTester tester) async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 10));
+      debugDefaultTargetPlatformOverride = null;
+    }
+
+    Future<void> tapBar(WidgetTester tester, double seconds) async {
+      final bar = tester.getRect(find.descendant(of: find.byType(PlaybackControls), matching: find.byType(LayoutBuilder)).first);
+      await tester.tapAt(Offset(bar.left + bar.width * seconds / 120, bar.center.dy));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+    }
+
+    testWidgets('paused, the bar only looks around; the sync is kept until the user moves it', (tester) async {
+      model.startElsewhere(song, at: 5.5);
+      model.togglePlaySong(song);
+      final kept = model.positionOf(song)!;
+      await open(tester);
+      expect(find.text('현재 줄로 이동'), findsNothing);
+      await tapBar(tester, 15);
+      expect(model.isPlayingSong(song), isFalse);
+      expect(model.positionOf(song), kept);
+      await tester.pump(const Duration(seconds: 5)); // it stays there
+      expect(find.text('현재 줄로 이동'), findsOneWidget);
+      await tester.tap(find.text('현재 줄로 이동'));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.text('현재 줄로 이동'), findsNothing);
+      expect(model.positionOf(song), kept);
+
+      await tapBar(tester, 15);
+      await tester.tap(find.text('싱크 맞추기 · 0:15'));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(model.positionOf(song), 15);
+      expect(model.isPlayingSong(song), isFalse);
+      expect(find.text('현재 줄로 이동'), findsNothing);
+      await tester.tap(find.byTooltip('0.5초 앞으로'));
+      await tester.pump();
+      expect(model.positionOf(song), 15.5);
+      await close(tester);
+    });
+
+    testWidgets('playing, the music keeps its place while the bar looks around', (tester) async {
+      model.startElsewhere(song, at: 5.5);
+      await open(tester);
+      await tapBar(tester, 100);
+      expect(model.isPlayingSong(song), isTrue);
+      expect(model.positionOf(song), lessThan(10));
+      expect(find.text('현재 줄로 이동'), findsOneWidget);
+      await close(tester);
+    });
+
+    testWidgets('a tap on another line opens its explanation and keeps the sync', (tester) async {
+      model.startElsewhere(song, at: 5.5);
+      model.togglePlaySong(song);
+      final kept = model.positionOf(song)!;
+      await open(tester);
+      await tester.tap(find.text('We walk along'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.byType(LineDetailView), findsOneWidget);
+      expect(model.positionOf(song), kept);
+      await tester.tap(find.text('이 줄로 싱크 맞추기'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(model.positionOf(song), 15);
+      expect(model.isPlayingSong(song), isFalse);
+      await close(tester);
+    });
+
+    testWidgets('before the music is started, the bar looks around without asking for the app', (tester) async {
+      await open(tester);
+      await tapBar(tester, 15);
+      expect(find.text('이미 듣고 있어요'), findsNothing);
+      expect(model.positionOf(song), isNull);
+      await close(tester);
+    });
   });
 
   test('with Apple Music chosen, play still starts it in Vinylo', () async {

@@ -53,6 +53,10 @@ class _PlayerViewState extends State<PlayerView> with TickerProviderStateMixin {
   bool _following = true;
   bool _programmaticScroll = false;
   int? _scrubLine;
+
+  /// The line the bar was let go on while the music plays in another app (iOS): "싱크 맞추기 ·
+  /// 0:40" lines the lyrics up to it. The line being sung stays the bright one (Jun, 12/30).
+  int? _browsedLine;
   bool _goldBurst = false;
 
   /// After the user scrolls the lyrics, following resumes once they leave them alone this long
@@ -134,7 +138,10 @@ class _PlayerViewState extends State<PlayerView> with TickerProviderStateMixin {
   /// The song went back to its start: so do the lyrics.
   void _toTop() {
     _resume?.cancel();
-    _following = true;
+    setState(() {
+      _following = true;
+      _browsedLine = null;
+    });
     if (!_scroll.hasClients) return;
     _programmaticScroll = true;
     _scroll
@@ -331,15 +338,21 @@ class _PlayerViewState extends State<PlayerView> with TickerProviderStateMixin {
     // move, so it doesn't jump back to the playing line and out again on release (QA 12/29).
     if (_browsing(_model, song)) {
       _resume?.cancel();
-      if (_following) setState(() => _following = false);
+      if (_following || _browsedLine != null) {
+        setState(() {
+          _following = false;
+          _browsedLine = null;
+        });
+      }
     } else if (!_following) {
       setState(() => _following = true);
     }
     _placeList(i);
   }
 
-  /// The music plays in an app Vinylo can't move (Apple Music for Android).
-  bool _browsing(AppModel model, Song song) => model.isNowPlaying(song) && !model.canSeekNowPlaying;
+  /// The music plays (or is paused) in an app Vinylo can't move: Apple Music for Android, any
+  /// other app than Apple Music on iOS.
+  bool _browsing(AppModel model, Song song) => (model.isNowPlaying(song) && !model.canSeekNowPlaying) || model.followsElsewhere(song);
 
   void _onSeek(Song song, List<LyricLine> lines, double position) {
     final i = SyncEngine.lineIndex(position - song.offset, lines);
@@ -351,20 +364,45 @@ class _PlayerViewState extends State<PlayerView> with TickerProviderStateMixin {
     }
   }
 
-  /// The music app can't be moved (Apple Music for Android): the lyrics stay where the bar was
+  /// The music app can't be moved: the lyrics stay where the bar was
   /// let go, and "현재 줄로 이동" brings them back to the music (QA 12/29).
   void _onBrowse(Song song, List<LyricLine> lines, double position) {
     final i = SyncEngine.lineIndex(position - song.offset, lines);
+    if (!_browsing(_model, song)) {
+      // Not started in the music app yet: there is no playing line to come back to.
+      if (i != null && i != _scrubLine) _placeList(i);
+      return;
+    }
+    final elsewhere = _model.followsElsewhere(song);
     _resume?.cancel();
-    if (_following) setState(() => _following = false);
+    setState(() {
+      _following = false;
+      _browsedLine = elsewhere && i != null && lines[i].start != null ? i : null;
+    });
     if (i != null && i != _scrubLine) _placeList(i);
     if (!_browseNoted) {
       _browseNoted = true;
-      _model.showBanner(AppBanner(tr('Apple Music은 다른 앱에서 재생 위치를 옮길 수 없어서 가사만 옮겼어요.')));
+      _model.showBanner(AppBanner(elsewhere
+          ? tr('음악은 그대로 두고 가사만 옮겼어요.')
+          : tr('Apple Music은 다른 앱에서 재생 위치를 옮길 수 없어서 가사만 옮겼어요.')));
     }
   }
 
   bool _browseNoted = false;
+
+  /// The music is at [index] now: the lyrics follow from there, paused if the music is paused.
+  void _syncToLine(Song song, List<LyricLine> lines, int index) {
+    final start = lines[index].start;
+    if (start == null) return;
+    final target = max(0.0, start + song.offset);
+    HapticFeedback.selectionClick();
+    _browsedLine = null;
+    _model.syncElsewhere(song, target);
+    _onSeek(song, lines, target);
+  }
+
+  /// "현재 줄로 이동": before the first line there is no current line, so the top of the lyrics.
+  void _backToMusic() => _lastIndex == null ? _toTop() : _setFollowing(true, at: 0.5);
 
   /// Tap to sync: the tapped line is the one being heard, so the lyrics run from its time.
   void _tapSyncFrom(Song song, List<LyricLine> lines, LyricLine line) {
@@ -499,7 +537,10 @@ class _PlayerViewState extends State<PlayerView> with TickerProviderStateMixin {
       if (on && _lastIndex != null) _placeList(_lastIndex!, at: at);
       return;
     }
-    setState(() => _following = on);
+    setState(() {
+      _following = on;
+      _browsedLine = null;
+    });
     if (on && _lastIndex != null) _placeList(_lastIndex!, at: at);
   }
 
@@ -517,6 +558,7 @@ class _PlayerViewState extends State<PlayerView> with TickerProviderStateMixin {
           if (n is ScrollStartNotification && n.dragDetails != null && !_programmaticScroll) {
             _userScroll = true;
             _setFollowing(false);
+            if (_browsedLine != null) setState(() => _browsedLine = null);
           }
           // The user let go (and any fling settled): back to the playing line after a quiet moment.
           if (n is ScrollEndNotification && _userScroll) {
@@ -564,28 +606,33 @@ class _PlayerViewState extends State<PlayerView> with TickerProviderStateMixin {
       // The repeat button (RepeatButton, QA #70) is left out for now: songs always repeat (한 곡 반복).
       if (_hasReadings(model))
         Positioned(top: 0, right: 0, child: _ReadingToggle(on: model.readingOn(id), onChanged: (v) => model.setReading(id, v))),
-      if (!_following && current != null)
+      if (!_following && _rec == null && (current != null || model.followsElsewhere(song)))
         Positioned(
           left: 0,
           right: 0,
           bottom: 14,
           child: Center(
-            child: Material(
-              color: Colors.white,
-              shape: const StadiumBorder(),
-              child: InkWell(
-                customBorder: const StadiumBorder(),
-                onTap: () => _setFollowing(true, at: 0.5),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                  child: Text(tr('현재 줄로 이동'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF15171C))),
-                ),
-              ),
-            ),
+            child: Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: [
+              _pill(tr('현재 줄로 이동'), _backToMusic),
+              if (_browsedLine case final i? when model.followsElsewhere(song)) _pill('${tr('싱크 맞추기')} · ${(lines[i].start! + song.offset).mmss}', () => _syncToLine(song, lines, i), quiet: true),
+            ]),
           ),
         ),
     ]);
   }
+
+  Widget _pill(String label, VoidCallback onTap, {bool quiet = false}) => Material(
+        color: quiet ? const Color(0xFF2B2E35) : Colors.white,
+        shape: const StadiumBorder(),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+            child: Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: quiet ? PlayerPalette.fg : const Color(0xFF15171C))),
+          ),
+        ),
+      );
 
   List<Widget> _lineWithReading(String text, String? reading, bool active) {
     final textStyle = TextStyle(
@@ -641,8 +688,9 @@ class _PlayerViewState extends State<PlayerView> with TickerProviderStateMixin {
     final reading = model.readingOn(id) && !model.translationSkipped(id) ? model.collection.readingText(id, line.index, target) : null;
     // While the song plays or is paused, a tap moves the music to that line (QA #141); tapping the
     // current line, or a long press, opens the explanation.
-    // Apple Music for Android can't be moved: a tap on any line opens its explanation (QA 12/29).
-    final seekable = mode == _Mode.linkedSynced && line.start != null && (model.positionOf(song) != null || model.tapSynced(song)) && !_browsing(model, song);
+    // A music app that can't be moved: a tap on any line opens its explanation and the sync stays
+    // (QA 12/29). Only tap sync the user made asks for taps on the line being heard.
+    final seekable = mode == _Mode.linkedSynced && line.start != null && (model.positionOf(song) != null || model.tapSynced(song)) && (!_browsing(model, song) || model.tapSyncedByUser(song));
     // With nothing to follow, a tap on a synced line starts tap to sync from it.
     final tapSync = mode == _Mode.studyOnly && line.start != null && song.lyricsType == LyricsType.synced;
     // A line whose translation failed, or that never got one because the whole song stopped (a
@@ -792,6 +840,7 @@ class _PlayerViewState extends State<PlayerView> with TickerProviderStateMixin {
     final song = _model.collection.song(id);
     final line = _model.collection.line(id, index);
     if (song == null || line?.start == null) return;
+    if (_model.followsElsewhere(song)) return _syncToLine(song, _model.collection.linesFor(id), index);
     _setFollowing(true);
     _seekToLine(song, _model.collection.linesFor(id), line!);
     if (_model.isNowPlaying(song) && !_model.isPlayingSong(song)) _model.togglePlaySong(song);

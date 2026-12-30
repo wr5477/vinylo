@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 import 'natural_voice.dart';
+import 'platform_services.dart';
 
 /// Says a word or a line aloud: with the natural voice, or with the phone's own when that one can't
 /// in time. The song that is playing keeps playing: it only gets quieter for the moment (ducking), on
@@ -46,10 +47,6 @@ class Speech {
     _ready = true;
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       await _engine.setSharedInstance(true);
-      await _engine.setIosAudioCategory(IosTextToSpeechAudioCategory.playback, [
-        IosTextToSpeechAudioCategoryOptions.mixWithOthers,
-        IosTextToSpeechAudioCategoryOptions.duckOthers,
-      ]);
     }
     await _engine.awaitSpeakCompletion(true);
     await _engine.setSpeechRate(defaultTargetPlatform == TargetPlatform.iOS ? 0.45 : 0.5);
@@ -112,6 +109,16 @@ class Speech {
       speaking.value = true;
       sounding.value = w;
       onSound?.call();
+      if (defaultTargetPlatform == TargetPlatform.iOS) {
+        // Before the session opens, each time. Without the ducking option the engine keeps the session
+        // when it has spoken, so music that Vinylo paused stays paused (Jun, 12/30).
+        await _engine.setIosAudioCategory(IosTextToSpeechAudioCategory.playback, [
+          if (!await OtherAudio.isHolding()) ...[
+            IosTextToSpeechAudioCategoryOptions.mixWithOthers,
+            IosTextToSpeechAudioCategoryOptions.duckOthers,
+          ],
+        ]);
+      }
       await _setUp();
       await _hush();
       await _engine.setLanguage(languageOf(w, language));

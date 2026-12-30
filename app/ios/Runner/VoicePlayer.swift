@@ -14,6 +14,8 @@ final class VoicePlayer: NSObject, AVAudioPlayerDelegate {
       .setMethodCallHandler { call, result in voice.handle(call, result) }
   }
 
+  static func stop() { instance?.end(nil) }
+
   private var player: AVAudioPlayer?
   private var playing: FlutterResult?
 
@@ -27,7 +29,8 @@ final class VoicePlayer: NSObject, AVAudioPlayerDelegate {
       end(nil)
       do {
         let session = AVAudioSession.sharedInstance()
-        try session.setCategory(.playback, mode: .default, options: [.mixWithOthers, .duckOthers])
+        // Music that Vinylo keeps paused has to stay paused: the session is not opened to it.
+        try session.setCategory(.playback, mode: .default, options: OtherAudioBridge.isHolding ? [] : [.mixWithOthers, .duckOthers])
         try session.setActive(true)
         let p = try AVAudioPlayer(data: wav.data)
         p.delegate = self
@@ -49,14 +52,16 @@ final class VoicePlayer: NSObject, AVAudioPlayerDelegate {
     if p === player { end(nil) }
   }
 
-  /// Other music gets its loudness back.
+  /// Other music gets its loudness back; music that Vinylo paused is not started again.
   private func end(_ answer: Any?) {
     guard let p = player else { return }
     let r = playing
     player = nil
     playing = nil
     p.stop()
-    try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    if !OtherAudioBridge.isHolding {
+      try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
     r?(answer)
   }
 }

@@ -202,29 +202,61 @@ class TapSyncClock {
   DateTime _at;
   bool _playing = true;
 
+  /// Asked to pause, but the music app is still fading out: the time runs on until [settlePause].
+  bool _fading = false;
+  int _pauses = 0;
+
+  /// The longest a fade-out is waited for, in seconds.
+  static const maxFade = 1.5;
+
   TapSyncClock(this.songID, double position, {DateTime? now})
       : _anchor = max(0, position),
         _at = now ?? DateTime.now();
 
   bool get isPlaying => _playing;
 
-  double position([DateTime? now]) =>
-      _playing ? _anchor + max(0, (now ?? DateTime.now()).difference(_at).inMicroseconds / 1e6) : _anchor;
+  double position([DateTime? now]) {
+    if (!_playing && !_fading) return _anchor;
+    final run = max(0.0, (now ?? DateTime.now()).difference(_at).inMicroseconds / 1e6);
+    return _anchor + (_fading ? min(maxFade, run) : run);
+  }
 
   /// Moves the clock to [position] and runs it, as after a tap on the line being sung.
   /// With [keepPaused] a paused clock stays paused there.
   void seek(double position, {bool keepPaused = false, DateTime? now}) {
     _anchor = max(0, position);
     _at = now ?? DateTime.now();
-    if (!keepPaused) _playing = true;
+    if (!keepPaused) {
+      _playing = true;
+      _fading = false;
+    }
   }
 
-  void setPlaying(bool on, {DateTime? now}) {
+  /// With [after] the time starts running that much later (the music app needs a moment to start).
+  void setPlaying(bool on, {Duration after = Duration.zero, DateTime? now}) {
     if (on == _playing) return;
     final t = now ?? DateTime.now();
     _anchor = position(t);
-    _at = t;
+    _at = t.add(after);
     _playing = on;
+    _fading = false;
+  }
+
+  /// Paused by the user while the music app still sounds for a moment. Give the result to
+  /// [settlePause] once it is silent.
+  int beginPause({DateTime? now}) {
+    if (_playing) {
+      setPlaying(false, now: now);
+      _fading = true;
+    }
+    return ++_pauses;
+  }
+
+  /// The music app is silent now: the time stops here, unless the song was played or paused again.
+  void settlePause(int pause, {DateTime? now}) {
+    if (!_fading || pause != _pauses) return;
+    _anchor = position(now);
+    _fading = false;
   }
 }
 

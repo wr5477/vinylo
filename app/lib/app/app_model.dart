@@ -2088,11 +2088,21 @@ class AppModel extends ChangeNotifier {
   /// (iOS, another app chosen, #104): the screen then shows the "○○에서 틀고 올래요" dialog.
   bool togglePlaySong(Song song) {
     if (!isNowPlaying(song) && !_seekValid(song) && tapSynced(song)) {
-      final play = !_tapSync!.isPlaying;
-      _tapSync!.setPlaying(play);
-      notifyListeners();
+      final clock = _tapSync!;
+      final play = !clock.isPlaying;
+      if (!OtherAudio.supported) {
+        clock.setPlaying(play);
+        notifyListeners();
+        return false;
+      }
       // iOS: the music app itself pauses and resumes too (QA #47).
-      if (OtherAudio.supported) unawaited(play ? _resumeOtherApp() : OtherAudio.pauseOthers());
+      if (play) {
+        clock.setPlaying(true, after: resumeLag);
+        unawaited(_resumeOtherApp());
+      } else {
+        unawaited(_pauseOtherApp(clock));
+      }
+      notifyListeners();
       return false;
     }
     // Only asked for, not playing yet: the other song that plays is not paused or played instead,
@@ -2108,6 +2118,19 @@ class AppModel extends ChangeNotifier {
     notifyListeners();
     playing ? source?.pause() : source?.play();
     return false;
+  }
+
+  /// Spotify starts sounding about this long after ▶ (measured on an iPhone, 12/30).
+  static const resumeLag = Duration(milliseconds: 150);
+
+  /// The music app fades out before it stops (Spotify: about 0.75 s after the tap, 12/30), and iOS
+  /// answers once it is silent. The song moves on meanwhile, so the lyrics do too: every app gets
+  /// its own gap, not a fixed one.
+  Future<void> _pauseOtherApp(TapSyncClock clock) async {
+    final pause = clock.beginPause();
+    await OtherAudio.pauseOthers();
+    clock.settlePause(pause);
+    notifyListeners();
   }
 
   /// The music app gets the "resume" signal; when nothing plays within 1.5 s it is opened, so one

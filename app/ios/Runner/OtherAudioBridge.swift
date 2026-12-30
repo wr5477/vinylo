@@ -22,6 +22,9 @@ final class OtherAudioBridge {
       .setMethodCallHandler { call, result in bridge.handle(call, result) }
   }
 
+  /// iOS answers `setActive` only when the other app has faded out (about 0.8 s for Spotify). On the
+  /// main thread that froze the screen, so the session is used here, one call after another.
+  private let queue = DispatchQueue(label: "vinylo.other_audio", qos: .userInitiated)
   private var player: AVAudioPlayer?
   private var holding = false
 
@@ -30,15 +33,21 @@ final class OtherAudioBridge {
   private func handle(_ call: FlutterMethodCall, _ result: @escaping FlutterResult) {
     switch call.method {
     case "pauseOthers":
-      do {
-        try pauseOthers()
-        result(nil)
-      } catch {
-        result(FlutterError(code: "audio_session", message: "\(error)", details: nil))
+      queue.async {
+        do {
+          try self.pauseOthers()
+          DispatchQueue.main.async { result(nil) }
+        } catch {
+          DispatchQueue.main.async {
+            result(FlutterError(code: "audio_session", message: "\(error)", details: nil))
+          }
+        }
       }
     case "resumeOthers":
-      resumeOthers()
-      result(nil)
+      queue.async {
+        self.resumeOthers()
+        DispatchQueue.main.async { result(nil) }
+      }
     case "isOtherAudioPlaying":
       result(session.isOtherAudioPlaying)
     default:

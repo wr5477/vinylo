@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -126,6 +127,27 @@ void main() {
     model.syncElsewhere(song, 10);
     expect(model.isPlayingSong(song), isFalse);
     expect(model.positionOf(song), 10);
+  });
+
+  test('pausing waits for the music app to fall silent, as long as that app takes', () async {
+    const other = MethodChannel('vinylo/other_audio');
+    OtherAudio.debugSupported = true;
+    final silent = Completer<void>();
+    messenger.setMockMethodCallHandler(other, (call) async {
+      if (call.method == 'pauseOthers') await silent.future;
+      return call.method == 'isOtherAudioPlaying' ? true : null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(other, null));
+    model.startElsewhere(song, at: 10);
+    model.togglePlaySong(song);
+    expect(model.isPlayingSong(song), isFalse, reason: 'the button changes at once');
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    silent.complete();
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    final stopped = model.positionOf(song)!;
+    expect(stopped, inInclusiveRange(10.28, 10.6));
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(model.positionOf(song), stopped);
   });
 
   group('song screen', () {

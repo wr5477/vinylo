@@ -25,6 +25,35 @@ void main() {
     });
   });
 
+  group('a music app that fades out', () {
+    DateTime at(double s) => t0.add(Duration(milliseconds: (s * 1000).round()));
+
+    test('the time runs on until it is silent, then stops', () {
+      final c = TapSyncClock('s', 20, now: t0);
+      final p = c.beginPause(now: at(5));
+      expect(c.isPlaying, isFalse);
+      expect(c.position(at(5.4)), closeTo(25.4, 1e-6));
+      c.settlePause(p, now: at(5.8));
+      expect(c.position(at(60)), closeTo(25.8, 1e-6));
+      c.setPlaying(true, after: const Duration(milliseconds: 150), now: at(60));
+      expect(c.position(at(60.1)), closeTo(25.8, 1e-6));
+      expect(c.position(at(61.15)), closeTo(26.8, 1e-6));
+    });
+
+    test('without an answer it stops after the longest fade; a late answer never stops a playing song', () {
+      final c = TapSyncClock('s', 0, now: t0);
+      final p = c.beginPause(now: at(1));
+      expect(c.position(at(30)), closeTo(1 + TapSyncClock.maxFade, 1e-6));
+      c.setPlaying(true, now: at(1.2));
+      c.settlePause(p, now: at(1.8));
+      expect(c.isPlaying, isTrue);
+      expect(c.position(at(2.2)), closeTo(2.2, 1e-6));
+      c.beginPause(now: at(3));
+      c.settlePause(p, now: at(3.1)); // the first pause's answer
+      expect(c.position(at(3.5)), closeTo(3.5, 1e-6));
+    });
+  });
+
   group('TapRecorder', () {
     test('marks lines in order, never earlier than the line before, and undoes', () {
       final r = TapRecorder(3);

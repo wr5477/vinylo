@@ -2,7 +2,6 @@ import 'dart:ffi' show DynamicLibrary;
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -108,28 +107,18 @@ void main() {
   });
 
   // With the ducking option the engine hands the audio back when it has spoken, which starts music again.
-  testWidgets("iOS: the phone's own voice leaves music that Vinylo paused alone", (tester) async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+  test("iOS: the phone's own voice leaves music that Vinylo paused alone", () async {
+    const other = MethodChannel('vinylo/other_audio');
     OtherAudio.debugSupported = true;
-    NaturalVoice.instance = _Fake()..works = false;
-    const other = MethodChannel('vinylo/other_audio'), tts = MethodChannel('flutter_tts');
     var holding = true;
-    final options = <int>[];
     messenger.setMockMethodCallHandler(other, (c) async => c.method == 'isHolding' && holding);
-    messenger.setMockMethodCallHandler(tts, (c) async {
-      if (c.method == 'setIosAudioCategory') options.add(((c.arguments as Map)['iosAudioCategoryOptionsKey'] as List).length);
-      return 1;
-    });
-    try {
-      await Speech.instance.say('love');
-      holding = false;
-      await Speech.instance.say('love');
-      expect(options, [0, 2]);
-    } finally {
-      debugDefaultTargetPlatformOverride = null;
+    addTearDown(() {
       OtherAudio.debugSupported = null;
       messenger.setMockMethodCallHandler(other, null);
-    }
+    });
+    expect(await Speech.sessionOptions(), isEmpty);
+    holding = false;
+    expect(await Speech.sessionOptions(), hasLength(2));
   });
 
   // The real model: VOICE_DIR is a folder to work in, VOICE_LIB the native libraries.

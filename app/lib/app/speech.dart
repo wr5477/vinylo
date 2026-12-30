@@ -42,6 +42,16 @@ class Speech {
 
   FlutterTts get _engine => _tts ??= FlutterTts();
 
+  /// How the phone's own voice shares the sound on iOS. Without the ducking option the engine keeps the
+  /// session when it has spoken, so music that Vinylo paused stays paused (Jun, 12/30).
+  @visibleForTesting
+  static Future<List<IosTextToSpeechAudioCategoryOptions>> sessionOptions() async => [
+        if (!await OtherAudio.isHolding()) ...[
+          IosTextToSpeechAudioCategoryOptions.mixWithOthers,
+          IosTextToSpeechAudioCategoryOptions.duckOthers,
+        ],
+      ];
+
   Future<void> _setUp() async {
     if (_ready) return;
     _ready = true;
@@ -110,14 +120,8 @@ class Speech {
       sounding.value = w;
       onSound?.call();
       if (defaultTargetPlatform == TargetPlatform.iOS) {
-        // Before the session opens, each time. Without the ducking option the engine keeps the session
-        // when it has spoken, so music that Vinylo paused stays paused (Jun, 12/30).
-        await _engine.setIosAudioCategory(IosTextToSpeechAudioCategory.playback, [
-          if (!await OtherAudio.isHolding()) ...[
-            IosTextToSpeechAudioCategoryOptions.mixWithOthers,
-            IosTextToSpeechAudioCategoryOptions.duckOthers,
-          ],
-        ]);
+        // Before the session opens, each time.
+        await _engine.setIosAudioCategory(IosTextToSpeechAudioCategory.playback, await sessionOptions());
       }
       await _setUp();
       await _hush();

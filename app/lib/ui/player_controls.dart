@@ -291,53 +291,8 @@ class _PlaybackControlsState extends State<PlaybackControls> with SingleTickerPr
     ]);
   }
 
-  /// A round arrow with 0.5 in it and "싱크" below (Jun, 12/30): it moves the sync, not the song.
-  Widget _nudge(ControlColors c, String label, bool forward, VoidCallback? onTap) {
-    final color = onTap == null ? c.placeholder : c.fg;
-    final size = widget.compact ? 36.0 : 42.0;
-    return Tooltip(
-      message: label,
-      child: Semantics(
-        button: true,
-        enabled: onTap != null,
-        label: label,
-        excludeSemantics: true,
-        onTap: onTap,
-        child: InkResponse(
-          radius: 36,
-          onTap: onTap == null
-              ? null
-              : () {
-                  HapticFeedback.selectionClick();
-                  onTap();
-                },
-          child: SizedBox(
-            width: 64,
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              CustomPaint(
-                size: Size.square(size),
-                painter: _RoundArrowPainter(color, forward: forward),
-                child: SizedBox.square(
-                  dimension: size,
-                  child: Center(
-                    // Inside the ring, so it can't grow with the phone's text size.
-                    child: Text('0.5',
-                        textScaler: TextScaler.noScaling,
-                        style: TextStyle(fontSize: widget.compact ? 10.5 : 12, height: 1, fontWeight: FontWeight.w700, color: color, fontFeatures: const [FontFeature.tabularFigures()])),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(tr('싱크'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w500, color: onTap == null ? c.placeholder : c.subtle)),
-            ]),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget _nudge(ControlColors c, String label, bool forward, VoidCallback? onTap) =>
+      _SyncButton(colors: c, label: label, forward: forward, compact: widget.compact, onTap: onTap);
 
   Widget _ctrl(ControlColors c, IconData icon, String label, VoidCallback? onTap, bool compact) => IconButton(
         tooltip: label,
@@ -349,7 +304,123 @@ class _PlaybackControlsState extends State<PlaybackControls> with SingleTickerPr
       );
 }
 
-/// An open ring whose arrowhead at the top points back (counter-clockwise) or forward.
+/// −0.5 s / +0.5 s of the sync (Jun, 12/30): a round arrow with 0.5 in it, drawn like the filled
+/// rounded icons beside it, with "싱크" below since it moves the sync, not the song. A tap shows: the
+/// button lights up and shrinks, the arrow turns its way, and the word gives way to how far the sync
+/// has moved ("+1.0초") for a moment.
+class _SyncButton extends StatefulWidget {
+  final ControlColors colors;
+  final String label;
+  final bool forward;
+  final bool compact;
+  final VoidCallback? onTap;
+  const _SyncButton({required this.colors, required this.label, required this.forward, required this.compact, required this.onTap});
+
+  @override
+  State<_SyncButton> createState() => _SyncButtonState();
+}
+
+class _SyncButtonState extends State<_SyncButton> with SingleTickerProviderStateMixin {
+  late final AnimationController _turn = AnimationController(vsync: this, duration: const Duration(milliseconds: 420));
+  bool _down = false;
+
+  /// Taps in a row, shown as the seconds moved.
+  int _taps = 0;
+  Timer? _shown;
+
+  @override
+  void dispose() {
+    _shown?.cancel();
+    _turn.dispose();
+    super.dispose();
+  }
+
+  void _tap() {
+    HapticFeedback.lightImpact();
+    if (!MediaQuery.of(context).disableAnimations) _turn.forward(from: 0);
+    _shown?.cancel();
+    _shown = Timer(const Duration(milliseconds: 1200), () {
+      if (mounted) setState(() => _taps = 0);
+    });
+    setState(() => _taps++);
+    widget.onTap!();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.colors;
+    final on = widget.onTap != null;
+    final color = on ? c.fg : c.line;
+    final icon = widget.compact ? 30.0 : 34.0;
+    final area = widget.compact ? 44.0 : 48.0;
+    final moved = _taps > 0;
+    return Tooltip(
+      message: widget.label,
+      child: Semantics(
+        button: true,
+        enabled: on,
+        label: widget.label,
+        excludeSemantics: true,
+        onTap: on ? _tap : null,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: on ? (_) => setState(() => _down = true) : null,
+          onTapUp: on ? (_) => setState(() => _down = false) : null,
+          onTapCancel: on ? () => setState(() => _down = false) : null,
+          onTap: on ? _tap : null,
+          child: SizedBox(
+            width: 60,
+            // The arrow is level with the buttons beside it; the word hangs below.
+            height: area + 2 * _wordHeight,
+            child: Stack(alignment: Alignment.center, children: [
+              AnimatedContainer(
+                duration: Duration(milliseconds: _down ? 60 : 260),
+                width: area,
+                height: area,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: c.fg.withValues(alpha: _down ? 0.22 : 0)),
+              ),
+              AnimatedScale(
+                scale: _down ? 0.86 : 1,
+                duration: Duration(milliseconds: _down ? 60 : 200),
+                curve: Curves.easeOut,
+                child: Stack(alignment: Alignment.center, children: [
+                  RotationTransition(
+                    turns: _turn.drive(CurveTween(curve: Curves.easeOutCubic)).drive(Tween(begin: 0, end: widget.forward ? 1.0 : -1.0)),
+                    child: CustomPaint(size: Size.square(icon), painter: _RoundArrowPainter(color, forward: widget.forward)),
+                  ),
+                  // Inside the ring, so it can't grow with the phone's text size.
+                  Text('0.5',
+                      textScaler: TextScaler.noScaling,
+                      style: TextStyle(fontSize: widget.compact ? 9.5 : 10.5, height: 1, fontWeight: FontWeight.w800, letterSpacing: -0.3, color: color)),
+                ]),
+              ),
+              Positioned(
+                bottom: 0,
+                left: 0,
+                right: 0,
+                height: _wordHeight,
+                child: Text(
+                  moved ? tr('{0}초', ['${widget.forward ? '+' : '-'}${(_taps * SyncEngine.offsetStep).toStringAsFixed(1)}']) : tr('싱크'),
+                  maxLines: 1,
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
+                  textScaler: TextScaler.noScaling,
+                  style: TextStyle(
+                      fontSize: 11, height: _wordHeight / 11, fontWeight: moved ? FontWeight.w700 : FontWeight.w500, color: moved ? c.fg : (on ? c.subtle : c.placeholder)),
+                ),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+
+  static const _wordHeight = 14.0;
+}
+
+/// An open ring with a solid arrowhead at the top, as heavy as Material's rounded icons. It points
+/// back (counter-clockwise) or forward.
 class _RoundArrowPainter extends CustomPainter {
   final Color color;
   final bool forward;
@@ -362,18 +433,28 @@ class _RoundArrowPainter extends CustomPainter {
       canvas.translate(48, 0);
       canvas.scale(-1, 1);
     }
-    canvas.drawPath(
-        Path()
-          ..moveTo(24, 7)
-          ..arcToPoint(const Offset(7, 19), radius: const Radius.circular(18), largeArc: true)
-          ..moveTo(29, 1.8)
-          ..lineTo(23.5, 7)
-          ..lineTo(29, 12.2),
+    canvas.drawArc(
+        Rect.fromCircle(center: const Offset(24, 26), radius: 18),
+        -pi / 2,
+        pi * 1.62,
+        false,
         Paint()
           ..color = color
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.6
-          ..strokeCap = StrokeCap.round
+          ..strokeWidth = 4
+          ..strokeCap = StrokeCap.round);
+    final head = Path()
+      ..moveTo(24.5, 1.5)
+      ..lineTo(15, 8)
+      ..lineTo(24.5, 14.5)
+      ..close();
+    canvas.drawPath(head, Paint()..color = color);
+    canvas.drawPath(
+        head,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
           ..strokeJoin = StrokeJoin.round);
   }
 

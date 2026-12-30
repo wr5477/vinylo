@@ -199,6 +199,14 @@ void main() {
       await tester.tap(find.byTooltip('싱크 0.5초 앞으로'));
       await tester.pump();
       expect(model.positionOf(song), 15.5);
+      // The tap shows: how far the sync moved, then the word again.
+      expect(find.text('+0.5초'), findsOneWidget);
+      await tester.tap(find.byTooltip('싱크 0.5초 앞으로'));
+      await tester.pump();
+      expect(find.text('+1.0초'), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 1300));
+      expect(find.text('+1.0초'), findsNothing);
+      expect(find.text('싱크'), findsNWidgets(2));
       await close(tester);
     });
 

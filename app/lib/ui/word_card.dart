@@ -372,6 +372,39 @@ class LevelChip extends StatelessWidget {
   static Widget _text(int level, Color color) => Text('Lv.$level', style: TextStyle(fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w700, color: color));
 }
 
+/// The level of an expression of an explanation: the app's own when its files have one, else [guess], the engine's.
+class ExpressionLevel extends StatefulWidget {
+  final String phrase, target;
+  final String? meaning, language;
+  final int? guess;
+  const ExpressionLevel(this.phrase, {super.key, required this.target, this.meaning, this.language, this.guess});
+
+  @override
+  State<ExpressionLevel> createState() => _ExpressionLevelState();
+}
+
+class _ExpressionLevelState extends State<ExpressionLevel> {
+  late var _level = _find();
+
+  Future<int?> _find() => Dictionaries.instance.expressionLevel(widget.phrase, widget.target, language: widget.language, meaning: widget.meaning);
+
+  @override
+  void didUpdateWidget(ExpressionLevel old) {
+    super.didUpdateWidget(old);
+    if (old.phrase != widget.phrase || old.language != widget.language || old.target != widget.target) _level = _find();
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<int?>(
+        future: _level,
+        // nothing until it is known whose level it is, so that the number does not change before the reader's eyes
+        builder: (context, snap) => switch (snap.connectionState == ConnectionState.done ? snap.data ?? widget.guess : null) {
+          final l? => LevelChip.of(context, l),
+          _ => const SizedBox.shrink(),
+        },
+      );
+}
+
 /// What the word book keeps for a word: the dictionary's first two meanings ("시간, 시각"), the
 /// same whichever song or line it is saved from. Null when the dictionary has none.
 /// Japanese ones are parted as Japanese does: "時間、暇".
@@ -588,12 +621,13 @@ class _WordCardState extends State<_WordCard> {
                 Padding(padding: const EdgeInsets.only(bottom: 3), child: Text(reading, style: small.copyWith(color: t.textSecondary))),
               if (card != null && card.pos.isNotEmpty)
                 Padding(padding: const EdgeInsets.only(bottom: 3), child: Text(card.article == null ? posLabel(card.pos) : '${posLabel(card.pos)} · ${card.article}', style: small)),
-              Padding(padding: const EdgeInsets.only(bottom: 3), child: LevelChip(headword, language: card?.language)),
             ]),
           ),
         ),
         // The word read aloud, for people who can't read it yet; each tap in the other voice.
         SayButton(card?.language == 'ja' ? JaDict.spoken(card!) : headword, color: t.textTertiary, language: card?.language),
+        // the level always in the same place, by the star
+        Padding(padding: const EdgeInsets.only(top: 16, left: 2, right: 2), child: LevelChip(headword, language: card?.language)),
         if (meaning != null)
           IconButton(
             tooltip: saved ? tr('단어장에서 빼기') : tr('단어장에 저장'),

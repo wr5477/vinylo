@@ -359,13 +359,22 @@ class _LineDetailViewState extends State<LineDetailView> {
         child: Align(alignment: Alignment.topCenter, child: ExplainLoader()),
       );
 
+  /// The language of an expression of this line, null when it can't be told.
+  String? _languageOf(Expression x) {
+    final lines = context.model.collection;
+    final song = [for (final l in lines.linesFor(widget.songID)) l.text];
+    return SavedWord.scriptLanguage(x.phrase) ??
+        (isJapaneseLine(x.phrase, song) ? 'ja' : null) ??
+        Dictionaries.instance.languageNow(x.phrase, song: song, line: lines.line(widget.songID, widget.index)?.text);
+  }
+
   /// Saves the expression to the word book with the meaning it has in this line (QA #124).
   Widget _wordStar(Expression x) {
     final model = context.model;
     final t = context.theme;
     final song = [for (final l in model.collection.linesFor(widget.songID)) l.text];
     final line = model.collection.line(widget.songID, widget.index)?.text;
-    final lang = SavedWord.scriptLanguage(x.phrase) ?? (isJapaneseLine(x.phrase, song) ? 'ja' : null) ?? Dictionaries.instance.languageNow(x.phrase, song: song, line: line);
+    final lang = _languageOf(x);
     final saved = model.collection.isWordSaved(x.phrase, lang: lang);
     return SizedBox(
       width: 36,
@@ -385,7 +394,7 @@ class _LineDetailViewState extends State<LineDetailView> {
               line: line, song: song);
           final known = d?.lang ?? lang ?? await Dictionaries.instance.languageOf(x.phrase, song: song, line: line);
           if (!mounted || model.collection.isWordSaved(x.phrase, lang: known)) return;
-          model.toggleWord(x.phrase, d?.meaning ?? x.meaning, kind: d == null ? WordKind.expression : WordKind.word, songID: widget.songID, index: widget.index, lang: known);
+          model.toggleWord(x.phrase, d?.meaning ?? x.meaning, kind: d == null ? WordKind.expression : WordKind.word, songID: widget.songID, index: widget.index, lang: known, level: d == null ? x.level : null);
         },
       ),
     );
@@ -402,14 +411,18 @@ class _LineDetailViewState extends State<LineDetailView> {
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         for (final (i, x) in e.expressions.indexed) ...[
           if (i > 0) const SizedBox(height: 20),
-          _ExpressionCard(x, star: _wordStar(x), songID: widget.songID, index: widget.index),
+          _ExpressionCard(x, star: _wordStar(x), language: _languageOf(x), songID: widget.songID, index: widget.index),
         ],
         if (hidden != null) ...[
           if (e.expressions.isNotEmpty) const SizedBox(height: 24),
           _HiddenCard(hidden),
         ],
-        const SizedBox(height: 10),
-        Text(tr('AI 해설이라 틀릴 수 있어요.'), style: TextStyle(fontSize: 11, height: 14 / 11, color: t.textTertiary)),
+        const SizedBox(height: 6),
+        // there for who looks for it, out of the way of who reads
+        Align(
+          alignment: Alignment.centerRight,
+          child: Text(tr('AI 해설이라 틀릴 수 있어요.'), style: TextStyle(fontSize: 10, height: 13 / 10, color: t.textTertiary)),
+        ),
       ]),
     );
   }
@@ -448,9 +461,12 @@ class _HiddenCard extends StatelessWidget {
 class _ExpressionCard extends StatefulWidget {
   final Expression x;
   final Widget star;
+
+  /// The language of the expression, when it can be told.
+  final String? language;
   final String songID;
   final int index;
-  const _ExpressionCard(this.x, {required this.star, required this.songID, required this.index});
+  const _ExpressionCard(this.x, {required this.star, required this.language, required this.songID, required this.index});
 
   @override
   State<_ExpressionCard> createState() => _ExpressionCardState();
@@ -477,6 +493,8 @@ class _ExpressionCardState extends State<_ExpressionCard> {
             if (SavedWord.fullForm(x.phrase) ?? (x.full.isEmpty ? null : x.full) case final full?) Text('= $full', style: TextStyle(fontSize: 14, color: t.textTertiary)),
           ]),
         ),
+        const SizedBox(width: 8),
+        ExpressionLevel(x.phrase, target: context.model.targetFor(widget.songID).code, meaning: x.meaning, language: widget.language, guess: x.level),
         widget.star,
       ]),
       const SizedBox(height: 4),

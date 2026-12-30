@@ -186,7 +186,7 @@ def that_use(t, i):
         if v and (x in PREP or fin(x) and not noun(x) and not adj(x)): v = None
         long = v is not None
     else: long = False
-    if p in ('fact', 'idea', 'feeling', 'thought', 'chance', 'news', 'proof', 'doubt', 'sign', 'belief', 'hope', 'truth', 'promise') and v and pp2 in DET | {'no', 'any', 'good', 'bad', 'funny', 'strange'} : 
+    if p in ('fact', 'idea', 'feeling', 'sense', 'thought', 'chance', 'news', 'proof', 'doubt', 'sign', 'belief', 'hope', 'truth', 'promise') and v and pp2 in DET | {'no', 'any', 'good', 'bad', 'funny', 'strange'} : 
         e = end(t, i); return 'fact' if at(e) not in ('to', 'for', 'with', 'about', 'see', 'know', 'need', 'want', 'have', 'hide', 'tell', 'had', 'made', 'gave', 'said', 'told', 'feel') and not (at(v) in ("'ve", 'had', 'have') and e - v <= 1) else 'rel_obj'
     if p in ADJT and v: return 'adj'
     if p in ITADJ and v and 'it' in t[max(0, i - 5):i]: return 'it_that'

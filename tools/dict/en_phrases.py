@@ -56,9 +56,10 @@ def phrase_words(p):
 class Matcher:
     """Phrases indexed by their first word's base form."""
 
-    def __init__(self, phrases, en, not_before=None):
+    def __init__(self, phrases, en, not_before=None, inside=None):
         self.en = en
         self.not_before = not_before or {}  # phrase -> words that may not follow it (look up | at)
+        self.inside = inside or {}  # phrase -> words of which one has to stand inside it (do me wrong)
         self.by_first = collections.defaultdict(list)
         for p in phrases:
             ws = phrase_words(p)
@@ -101,6 +102,9 @@ class Matcher:
                 idx.append(found)
                 at = found
             if not ok:
+                continue
+            need = self.inside.get(' '.join(ws))
+            if need and not any(t in need for t in toks[i:at]):
                 continue
             nb = self.not_before.get(' '.join(ws))
             if nb and at + 1 < len(toks) and toks[at + 1] in nb:

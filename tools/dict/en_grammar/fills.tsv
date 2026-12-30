@@ -1,0 +1,31 @@
+rel_obj	"{rest}"[이/가] 앞의 "{before}"[을/를] 꾸며요. 한국어와 달리 꾸미는 말이 뒤에 와요.
+rel_subj	"{rest}"[이/가] 앞의 "{before}"[을/를] 꾸며요. who나 that 바로 뒤에 동사가 와요.
+rel_omit	"{rest}"[이/가] 앞의 "{first}"[을/를] 꾸며요. 사이에 that이 빠졌어요.
+rel_where	"{rest}"[이/가] 앞의 "{before}"[이/가] 어떤 곳인지 알려 줘요. where는 여기서 "어디"가 아니에요.
+rel_when	"{rest}"[이/가] 앞의 "{before}"[이/가] 어떤 때인지 알려 줘요. when은 여기서 "언제"가 아니에요.
+rel_which	"{rest}"[이/가] 앞의 "{before}"[을/를] 꾸며요. 사람에게는 which 대신 who를 써요.
+rel_whose	"{hit}"[이/가] 앞의 "{before}"[을/를] 꾸며요. whose는 "그 사람의"라는 뜻이에요.
+rel_why	"{rest}"[이/가] 어떤 이유인지 알려 줘요. reason 뒤의 why나 that은 빼도 돼요.
+the_way	"{rest}"[이/가] 앞의 way를 꾸며요. how를 함께 쓰지 않아요.
+n_pp	"{rest}"[이/가] 앞의 "{first}"[을/를] 꾸며요. "~된"으로 읽어요.
+that_noun	that이 "{rest}"[을/를] 통째로 묶어서 "~라는 것"으로 만들어요. 관계대명사가 아니라 접속사예요.
+that_drop	"{first}" 뒤에 that이 빠졌어요. "{rest}"[을/를] 통째로 묶어 "~라고"로 읽어요.
+what_obj	what이 "{rest}"[을/를] 묶어 "~하는 것"이나 "무엇을 ~하는지"로 만들어요.
+what_be	what이 "{rest}"[을/를] 묶어 "~하는 것"으로 만들어요. 여기서는 "무엇"이라고 묻는 말이 아니에요.
+what_cl	what이 "{rest}"[을/를] 묶어 "~하는 것"으로 만들어요.
+indir_q	"{first}" 뒤가 "{rest}"처럼 "주어 + 동사" 순서예요. 질문이 문장 속에 들어간 모양이에요.
+if_whether	"{rest}"[이/가] 맞는지 아닌지를 말해요. 여기서 if는 "만약"이 아니라 "~인지"예요.
+make_do	"{last}" 하는 건 "{mid}"[이에요/예요]. make 뒤에서는 to 없이 동사원형을 써요.
+let_do	"{last}" 하는 건 "{mid}"[이에요/예요]. 막지 않고 하게 둔다는 말이고, to 없이 동사원형을 써요.
+make_adj	"{mid}"[이/가] "{last}" 상태가 된다는 말이에요. 사람 뒤의 형용사가 어떤 상태인지 알려 줘요.
+want_you_to	to 뒤의 일을 하는 건 "{mid}"[이에요/예요]. "{first}" 앞의 사람이 하는 게 아니에요.
+help_do	"{last}" 하는 건 "{mid}"[이에요/예요]. help 뒤에서는 to를 자주 빼고 동사원형만 써요.
+see_ing	"{mid}"[이/가] "{last}" 하고 있는 도중을 보거나 듣거나 느꼈다는 말이에요.
+see_do	"{last}" 하는 건 "{mid}"[이에요/예요]. see, hear 뒤에서는 to 없이 동사원형을 써요.
+it_to	it은 뜻이 없는 자리 채우기예요. 진짜 주어는 뒤의 "{to}"[이에요/예요].
+ger_subj	"{front}"[이/가] 통째로 주어예요. 하나로 보니까 "{last}"[을/를] 써요.
+like_cl	"{onward}"에 빗대서 "마치 ~인 것처럼"이라고 말해요. as if와 같은 뜻인데 말할 때는 like를 더 많이 써요.
+as_if	"{clause}"에 빗대서 "마치 ~인 것처럼"이라고 말해요. 구어에서는 like를 더 많이 써요.
+ing_drop	"{hit}"[은/는] "{long}"[을/를] 줄여 말한 소리예요. 뜻은 같아요.
+will	"{hit}"[은/는] "{long}"[을/를] 줄인 말이에요. 지금 마음먹은 일이나 약속을 말해요.
+would	"{hit}"[은/는] "{long}"[을/를] 줄인 말이에요. 실제가 아닌 상상이나, 옛날에 자주 하던 일을 말해요.

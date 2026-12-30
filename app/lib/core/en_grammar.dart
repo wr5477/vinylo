@@ -31,9 +31,12 @@ class EnGrammar implements GrammarFinder {
   /// A card that is there -> the cards it takes the place of.
   final Map<String, List<String>> _hide;
 
+  /// A card -> the ones that take its place where the words found fit: as_if -> like_cl at "like I".
+  final Map<String, List<(String, RegExp)>> _split;
+
   /// Whether a line is Spanish; those have no cards.
   final bool Function(String line)? spanish;
-  EnGrammar._(this.dict, this.cards, this._patterns, this._hide, this.spanish);
+  EnGrammar._(this.dict, this.cards, this._patterns, this._hide, this._split, this.spanish);
 
   /// [j] is en_grammar_ko.json.gz; word forms are read from [dict], the English-Korean one.
   factory EnGrammar.fromJson(Map<String, dynamic> j, EnDict dict, {bool Function(String line)? spanish}) => EnGrammar._(
@@ -44,6 +47,10 @@ class EnGrammar implements GrammarFinder {
             key as String: [for (final a in (value as String).split(' | ')) a.split(' ')],
         },
         {for (final MapEntry(:key, :value) in (j['hide'] as Map).entries) key as String: (value as String).split(' ')},
+        {
+          for (final MapEntry(:key, :value) in ((j['split'] as Map?) ?? const {}).entries)
+            key as String: [for (final v in value as List) ((v as List)[0] as String, RegExp(v[1] as String))],
+        },
         spanish,
       );
 
@@ -133,10 +140,49 @@ class EnGrammar implements GrammarFinder {
     for (final id in found.keys.toList()) {
       if (found.containsKey(id)) _hide[id]?.forEach(found.remove);
     }
+    final l = _Line(dict, [for (final t in ts) t.text]);
     return [
-      for (final MapEntry(:key, :value) in found.entries)
-        if (cards[key] case final c?) GrammarHit(c, start: ts[value.$1].start, end: ts[value.$2.clamp(value.$1, ts.length - 1)].end),
+      for (final MapEntry(:key, value: (a, b)) in found.entries)
+        if (cards[_form(key, l, a, b)] case final c?) _hit(c, l, ts, a, b.clamp(a, ts.length - 1), line),
     ];
+  }
+
+  /// The card for the words found. A word before them tells where they lack it: could never have.
+  String _form(String id, _Line l, int a, int b) {
+    for (final from in [a, a < 2 ? 0 : a - 2]) {
+      final text = [for (var k = from; k <= b && k < l.n; k++) l.t[k]].join(' ');
+      for (final (other, words) in _split[id] ?? const <(String, RegExp)>[]) {
+        if (words.hasMatch(text)) return other;
+      }
+      if (!_is(id, 'should_have must_have') || RegExp('^(should|must)').hasMatch(l.t[a])) break;
+    }
+    return id;
+  }
+
+  static const _noun = 'that_noun that_drop what_obj what_be what_cl indir_q if_whether';
+  static const _adjective = 'rel_obj rel_subj rel_omit rel_where rel_when rel_which rel_whose rel_why the_way n_pp';
+
+  /// The hit, a clause only as far as it goes, and the note told with the line's words where that is safe.
+  GrammarHit _hit(GrammarCard c, _Line l, List<EnToken> ts, int a, int b, String line) {
+    GrammarHit at(int e) => GrammarHit(c, start: ts[a].start, end: ts[e].end);
+    var e = b;
+    var safe = c.fill != null;
+    if (_is(c.id, _noun) || _is(c.id, _adjective)) {
+      final (end, sure) = l.clause(a, b, noun: _is(c.id, _noun));
+      e = end;
+      safe = safe && sure && e > a;
+    }
+    if (_is(c.id, 'make_do let_do help_do see_do')) safe = safe && l.verb(l.at(b));
+    if (c.id == 'make_adj') safe = safe && l.adj(l.at(b));
+    if (c.id == 'that_drop') safe = safe && !_is(l.at(a), 'tell told');
+    if (c.id == 'the_way') safe = safe && l.at(a) == 'way';
+    if (c.id == 'ger_subj') safe = safe && !l.at(b).startsWith("'");
+    if (c.id == 'indir_q') safe = safe && l.subjAt(a + 1) != null;
+    if (_is(c.id, 'what_obj what_be what_cl')) safe = safe && !_is(l.at(e), "is was 's");
+    if (_is(c.id, 'rel_why') && _is(l.at(a + 1), 'why that')) safe = false;
+    final hit = at(e);
+    final note = safe ? hit.fill(line) : null;
+    return note == null ? hit : GrammarHit(c.about(note), start: hit.start, end: hit.end);
   }
 }
 
@@ -266,6 +312,26 @@ class _Line {
     return j;
   }
 
+  /// Where the clause from [a] ends, by [b] at the latest, and whether that is sure: "the song that you sang | and I
+  /// heard" ends before "and I", while in "the song that you sang is mine" the second verb may not be part of it.
+  /// A [noun] clause has all up to the end: I know that the song you sang is mine.
+  (int, bool) clause(int a, int b, {required bool noun}) {
+    final v = subjAt(a + 1) ?? a + 1;
+    for (var k = v + 1; k <= b; k++) {
+      final w = at(k), p = at(k - 1);
+      if (_is(w, "and but or so 'cause cause because when while if until 'til till before after as since though") && subjAt(k + 1) != null) return (k - 1, true);
+      final whose = _is(p, _subj) ? !(p == 'you' && _is(w, 'is was') || p == 'it' && _is(w, 'are were')) : _is(p, 'everybody everyone somebody someone nobody');
+      if (noun || whose || _is(p, _aux) || p == "n't" || _is(p, _adverbs)) continue;
+      if (_is(w, "am is are was were 'm 're will 'll would can could should must ain't has had") ||
+          (w == "'s" && !this.noun(at(k + 1))) ||
+          (past(w) && !form(w).contains('과거분사') && !adj(w)) ||
+          (third(w) && !this.noun(w))) {
+        return (b, false);
+      }
+    }
+    return (b, true);
+  }
+
   /// A subject and its verb start at [i]: where the verb is, else null.
   int? subjAt(int i) {
     final w = at(i);
@@ -310,7 +376,7 @@ class _Line {
       if (v != null && (_is(x, _prep) || (fin(x) && !noun(x) && !adj(x)))) v = null;
       long = v != null;
     }
-    if (_is(p, 'fact idea feeling thought chance news proof doubt sign belief hope truth promise') &&
+    if (_is(p, 'fact idea feeling sense thought chance news proof doubt sign belief hope truth promise') &&
         v != null &&
         (det(pp2) || _is(pp2, 'no any good bad funny strange'))) {
       final e = end(i);

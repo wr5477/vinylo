@@ -302,7 +302,11 @@ class Expression {
   final String markedExample;
   final String exampleTranslation;
 
-  const Expression({required this.phrase, required this.meaning, this.full = '', this.note = '', this.markedExample = '', this.exampleTranslation = ''});
+  /// How hard it is, Lv.1 to 30 as the engine guesses it; null when it gave none or one off the scale. A level the
+  /// app's own files have for the expression goes before it (see Dictionaries.expressionLevel).
+  final int? level;
+
+  const Expression({this.level, required this.phrase, required this.meaning, this.full = '', this.note = '', this.markedExample = '', this.exampleTranslation = ''});
 
   /// The example as it is read, without the brackets.
   String get example => markedExample.replaceAll(RegExp(r'[\[\]]'), '');
@@ -321,6 +325,7 @@ class Expression {
         if (note.isNotEmpty) 'note': note,
         if (markedExample.isNotEmpty) 'example': markedExample,
         if (exampleTranslation.isNotEmpty) 'exampleMeaning': exampleTranslation,
+        if (level != null) 'level': level,
       };
 
   factory Expression.fromJson(Map<String, dynamic> j) {
@@ -333,6 +338,10 @@ class Expression {
       note: field('note'),
       markedExample: field('example'),
       exampleTranslation: field('exampleMeaning'),
+      level: switch (num.tryParse(field('level').replaceFirst(RegExp(r'^Lv\.? ?', caseSensitive: false), ''))?.round()) {
+        final l? when l >= 1 && l <= 30 => l,
+        _ => null,
+      },
     );
   }
 }
@@ -474,6 +483,9 @@ class SavedWord {
 
   /// The whole card of a grammar entry, kept so it shows without the grammar files.
   final GrammarCard? grammar;
+
+  /// The level the explanation gave an expression, for one no level file has.
+  final int? level;
   final DateTime savedAt;
 
   SavedWord({
@@ -489,6 +501,7 @@ class SavedWord {
     this.artist,
     this.lang,
     this.grammar,
+    this.level,
     DateTime? savedAt,
   })  : id = id ?? newUUID(),
         savedAt = savedAt ?? DateTime.now();
@@ -537,6 +550,7 @@ class SavedWord {
         if (artist != null) 'artist': artist,
         if (lang != null) 'lang': lang,
         if (grammar != null) 'grammar': grammar!.toJson(),
+        if (level != null) 'level': level,
         'savedAt': c.encode(savedAt),
       };
 
@@ -553,6 +567,7 @@ class SavedWord {
         artist: j['artist'] as String?,
         lang: j['lang'] as String?,
         grammar: j['grammar'] is Map ? GrammarCard.fromJson(Map<String, dynamic>.from(j['grammar'] as Map)) : null,
+        level: (j['level'] as num?)?.toInt(),
         savedAt: c.decode(j['savedAt']),
       );
 }

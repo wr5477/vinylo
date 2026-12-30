@@ -149,8 +149,8 @@ class Prompts {
   static const version = 'p4';
 
   /// Explanations have their own version: p5 gives each expression its note and example, and drops
-  /// the line's structure, usage and example.
-  static const explanationVersion = 'p6';
+  /// the line's structure, usage and example; p7 gives each a level.
+  static const explanationVersion = 'p7';
 
   /// The script a reader of [target] uses to read how a foreign line sounds (발음).
   static String readingScript(Language target) => switch (target.code) {
@@ -190,10 +190,11 @@ For each pick:
 - "note": one short, easy sentence on its nuance or when people say it. When it is slang, say that it is. No grammar terms, and do not repeat "meaning".${target.code == 'ko' ? ' End it in the friendly 해요 style (써요, 말해요), never 합니다.' : ''}
 - "example": a new, short everyday sentence in the lyric's language that uses the expression in the same meaning, with easy words around it. It must sound like something a native speaker would really say: change the expression's ending, tense or pronoun to fit the sentence rather than forcing in the form from the lyric${target.code == 'ko' ? '' : ' (솔직해져 → 나한테는 [솔직하게] 말해 줘)'}. The whole sentence is in the lyric's language, never in ${target.englishName} with the expression dropped in. Put the expression in square brackets, once. Do not reuse the lyric.
 - "exampleMeaning": a natural translation of the example, without brackets.
+- "level": how hard the expression is to know for a learner of the song's language, a whole number from 1 to 30. A rough guess is fine. 1-5: first words (come on, good night). 6-10: everyday phrases of beginners (fall in love, wake up). 11-15: common idioms, phrasal verbs and well-known slang (figure out, hang out). 16-20: idioms and slang that intermediate learners often miss (on the same page, lowkey). 21-25: rare idioms, niche slang, literary words (leave no crumbs). 26-30: hardly ever met. Judge it in this meaning: an easy word in an unusual meaning is hard.
 When an expression is profane or a slur, say so plainly in "note" and give a mild equivalent; do not repeat it in the example: use the mild equivalent there, in the brackets.
 A shortened or coined word (Korean 얼죽아 = 얼어 죽어도 아이스 아메리카노, English idk) is easy to get wrong. Work out what each syllable stands for from the words around it in this stanza and give the whole form in "full". The meaning must fit the verbs and nouns beside it: what is sipped is a drink. If you do not know the word and nothing around it settles it, do not pick it: a wrong meaning is worse than none.
 ${hidden ? _hiddenRules(target) : ''}Respond only with JSON:
-{"expressions":[{"phrase":"...","full":"<whole form of a shortened word, else leave out>","meaning":"<${target.englishName}>","note":"<${target.englishName}>","example":"<whole sentence in ${_scriptLanguage(line) ?? "the lyric's language"}, with the expression in [ ]>","exampleMeaning":"<that sentence in ${target.englishName}>"}]${hidden ? ',"hidden":null or {"kind":"punchline" or "context","quote":"...","text":"<${target.englishName}>"}' : ''}}''';
+{"expressions":[{"phrase":"...","full":"<whole form of a shortened word, else leave out>","meaning":"<${target.englishName}>","note":"<${target.englishName}>","example":"<whole sentence in ${_scriptLanguage(line) ?? "the lyric's language"}, with the expression in [ ]>","exampleMeaning":"<that sentence in ${target.englishName}>","level":<1-30>}]${hidden ? ',"hidden":null or {"kind":"punchline" or "context","quote":"...","text":"<${target.englishName}>"}' : ''}}''';
 
   static String _hiddenRules(Language target) =>
       '''Then "hidden": what the marked line says beyond its words, that a learner would miss even after reading a translation. Most lines have none: use null. Only two kinds count:
@@ -397,7 +398,7 @@ class OutputValidator {
           for (final x in e.expressions)
             // The English words of a Korean line are no news to an English reader ("kickin' in").
             if (target != 'en' || !_asian.hasMatch(line) || _asian.hasMatch(x.phrase))
-              exampleFits(x, target) ? x : Expression(phrase: x.phrase, full: x.full, meaning: x.meaning, note: x.note),
+              exampleFits(x, target) ? x : Expression(phrase: x.phrase, full: x.full, meaning: x.meaning, note: x.note, level: x.level),
         ], hidden: e.hidden);
       }
       if (e.hidden case final h?

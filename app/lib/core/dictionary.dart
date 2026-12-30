@@ -772,7 +772,8 @@ String stemEnglish(String t) {
 class EnDict {
   /// word -> {b: base form, f: inflection name, p: part of speech, m: meanings}; a phrase (give up)
   /// is a key with a space: {p: 숙어, m: meanings, h: how it is written when not as the key
-  /// (used to), x: words that may not follow it (look up | at)}.
+  /// (used to), x: words that may not follow it (look up | at), g: words of which one has to stand inside it
+  /// (do me wrong, not do wrong)}.
   final Map<String, dynamic> entries;
 
   /// The part of speech a phrase's card names, and how a meaning is found in the line's translation:
@@ -871,8 +872,11 @@ class EnDict {
         at = found;
       }
       if (!ok) continue;
+      final entry = entries[ws.join(' ')] as Map?;
+      // it means something else with nobody inside: they do me wrong, but "do wrong"
+      if (entry?['g'] case final List inside when !toks.sublist(i, at).any(inside.contains)) continue;
       // a phrase read literally: look up | at the sky
-      final notBefore = (entries[ws.join(' ')] as Map?)?['x'] as List?;
+      final notBefore = entry?['x'] as List?;
       if (notBefore != null && at + 1 < toks.length && notBefore.contains(toks[at + 1])) continue;
       best = (ws.join(' '), idx);
     }

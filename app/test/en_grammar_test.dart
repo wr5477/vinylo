@@ -60,6 +60,65 @@ void main() {
     expect(words('İ said I’m gonna go')['gonna'], 'gonna go');
   });
 
+  test('cards that look nothing alike are cards of their own, sent to from each other', () {
+    expect(words("I feel it like I'm dreaming").keys, contains('like_cl'));
+    expect(words('You act as if you never knew me').keys, allOf(contains('as_if'), isNot(contains('like_cl'))));
+    expect(words('I gotta go').keys, allOf(contains('gotta'), isNot(contains('have_to'))));
+    expect(words('I could never have known').keys, contains('could_have'));
+    expect(words('In spite of it all').keys, isNot(contains('despite')));
+    for (final c in grammar.cards.values) {
+      for (final id in c.related) {
+        expect(grammar.cards[id]?.related, contains(c.id), reason: '${c.id} $id');
+      }
+    }
+    expect(grammar.cards['as_if']!.related, ['like_cl']);
+    expect(grammar.cards['ing_drop']!.title, "-in'");
+  });
+
+  test('the note is told with the words of the line, where that is safe', () {
+    String note(String line, String id) => grammar.find(line).firstWhere((h) => h.card.id == id).card.note;
+    expect(note("Looking for blessings that God'll hand me", 'rel_obj'), startsWith('"God\'ll hand me"가 앞의 "blessings"를 꾸며요.'));
+    expect(note("Drunk textin', I should not go", 'ing_drop'), startsWith('"textin\'"은 "texting"을 줄여'));
+    expect(note('The song that you sang and I heard it', 'rel_obj'), startsWith('"you sang"'));
+    // the second verb may not be part of the clause: the card's own note
+    expect(note('The song that you sang to me is playing', 'rel_obj'), grammar.cards['rel_obj']!.note);
+    expect(note('All the roads that lead you there were winding', 'rel_subj'), grammar.cards['rel_subj']!.note);
+    for (final c in grammar.cards.values) {
+      for (final h in grammar.find(c.example)) {
+        expect(h.card.note, isNot(matches(r'[{}\[\]]')), reason: c.example);
+      }
+    }
+  });
+
+  test('the words of the line are shown with some around them', () {
+    String? seen(String line, String id) {
+      final x = grammar.find(line).firstWhere((h) => h.card.id == id).excerpt(line);
+      return x == null ? null : '${x.before}[${x.words}]${x.after}';
+    }
+
+    expect(seen('No text backs or call misses, I feel like we all victims', 'feel_like'), 'I [feel like] we all victims');
+    expect(seen('Now I should go home and never come back here again', 'should'), 'Now I [should] go home and never come back here …');
+  });
+
+  test('an idiom about somebody needs somebody', () {
+    List<String> idioms(String l) => [for (final (k, _) in en.phrases(l.split(' '))) k];
+    expect(idioms('Had to do wrong order to do you'), isNot(contains('do wrong')));
+    expect(idioms("You're doing it wrong"), isNot(contains('do wrong')));
+    expect(idioms('You done me wrong'), contains('do wrong'));
+    expect(en.card('feel', before: 'I ', after: ' like dancing')!.headword, 'feel like');
+  });
+
+  test('the level of an expression is the one our files have', () async {
+    Dictionaries.instance.useForTests(en: en, enGrammar: grammar, enLevels: {'fall in love': 8, 'demon': 12});
+    Future<int?> level(String s) => Dictionaries.instance.expressionLevel(s, 'ko', language: 'en');
+    expect(await level('fall in love'), 8);
+    expect(await level('fell in love'), 8);
+    expect(await level('Demon'), 12);
+    expect(await level('as if'), grammar.cards['as_if']!.level);
+    expect(await level('left no crumbs'), isNull);
+    expect(await level('fell in love with a demon'), isNull);
+  });
+
   test('levels go from 1 to 30, and the rare inversions are at the hard end', () {
     final levels = {for (final c in grammar.cards.values) c.id: c.level};
     expect(levels.values.toSet().containsAll([1, 30]), isTrue);
@@ -147,6 +206,26 @@ void main() {
     await t.pumpAndSettle();
     expect(m.collection.words, isEmpty);
     expect(m.collection.isGrammarSaved(w.grammar!.id, 'en'), isFalse);
+  });
+
+  testWidgets('the level is left of the star, and a like card opens under more', (t) async {
+    const line = "Looking for blessings that God'll hand me like I'm a king";
+    await app(t, line, '');
+    if (find.byKey(const ValueKey('grammar-more')).evaluate().isNotEmpty) {
+      await t.tap(find.byKey(const ValueKey('grammar-more')));
+      await t.pumpAndSettle();
+    }
+    await shot(t, 'en_line');
+    double right(Finder f) => t.getTopRight(f).dx;
+    final levels = find.textContaining(RegExp(r'^Lv\.\d+$'));
+    expect({for (final e in levels.evaluate()) right(find.byWidget(e.widget)).round()}, hasLength(1));
+    await t.tap(find.byKey(const ValueKey('grammar-example-like_cl')));
+    await t.pumpAndSettle();
+    expect(find.text('비슷한 문법'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('grammar-piece-as_if')));
+    await t.pumpAndSettle();
+    expect(find.text(grammar.cards['as_if']!.example), findsOneWidget);
+    await shot(t, 'en_related');
   });
 
   testWidgets('no section for a Spanish line, or for readers of another language', (t) async {

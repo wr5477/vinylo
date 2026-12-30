@@ -21,6 +21,7 @@ label|any_noun|any noun: just add it
 label|noun_consonant|after a consonant
 label|noun_vowel|after a vowel
 label|set|set phrase
+label|front|before the verb, as a word of its own
 label|end|end of a phrase: just add it
 # why|key|why the tapped word looks as it does; the keys are those of KoJoin in ko_join.dart
 why|bright|The last vowel is ㅏ or ㅗ, so it takes 아.
@@ -55,8 +56,10 @@ next|어|버리다|done
 next|어|주다 드리다|for_me
 next|어|보다|try
 next|어|있다 계시다|state
-next|어|가다 오다|keep_to
-next|어|두다 놓다|keep_done
+next|어|가다|keep_to
+next|어|오다|keep_from
+next|어|두다|keep_done
+next|어|놓다|keep_done2
 next|어|내다|manage
 next|어|대다|keep_on
 next|어|지다|become
@@ -66,8 +69,8 @@ next|어도|되다|may
 next|고|싶다|want
 next|고|있다 계시다|ing
 next|지 지는|말다|dont
-next|지 지도 지는 진|않다|not
-next|지 지도 지는 진|못하다|cant
+next|지 지도 지는 진|않다|not_long
+next|지 지도 지는 진|못하다|cant_long
 next|게|되다|end_up
 next|게|하다|make
 next|으면|좋다|wish

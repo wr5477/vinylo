@@ -372,6 +372,9 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
 
   /// The level of a saved word, read in the language of the line it came from: querer is Spanish.
   Widget _wordLevel(AppModel model, SavedWord w) {
+    if (w.kind == WordKind.expression && w.level != null) {
+      return ExpressionLevel(w.text, target: w.songID == null ? model.settings.targetLanguage : model.targetFor(w.songID!).code, meaning: w.meaning, language: w.language, guess: w.level);
+    }
     if (w.language != null) return LevelChip(w.text, language: w.language);
     // an expression saved before entries had a language
     if (w.line == null || !Dictionaries.latinWord(w.text)) return LevelChip(w.text);
@@ -400,22 +403,13 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
                   TextSpan(text: w.text, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: t.textPrimary)),
                   if (full != null) TextSpan(text: '  = $full', style: TextStyle(fontSize: 14, color: t.textTertiary)),
                 ])),
-                if (w.kind != WordKind.grammar)
-                  _wordLevel(model, w)
-                else if (w.grammar case final g?)
-                  LevelChip.of(context, g.level),
               ]),
-              if (w.meaning.isNotEmpty) ...[
-                const SizedBox(height: 6),
-                Text(w.meaning, style: TextStyle(fontSize: 15, height: 1.4, color: t.textPrimary)),
-              ],
-              if (w.grammar case final g?) ...[
-                const SizedBox(height: 2),
-                Text(g.note, style: TextStyle(fontSize: 14, height: 20 / 14, color: t.textSecondary)),
-                GrammarExample(g),
-                GrammarForms(g),
-              ],
             ]),
+          ),
+          const SizedBox(width: 8),
+          SizedBox(
+            height: 36,
+            child: Center(widthFactor: 1, child: w.kind != WordKind.grammar ? _wordLevel(model, w) : w.grammar == null ? null : LevelChip.of(context, w.grammar!.level)),
           ),
           SizedBox(
             width: 36,
@@ -425,7 +419,7 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
               tooltip: tr('저장 취소'),
               icon: Icon(Icons.star_rounded, color: t.brand),
               onPressed: () {
-                model.toggleWord(w.text, w.meaning, kind: w.kind, songID: w.songID, index: w.index, lang: w.language, grammar: w.grammar);
+                model.toggleWord(w.text, w.meaning, kind: w.kind, songID: w.songID, index: w.index, lang: w.language, grammar: w.grammar, level: w.level);
                 ScaffoldMessenger.of(context)
                   ..hideCurrentSnackBar()
                   ..showSnackBar(SnackBar(
@@ -442,6 +436,17 @@ class _PhraseBoxViewState extends State<PhraseBoxView> {
             ),
           ),
         ]),
+        if (w.meaning.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Text(w.meaning, style: TextStyle(fontSize: 15, height: 1.4, color: t.textPrimary)),
+        ],
+        if (w.grammar case final g?) ...[
+          const SizedBox(height: 2),
+          Text(g.note, style: TextStyle(fontSize: 14, height: 20 / 14, color: t.textSecondary)),
+          GrammarExample(g),
+          GrammarForms(g),
+          GrammarRelated(g, language: w.language ?? 'en'),
+        ],
         if (w.line != null) ...[
           const SizedBox(height: 12),
           Container(

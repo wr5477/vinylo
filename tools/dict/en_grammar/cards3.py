@@ -4,7 +4,26 @@ import re, cards as C, cards2 as D2
 from cards2 import *
 from cards2 import subj_at
 X=[l.split('\t') for l in open(C.HERE+'/cards.tsv',encoding='utf-8').read().strip().split('\n')[1:]]
-PAT={r[0]:[a.split(' ') for a in r[9].split(' | ')] for r in X if r[9] not in ('rule','later')}
+PAT={r[0]:[a.split(' ') for a in r[9].split(' | ')] for r in X if r[9] not in ('rule','later') and not r[9].startswith('from ')}
+# as if and like are found by one rule and are two cards: a card 'from <card> <expression>' takes the place of that one where
+# the words found fit. Tried in the order of cards.tsv.
+SPLIT={}
+for r in X:
+    if r[9].startswith('from '): SPLIT.setdefault(r[9].split(' ')[1],[]).append((r[0],r[9].split(' ',2)[2]))
+# cards the reader is sent to from each other, on top of the ones split
+ALIKE=['have_to gotta had_to need_to must','each_other one_another','though even_though despite in_spite_of','as_soon_as the_moment no_sooner hardly_when','used_to be_used_to','kinda sorta','no_other nobody_like']
+def related():
+    g=[[a,*(i for i,_ in b)] for a,b in SPLIT.items()]+[a.split() for a in ALIKE]; out={}
+    for ids in g:
+        for a in ids: out.setdefault(a,[]).extend(b for b in ids if b!=a and b not in out.get(a,[]))
+    return out
+def split(i,t,a,b):
+    """the card of the words found: like_cl for as_if at 'like I'. A word before them tells where they lack it: could never have"""
+    for k in (a,max(0,a-2)):
+        for v,rx in SPLIT.get(i,()):
+            if re.search(rx,' '.join(t[k:b+1])): return v
+        if i not in ('should_have','must_have') or re.match('should|must',t[a]): break
+    return i
 PU=set(',.?!;:()"')
 ER_NO=set('ever never over other after together another forever under water number whether river'.split())
 # plurals made by a rule: the end of the word, and the end of its base
@@ -75,7 +94,7 @@ def match(p,t,i):
                 if r is not None: return r
         return None
     return go(0,i)
-DROP={'to_be_pp':'passive modal_pass','no_ing':'there_is','nothing_like':'there_is','cant_but':'cant_stop can','because_of':'because','ever_since':'since_cl','had_to':'have_to','mean_to':'to_adj','be_likely':'to_adj','cant_wait':'can','cant_be':'can','could_never':'could','mustnt':'must must_be','request':'can could will would','why_dont':'','were_not_for':'past_perf passive inv_if','its_not_that':'that_noun','such_that':'such_a','only_if':'if_real','its_time':'','twice_as':'as_as','as_adj_as_can':'as_as','were_to':'if_past if_real','should_inv':'inv_if should','who_would':'should_have would','not_only':'','get_er':'compar','whom':'','all_of_which':'rel_prep whom','suggest_that':'that_noun','would_that':'would','thing_adj':'','one_of':'superl','ever_q':'perf','be_gone':'passive','being_pp':'passive','may_well':'might','if_ever':'if_real','to_think':'to_purp','wont_ref':'will would','how_could':'could','whats_the_point':'what_obj','tired_of':'ger_prep','remember_ing':'ger_obj','not_even':'','come_to_v':'','either':'nor','be_to':'','end_up':'ger_prep','for_to':'','prep_inv':'','so_much_for':'','hath':'','the_last_time':'time_cl','someone_else':'','nothing_but':'','as_it_were':'','cant_without':'can','would_like':'would'}
+DROP={'feel_like':'as_if','no_longer':'compar','it_seems':'as_if','no_sooner':'hardly inv_neg past_perf','subj_wish':'what_obj','to_be_pp':'passive modal_pass','no_ing':'there_is','nothing_like':'there_is','cant_but':'cant_stop can','because_of':'because','ever_since':'since_cl','had_to':'have_to','mean_to':'to_adj','be_likely':'to_adj','cant_wait':'can','cant_be':'can','could_never':'could','mustnt':'must must_be','request':'can could will would','why_dont':'','were_not_for':'past_perf passive inv_if','its_not_that':'that_noun','such_that':'such_a','only_if':'if_real','its_time':'','twice_as':'as_as','as_adj_as_can':'as_as','were_to':'if_past if_real','should_inv':'inv_if should','who_would':'should_have would','not_only':'','get_er':'compar','whom':'','all_of_which':'rel_prep whom','suggest_that':'that_noun','would_that':'would','thing_adj':'','one_of':'superl','ever_q':'perf','be_gone':'passive','being_pp':'passive','may_well':'might','if_ever':'if_real','to_think':'to_purp','wont_ref':'will would','how_could':'could','whats_the_point':'what_obj','tired_of':'ger_prep','remember_ing':'ger_obj','not_even':'','come_to_v':'','either':'nor','be_to':'','end_up':'ger_prep','for_to':'','prep_inv':'','so_much_for':'','hath':'','the_last_time':'time_cl','someone_else':'','nothing_but':'','as_it_were':'','cant_without':'can','would_like':'would'}
 KEEP={'rel_prep':{'whom'},'all_of_which':{'whom'},'be_used_to':{'refl'},'by_self':{'refl'}}
 _find2=D2.find
 def find(line,prev=''):
@@ -88,4 +107,4 @@ def find(line,prev=''):
         for b in DROP.get(a,'').split(): h.pop(b,None)
         for b in KEEP.get(a,()): h.pop(b,None)
     if 'had_to' in h and 'be_to' in h: h.pop('be_to')
-    return h
+    return {split(k,t,*v[:2]):v for k,v in h.items()}

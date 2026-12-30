@@ -5,7 +5,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cards3 as Z
 APP = Z.C.APP
 later = {r[0] for r in Z.X if r[9] == 'later'}  # no rule finds these yet, so the app does not have them
-cards = [dict(id=r[0], level=int(r[2]), title=r[4], meaning=r[5], note=r[6], example=r[7], translation=r[8]) for r in Z.X if r[0] not in later]
+rel = Z.related()
+fills = dict(l.rstrip('\n').split('\t') for l in open(os.path.join(Z.C.HERE, 'fills.tsv'), encoding='utf-8'))  # the note with the line's own words in it
+cards = [dict(id=r[0], level=int(r[2]), title=r[4], meaning=r[5], note=r[6], example=r[7], translation=r[8], **({'related': rel[r[0]]} if r[0] in rel else {}), **({'fill': fills[r[0]]} if r[0] in fills else {})) for r in Z.X if r[0] not in later]
 have = {c['id'] for c in cards}
 assert len(have) == len(cards) and all(1 <= c['level'] <= 30 and all(c.values()) for c in cards)
 hide = dict(Z.DROP)
@@ -13,10 +15,12 @@ for a, bs in Z.KEEP.items(): hide[a] = ' '.join([hide.get(a, ''), *sorted(bs)]).
 hide = {k: v for k, v in hide.items() if v}
 unknown = {x for k, v in hide.items() for x in [k, *v.split()]} - {r[0] for r in Z.X}
 assert not unknown, unknown
+assert not set(fills) - have
+assert not {x for k, v in rel.items() for x in [k, *v]} - have
 def ids(line, prev=''): return {k: v for k, v in Z.find(line, prev).items() if k in have}
-bad = [c['id'] for c in cards if c['id'] not in ids(c['example'])]
+bad = [(c['id'], list(ids(c['example']))) for c in cards if c['id'] not in ids(c['example'])]
 assert not bad, bad  # every card is found in its own example
-j = dict(cards=cards, patterns={k: ' | '.join(' '.join(a) for a in v) for k, v in Z.PAT.items()}, hide=hide)
+j = dict(cards=cards, patterns={k: ' | '.join(' '.join(a) for a in v) for k, v in Z.PAT.items()}, hide=hide, split=Z.SPLIT)
 with open(os.path.join(APP, 'assets/dict/en_grammar_ko.json.gz'), 'wb') as f:
     f.write(gzip.compress(json.dumps(j, ensure_ascii=False, separators=(',', ':')).encode(), 9, mtime=0))
 lines = [('', c['example']) for c in cards] + [('', l) for l in open(os.path.join(Z.C.HERE, 'check_lines.txt'), encoding='utf-8').read().splitlines()]

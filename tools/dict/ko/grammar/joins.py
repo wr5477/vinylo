@@ -105,6 +105,9 @@ def form(kind, rest, word):
     if kind in ('a', 'at'):
         s, k = with_a(word)
         return (final(s, 'ㅆ') if kind == 'at' else s) + rest, k
+    if kind == 'bs':  # 갑시다, 먹읍시다
+        s, k = with_eu(word, '')
+        return final(s, 'ㅂ') + rest, k
     if kind == 'eu':
         return with_eu(word, rest)
     if kind in 'nlmb':
@@ -140,6 +143,8 @@ def forms(spec, labels):
     kind, rest = spec.split(':', 1)
     if kind in 'xy':
         return [[labels['set' if kind == 'x' else 'end'], ' · '.join(p.replace('>', ' → ') for p in rest.split(','))]]
+    if kind == 'w':
+        return [[labels['front'], ' · '.join(p.replace('>', ' → ') for p in rest.split(','))]]
     rest, _, before = rest.partition('^')
     rest, _, words = rest.partition('@')
     rows = {}

@@ -197,6 +197,32 @@ class Dictionaries {
     return levelIn(map, word, korean: ko);
   }
 
+  /// The level the app's own files give an expression of an explanation: its own, else that of the word or idiom it is
+  /// a form of (fell in love: fall in love), else of the grammar card it is (as if). Null when they have none, and
+  /// the engine's guess is all there is. [meaning] helps to tell a Korean idiom.
+  Future<int?> expressionLevel(String phrase, String target, {String? language, String? meaning}) async {
+    final text = phrase.trim().replaceAll(RegExp(r"^[^\p{L}]+|[^\p{L}'’]+$", unicode: true), '');
+    if (text.isEmpty) return null;
+    try {
+      if (await level(text, language: language) case final l?) return l;
+      final words = text.split(RegExp(r'\s+'));
+      final card = (await cardMaker(words.first, target, before: '', after: words.skip(1).join(' '), language: language))(meaning);
+      // an idiom inside a longer expression is not the expression
+      if (card != null && (words.length == 1 || (card.span.contains(0) && card.span.contains(words.length - 1)))) {
+        if (await level(card.headword, language: language) case final l?) return l;
+      }
+      final grammarOf = language == 'es' || language == 'ja' ? null : grammarLanguage(text, target);
+      if (grammarOf != null) {
+        for (final h in (await grammar(grammarOf, target))?.find(text) ?? const <GrammarHit>[]) {
+          if (h.start == 0 && h.end == text.length) return h.card.level;
+        }
+      }
+    } catch (_) {
+      // without the files the engine's guess stands
+    }
+    return null;
+  }
+
   /// The level when its file has been read already, else null; see [level].
   int? levelNow(String word, {String? language}) {
     if (_isJapanese(word, language)) return _jaLevelsNow == null ? null : _levelJa(_jaLevelsNow!, word);

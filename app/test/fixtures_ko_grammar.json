@@ -62,6 +62,16 @@
 ]
 ],
 [
+"나한테 말해 줘",
+"Tell me",
+"N:나+한테 V:말하다+어 V:주다+어",
+[
+"to_person2",
+"casual",
+"for_me"
+]
+],
+[
 "나도 그래",
 "Me too",
 "N:나+도 V:그렇다+어",
@@ -90,13 +100,29 @@
 ]
 ],
 [
+"너와 나",
+"You and me",
+"N:너+와 N:나",
+[
+"with"
+]
+],
+[
 "친구랑 놀았어",
 "I hung out with a friend",
 "N:친구+랑 V:놀다+었+어",
 [
-"with",
+"with_rang",
 "casual",
 "past"
+]
+],
+[
+"너하고 나",
+"You and me",
+"N:너+하고 N:나",
+[
+"with_hago"
 ]
 ],
 [
@@ -214,6 +240,16 @@
 ]
 ],
 [
+"꿈마저 사라졌어",
+"Even my dreams are gone",
+"N:꿈+마저 V:사라지다+었+어",
+[
+"casual",
+"past",
+"even_last"
+]
+],
+[
 "잠깐이라도 보자",
 "Let's meet, even just for a bit",
 "N:잠깐+이라도 V:보다+자",
@@ -270,6 +306,15 @@
 ]
 ],
 [
+"춥지 않아",
+"It's not cold",
+"V:춥다+지 V:않다+어",
+[
+"casual",
+"not_long"
+]
+],
+[
 "잠을 못 잤어",
 "I couldn't sleep",
 "N:잠+을 X:못 V:자다+었+어",
@@ -278,6 +323,16 @@
 "casual",
 "past",
 "cant"
+]
+],
+[
+"널 잊지 못해",
+"I can't forget you",
+"N:너+ㄹ V:잊다+지 V:못하다+어",
+[
+"obj",
+"casual",
+"cant_long"
 ]
 ],
 [
@@ -356,6 +411,17 @@
 [
 "casual",
 "keep_to"
+]
+],
+[
+"널 기다려 왔어",
+"I've been waiting for you",
+"N:너+ㄹ V:기다리다+어 V:오다+었+어",
+[
+"obj",
+"casual",
+"past",
+"keep_from"
 ]
 ],
 [
@@ -650,6 +716,15 @@
 ]
 ],
 [
+"어디로 가나요?",
+"Where are you going?",
+"N:어디+로 V:가다+나요",
+[
+"by",
+"ask_polite"
+]
+],
+[
 "말할걸",
 "I should have said it",
 "V:말하다+을걸",
@@ -769,7 +844,7 @@
 "V:늦다+지 V:않다+도록 V:뛰다+어",
 [
 "casual",
-"not",
+"not_long",
 "so_that"
 ]
 ],
@@ -977,11 +1052,32 @@
 ]
 ],
 [
+"기다릴 테니 와 줘",
+"I'll be waiting, so come",
+"V:기다리다+을 N:터+이니 V:오다+어 V:주다+어",
+[
+"mod_fut",
+"casual",
+"for_me",
+"would_so"
+]
+],
+[
 "이미 늦은걸",
 "It's already too late, you see",
 "N:이미 V:늦다+은걸",
 [
 "actually"
+]
+],
+[
+"울고 나서 웃었어",
+"I smiled after I cried",
+"V:울다+고 N:나+서 V:웃다+었+어",
+[
+"casual",
+"past",
+"after"
 ]
 ],
 [
@@ -994,7 +1090,7 @@
 "mod_past",
 "casual",
 "past",
-"after"
+"after_n"
 ]
 ],
 [
@@ -1008,6 +1104,15 @@
 ]
 ],
 [
+"잘 적어 둬",
+"Write it down and keep it",
+"N:잘 V:적다+어 V:두다+어",
+[
+"casual",
+"keep_done"
+]
+],
+[
 "문을 열어 놨어",
 "I left the door open",
 "N:문+을 V:열다+어 V:놓다+었+어",
@@ -1015,7 +1120,7 @@
 "obj",
 "casual",
 "past",
-"keep_done"
+"keep_done2"
 ]
 ],
 [
@@ -1387,6 +1492,16 @@
 ]
 ],
 [
+"친구한테서 들었어",
+"I heard it from a friend",
+"N:친구+한테서 V:듣다+었+어",
+[
+"casual",
+"past",
+"from_to_person2"
+]
+],
+[
 "날씨에 따라 달라",
 "It depends on the weather",
 "N:날씨+에 V:따르다+어 V:달다+어",
@@ -1495,12 +1610,40 @@
 ]
 ],
 [
+"잊기 쉬워",
+"It's easy to forget",
+"V:잊다+기 V:쉽다+어",
+[
+"casual",
+"easy_hard"
+]
+],
+[
+"널 잊기 힘들어",
+"It's hard to forget you",
+"N:너+ㄹ V:잊다+기 V:힘들다+어",
+[
+"obj",
+"casual",
+"hard_to"
+]
+],
+[
 "헤어지기 싫어",
 "I don't want to say goodbye",
 "V:헤어지다+기 V:싫다+어",
 [
 "casual",
-"easy_hard"
+"hate_to"
+]
+],
+[
+"걷기 좋은 날",
+"A nice day to walk",
+"V:걷다+기 V:좋다+은 N:날",
+[
+"mod_past",
+"nice_to"
 ]
 ],
 [
@@ -1574,11 +1717,19 @@
 ]
 ],
 [
+"여기 앉으십시오",
+"Please sit here",
+"N:여기 V:앉다+으십시오",
+[
+"please_formal"
+]
+],
+[
 "함께 갑시다",
 "Let us go together",
 "N:함께 V:가다+읍시다",
 [
-"please_formal"
+"lets_formal"
 ]
 ],
 [
@@ -2044,7 +2195,7 @@
 [
 "mod_past",
 "casual",
-"not",
+"not_long",
 "now_that"
 ]
 ],
@@ -2182,7 +2333,7 @@
 "mod_fut",
 "will",
 "be",
-"after"
+"after_n"
 ]
 ],
 [
@@ -2611,7 +2762,7 @@
 "too",
 "polite",
 "past",
-"not"
+"not_long"
 ]
 ],
 [
@@ -2847,7 +2998,7 @@
 [
 "mod_fut",
 "can",
-"ask"
+"ask_polite"
 ]
 ],
 [
@@ -2992,7 +3143,7 @@
 [
 "subj",
 "casual",
-"not"
+"not_long"
 ]
 ],
 [

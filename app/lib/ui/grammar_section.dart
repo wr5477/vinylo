@@ -78,7 +78,7 @@ class _GrammarSectionState extends State<GrammarSection> {
         for (final h in shown)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: _GrammarTile(h, key: ValueKey('grammar-${h.card.id}'), words: h.words(widget.line), language: _language, songID: widget.songID, index: widget.index),
+            child: _GrammarTile(h, key: ValueKey('grammar-${h.card.id}'), excerpt: h.excerpt(widget.line), language: _language, songID: widget.songID, index: widget.index),
           ),
         if (left > 0)
           TextButton(
@@ -99,16 +99,17 @@ ButtonStyle _flat(AppTheme t) => TextButton.styleFrom(
     padding: const EdgeInsets.symmetric(vertical: 4), minimumSize: const Size(0, 32), tapTargetSize: MaterialTapTargetSize.shrinkWrap, foregroundColor: t.textSecondary);
 TextStyle _link(AppTheme t) => TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: t.textSecondary);
 
-/// One card: its name, level and short meaning, a sentence on it, and an example under "더보기".
+/// One card: its name, level and short meaning, the words of the line, a sentence on it, and under "더보기" an example
+/// and the cards like it.
 class _GrammarTile extends StatefulWidget {
   final GrammarHit hit;
 
-  /// The words of the line it is about.
-  final String? words;
+  /// The words of the line it is about, and some around them.
+  final ({String before, String words, String after})? excerpt;
   final String language;
   final String? songID;
   final int? index;
-  const _GrammarTile(this.hit, {super.key, required this.words, required this.language, this.songID, this.index});
+  const _GrammarTile(this.hit, {super.key, required this.excerpt, required this.language, this.songID, this.index});
 
   @override
   State<_GrammarTile> createState() => _GrammarTileState();
@@ -128,19 +129,26 @@ class _GrammarTileState extends State<_GrammarTile> {
       decoration: BoxDecoration(border: Border.all(color: t.stroke), borderRadius: BorderRadius.circular(12)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Expanded(
-            child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, runSpacing: 2, children: [
-          Text(c.title, style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w700, letterSpacing: -0.24, color: t.textPrimary)),
+          Expanded(child: Text(c.title, style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w700, letterSpacing: -0.24, color: t.textPrimary))),
+          const SizedBox(width: 8),
           LevelChip.of(context, c.level),
-          if (widget.words case final w?) Text(w, style: TextStyle(fontSize: 13, height: 18 / 13, color: t.brandInk)),
-            ]),
-          ),
           GrammarStar(c, language: widget.language, songID: widget.songID, index: widget.index),
         ]),
         Text(c.meaning, style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w600, letterSpacing: -0.24, color: t.textPrimary)),
+        // where the line has it: the words around it too, its own marked
+        if (widget.excerpt case (:final before, :final words, :final after))
+          Padding(
+            key: ValueKey('grammar-words-${c.id}'),
+            padding: const EdgeInsets.only(top: 6, bottom: 4, right: 6),
+            child: Text.rich(TextSpan(children: [
+              TextSpan(text: before),
+              TextSpan(text: words, style: TextStyle(backgroundColor: t.marker, fontWeight: FontWeight.w700, color: t.brandInk)),
+              TextSpan(text: after),
+            ]), style: TextStyle(fontSize: 15, height: 22 / 15, letterSpacing: -0.2, color: t.textPrimary)),
+          ),
         const SizedBox(height: 2),
-        Text(c.note, style: small),
-        if (_more) ...[GrammarExample(c), GrammarForms(c)],
+        Padding(padding: const EdgeInsets.only(right: 6), child: Text(c.note, style: small)),
+        if (_more) ...[GrammarExample(c), GrammarForms(c), GrammarRelated(c, language: widget.language)],
         TextButton(
           key: ValueKey('grammar-example-${c.id}'),
           style: _flat(t),
@@ -203,6 +211,38 @@ class GrammarForms extends StatelessWidget {
   }
 }
 
+/// The cards that say the same in another form, a row each: gotta under have to.
+class GrammarRelated extends StatelessWidget {
+  final GrammarCard card;
+
+  /// The language of the card, en or ko.
+  final String language;
+  const GrammarRelated(this.card, {super.key, required this.language});
+
+  @override
+  Widget build(BuildContext context) {
+    if (card.related.isEmpty) return const SizedBox.shrink();
+    final t = context.theme;
+    return FutureBuilder<GrammarFinder?>(
+      future: Dictionaries.instance.grammar(language, language == 'ko' ? 'en' : 'ko'),
+      builder: (context, snap) {
+        final by = {for (final c in snap.data?.allCards ?? const <GrammarCard>[]) c.id: c};
+        final cards = [for (final id in card.related) ?by[id]];
+        if (cards.isEmpty) return const SizedBox.shrink();
+        return Padding(
+          key: ValueKey('grammar-related-${card.id}'),
+          padding: const EdgeInsets.only(top: 14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(tr('비슷한 문법'), style: TextStyle(fontSize: 13, height: 18 / 13, fontWeight: FontWeight.w600, color: t.textSecondary)),
+            const SizedBox(height: 4),
+            GrammarPieces([for (final c in cards) GrammarPiece(c, c.meaning)], language: language),
+          ]),
+        );
+      },
+    );
+  }
+}
+
 /// Keeps a grammar card in the word book, with the line it was met in.
 class GrammarStar extends StatelessWidget {
   final GrammarCard card;
@@ -257,12 +297,13 @@ class _GrammarPiecesState extends State<GrammarPieces> {
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, runSpacing: 2, children: [
                     Text(p.card.title, style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w700, letterSpacing: -0.24, color: t.textPrimary)),
-                    LevelChip.of(context, p.card.level),
                     Text(p.meaning, style: TextStyle(fontSize: 15, height: 21 / 15, letterSpacing: -0.2, color: t.textPrimary)),
                     Icon(_open == i ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 18, color: t.textTertiary),
                   ]),
                 ),
               ),
+              const SizedBox(width: 8),
+              LevelChip.of(context, p.card.level),
               GrammarStar(p.card, language: widget.language, songID: widget.songID, index: widget.index),
             ]),
             if (_open == i)

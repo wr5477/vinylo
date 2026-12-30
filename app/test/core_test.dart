@@ -123,9 +123,13 @@ void main() {
 
     test('an expression keeps its note and example, with the blank for a quiz', () {
       final e = OutputValidator.explanation(
-          '{"expressions":[{"phrase":"take it easy","meaning":"편하게 해","note":"다독일 때 써요.","example":"Just [take it easy] today.","exampleMeaning":"오늘은 편하게 해."}]}');
+          '{"expressions":[{"phrase":"take it easy","meaning":"편하게 해","note":"다독일 때 써요.","example":"Just [take it easy] today.","exampleMeaning":"오늘은 편하게 해.","level":12}]}');
       final x = Explanation.fromJson(e.toJson()).expressions.single; // as kept in the collection
       expect((x.meaning, x.note, x.exampleTranslation), ('편하게 해', '다독일 때 써요.', '오늘은 편하게 해.'));
+      expect(x.level, 12);
+      for (final (said, level) in [('"Lv.7"', 7), ('0', null), ('45', null), ('"hard"', null), ('8.4', 8)]) {
+        expect(OutputValidator.explanation('{"expressions":[{"phrase":"p","meaning":"m","level":$said}]}').expressions.single.level, level);
+      }
       expect(x.example, 'Just take it easy today.');
       expect(x.exampleBlank, (before: 'Just ', answer: 'take it easy', after: ' today.'));
       // Without one marked place there is no blank, but the example still reads well.

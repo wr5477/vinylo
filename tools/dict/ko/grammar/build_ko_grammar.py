@@ -21,13 +21,26 @@ from joins import forms
 # A card that says it all hides the smaller ones inside it: 좋겠어 after -(으)면 is "I wish", not "if" and "will".
 HIDE = {'wish':{'if','gess'},'no_way':{'not'},'afraid':{'shall'},'i_guess':{'ask','or_not'},'can':{'not','thing'},'before':{'noun_gi'},
  'seem':{'thing'},'nothing_but':{'not','can'},'ask':{'since_so'},'suppose':{'if'},'would':{'background','since_so'},'hope':{'noun_gi'},
- 'make':{'adv'},'end_up':{'adv'},'after':{'and'},'end_go':{'and'},'might':{'whether'},'no_choice':{'nothing_but','can'},'dont_and':{'dont','and'},
+ 'make':{'adv'},'end_up':{'adv'},'after':{'and','from_in'},'end_go':{'and'},'might':{'whether'},'no_choice':{'nothing_but','can'},'dont_and':{'dont','and'},
  'only_does':{'noun_gi'},'if_keep':{'if','plain','ask','since_so','midway'},'in_order_gi':{'noun_gi'},'despite':{'background'},'or_not':{'ask'},
  'if_only':{'even_if','plain'},'no_matter':{'even_if'},'how_much':{'whether'},'as_if_seem':{'like'},'not_only':{'just'},'try_effort':{'try','lets'},
  'ask_do':{'for_me','said'},'had_to':{'must'},'nobody':{'not','cant','is_not'},'become_n':{'become'},'the_more':{'more_more'},'may':{'even_if'},'because_gi':{'because_of','noun_gi'},'easy_hard':{'noun_gi'},'also_does':{'noun_gi'},'enough':{'if'},'other_than':{'dont_and','and'},
  'he_wants':{'want'},'hoping':{'if'},'then_have':{'and'},'about_to':{'in_order'},'bound_to':{'noun_gi'},'and_yet':{'while'},'barely':{'seem','as_if'},
  'whether_do':{'shall'},'just_because':{'said','so'},'must_not':{'no_way','not','so'},'admit_but':{'but','background','noun_gi'},'from_until':{'when','until'},'even_as':{'more_more'},
  'is_not':{'ask'},'extremely':{'noun_gi'},'at_times':{'or_not','if'},'not_as_good':{'cant'},'wonder_if':{'or_not','ask','shall','want'},'decide':set(),'habit':set(),'as_is':set(),'know_how':{'thought'}}
+
+# Cards that were one: what holds for the first holds for the rest too. The app sends the reader from each to the others.
+TWINS = ['even even_last', 'not not_long', 'cant cant_long', 'ask ask_polite', 'keep_to keep_from', 'keep_done keep_done2', 'would would_so', 'after after_n',
+         'please_formal lets_formal', 'easy_hard hard_to hate_to nice_to', 'to_person to_person2', 'with with_rang with_hago', 'from_to_person from_to_person2']
+RELATED = {}
+for ids in map(str.split, TWINS):
+    for i in ids:
+        RELATED[i] = [x for x in ids if x != i]
+        if i != ids[0] and ids[0] in HIDE:
+            HIDE[i] = set(HIDE[ids[0]])
+    for hidden in HIDE.values():
+        if ids[0] in hidden:
+            hidden.update(ids)
 
 
 def expression(rule):
@@ -81,11 +94,12 @@ def main():
     for l in open(os.path.join(HERE, 'cards.txt'), encoding='utf-8'):
         if l.strip() and l[0] != '#':
             i, title, level, meaning, note, ex, tr, how, rule = l.rstrip('\n').split('|', 8)
-            cards.append({'id': i, 'title': title, 'level': int(level.lstrip('q')), **({'quiet': True} if level[0] == 'q' else {}), 'meaning': meaning, 'note': note, 'example': ex, 'translation': tr, 'forms': forms(how, joins['label']), 'rx': expression(rule) if rule else '(?!)'})
+            cards.append({'id': i, 'title': title, 'level': int(level.lstrip('q')), **({'quiet': True} if level[0] == 'q' else {}), 'meaning': meaning, 'note': note, 'example': ex, 'translation': tr, 'forms': forms(how, joins['label']) if how else [], **({'related': RELATED[i]} if i in RELATED else {}), 'rx': expression(rule) if rule else '(?!)'})
     ids = [c['id'] for c in cards]
     assert len(ids) == len(set(ids)), 'an id twice'
     assert not {c for m in after.values() for c in m.values()} - set(ids)
     assert all(when for c in cards for when, _ in c['forms'])
+    assert not {x for i, v in RELATED.items() for x in (i, *v)} - set(ids)
     assert not {h for k, v in HIDE.items() for h in (k, *v)} - set(ids), {h for k, v in HIDE.items() for h in (k, *v)} - set(ids)
     notes, opens = {'V': {}, 'A': {}, 'H': {}, 'N': {}}, {'V': {}, 'A': {}, 'H': {}, 'N': {}}
     for l in open(os.path.join(HERE, 'endings.txt'), encoding='utf-8'):

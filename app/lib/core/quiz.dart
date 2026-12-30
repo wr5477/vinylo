@@ -2154,7 +2154,7 @@ class _Maker {
     final out = <String>[];
     for (final c in [...grammarCards]..shuffle(r)) {
       if (out.length == count) break;
-      if (c.id == card.id || _sameMeaning(c.meaning, card.meaning) || out.any((o) => _sameMeaning(o, c.meaning))) continue;
+      if (c.id == card.id || card.related.contains(c.id) || _sameMeaning(c.meaning, card.meaning) || out.any((o) => _sameMeaning(o, c.meaning))) continue;
       out.add(c.meaning);
     }
     return out;

@@ -594,7 +594,7 @@ void main() {
       if (speakingKinds.contains(q.kind)) {
         await tester.tap(find.text('지금은 말할 수 없어요'));
         await tester.pump();
-        await tester.tap(find.text('계속하기'));
+        await tester.tap(find.text('계속'));
         await tester.pump(const Duration(milliseconds: 400));
         continue;
       }
@@ -632,7 +632,7 @@ void main() {
       }
       expect(tester.takeException(), isNull);
       expect(state.right, isNotNull, reason: '${q.kind} ${q.line} ${q.chips}');
-      await tester.tap(find.text('계속하기'));
+      await tester.tap(find.text('계속'));
       await tester.pump(const Duration(milliseconds: 400));
     }
     expect(state.finished, isTrue);
@@ -669,7 +669,7 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(find.byType(QuizMiniPlayer), on ? findsOneWidget : findsNothing);
-      expect(find.byType(AppBar), on ? findsNothing : findsOneWidget);
+      expect(find.text(' · 1단계'), on ? findsNothing : findsOneWidget); // the top bar T1
       expect(find.text('Test · 1단계'), on ? findsOneWidget : findsNothing);
       expect(find.byTooltip('닫기'), findsOneWidget);
       // Not playing: only the play button; plain lyrics have no lines to step through.
@@ -885,7 +885,7 @@ void main() {
       // 듣고 따라 말하기 listens only once its button is pressed (QA 12/29); 말하기 at once.
       if (q.kind == QuizKind.echo) {
         expect(ear.listening, isFalse);
-        await tester.tap(find.text('눌러서 말하기'));
+        await tester.tap(find.byIcon(Icons.mic_none_rounded));
         await tester.pump();
       }
       expect(ear.listening, isTrue);
@@ -911,7 +911,7 @@ void main() {
       // It ends like an answer: a word about it, and a button to go on.
       expect(find.text('알겠어요! 이번 퀴즈에서는 이 유형이 안 나와요'), findsOneWidget);
       expect((state.run as QuizRun).counted, (state.run as QuizRun).step);
-      await tester.tap(find.text('계속하기'));
+      await tester.tap(find.text('계속'));
       await tester.pump();
       expect([for (final q in state.run.left as List<QuizQuestion>) q.kind].where(speakingKinds.contains), isEmpty);
       expect(ear.on, isFalse);
@@ -959,7 +959,8 @@ void main() {
       await tester.pump();
 
       final (state2, blank) = await blankAfter(tester, state);
-      expect(find.text('확인'), findsNothing);
+      // the check stays at the bottom, off until something is picked (v3)
+      expect(tester.widget<Semantics>(find.bySemanticsLabel('확인').first).properties.enabled, isFalse);
       await tester.tap(find.text(blank.chips.firstWhere((c) => !QuizBuilder.same(c, blank.slotWords.first))).last);
       await tester.pump();
       expect(state2.right, isFalse);

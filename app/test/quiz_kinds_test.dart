@@ -151,8 +151,8 @@ void main() {
     final wrong = first.options.firstWhere((o) => o != first.answer);
     await tester.tap(find.text(wrong).first);
     await tester.pump();
-    expect(find.text('아쉬워요'), findsOneWidget);
-    await tester.tap(find.text('계속하기'));
+    expect(find.textContaining('정답: '), findsOneWidget);
+    await tester.tap(find.text('계속'));
     await tester.pump();
     final second = state.q as QuizQuestion;
 
@@ -160,7 +160,7 @@ void main() {
     await tester.pump();
     expect(state.q, same(first));
     expect((state.option, state.right), (wrong, false), reason: 'as it was answered');
-    expect(find.text('아쉬워요'), findsOneWidget);
+    expect(find.textContaining('정답: '), findsOneWidget);
     await tester.tap(find.text('다음 문제'));
     await tester.pump();
     expect(state.q, same(second));
@@ -171,7 +171,7 @@ void main() {
       await tester.ensureVisible(find.text(q.answer).last);
       await tester.tap(find.text(q.answer).last);
       await tester.pump();
-      await tester.tap(find.text('계속하기'));
+      await tester.tap(find.text('계속'));
       await tester.pump();
     }
     expect(state.finished, isTrue);
@@ -205,7 +205,7 @@ void main() {
       await tester.tap(find.text(m));
       await tester.pump();
     }
-    await tester.tap(find.text('계속하기'));
+    await tester.tap(find.text('계속'));
     await tester.pump();
     await tester.tap(find.text('이전 문제'));
     await tester.pump();
@@ -242,7 +242,7 @@ void main() {
     expect(find.textContaining('Lv 1~'), findsOneWidget);
     await tester.tap(find.text('중'));
     await tester.pumpAndSettle();
-    expect(find.text('빈칸 하나 · 중'), findsOneWidget);
+    expect(find.textContaining('빈칸 하나 · 중'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
   });
 

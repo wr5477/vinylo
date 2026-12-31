@@ -129,11 +129,14 @@ void main() {
     expect(QuizBuilder.written('sky', 'skt'), WrittenGrade.wrong); // short: as it is
     expect(QuizBuilder.written('beautiful', 'beutifull'), WrittenGrade.nearly); // 8 or more: two
     expect(QuizBuilder.written('cries', 'cry'), WrittenGrade.nearly); // another form
-    expect(QuizBuilder.written('stopping', 'stops'), WrittenGrade.nearly);
+    expect(QuizBuilder.written('wishes', 'wish'), WrittenGrade.nearly);
+    expect(QuizBuilder.written('stopping', 'stop'), WrittenGrade.wrong); // nor -ing
     expect(QuizBuilder.written('children', 'child'), WrittenGrade.nearly);
     expect(QuizBuilder.written('cried', 'cry'), WrittenGrade.wrong); // but not the past (Jun 12/31)
     expect(QuizBuilder.written('went', 'go'), WrittenGrade.wrong);
-    expect(QuizBuilder.written('걸었어', '걷다', head: (w) => const {'걸었어': '걷다', '걷다': '걷다'}[w]), WrittenGrade.nearly);
+    String? head(String w) => const {'걸었어': '걷다', '걷다': '걷다', '걸어': '걷다', '걸어요': '걷다'}[w];
+    expect(QuizBuilder.written('걸었어', '걷다', head: head), WrittenGrade.wrong); // the past and not
+    expect(QuizBuilder.written('걸어', '걸어요', head: head), WrittenGrade.nearly); // only the ending
     expect(QuizBuilder.written('window', 'wnidwo'), WrittenGrade.wrong);
     expect(QuizBuilder.written('걸어가고', '걸어 가고'), WrittenGrade.right);
     expect(QuizBuilder.written('걸어가고', '걸어가구'), WrittenGrade.nearly); // 3 syllables or more: one
@@ -169,10 +172,14 @@ void main() {
       expect(q.prompt, anyOf('잖아', '지만'));
       expect(q.marked, isNotEmpty);
     }
+    // 07 K2 (12/31 draft): the ending left out of its word, among other cards' endings.
     for (final q in g2) {
-      expect(q.options, [for (final t in q.tokens) t.raw]);
-      expect(q.answer, anyOf('알잖아', '있었지만'));
-      expect(q.prompt, contains(q.grammar!.title));
+      expect(q.isFill, isTrue);
+      expect(q.slotWords.single, anyOf('잖아', '지만'));
+      expect(q.tokens[q.slots.single].glued, isTrue);
+      expect(q.line, _text[q.lineIndex]);
+      expect(q.chips.length, 4);
+      expect(q.checkWords(q.slotWords), isTrue);
     }
   });
 
@@ -230,7 +237,7 @@ void main() {
     await tester.tap(find.text('확인'));
     await tester.pump();
     expect(state.right, isTrue);
-    await tester.tap(find.text('계속하기'));
+    await tester.tap(find.text('계속'));
     await tester.pump(const Duration(milliseconds: 400));
 
     // Without the keyboard: the letters in order.
@@ -286,8 +293,8 @@ void main() {
     }
     await tester.pump();
     expect(state.right, isTrue);
-    expect(find.text('정답이에요!'), findsOneWidget);
-    await tester.tap(find.text('계속하기'));
+    expect(find.text('정답!'), findsOneWidget);
+    await tester.tap(find.text('계속'));
     await tester.pump(const Duration(milliseconds: 400));
 
     // One line missed: the right word shows there, the rest go on, and it is wrong.
@@ -302,7 +309,7 @@ void main() {
     }
     await tester.pump();
     expect(state.right, isFalse);
-    expect(find.text('아쉬워요'), findsOneWidget);
+    expect(find.textContaining('정답: '), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 30));
   });

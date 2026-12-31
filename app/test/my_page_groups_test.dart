@@ -87,13 +87,13 @@ void main() {
     expect(now(m.settings), (true, true, true, false));
     expect(find.text('LP 둘레'), findsNothing);
     expect(find.text('지금 풀 곡 한 줄에'), findsNothing);
-    // 유형별 보기's On; the last On is the quiz mini player's.
+    // 유형별 보기's On; the second On is the quiz mini player's (then 퀴즈 효과음's).
     await tester.tap(find.text('On').first);
     await tester.pumpAndSettle();
     expect(now(AppSettings.fromJson(m.settings.toJson())), (true, true, true, true));
     expect(m.settings.quizMiniPlayer, isFalse);
-    await tester.ensureVisible(find.text('On').last);
-    await tester.tap(find.text('On').last);
+    await tester.ensureVisible(find.text('On').at(1));
+    await tester.tap(find.text('On').at(1));
     await tester.pumpAndSettle();
     expect(AppSettings.fromJson(m.settings.toJson()).quizMiniPlayer, isTrue);
 

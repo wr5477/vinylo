@@ -597,8 +597,8 @@ class QuizBuilder {
   /// written, syllable by syllable.
   ///
   /// Jun 12/30: a few slips are fine (English 4–7 letters one, 8 or more two; Korean of 3 syllables
-  /// or more one syllable), and so is another form of the word: plural, -ing, 3rd person (cries for
-  /// cry), but not a past one (Jun 12/31), or for Korean the dictionary form or another ending. [head] gives a word's
+  /// or more one syllable), and so is another form of the word: plural -s, -es (cries for cry), or
+  /// for Korean another ending; but not another tense (Jun 12/31), or for Korean the dictionary form or another ending. [head] gives a word's
   /// dictionary form when the dictionary knows it; [wantHead] that of the word in the line. Both
   /// are [WrittenGrade.nearly]: right, and the lyric's own form is shown with it.
   static WrittenGrade written(String want, String got, {String? Function(String word)? head, String? wantHead}) {
@@ -611,9 +611,14 @@ class QuizBuilder {
     if (slips > 0 && _slips(a, b) <= slips) return WrittenGrade.nearly;
     if (latin && _latin.hasMatch(b) && _englishBases(a).intersection(_englishBases(b)).isNotEmpty) return WrittenGrade.nearly;
     final h = wantHead ?? head?.call(want);
+    // Korean: the same word with another ending is right, but not another tense (걸었어 for 걸어).
+    if (korean && _koPast(a) != _koPast(b)) return WrittenGrade.wrong;
     if (h != null && h.isNotEmpty && bare(head?.call(got) ?? '') == bare(h)) return WrittenGrade.nearly;
     return WrittenGrade.wrong;
   }
+
+  /// A Korean word in the past: a syllable with ㅆ under it (었, 았, 였, 했, 갔).
+  static bool _koPast(String w) => w.runes.any((c) => c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 == 20);
 
   /// Letters (or syllables) added, left out, changed, or two side by side swapped, to go from [a] to [b].
   static int _slips(String a, String b) {
@@ -628,14 +633,44 @@ class QuizBuilder {
     return d[a.length][b.length];
   }
 
+  static const _pastOf = {
+    'be': 'was', 'go': 'went', 'do': 'did', 'have': 'had', 'make': 'made', 'say': 'said', 'get': 'got', 'know': 'knew',
+    'think': 'thought', 'take': 'took', 'see': 'saw', 'come': 'came', 'give': 'gave', 'tell': 'told', 'feel': 'felt',
+    'leave': 'left', 'keep': 'kept', 'hold': 'held', 'find': 'found', 'lose': 'lost', 'fall': 'fell', 'run': 'ran', 'sing': 'sang',
+    'break': 'broke', 'speak': 'spoke', 'write': 'wrote', 'drive': 'drove', 'fly': 'flew', 'bring': 'brought', 'buy': 'bought',
+    'catch': 'caught', 'teach': 'taught', 'fight': 'fought', 'sleep': 'slept', 'mean': 'meant', 'meet': 'met', 'pay': 'paid',
+    'send': 'sent', 'spend': 'spent', 'stand': 'stood', 'win': 'won', 'wake': 'woke', 'wear': 'wore', 'begin': 'began',
+    'become': 'became', 'forget': 'forgot', 'choose': 'chose', 'draw': 'drew', 'grow': 'grew', 'throw': 'threw', 'blow': 'blew',
+    'build': 'built', 'hear': 'heard', 'lead': 'led', 'ride': 'rode', 'rise': 'rose', 'shake': 'shook', 'shine': 'shone',
+    'sit': 'sat', 'swim': 'swam', 'tear': 'tore', 'hide': 'hid', 'eat': 'ate', 'drink': 'drank', 'hit': 'hit', 'let': 'let',
+    'put': 'put', 'set': 'set', 'cut': 'cut', 'hurt': 'hurt', 'shut': 'shut', 'cost': 'cost', 'light': 'lit', 'dream': 'dreamed',
+  };
+
+  /// E1 (06 for an English line): a verb's four forms, the base first: rule, rules, ruled, ruling.
+  static List<String> verbForms(String base) {
+    final b = base.toLowerCase();
+    bool vowel(String c) => 'aeiou'.contains(c);
+    final yEnd = b.length > 1 && b.endsWith('y') && !vowel(b[b.length - 2]);
+    final third = b == 'be' ? 'is' : (b == 'have' ? 'has' : (RegExp(r'(s|x|z|ch|sh|o)$').hasMatch(b) ? '${b}es' : (yEnd ? '${b.substring(0, b.length - 1)}ies' : '${b}s')));
+    final past = _pastOf[b] ?? (b.endsWith('e') ? '${b}d' : (yEnd ? '${b.substring(0, b.length - 1)}ied' : '${b}ed'));
+    final ing = b.endsWith('ie') ? '${b.substring(0, b.length - 2)}ying' : (b.endsWith('e') && !b.endsWith('ee') && b != 'be' ? '${b.substring(0, b.length - 1)}ing' : '${b}ing');
+    return [b, third, past, ing];
+  }
+
+  /// E2 (07 for an English line): the small words that stand in for one another.
+  static const smallWordSets = [
+    ['in', 'on', 'at', 'for', 'with', 'of', 'to', 'from', 'by', 'about', 'into'],
+    ['a', 'the', 'my', 'your', 'his', 'her', 'our', 'their', 'this', 'that'],
+  ];
+
   /// Irregular forms that aren't past: plurals, and be. A past form is wrong (Jun 12/31).
   static const _irregular = {
     'is': 'be', 'am': 'be', 'are': 'be', 'children': 'child', 'men': 'man', 'women': 'woman', 'feet': 'foot', 'teeth': 'tooth',
     'mice': 'mouse', 'lives': 'life', 'knives': 'knife', 'wives': 'wife', 'leaves': 'leaf', 'wolves': 'wolf',
   };
 
-  /// What an English word may be a form of: itself, without -s, -es, -ing (cries, crying, hoping,
-  /// stopping), or its irregular base (children → child). Not a past form (Jun 12/31).
+  /// What an English word may be a form of: itself, without -s, -es (cries, wishes), or its irregular
+  /// base (children → child). Not another tense, -ed or -ing (Jun 12/31).
   static Set<String> _englishBases(String w) {
     final out = {w, ?_irregular[w]};
     void cut(String end, [String add = '']) {
@@ -650,8 +685,6 @@ class QuizBuilder {
     cut('s');
     cut('es');
     cut('ies', 'y');
-    cut('ing');
-    cut('ing', 'e');
     return out;
   }
 
@@ -2286,10 +2319,103 @@ class _Maker {
     return x == y || x.contains(y) || y.contains(x);
   }
 
-  QuizQuestion? _grammarMeaning() => _best(
+  /// An English line: its grammar is asked by rule (E1, E2), not by cards (12/31 draft).
+  bool _english(_Line l) => QuizBuilder._latin.hasMatch(l.src.text) && !QuizBuilder._hangul.hasMatch(l.src.text) && !l.japanese;
+
+  /// 06 (E1) on an English line for a Korean reader: a verb's form, the translation's tense the hint.
+  QuizQuestion? _verbForm() => _best(
     [
       for (final l in _pool)
-        for (final h in _hitsOf(l)) (l, h),
+        if (target == 'ko' && _english(l) && l.pairable && l.words.length >= 3)
+          for (final i in l.words)
+            if (l.infos[i] case final info? when info.pos == 'v' || info.pos == '동사' || info.pos.contains('verb'))
+              if (QuizBuilder.verbForms(info.headword) case final forms when forms.toSet().length == 4 && forms.contains(QuizBuilder.fold(l.tokens[i].word))) (l, i, forms),
+    ],
+    (x) => _value(x.$1) - _blankCost(x.$1, x.$2) * 0.3,
+    (x) => ('verb ${x.$1.src.index} ${x.$2}', () {
+          final (l, i, forms) = x;
+          final w = QuizBuilder.fold(l.tokens[i].word);
+          final q = _fillIn(QuizKind.grammarMeaning, l, [i], [for (final f in forms) if (f != w) f]);
+          return q;
+        }),
+  );
+
+  /// 07 (E2) on an English line: a small word (in, the) among its own kind.
+  QuizQuestion? _smallWord() => _best(
+    [
+      for (final l in _pool)
+        if (target == 'ko' && _english(l) && l.pairable && l.words.length >= 4)
+          for (final i in l.words)
+            for (final set in QuizBuilder.smallWordSets)
+              if (set.contains(QuizBuilder.fold(l.tokens[i].word))) (l, i, set),
+    ],
+    (x) => _value(x.$1) + r.nextDouble(),
+    (x) {
+      final (l, i, set) = x;
+      final inLine = {for (final t in l.tokens) QuizBuilder.fold(t.word)};
+      final others = ([for (final w in set) if (!inLine.contains(w)) w]..shuffle(r)).take(3).toList();
+      if (others.length < 3) return null;
+      return ('small ${l.src.index} $i', () => _fillIn(QuizKind.grammarFind, l, [i], others));
+    },
+  );
+
+  /// The ending a card stands for (-잖아 → 잖아), when it is written as it is.
+  String? _ending(GrammarCard c) {
+    final e = c.title.replaceAll(RegExp(r'^[\s\-~]+|[\s\-~]+$'), '');
+    return RegExp(r'^[가-힣]{1,3}$').hasMatch(e) ? e : null;
+  }
+
+  /// 07 (K2) on a Korean line: the ending left out of its word, among other cards' endings.
+  QuizQuestion? _koEnding() => _best(
+    [
+      for (final l in _pool)
+        if (!_english(l))
+          for (final h in _hitsOf(l))
+            if (h.tokens.length == 1)
+              if (_ending(h.card) case final e? when l.tokens[h.tokens.single].word.endsWith(e) && l.tokens[h.tokens.single].word.length > e.length) (l, h, e),
+    ],
+    (x) => -_cardCost(x.$2.card) * 2 + _value(x.$1) * 0.2,
+    (x) {
+      final (l, h, e) = x;
+      final others = <String>[];
+      for (final c in [...grammarCards]..shuffle(r)) {
+        final o = _ending(c);
+        if (others.length == 3) break;
+        if (o != null && o != e && !others.contains(o) && !e.endsWith(o) && !o.endsWith(e)) others.add(o);
+      }
+      if (others.length < 3) return null;
+      return ('ending ${l.src.index} ${h.card.id}', () {
+        l.used++;
+        final i = h.tokens.single, t = l.tokens[i];
+        final tokens = [
+          ...l.tokens.take(i),
+          QuizToken(t.prefix, t.word.substring(0, t.word.length - e.length), '', glued: t.glued),
+          QuizToken('', e, t.suffix, glued: true),
+          ...l.tokens.skip(i + 1),
+        ];
+        return QuizQuestion(
+          kind: QuizKind.grammarFind,
+          lineIndex: l.src.index,
+          tokens: tokens,
+          slots: [i + 1],
+          chips: [e, ...others]..shuffle(r),
+          translation: translations[l.src.index],
+          translationFirst: true,
+          grammar: h.card,
+          marked: [i, i + 1],
+        );
+      });
+    },
+  );
+
+  QuizQuestion? _grammarMeaning() => _verbForm() ?? _cardMeaning();
+
+  /// 06 (K1): what the marked part means, by the line's grammar cards.
+  QuizQuestion? _cardMeaning() => _best(
+    [
+      for (final l in _pool)
+        if (!_english(l))
+          for (final h in _hitsOf(l)) (l, h),
     ],
     (x) => -_cardCost(x.$2.card) * 2 + _value(x.$1) * 0.2,
     (x) => _otherCardMeanings(x.$2.card, 3).length < 3 ? null : ('grammar ${x.$1.src.index} ${x.$2.card.id}', () => _askGrammarMeaning(x.$1, x.$2, null)),
@@ -2311,8 +2437,12 @@ class _Maker {
     );
   }
 
-  /// G2: the card on top, the line's words to tap; the one the card is in is right.
-  QuizQuestion? _grammarFind() => _best(
+  QuizQuestion? _grammarFind() => _smallWord() ?? _koEnding();
+
+  /// The old G2: the card on top, the line's words to tap; the one the card is in is right. Not
+  /// asked now (07 is K2 and E2, 12/31), kept for when Jun makes the grammar questions.
+  // ignore: unused_element
+  QuizQuestion? _cardFind() => _best(
     [
       for (final l in _pool)
         if (l.tokens.length >= 3)

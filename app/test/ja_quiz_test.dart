@@ -256,7 +256,7 @@ void main() {
           await t.pump();
           // 듣고 따라 말하기 listens only once its button is pressed (QA 12/29).
           if (kind == QuizKind.echo) {
-            await t.tap(find.text('눌러서 말하기'));
+            await t.tap(find.byIcon(Icons.mic_none_rounded));
             await t.pump();
           }
           expect(ear.language, 'ja');

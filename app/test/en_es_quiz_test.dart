@@ -66,7 +66,8 @@ void main() {
     }
 
     final ko = await kinds('ko', _koTr), es = await kinds('es', _tr);
-    expect(es.keys.toSet(), ko.keys.toSet());
+    // 06 and 07 of an English song are for Korean readers only, for now (12/31 draft).
+    expect(es.keys.toSet().difference(grammarKinds), ko.keys.toSet().difference(grammarKinds));
     expect(es.keys, containsAll([QuizKind.blank, QuizKind.blanks, QuizKind.build, QuizKind.half, QuizKind.pairs, QuizKind.meaning, QuizKind.listen, QuizKind.echo, QuizKind.next, QuizKind.idiom]));
     expect(QuizBuilder.bands(lines: ls, translations: {for (final (i, t) in _tr.indexed) i: t}, lookup: await quizLookup(ls, 'es'), target: 'es').keys, isNotEmpty);
   });

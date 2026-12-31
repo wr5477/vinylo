@@ -228,6 +228,9 @@ class AppSettings {
 
   /// Writing questions (W1, W2) put together from letters or words instead of typed (QA 2026-12-29).
   bool quizWriteChips = false;
+
+  /// 12 단어 쓰기 with a box for each letter (A3) instead of the word written in its blank (A1, 12/31).
+  bool quizWriteBoxes = false;
   bool quizByKind = false; // the tab asks for a kind of question first (for trying them out)
 
   // Onboarding answers. Only on this phone.
@@ -283,6 +286,7 @@ class AppSettings {
         'energyRing': energyRing,
         'quizMiniPlayer': quizMiniPlayer,
         'quizWriteChips': quizWriteChips,
+        'quizWriteBoxes': quizWriteBoxes,
         'quizByKind': quizByKind,
         'certificateName': certificateName,
         'studiesKorean': studiesKorean,
@@ -342,6 +346,7 @@ class AppSettings {
     s.energyRing = j['energyRing'] != false;
     s.quizMiniPlayer = j['quizMiniPlayer'] == true;
     s.quizWriteChips = j['quizWriteChips'] == true;
+    s.quizWriteBoxes = j['quizWriteBoxes'] == true;
     s.quizByKind = j['quizByKind'] == true;
     return s;
   }

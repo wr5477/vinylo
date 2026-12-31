@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart' hide Route;
+import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 
 import '../app/app_model.dart';
 import '../app/dictionaries.dart';
@@ -27,6 +28,7 @@ import '../core/reading.dart';
 import 'coin_sheet.dart' show EnergyChip, showEnergySheet;
 import 'components.dart';
 import 'conquer/conquer_celebration.dart';
+import 'covers.dart' show GeneratedCover;
 import 'gallery.dart';
 import 'gallery/gallery_styles.dart';
 import 'quiz_kinds.dart';
@@ -38,6 +40,12 @@ import 'say_button.dart';
 import 'word_card.dart';
 
 const _wrong = Color(0xFFE5484D);
+
+/// v3 (12/31): the mint of a right answer, its pale ground, the red of a wrong one and its ground.
+const _mint = Color(0xFF00A284), _mintPale = Color(0xFFDBFFF8), _red = Color(0xFFE03131), _redPale = Color(0xFFFFE3E3);
+
+/// The faint grey of an empty place, a used chip, the bar's ground (#EEEFF1), darker in the dark.
+Color _faint(AppTheme t) => t.isDark ? t.surfaceRaised : const Color(0xFFEEEFF1);
 
 /// One stage of a song's quiz: 10 to 12 questions of mixed kinds, then the missed ones again.
 /// Reaching the end passes the stage, whatever the score. With a [kind], up to 10 questions of that
@@ -101,10 +109,6 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   (List<String>, bool)? _meanwhile; // heard while a word was being dragged
   bool _dragging = false;
   Timer? _pause;
-
-  /// L shows its line and translation only when asked to: it is heard first (QA, 2026-12-22).
-  bool _peek = false;
-  bool get _hidden => q.kind == QuizKind.echo && !_peek && !answered;
 
   /// A pause this long ends an answer that is mostly there.
   static const _breath = Duration(milliseconds: 900);
@@ -279,7 +283,21 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   }
 
   bool get _writeChips => context.readModel.settings.quizWriteChips;
+  /// The kinds about a sound (08 to 11): the sleeve, not the cover and the translation.
+  bool _aloud(QuizQuestion q) => const {QuizKind.listen, QuizKind.listenBlank, QuizKind.echo, QuizKind.next, QuizKind.speak}.contains(q.kind);
+
+  /// 04's hint shown.
+  bool _hint = false;
+
+  /// 01's translation opened.
+  bool _showTr = false;
+
   void _clear() {
+    _hint = false;
+    _showTr = false;
+    _readWords = 0;
+    _readDone = false;
+    _wordTimer?.cancel();
     _voicePending = false;
     _byVoice = false;
     placed = [];
@@ -292,7 +310,6 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     _meanwhile = null;
     _dragging = false;
     speakOff = false;
-    _peek = false;
     _pause?.cancel();
   }
 
@@ -301,6 +318,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     Speech.instance.busy.removeListener(_onSpeaking);
     _speechTimer?.cancel();
     _voiceTimer?.cancel();
+    _wordTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _pause?.cancel();
     _cheerTimer?.cancel();
@@ -719,27 +737,64 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
               ),
             )
           : Scaffold(
-        appBar: AppBar(
-          leading: IconButton(tooltip: tr('닫기'), icon: const Icon(Icons.close), onPressed: _close),
-          title: Text(widget.review ? tr('복습') : widget.kind == null ? tr(QuizBuilder.levelTitles[level - 1]) : '${quizKindLabel(widget.kind!)} · ${quizBandLabel(level - 1)}', style: const TextStyle(fontSize: 15)),
-          actions: [
-            // The energy left, top right as in the tabs (레벨제도 확정안, 2026-12-22).
-            const Padding(padding: EdgeInsets.only(right: 2), child: EnergyChip()),
-            IconButton(
-              tooltip: sound ? tr('효과음 끄기') : tr('효과음 켜기'),
-              icon: Icon(sound ? Icons.volume_up_rounded : Icons.volume_off_rounded, size: 22, color: sound ? t.textPrimary : t.textTertiary),
-              onPressed: () => _setSound(!sound),
+              body: SafeArea(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [_topBar(t, song), Expanded(child: body)]),
+              ),
             ),
-            if ((!finished || _back != null) && readings.isNotEmpty)
-              Padding(padding: const EdgeInsets.only(right: 8), child: _ReadingSwitch(on: showReading, onChanged: _setReading)),
-          ],
+    );
+  }
+
+  /// The song's cover, [size] square, with a soft shadow.
+  Widget _cover(double size, {double? radius}) {
+    final song = context.model.collection.song(widget.songID);
+    final r = radius ?? size * 0.15;
+    final art = song?.coverPath != null ? CoverArt(path: song!.coverPath, radius: r) : GeneratedCover(seed: widget.songID, radius: r);
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(r), boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.18), blurRadius: 10, offset: const Offset(0, 4))]),
+      child: art,
+    );
+  }
+
+  /// T1 (12/31): X, the song and its stage in the middle, the energy; no picture. The sounds are
+  /// set in the settings.
+  Widget _topBar(AppTheme t, Song? song) {
+    final stage = widget.review
+        ? tr('복습')
+        : widget.kind == null
+            ? tr('{0}단계', [level])
+            : '${quizKindNumbered(widget.kind!)} · ${quizBandLabel(level - 1)}';
+    return SizedBox(
+      height: 52,
+      child: Row(children: [
+        IconButton(tooltip: tr('닫기'), icon: const Icon(Icons.close), onPressed: _close),
+        Expanded(
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Text(song?.title ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, height: 17 / 12.5, fontWeight: FontWeight.w800, color: t.textPrimary)),
+            // The artist gives way first, then the title (LT1).
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Flexible(
+                child: Text(song?.artist ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10.5, height: 15 / 10.5, fontWeight: FontWeight.w500, color: t.textTertiary)),
+              ),
+              Flexible(
+                flex: 2,
+                child: Text(' · $stage', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10.5, height: 15 / 10.5, fontWeight: FontWeight.w500, color: t.textTertiary)),
+              ),
+            ]),
+          ]),
         ),
-        body: SafeArea(child: body),
-      ),
+        const Padding(padding: EdgeInsets.only(right: 12, left: 4), child: EnergyChip()),
+      ]),
     );
   }
 
   // ── The question ──
+
+  /// 11 asks to sing the line once it was picked right (12/31).
+  String _titleOf(QuizQuestion q) => q.kind == QuizKind.next && _speaks
+      ? tr('소리 내어 불러 보세요')
+      : (q.isFill && (q.kind == QuizKind.grammarMeaning || q.kind == QuizKind.grammarFind) ? _title(QuizKind.blank) : _title(q.kind));
 
   String _title(QuizKind k) => switch (k) {
         QuizKind.blank => tr('빈칸에 들어갈 단어를 고르세요'),
@@ -752,7 +807,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
         QuizKind.idiom => tr('숙어를 완성하세요'),
         QuizKind.listen => tr('듣고 가사를 순서대로 놓으세요'),
         QuizKind.echo => tr('듣고 따라 말해 보세요'),
-        QuizKind.next => tr('다음에 오는 가사를 골라 소리 내어 말해 보세요'),
+        QuizKind.next => tr('다음 가사는?'),
     QuizKind.listenBlank => tr('듣고 빈칸에 들어갈 단어를 고르세요'),
     QuizKind.grammarMeaning => tr('이 부분은 무슨 뜻일까요?'),
     QuizKind.grammarFind => tr('이 문법이 쓰인 곳을 누르세요'),
@@ -822,7 +877,24 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
                 ]),
               ),
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(child: Text(_title(q.kind), style: TextStyle(fontSize: 20, height: 28 / 20, fontWeight: FontWeight.w700, color: t.textPrimary))),
+              // One line always, smaller when long (12/31).
+              Expanded(
+                child: Text(
+                  _titleOf(q),
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.fade,
+                  style: TextStyle(fontSize: _titleOf(q).length > 18 ? 16 : 19, height: 28 / 19, fontWeight: FontWeight.w700, color: t.textPrimary),
+                ),
+              ),
+              if (!context.model.settings.quizMiniPlayer && readings.isNotEmpty)
+                IconButton(
+                  tooltip: showReading ? tr('발음 가리기') : tr('발음 보기'),
+                  visualDensity: VisualDensity.compact,
+                  style: IconButton.styleFrom(backgroundColor: showReading ? t.marker : _faint(t), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
+                  icon: Icon(showReading ? Icons.visibility_rounded : Icons.visibility_outlined, size: 20, color: t.textPrimary),
+                  onPressed: () => _setReading(!showReading),
+                ),
               // With the mini player the top bar is gone: the sound and 발음 switches come here.
               if (context.model.settings.quizMiniPlayer) ...[
                 IconButton(
@@ -835,8 +907,19 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
               ],
             ]),
             const SizedBox(height: 20),
-            if (q.translation != null && q.translationFirst && !_hidden) ...[
-              _TranslationCard(_translation(t, q, TextStyle(fontSize: 16, height: 23 / 16, color: t.textPrimary))),
+            if (q.translation != null && q.translationFirst && !_aloud(q)) ...[
+              // v3 (12/31): the cover in the middle, the translation in a bubble under it, the asked
+              // part in mint. 04 shows its idiom's meaning only as a hint.
+              _AlbumBubble(
+                cover: _cover(60),
+                child: _translation(
+                  t,
+                  q,
+                  TextStyle(fontSize: 13.5, height: 20 / 13.5, fontWeight: FontWeight.w500, color: t.textSecondary),
+                  marks: q.kind != QuizKind.idiom,
+                  markStyle: TextStyle(fontWeight: FontWeight.w800, color: t.isDark ? t.brandInk : _mint, backgroundColor: t.isDark ? t.marker : _mintPale),
+                ),
+              ),
               const SizedBox(height: 24),
             ],
             ..._body(t, q),
@@ -890,7 +973,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
               const SizedBox(width: 10),
             ],
             // Where a tap answers, only a word that was said still needs it.
-            if (!_single || ready) Expanded(child: PrimaryButton(tr('확인'), onPressed: ready ? _check : null)),
+            Expanded(child: _Push(tr('확인'), onPressed: ready ? _check : null)),
           ]),
         ]),
       );
@@ -904,28 +987,31 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   /// A speaking question listens from the start; the wave says so. A tap puts it off and on.
   Widget _speakPanel(AppTheme t) => Column(children: [
         if (micBlocked) Padding(padding: const EdgeInsets.only(bottom: 16), child: _blockedNote(t)),
+        // v3 (12/31): the voice's wave, and a big round microphone with a mint halo while it hears.
+        SizedBox(height: 40, child: speakOff ? null : _Wave(color: t.textPrimary, height: 40, bars: 21)),
+        const SizedBox(height: 14),
         Semantics(
           button: true,
           label: speakOff ? tr('눌러서 말하기') : tr('듣고 있어요'),
           excludeSemantics: true,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(99),
+          child: GestureDetector(
             onTap: _toggleMic,
             child: Container(
-              height: 72,
-              constraints: const BoxConstraints(minWidth: 168),
-              padding: const EdgeInsets.symmetric(horizontal: 28),
-              decoration: BoxDecoration(
-                color: speakOff ? t.surface : t.brand.withValues(alpha: 0.16),
-                borderRadius: BorderRadius.circular(99),
-                border: Border.all(color: speakOff ? t.stroke : t.brandInk, width: 1.5),
+              width: 128,
+              height: 128,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: speakOff ? Colors.transparent : _mintPale.withValues(alpha: t.isDark ? 0.15 : 0.7)),
+              child: Container(
+                width: 104,
+                height: 104,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: t.textPrimary,
+                  border: Border.all(color: speakOff ? Colors.transparent : const Color(0xFF9FF5E3), width: 8),
+                ),
+                child: Icon(Icons.mic_none_rounded, size: 40, color: t.background),
               ),
-              child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-                speakOff ? Icon(Icons.record_voice_over_rounded, size: 28, color: t.textPrimary) : _Wave(color: t.brandInk, height: 36, bars: 7),
-                const SizedBox(width: 14),
-                Text(speakOff ? tr('눌러서 말하기') : tr('듣고 있어요'),
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: speakOff ? t.textPrimary : t.brandInk)),
-              ]),
             ),
           ),
         ),
@@ -971,25 +1057,44 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   }
 
   /// The translation, the asked words coloured in it; each of its words opens its card too.
-  Widget _translation(AppTheme t, QuizQuestion q, TextStyle style) => _Words(
+  Widget _translation(AppTheme t, QuizQuestion q, TextStyle style, {bool marks = true, TextStyle? markStyle}) => _Words(
         q.translation!,
         style: style,
-        marks: _answerSpans,
+        marks: marks ? _answerSpans : const [],
+        markStyle: markStyle,
         target: target,
         // a translation's words are the reader's own: no card
         hasCard: target == 'es' || target == 'en' || target == 'ja' ? (_) => false : null,
         onTap: (w, before, at) => _card(w, before, at, of: q.line, index: q.lineIndex),
       );
 
+  /// 03 Lv3 · Lv4 and 08 (Lv1, Lv3): the words go onto ruled lines, as in a notebook (v3, 12/31).
+  bool _onNote(QuizQuestion q) => q.kind == QuizKind.build || q.kind == QuizKind.half || q.kind == QuizKind.listen && level != 2;
+
   List<Widget> _body(AppTheme t, QuizQuestion q) => switch (q.kind) {
-        QuizKind.blank || QuizKind.blanks || QuizKind.half || QuizKind.build || QuizKind.idiom => [_sentence(t, q), const SizedBox(height: 32), _chips(q)],
-    QuizKind.listen || QuizKind.listenBlank => [_again(t, q.line), const SizedBox(height: 16), _sentence(t, q), const SizedBox(height: 32), _chips(q)],
+        QuizKind.half || QuizKind.build => [_noteSentence(t, q), const SizedBox(height: 28), _chips(q)],
+        QuizKind.blank || QuizKind.blanks => [_sentence(t, q), const SizedBox(height: 32), _chips(q)],
+        QuizKind.idiom => [_sentence(t, q), const SizedBox(height: 14), _idiomHint(t, q), const SizedBox(height: 22), _chips(q)],
+    QuizKind.listen => [
+      _sleeve(t, q.line),
+      const SizedBox(height: 22),
+      if (level == 3 && q.translation != null) ...[
+        _AlbumBubble(cover: const SizedBox.shrink(), child: _translation(t, q, TextStyle(fontSize: 13.5, height: 20 / 13.5, color: t.textSecondary), marks: false)),
+        const SizedBox(height: 16),
+      ],
+      _onNote(q) ? _noteSentence(t, q) : _sentence(t, q),
+      const SizedBox(height: 28),
+      _chips(q),
+    ],
+    QuizKind.listenBlank => [_sleeve(t, q.line), const SizedBox(height: 24), _sentence(t, q), const SizedBox(height: 32), _chips(q)],
     QuizKind.write || QuizKind.dictate => [
       if (q.kind == QuizKind.dictate) ...[_again(t, q.line), const SizedBox(height: 16)],
       _sentence(t, q),
       const SizedBox(height: 28),
       _writePanel(t, q),
     ],
+    // 06 E1, 07 E2 and K2 (12/31 draft): a blank like 03's.
+    QuizKind.grammarMeaning || QuizKind.grammarFind when q.isFill => [_sentence(t, q), const SizedBox(height: 32), _chips(q)],
     QuizKind.grammarMeaning => [_sentence(t, q, marked: q.marked.contains), const SizedBox(height: 28), ..._options(q)],
     QuizKind.grammarFind => [
       Container(
@@ -1017,38 +1122,89 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
       ),
     ],
         QuizKind.next => [
-            Container(
-              padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
-              decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(12)),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Expanded(
+            // 11 (v3): the cover, the lines before in bubbles read word by word, and a ? card for the
+            // line to come; the choices wake once they are read.
+            Builder(builder: (context) {
+              final fill = t.isDark ? t.surface : const Color(0xFFF7F8F9);
+              final ready = _readDone || answered || option != null || _back != null;
+              var seen = 0;
+              Widget bubble(String line) {
+                final words = line.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+                final from = seen;
+                seen += words.length;
+                return Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                  decoration: BoxDecoration(
+                    color: fill,
+                    borderRadius: const BorderRadius.only(topLeft: Radius.circular(14), topRight: Radius.circular(14), bottomRight: Radius.circular(14), bottomLeft: Radius.circular(4)),
+                  ),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    for (final b in q.before) ...[
-                      Text(b, style: TextStyle(fontSize: 17, height: 25 / 17, color: t.textSecondary)),
-                      if (_readingOfLine(b) case final r?) Text(r, style: TextStyle(fontSize: 12, height: 16 / 12, color: t.textTertiary)),
-                    ],
+                    Text.rich(
+                      TextSpan(children: [
+                        for (final (k, w) in words.indexed)
+                          TextSpan(
+                            text: '$w ',
+                            style: TextStyle(color: ready || from + k < _readWords ? t.textPrimary : (t.isDark ? t.textTertiary : const Color(0xFFD1D3D8))),
+                          ),
+                      ]),
+                      style: const TextStyle(fontSize: 17, height: 24 / 17, fontWeight: FontWeight.w700),
+                    ),
+                    if (_readingOfLine(line) case final r?) Text(r, style: TextStyle(fontSize: 12, height: 16 / 12, color: t.textTertiary)),
+                  ]),
+                );
+              }
+
+              final picked = option != null && q.checkOption(option!);
+              return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                _cover(40, radius: 8),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(children: [
+                    for (final b in q.before) bubble(b),
+                    const SizedBox(height: 4),
+                    CustomPaint(
+                      painter: picked ? null : _Dashed(color: t.isDark ? t.stroke : const Color(0xFFDCDEE3)),
+                      child: Container(
+                        width: double.infinity,
+                        constraints: const BoxConstraints(minHeight: 86),
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.all(14),
+                        decoration: picked ? BoxDecoration(color: t.isDark ? t.marker : _mintPale, borderRadius: BorderRadius.circular(14)) : null,
+                        child: picked
+                            ? Text(q.answer, textAlign: TextAlign.center, style: TextStyle(fontSize: 17, height: 24 / 17, fontWeight: FontWeight.w800, color: t.isDark ? t.brandInk : _mint))
+                            : Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+                                decoration: BoxDecoration(color: _faint(t), borderRadius: BorderRadius.circular(8)),
+                                child: Text('?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: t.textTertiary)),
+                              ),
+                      ),
+                    ),
                   ]),
                 ),
-                SoundButtons(q.before.join('\n'), voice: _voice, language: _spoken(q.before.join('\n')), color: t.textPrimary),
-              ]),
-            ),
-            const SizedBox(height: 10),
-            Icon(Icons.arrow_downward_rounded, color: t.textTertiary),
-            const SizedBox(height: 10),
-            for (final o in q.options)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: _Chip(
-                  o,
-                  wide: true,
-                  reading: _readingOfLine(o),
-                  look: option == null
-                      ? _ChipLook.idle
-                      : (o == q.answer ? (option == o ? _ChipLook.picked : (answered ? _ChipLook.right : _ChipLook.dim)) : (option == o ? _ChipLook.wrong : _ChipLook.dim)),
-                  onTap: option != null || answered ? null : () => _pickNext(o),
+              ]);
+            }),
+            const SizedBox(height: 28),
+            if (!_speaks)
+              for (final o in q.options)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: AnimatedOpacity(
+                    duration: const Duration(milliseconds: 250),
+                    opacity: _readDone || option != null || answered || _back != null ? 1 : 0.35,
+                    child: _Chip(
+                      o,
+                      wide: true,
+                      reading: _readingOfLine(o),
+                      look: option == null
+                          ? _ChipLook.idle
+                          : (o == q.answer ? (option == o ? _ChipLook.picked : (answered ? _ChipLook.right : _ChipLook.dim)) : (option == o ? _ChipLook.wrong : _ChipLook.dim)),
+                      onTap: option != null || answered || !(_readDone || _back != null) ? null : () => _pickNext(o),
+                    ),
+                  ),
                 ),
-              ),
-            if (_speaks && !answered) ...[const SizedBox(height: 24), _speakPanel(t)],
+            if (_speaks && !answered) ...[const SizedBox(height: 8), _speakPanel(t)],
           ],
         QuizKind.multiBlank => [
             _RowsBoard(
@@ -1071,41 +1227,66 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
             ),
           ],
         QuizKind.meaning => [
-            Builder(builder: (context) {
-              final big = Text(q.prompt,
-                  style: TextStyle(fontSize: 30, height: 38 / 30, fontWeight: FontWeight.w800, letterSpacing: -0.6, color: t.textPrimary));
-              final i = _asked.firstOrNull;
-              if (i == null || !_hasCard(q.prompt)) return big;
-              return Align(
-                alignment: Alignment.centerLeft,
-                child: GestureDetector(
-                  onTapUp: (d) =>
-                      _card(q.tokens[i].raw, QuizQuestion.textUpTo(q.tokens, i), d.globalPosition, of: q.translation, index: q.lineIndex),
-                  child: big,
-                ),
-              );
-            }),
-            if (showReading && _wordReading(q.prompt) != null)
-              Text(_wordReading(q.prompt)!, style: TextStyle(fontSize: 14, color: t.textTertiary)),
-            const SizedBox(height: 10),
-            _boldLine(t, q),
-            const SizedBox(height: 28),
-            ..._options(q),
-          ],
-        QuizKind.echo when _hidden => [
-            _heard(t, q.line),
-            const SizedBox(height: 8),
-            Center(
-              child: TextButton.icon(
-                onPressed: () => setState(() => _peek = true),
-                icon: const Icon(Icons.visibility_outlined, size: 18),
-                label: Text(tr('가사 보기')),
+            // 01 (v3): a card of the word, big, and its line with the word in mint; the translation
+            // waits behind 해석 보기. An idiom has a small tag.
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
+              decoration: BoxDecoration(
+                color: t.isDark ? t.surface : const Color(0xFFF7F8F9),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: t.isDark ? t.stroke : const Color(0xFFDCDEE3), width: 1.5),
               ),
+              child: Column(children: [
+                if (q.idiomMeanings.isNotEmpty || q.prompt.contains(' '))
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(color: _faint(t), borderRadius: BorderRadius.circular(6)),
+                    child: Text(tr('숙어'), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: t.textSecondary)),
+                  ),
+                Builder(builder: (context) {
+                  final big = Text(q.prompt,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: q.prompt.length > 14 ? 28 : 36, height: 1.2, fontWeight: FontWeight.w800, letterSpacing: -0.6, color: t.textPrimary));
+                  final i = _asked.firstOrNull;
+                  if (i == null || !_hasCard(q.prompt)) return big;
+                  return GestureDetector(
+                    onTapUp: (d) => _card(q.tokens[i].raw, QuizQuestion.textUpTo(q.tokens, i), d.globalPosition, of: q.translation, index: q.lineIndex),
+                    child: big,
+                  );
+                }),
+                if (showReading && _wordReading(q.prompt) != null)
+                  Text(_wordReading(q.prompt)!, style: TextStyle(fontSize: 14, color: t.textTertiary)),
+                const SizedBox(height: 12),
+                _sentence(t, q, size: 16, bold: (i) => _asked.contains(i)),
+                if (q.translation != null && !answered) ...[
+                  const SizedBox(height: 4),
+                  _showTr
+                      ? Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: _translation(t, q, TextStyle(fontSize: 13, height: 19 / 13, color: t.textSecondary), marks: false),
+                        )
+                      : TextButton(
+                          onPressed: () => setState(() => _showTr = true),
+                          style: TextButton.styleFrom(foregroundColor: t.textTertiary, visualDensity: VisualDensity.compact),
+                          child: Text(tr('해석 보기'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                        ),
+                ],
+              ]),
             ),
             const SizedBox(height: 24),
-            _speakPanel(t),
+            ..._options(q),
           ],
-        QuizKind.speak || QuizKind.echo => [
+        QuizKind.echo => [
+            _sleeve(t, q.line),
+            const SizedBox(height: 26),
+            // what is still to say in grey, what was said in mint
+            _sentence(t, q, ink: answered ? null : (t.isDark ? t.textTertiary : const Color(0xFFD1D3D8))),
+            const SizedBox(height: 32),
+            if (!answered) _speakPanel(t),
+          ],
+        QuizKind.speak => [
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(child: _sentence(t, q)),
               if (!answered)
@@ -1116,46 +1297,135 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
           ],
       };
 
-  /// The line as a sound only (L, before 가사 보기): its wave moves while it plays, a tap plays it again.
-  Widget _heard(AppTheme t, String text) => Row(children: [
-        Expanded(
-          child: Semantics(
-            button: true,
-            label: tr('다시 듣기'),
-            excludeSemantics: true,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(16),
-              // The usual speed; the turtle beside it is the slow one (QA #148).
-              onTap: () => Speech.instance.say(text, voice: _voice, language: _spoken(text)),
+  /// The line on ruled lines: the words given (the start of 03 Lv3) and those put there, a tap
+  /// taking one back.
+  Widget _noteSentence(AppTheme t, QuizQuestion q) {
+    const pitch = 56.0;
+    final style = TextStyle(fontSize: 18, height: 1.3, fontWeight: FontWeight.w700, color: t.textPrimary);
+    final missed = answered && !right! ? {for (final n in _missed) n} : const <int>{};
+    final items = <Widget>[
+      for (final (i, w) in q.tokens.indexed)
+        if (!q.slots.contains(i))
+          SizedBox(height: 50, child: Center(widthFactor: 1, child: Text(QuizToken.shown(w.raw), style: style)))
+        else if (_wordAt(q.slots.indexOf(i)) case final word?)
+          _noteChip(q, q.slots.indexOf(i), _Chip(
+            word,
+            look: !answered ? _ChipLook.idle : (missed.contains(q.slots.indexOf(i)) ? _ChipLook.wrong : _ChipLook.right),
+            onTap: answered
+                ? null
+                : () => _edit(() {
+                      final n = q.slots.indexOf(i);
+                      final left = [...placed]..[n] = _empty;
+                      while (left.isNotEmpty && left.last == _empty) {
+                        left.removeLast();
+                      }
+                      placed = left;
+                    }),
+          )),
+    ];
+    return LayoutBuilder(builder: (context, box) {
+      final rows = max(2, (q.line.length * 11 / box.maxWidth).ceil() + 1);
+      return Stack(children: [
+        Positioned.fill(child: CustomPaint(painter: _NoteLines(pitch: pitch, color: _faint(t)))),
+        ConstrainedBox(
+          constraints: BoxConstraints(minHeight: pitch * rows),
+          child: Wrap(spacing: 8, runSpacing: pitch - 50, children: items),
+        ),
+      ]);
+    });
+  }
+
+  /// A word on the ruled lines can be dragged onto another to change places, until the answer.
+  Widget _noteChip(QuizQuestion q, int n, Widget chip) {
+    if (answered || q.slots.length < 2) return chip;
+    return _draggable(
+      chip: placed[n],
+      feedback: Material(color: Colors.transparent, child: _Chip(q.chips[placed[n]], look: _ChipLook.picked)),
+      onDrop: (from) => _edit(() {
+        final at = placed.indexOf(from);
+        placed = [...placed]
+          ..[at] = placed[n]
+          ..[n] = from;
+      }),
+      child: chip,
+    );
+  }
+
+  /// S4 (08, 09, 10): the cover with a band of the line's wave, and under it the sound, the usual
+  /// speed in mint and the slow one in white, both standing up.
+  Widget _sleeve(AppTheme t, String text) {
+    final language = _spoken(text);
+    Widget push(bool slow) => Semantics(
+          button: true,
+          label: slow ? tr('천천히 듣기') : tr('다시 듣기'),
+          excludeSemantics: true,
+          child: GestureDetector(
+            onTap: () => Speech.instance.say(text, voice: _voice, language: language, slow: slow),
+            child: Container(
+              width: slow ? 62 : 92,
+              height: 62,
+              padding: const EdgeInsets.fromLTRB(2, 2, 2, 5),
+              decoration: BoxDecoration(color: slow ? const Color(0xFFDCDEE3) : const Color(0xFF00C9A3), borderRadius: BorderRadius.circular(16)),
               child: Container(
-                height: 88,
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                decoration: BoxDecoration(
-                  color: t.brand.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: t.brand.withValues(alpha: 0.5), width: 1.5),
-                ),
-                // It moves from the tap on, while the sound is still being made (QA 12/29).
-                child: ValueListenableBuilder(
-                  valueListenable: Speech.instance.pending,
-                  builder: (_, now, _) => Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Icon(Icons.volume_up_rounded, size: 30, color: t.brandInk),
-                    const SizedBox(width: 14),
-                    Flexible(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: SoundWave(color: t.brandInk, height: 40, bars: 15, playing: now != null && now.$1 == text.trim() && !now.$2),
-                      ),
-                    ),
-                  ]),
+                decoration: BoxDecoration(color: slow ? t.background : const Color(0xFF1DF2CB), borderRadius: BorderRadius.circular(14)),
+                child: Center(
+                  child: slow
+                      ? Text('🐢', style: const TextStyle(fontSize: 24, height: 1))
+                      : const Icon(Icons.volume_up_rounded, size: 30, color: Color(0xFF1A1C20)),
                 ),
               ),
             ),
           ),
-        ),
-        const SizedBox(width: 10),
-        SlowButton(text, voice: _voice, language: _spoken(text), color: t.brandInk, size: 88),
-      ]);
+        );
+    return Column(children: [
+      SizedBox(
+        height: 104,
+        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          _cover(104, radius: 12),
+          Transform.translate(
+            offset: const Offset(-10, 0),
+            child: Container(
+              width: 160,
+              height: 72,
+              padding: const EdgeInsets.only(left: 20, right: 16),
+              decoration: BoxDecoration(
+                color: t.isDark ? t.surface : const Color(0xFFF7F8F9),
+                borderRadius: const BorderRadius.horizontal(right: Radius.circular(36)),
+                border: Border.all(color: t.isDark ? t.stroke : const Color(0xFFDCDEE3), width: 1.5),
+              ),
+              child: ValueListenableBuilder(
+                valueListenable: Speech.instance.pending,
+                builder: (_, now, _) => FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: SoundWave(color: _mint, height: 30, bars: 13, playing: now != null && now.$1 == text.trim()),
+                ),
+              ),
+            ),
+          ),
+        ]),
+      ),
+      const SizedBox(height: 14),
+      Row(mainAxisAlignment: MainAxisAlignment.center, children: [push(false), const SizedBox(width: 12), push(true)]),
+    ]);
+  }
+
+  /// 04: the idiom's meaning is a hint, hidden until it is asked for (Jun 12/31).
+  Widget _idiomHint(AppTheme t, QuizQuestion q) {
+    if (q.idiomMeanings.isEmpty) return const SizedBox.shrink();
+    return Center(
+      child: _hint || answered
+          ? Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(color: t.isDark ? t.marker : _mintPale, borderRadius: BorderRadius.circular(10)),
+              child: Text(q.idiomMeanings.first, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.isDark ? t.brandInk : _mint)),
+            )
+          : TextButton.icon(
+              onPressed: () => setState(() => _hint = true),
+              icon: const Icon(Icons.lightbulb_outline_rounded, size: 18),
+              label: Text(tr('힌트')),
+            ),
+    );
+  }
 
   /// The line read aloud again (K): one button in two, as Duolingo has it (QA 12/29).
   Widget _again(AppTheme t, String text) => Align(
@@ -1171,9 +1441,6 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     _play(QuizSound.right);
     _tune();
   }
-
-  /// The line with the asked word in bold, where its meaning comes from, with its 발음.
-  Widget _boldLine(AppTheme t, QuizQuestion q) => _sentence(t, q, size: 16, bold: (i) => _asked.contains(i));
 
   /// The question's line, some words marked, every word opening its card.
   Widget _lyric(QuizQuestion q, {required TextStyle style, required bool Function(int token) mark, TextStyle? markStyle}) => _Words(
@@ -1199,12 +1466,14 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
 
   /// The line with its blanks; the other words open the word card. A blank's 발음 comes with the
   /// answer.
-  Widget _sentence(AppTheme t, QuizQuestion q, {double size = 22, bool Function(int token)? bold, bool Function(int token)? marked}) {
+  Widget _sentence(AppTheme t, QuizQuestion q, {double size = 0, bool Function(int token)? bold, bool Function(int token)? marked, Color? ink}) {
     final sounds = _lineReading(q);
-    final style = TextStyle(fontSize: size, height: 1.4, color: bold == null ? t.textPrimary : t.textSecondary);
+    // v3: the line in the middle, 18 to 19, smaller when long.
+    if (size == 0) size = q.line.length > 48 ? 18 : 19;
+    final style = TextStyle(fontSize: size, height: 1.4, fontWeight: bold == null ? FontWeight.w700 : FontWeight.w400, color: ink ?? (bold == null ? t.textPrimary : t.textSecondary));
     final small = TextStyle(fontSize: 12, height: 16 / 12, color: t.textTertiary);
-    final strong = TextStyle(fontWeight: FontWeight.w700, color: t.textPrimary), said = TextStyle(fontWeight: FontWeight.w700, color: t.brandInk);
-    final words = Wrap(spacing: 6, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.end, children: [
+    final strong = TextStyle(fontWeight: FontWeight.w800, color: t.isDark ? t.brandInk : _mint), said = TextStyle(fontWeight: FontWeight.w700, color: t.isDark ? t.brandInk : _mint);
+    final words = Wrap(spacing: 6, runSpacing: 8, alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.end, children: [
       for (final (i, w) in q.tokens.indexed)
         Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
               if (q.slots.contains(i) || q.typed.contains(i))
@@ -1240,7 +1509,8 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     return GestureDetector(
       onTapUp: (d) => _card(word, QuizQuestion.textUpTo(q.tokens, i), d.globalPosition, of: q.translation, index: q.lineIndex),
       child: Text(word,
-          style: style.copyWith(decoration: TextDecoration.underline, decorationStyle: TextDecorationStyle.dotted, decorationColor: t.textTertiary)),
+          // a faint line under each word that opens a card (v3, 12/31)
+          style: style.copyWith(decoration: TextDecoration.underline, decorationThickness: 1.5, decorationColor: t.textPrimary.withValues(alpha: 0.16))),
     );
   }
 
@@ -1304,12 +1574,36 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     final written = fields[n].text.trim();
     final grade = answered ? q.gradeWritten(n, written, lookup: lookup) : null;
     final ink = switch (grade) {
-      WrittenGrade.right => t.brand,
-      WrittenGrade.nearly => t.gold,
-      WrittenGrade.wrong => _wrong,
-      null => t.brand,
+      WrittenGrade.right || WrittenGrade.nearly => _mint, // a slip is right (12/31)
+      WrittenGrade.wrong => _red,
+      null => _mint,
     };
     final now = !answered && n == _writing;
+    // A3: a box for each letter (설정 → 실험중 → 단어 쓰기 칸).
+    final want = q.typedWords[n];
+    if (!answered && !_writeChips && context.model.settings.quizWriteBoxes && want.length <= 14) {
+      return GestureDetector(
+        onTap: () {
+          setState(() => _writing = n);
+          _writeFocus[n].requestFocus();
+        },
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          for (var k = 0; k < want.length; k++)
+            Container(
+              width: 26,
+              height: 34,
+              margin: const EdgeInsets.symmetric(horizontal: 2),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: k < written.length ? (t.isDark ? t.marker : _mintPale) : _faint(t),
+                borderRadius: BorderRadius.circular(7),
+                border: Border(bottom: BorderSide(color: now && k == written.length ? _mint : Colors.transparent, width: 2)),
+              ),
+              child: Text(k < written.length ? written[k] : '', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: t.textPrimary)),
+            ),
+        ]),
+      );
+    }
     return GestureDetector(
       onTap: answered
           ? null
@@ -1321,12 +1615,13 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
         constraints: const BoxConstraints(minWidth: 72),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         decoration: BoxDecoration(
-          color: !answered ? t.surfaceRaised : ink.withValues(alpha: 0.2),
+          color: !answered ? (now ? (t.isDark ? t.marker : _mintPale) : _faint(t)) : ink.withValues(alpha: 0.16),
           borderRadius: BorderRadius.circular(8),
-          border: Border(bottom: BorderSide(color: answered ? ink : (now ? t.brandInk : t.textTertiary), width: 2)),
+          border: Border(bottom: BorderSide(color: answered ? ink : (now ? _mint : t.textTertiary), width: 2)),
         ),
         child: Text(
-          answered ? q.typedWords[n] : (written.isEmpty ? ' ' : written),
+          // A1: written right in the blank, the caret after it
+          answered ? q.typedWords[n] : (now && !_writeChips ? '$written|' : (written.isEmpty ? ' ' : written)),
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 20, height: 1.4, fontWeight: FontWeight.w700, color: t.textPrimary),
         ),
@@ -1368,12 +1663,17 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
               ],
             );
     } else if (!chips) {
+      // The keyboard is up at once and writes into the blank itself (A1) or its boxes (A3); the
+      // field it types into isn't seen (12/31).
       input = Column(
         children: [
           for (final (n, c) in fields.indexed)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
+            SizedBox(
+              height: 1,
+              child: Opacity(
+                opacity: 0,
               child: TextField(
+                inputFormatters: [FilteringTextInputFormatter.deny(RegExp(r'\s'))], // one word
                 controller: c,
                 focusNode: _writeFocus[n],
                 autofocus: n == 0,
@@ -1400,6 +1700,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
                     _check();
                   }
                 },
+              ),
               ),
             ),
         ],
@@ -1502,8 +1803,36 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
         }
       }
     }
-    final single = q.kind == QuizKind.blank || q.kind == QuizKind.listenBlank;
-    return Wrap(spacing: 10, runSpacing: 10, children: [
+    final single = q.slots.length == 1 && q.kind != QuizKind.half && q.kind != QuizKind.build && q.kind != QuizKind.listen;
+    _ChipLook lookOf(int i) => answered
+        ? (inBlanks
+            ? (placed.contains(i) ? _ChipLook.gone : _ChipLook.dim)
+            : (rightChips.contains(i) ? _ChipLook.right : (placed.contains(i) ? _ChipLook.wrong : _ChipLook.dim)))
+        : (placed.contains(i) ? (single ? _ChipLook.picked : _ChipLook.gone) : _ChipLook.idle);
+    // One blank: its words two by two (v3, 12/31).
+    if (single && q.chips.length <= 4) {
+      Widget one(int i) => _Chip(
+            q.chips[i],
+            wide: true,
+            reading: showReading ? _wordReading(q.chips[i]) : null,
+            look: lookOf(i),
+            onTap: answered ? null : () => _edit(() => placed = [i]),
+          );
+      return Column(children: [
+        for (var i = 0; i < q.chips.length; i += 2)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: IntrinsicHeight(
+              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Expanded(child: one(i)),
+                const SizedBox(width: 10),
+                Expanded(child: i + 1 < q.chips.length ? one(i + 1) : const SizedBox()),
+              ]),
+            ),
+          ),
+      ]);
+    }
+    return Wrap(spacing: 10, runSpacing: 10, alignment: WrapAlignment.center, children: [
       for (final (i, c) in q.chips.indexed)
         _Chip(
           c,
@@ -1651,6 +1980,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     _voiceTimer = Timer(voiceWait, done);
     Future<void>.delayed(const Duration(milliseconds: 350), () async {
       bool still() => mounted && !finished && run?.step == step && !answered;
+      if (still() && q.kind == QuizKind.next) _followWords(step);
       // Once more when no sound came (the voice wasn't ready, QA 12/29).
       if (still() && !await Speech.instance.say(text, voice: _voice, language: _spoken(text)) && still() && Speech.instance.pending.value == null) {
         await Speech.instance.say(text, voice: _voice, language: _spoken(text));
@@ -1660,6 +1990,38 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   }
 
   Timer? _voiceTimer;
+
+  /// 11: how many words of the lines before have been read, as the voice reads them, and whether
+  /// it is done; the choices wait for it (v3, 12/31).
+  int _readWords = 0;
+  bool _readDone = false;
+  Timer? _wordTimer;
+
+  /// The words turn from grey to black as they are read: each for as long as its letters take, a
+  /// pause of 0.6 s between the lines.
+  void _followWords(int step) {
+    _wordTimer?.cancel();
+    final lines = [for (final b in q.before) b.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList()];
+    final waits = <int>[
+      for (final (n, words) in lines.indexed)
+        for (final (k, w) in words.indexed) 110 + 62 * w.length + (k == 0 && n > 0 ? 600 : 0),
+    ];
+    var i = 0;
+    void tick() {
+      if (!mounted || run?.step != step) return;
+      if (i >= waits.length) {
+        setState(() => _readDone = true);
+        return;
+      }
+      _wordTimer = Timer(Duration(milliseconds: waits[i]), () {
+        if (!mounted || run?.step != step) return;
+        setState(() => _readWords = ++i);
+        tick();
+      });
+    }
+
+    tick();
+  }
 
   /// Where the translation says the asked words, when the dictionary can tell for every one of
   /// them, each in a place of its own. Marking only some would leave the others to guess, so then
@@ -1690,7 +2052,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           Text(tr('알겠어요! 이번 퀴즈에서는 이 유형이 안 나와요'), style: TextStyle(fontSize: 17, height: 24 / 17, fontWeight: FontWeight.w700, color: t.brandInk)),
           const SizedBox(height: 12),
-          PrimaryButton(tr('계속하기'), onPressed: goOn),
+          _Push(tr('계속'), onPressed: goOn),
         ]),
       );
 
@@ -1720,8 +2082,9 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
           saved: model.collection.isWordSaved(info.headword, lang: _wordLang(info)),
           language: info.language,
         );
+    final ink2 = t.isDark ? (ok ? t.brandInk : _wrong) : (ok ? _mint : _red);
     return Container(
-      color: Color.alphaBlend(ok ? t.brand.withValues(alpha: 0.16) : _wrong.withValues(alpha: 0.14), t.background),
+      color: t.isDark ? Color.alphaBlend((ok ? _mint : _red).withValues(alpha: 0.18), t.background) : (ok ? _mintPale : _redPale),
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.6),
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
@@ -1734,10 +2097,16 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
               duration: Duration(milliseconds: ok ? 420 : 240),
               curve: ok ? Curves.elasticOut : Curves.easeOutCubic,
               builder: (_, v, child) => Transform.scale(scale: v, alignment: Alignment.centerLeft, child: child),
-              child: Text(
-                    pairs ? tr('다 맞췄어요!') : (ok ? tr('정답이에요!') : tr('아쉬워요')),
-                style: TextStyle(fontSize: 17, height: 24 / 17, fontWeight: FontWeight.w700, color: ink),
-              ),
+              // v3 (12/31): "정답!" with its check, or "정답: rise".
+              child: Row(children: [
+                if (ok) ...[Icon(Icons.check_circle_rounded, size: 22, color: ink2), const SizedBox(width: 6)],
+                Flexible(
+                  child: Text(
+                    pairs ? tr('다 맞췄어요!') : (ok ? tr('정답!') : tr('정답: {0}', [_answerText(q)])),
+                    style: TextStyle(fontSize: 18, height: 24 / 18, fontWeight: FontWeight.w800, color: ink2),
+                  ),
+                ),
+              ]),
             ),
           ),
           if (speakable != null && (Dictionaries.covers(speakable, 'ko') || _isJapanese(speakable)))
@@ -1774,6 +2143,12 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
         Flexible(
           child: SingleChildScrollView(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              // A slip in a written word: what was written, and the word (rize → rise).
+              if (_slipLine case final slip?)
+                Padding(
+                  padding: const EdgeInsets.only(top: 2, bottom: 2),
+                  child: Text(slip, style: TextStyle(fontSize: 15, height: 22 / 15, fontWeight: FontWeight.w700, color: ink2)),
+                ),
               // Words out of order: the line itself is the answer, with the missed places marked.
               if (ordered && !ok)
                 Padding(
@@ -1806,12 +2181,32 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
           ),
         ),
         const SizedBox(height: 12),
-        PrimaryButton(_back == null ? tr('계속하기') : tr('다음 문제'), onPressed: goOn),
+        _Push(_back == null ? tr('계속') : tr('다음 문제'), onPressed: goOn, color: ink2),
       ]),
     );
   }
 
 
+
+  /// The answer, for "정답: …".
+  String _answerText(QuizQuestion q) {
+    if (q.rows.isNotEmpty) return [for (final x in q.rows) x.slotWords.single].join(' · ');
+    if (q.isWrite) return q.typedWords.join(' ');
+    if (q.isFill) return q.slots.length > 3 ? q.line : q.slotWords.join(' ');
+    if (q.options.isNotEmpty && q.answer.isNotEmpty) return q.answer;
+    return q.line;
+  }
+
+  /// A written word right but for a slip: "rize → rise".
+  String? get _slipLine {
+    if (!q.isWrite || right != true) return null;
+    final fields = _fieldsFor(q);
+    final out = [
+      for (final (n, c) in fields.indexed)
+        if (q.gradeWritten(n, c.text, lookup: lookup) == WrittenGrade.nearly) '${c.text.trim()} → ${q.typedWords[n]}',
+    ];
+    return out.isEmpty ? null : out.join(', ');
+  }
 
   /// The grammar card asked about, in short, and the way to all of the line's cards.
   Widget _grammarBox(AppTheme t, GrammarCard g) => Container(
@@ -1976,7 +2371,7 @@ class _Progress extends StatelessWidget {
         tween: Tween(end: value),
         duration: const Duration(milliseconds: 260),
         curve: Curves.easeOutCubic,
-        builder: (_, v, _) => LinearProgressIndicator(value: v, minHeight: 10, color: hot ? t.gold : t.brand, backgroundColor: t.surfaceRaised),
+        builder: (_, v, _) => LinearProgressIndicator(value: v, minHeight: 8, color: hot ? t.gold : t.textPrimary, backgroundColor: _faint(t)),
       ),
     );
     if (inline) {
@@ -2063,22 +2458,79 @@ class _WordsState extends State<_Words> {
   }
 }
 
-class _TranslationCard extends StatelessWidget {
+/// A dashed rounded edge: the place of the line to come (11).
+class _Dashed extends CustomPainter {
+  final Color color;
+  const _Dashed({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    final path = Path()..addRRect(RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(14)));
+    for (final m in path.computeMetrics()) {
+      for (var d = 0.0; d < m.length; d += 12) {
+        canvas.drawPath(m.extractPath(d, min(d + 6, m.length)), p);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Dashed old) => old.color != color;
+}
+
+/// Ruled lines [pitch] apart, the first one [pitch] down, under words put in order.
+class _NoteLines extends CustomPainter {
+  final double pitch;
+  final Color color;
+  const _NoteLines({required this.pitch, required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = color
+      ..strokeWidth = 1.5;
+    for (var y = pitch - 2; y <= size.height; y += pitch) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_NoteLines old) => old.pitch != pitch || old.color != color;
+}
+
+/// The song's cover, and under it a bubble whose tail points up at it (03, 04, 06, 07, 12).
+class _AlbumBubble extends StatelessWidget {
+  final Widget cover;
   final Widget child;
-  const _TranslationCard(this.child);
+  const _AlbumBubble({required this.cover, required this.child});
 
   @override
   Widget build(BuildContext context) {
     final t = context.theme;
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(12)),
-      child: Row(children: [
-        Icon(Icons.translate, size: 18, color: t.brandInk),
-        const SizedBox(width: 10),
-        Expanded(child: child),
+    final fill = t.isDark ? t.surface : const Color(0xFFF7F8F9), edge = t.isDark ? t.stroke : const Color(0xFFDCDEE3);
+    return Column(children: [
+      cover,
+      const SizedBox(height: 12),
+      Stack(clipBehavior: Clip.none, alignment: Alignment.topCenter, children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(16), border: Border.all(color: edge, width: 1.5)),
+          child: Center(child: child),
+        ),
+        // the tail: a square turned, its top half above the bubble, over its edge
+        Positioned(
+          top: -7,
+          child: Transform.rotate(
+            angle: pi / 4,
+            child: Container(width: 13, height: 13, decoration: BoxDecoration(color: fill, border: Border(top: BorderSide(color: edge, width: 1.5), left: BorderSide(color: edge, width: 1.5)))),
+          ),
+        ),
       ]),
-    );
+    ]);
   }
 }
 
@@ -2096,13 +2548,15 @@ class _Chip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.theme;
+    // v3 (12/31): every choice stands up, a border of 2 and 4 under it; a used chip leaves its
+    // place in grey, without its word.
     final (fill, edge, ink) = switch (look) {
-      _ChipLook.idle => (t.surface, t.stroke, t.textPrimary),
-      _ChipLook.picked => (t.marker, t.brandInk, t.textPrimary),
-      _ChipLook.gone => (t.surfaceRaised, t.surfaceRaised, Colors.transparent), // its place stays, so the others don't move
-      _ChipLook.right => (Color.alphaBlend(t.brand.withValues(alpha: 0.2), t.background), t.brand, t.textPrimary),
-      _ChipLook.wrong => (Color.alphaBlend(_wrong.withValues(alpha: 0.14), t.background), _wrong, t.textPrimary),
-      _ChipLook.dim => (t.surface, t.surface, t.textTertiary),
+      _ChipLook.idle => (t.background, t.isDark ? t.stroke : const Color(0xFFDCDEE3), t.textPrimary),
+      _ChipLook.picked => (t.isDark ? t.marker : _mintPale, _mint, t.textPrimary),
+      _ChipLook.gone => (_faint(t), _faint(t), Colors.transparent),
+      _ChipLook.right => (t.isDark ? Color.alphaBlend(_mint.withValues(alpha: 0.25), t.background) : _mintPale, _mint, t.isDark ? t.textPrimary : _mint),
+      _ChipLook.wrong => (t.isDark ? Color.alphaBlend(_red.withValues(alpha: 0.2), t.background) : _redPale, _red, t.isDark ? t.textPrimary : _red),
+      _ChipLook.dim => (t.background, _faint(t), t.textTertiary),
     };
     final gone = look == _ChipLook.gone;
     return Semantics(
@@ -2110,32 +2564,74 @@ class _Chip extends StatelessWidget {
       selected: look == _ChipLook.picked,
       child: ExcludeSemantics(
         excluding: gone,
-        child: Material(
-          color: fill,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: edge, width: 1.5)),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(12),
-            onTap: onTap == null
-                ? null
-                : () {
-                    Haptics.tap();
-                    onTap!();
-                  },
-            child: Container(
-              width: wide ? double.infinity : null,
-              constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: wide ? CrossAxisAlignment.start : CrossAxisAlignment.center,
-                children: [
-                  Text(text, style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w600, color: ink)),
-                  if (reading != null && reading!.isNotEmpty)
-                    Text(reading!, style: TextStyle(fontSize: 11, height: 14 / 11, color: gone ? Colors.transparent : t.textTertiary)),
-                ],
+        child: Container(
+          width: wide ? double.infinity : null,
+          padding: gone ? const EdgeInsets.fromLTRB(0, 0, 0, 4) : const EdgeInsets.fromLTRB(2, 2, 2, 4),
+          decoration: BoxDecoration(color: gone ? Colors.transparent : edge, borderRadius: BorderRadius.circular(14)),
+          child: Material(
+            color: fill,
+            borderRadius: BorderRadius.circular(gone ? 14 : 12),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: onTap == null
+                  ? null
+                  : () {
+                      Haptics.tap();
+                      onTap!();
+                    },
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 46, minWidth: 46),
+                padding: EdgeInsets.symmetric(horizontal: gone ? 16 : 14, vertical: gone ? 10 : 8),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Text(text, textAlign: TextAlign.center, style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w700, color: ink)),
+                    if (reading != null && reading!.isNotEmpty)
+                      Text(reading!, style: TextStyle(fontSize: 11, height: 14 / 11, color: gone ? Colors.transparent : t.textTertiary)),
+                  ],
+                ),
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A button that stands up (v3, 12/31): 50 high, 14 round, its edge 4 under it. The check at the
+/// bottom, and 계속 in the colour of the answer.
+class _Push extends StatelessWidget {
+  final String label;
+  final VoidCallback? onPressed;
+  final Color? color;
+  const _Push(this.label, {this.onPressed, this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.theme;
+    final on = onPressed != null;
+    final fill = on ? (color ?? t.textPrimary) : _faint(t);
+    final edge = on ? Color.lerp(fill, Colors.black, 0.35)! : _faint(t);
+    final ink = on ? (color == null ? t.background : Colors.white) : t.textTertiary;
+    return Semantics(
+      button: true,
+      enabled: on,
+      label: label,
+      excludeSemantics: true,
+      child: Container(
+        height: 54,
+        padding: const EdgeInsets.only(bottom: 4),
+        decoration: BoxDecoration(color: edge, borderRadius: BorderRadius.circular(14)),
+        child: Material(
+          color: fill,
+          borderRadius: BorderRadius.circular(14),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: onPressed,
+            child: Center(child: Text(label, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: ink))),
           ),
         ),
       ),
@@ -2206,8 +2702,6 @@ class _RowsBoardState extends State<_RowsBoard> {
   final picked = <int, String>{};
   Timer? _on;
 
-  static const _gap = 96.0;
-
   @override
   void dispose() {
     _on?.cancel();
@@ -2231,9 +2725,9 @@ class _RowsBoardState extends State<_RowsBoard> {
 
   Widget _row(AppTheme t, int i) {
     final q = widget.rows[i], now = i == at, done = i < at || picked.containsKey(i) || widget.over;
-    final size = now ? 22.0 : 17.0;
-    final ink = now ? t.textPrimary : t.textTertiary;
-    final style = TextStyle(fontSize: size, height: 1.4, fontWeight: now ? FontWeight.w600 : FontWeight.w400, color: ink);
+    final size = 21.0; // the wheel makes the others smaller
+    final ink = t.textPrimary;
+    final style = TextStyle(fontSize: size, height: 1.35, fontWeight: FontWeight.w700, color: ink);
     final slot = q.slots.single;
     final answer = q.slotWords.single;
     final got = widget.over ? answer : picked[i];
@@ -2256,7 +2750,8 @@ class _RowsBoardState extends State<_RowsBoard> {
         TextSpan(text: w.suffix + (slot + 1 < q.tokens.length && !q.tokens[slot + 1].glued ? ' ' : '') + QuizToken.shown(QuizQuestion.textAfter(q.tokens, slot))),
       ]),
       style: style,
-      maxLines: now ? 3 : 2,
+      textAlign: TextAlign.center,
+      maxLines: 2,
       overflow: TextOverflow.ellipsis,
     );
   }
@@ -2266,31 +2761,61 @@ class _RowsBoardState extends State<_RowsBoard> {
     final t = context.theme;
     final n = widget.rows.length;
     // The line on turn sits in the middle; when all are done the last one stays there.
-    final focus = min(at, n - 1).toDouble();
+    final focus = min(at, n - 1);
     final q = at < n ? widget.rows[at] : null;
+    // A wheel (05 확정, 12/31): the further a line is from the middle, the smaller, fainter and more
+    // tilted away; answered, it turns one line on.
+    const scales = [1.0, 0.82, 0.68], fades = [1.0, 0.42, 0.24, 0.12], tilts = [0.0, 18.0, 30.0];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      // the lines as dots, the one on turn long
+      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+        for (var i = 0; i < n; i++)
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
+            margin: const EdgeInsets.symmetric(horizontal: 3),
+            width: i == at ? 22 : 8,
+            height: 8,
+            decoration: BoxDecoration(color: i <= at ? t.textPrimary : _faint(t), borderRadius: BorderRadius.circular(4)),
+          ),
+      ]),
+      const SizedBox(height: 10),
       SizedBox(
-        height: _gap * 3,
+        height: 300,
         child: ClipRect(
-          child: Stack(children: [
+          child: Stack(alignment: Alignment.center, children: [
             for (var i = 0; i < n; i++)
-              AnimatedPositioned(
-                duration: const Duration(milliseconds: 380),
-                curve: Curves.easeOutCubic,
-                left: 0,
-                right: 0,
-                top: _gap * (1 + i - focus),
-                height: _gap,
-                child: AnimatedOpacity(
-                  duration: const Duration(milliseconds: 380),
-                  opacity: i == at || at >= n ? 1 : (i < at ? 0.55 : 0.35),
-                  child: Align(alignment: Alignment.centerLeft, child: _row(t, i)),
+              if ((i - focus).abs() <= 3)
+                TweenAnimationBuilder<double>(
+                  key: ValueKey(i),
+                  tween: Tween(end: (i - focus).toDouble()),
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeOut,
+                  builder: (_, d, child) {
+                    final k = d.abs().clamp(0.0, 2.0);
+                    double lerp(List<double> v) => v[k.floor()] + (v[min(k.floor() + 1, v.length - 1)] - v[k.floor()]) * (k - k.floor());
+                    final y = d.abs() <= 1 ? 96.0 * d : d.sign * (96 + 64 * (d.abs() - 1));
+                    return Transform(
+                      alignment: Alignment.center,
+                      transform: Matrix4.identity()
+                        ..setEntry(3, 2, 0.0015)
+                        ..translateByDouble(0, y, 0, 1)
+                        ..rotateX(-d.sign * lerp(tilts) * pi / 180)
+                        ..scaleByDouble(lerp(scales), lerp(scales), 1, 1),
+                      child: Opacity(opacity: (at >= n ? 1.0 : lerp(fades)).clamp(0.0, 1.0), child: child),
+                    );
+                  },
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    _row(t, i),
+                    if (i == focus && widget.rows[i].translation != null) ...[
+                      const SizedBox(height: 4),
+                      Text(widget.rows[i].translation!, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, height: 18 / 13, color: t.textSecondary)),
+                    ],
+                  ]),
                 ),
-              ),
           ]),
         ),
       ),
-      const SizedBox(height: 20),
+      const SizedBox(height: 16),
       if (q != null)
         for (var c = 0; c < q.chips.length; c += 2)
           Padding(

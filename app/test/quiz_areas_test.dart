@@ -128,9 +128,11 @@ void main() {
     expect(QuizBuilder.written('rain', 'rian'), WrittenGrade.nearly); // 4 letters: one slip
     expect(QuizBuilder.written('sky', 'skt'), WrittenGrade.wrong); // short: as it is
     expect(QuizBuilder.written('beautiful', 'beutifull'), WrittenGrade.nearly); // 8 or more: two
-    expect(QuizBuilder.written('cried', 'cry'), WrittenGrade.nearly); // another form
-    expect(QuizBuilder.written('stopped', 'stops'), WrittenGrade.nearly);
-    expect(QuizBuilder.written('went', 'go'), WrittenGrade.nearly);
+    expect(QuizBuilder.written('cries', 'cry'), WrittenGrade.nearly); // another form
+    expect(QuizBuilder.written('stopping', 'stops'), WrittenGrade.nearly);
+    expect(QuizBuilder.written('children', 'child'), WrittenGrade.nearly);
+    expect(QuizBuilder.written('cried', 'cry'), WrittenGrade.wrong); // but not the past (Jun 12/31)
+    expect(QuizBuilder.written('went', 'go'), WrittenGrade.wrong);
     expect(QuizBuilder.written('걸었어', '걷다', head: (w) => const {'걸었어': '걷다', '걷다': '걷다'}[w]), WrittenGrade.nearly);
     expect(QuizBuilder.written('window', 'wnidwo'), WrittenGrade.wrong);
     expect(QuizBuilder.written('걸어가고', '걸어 가고'), WrittenGrade.right);

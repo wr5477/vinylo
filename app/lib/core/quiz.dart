@@ -597,8 +597,8 @@ class QuizBuilder {
   /// written, syllable by syllable.
   ///
   /// Jun 12/30: a few slips are fine (English 4–7 letters one, 8 or more two; Korean of 3 syllables
-  /// or more one syllable), and so is another form of the word: plural, past, -ing, 3rd person
-  /// (cried for cry), or for Korean the dictionary form or another ending. [head] gives a word's
+  /// or more one syllable), and so is another form of the word: plural, -ing, 3rd person (cries for
+  /// cry), but not a past one (Jun 12/31), or for Korean the dictionary form or another ending. [head] gives a word's
   /// dictionary form when the dictionary knows it; [wantHead] that of the word in the line. Both
   /// are [WrittenGrade.nearly]: right, and the lyric's own form is shown with it.
   static WrittenGrade written(String want, String got, {String? Function(String word)? head, String? wantHead}) {
@@ -628,26 +628,14 @@ class QuizBuilder {
     return d[a.length][b.length];
   }
 
+  /// Irregular forms that aren't past: plurals, and be. A past form is wrong (Jun 12/31).
   static const _irregular = {
-    'was': 'be', 'were': 'be', 'been': 'be', 'is': 'be', 'am': 'be', 'are': 'be', 'went': 'go', 'gone': 'go', 'did': 'do', 'done': 'do',
-    'had': 'have', 'has': 'have', 'made': 'make', 'said': 'say', 'got': 'get', 'gotten': 'get', 'knew': 'know', 'known': 'know',
-    'thought': 'think', 'took': 'take', 'taken': 'take', 'saw': 'see', 'seen': 'see', 'came': 'come', 'gave': 'give', 'given': 'give',
-    'told': 'tell', 'felt': 'feel', 'left': 'leave', 'kept': 'keep', 'held': 'hold', 'found': 'find', 'lost': 'lose', 'fell': 'fall',
-    'fallen': 'fall', 'ran': 'run', 'sang': 'sing', 'sung': 'sing', 'broke': 'break', 'broken': 'break', 'spoke': 'speak',
-    'spoken': 'speak', 'wrote': 'write', 'written': 'write', 'drove': 'drive', 'driven': 'drive', 'flew': 'fly', 'flown': 'fly',
-    'brought': 'bring', 'bought': 'buy', 'caught': 'catch', 'taught': 'teach', 'fought': 'fight', 'sought': 'seek', 'slept': 'sleep',
-    'meant': 'mean', 'met': 'meet', 'paid': 'pay', 'sent': 'send', 'spent': 'spend', 'stood': 'stand', 'understood': 'understand',
-    'won': 'win', 'woke': 'wake', 'wore': 'wear', 'worn': 'wear', 'began': 'begin', 'begun': 'begin', 'became': 'become',
-    'forgot': 'forget', 'forgotten': 'forget', 'chose': 'choose', 'chosen': 'choose', 'drew': 'draw', 'drawn': 'draw', 'grew': 'grow',
-    'grown': 'grow', 'threw': 'throw', 'thrown': 'throw', 'blew': 'blow', 'built': 'build', 'heard': 'hear', 'led': 'lead',
-    'lit': 'light', 'rode': 'ride', 'rose': 'rise', 'risen': 'rise', 'shook': 'shake', 'shone': 'shine', 'sat': 'sit', 'swam': 'swim',
-    'tore': 'tear', 'torn': 'tear', 'hid': 'hide', 'hidden': 'hide', 'bit': 'bite', 'ate': 'eat', 'eaten': 'eat', 'drank': 'drink',
-    'children': 'child', 'men': 'man', 'women': 'woman', 'feet': 'foot', 'teeth': 'tooth', 'mice': 'mouse', 'lives': 'life',
-    'knives': 'knife', 'wives': 'wife', 'leaves': 'leaf', 'wolves': 'wolf',
+    'is': 'be', 'am': 'be', 'are': 'be', 'children': 'child', 'men': 'man', 'women': 'woman', 'feet': 'foot', 'teeth': 'tooth',
+    'mice': 'mouse', 'lives': 'life', 'knives': 'knife', 'wives': 'wife', 'leaves': 'leaf', 'wolves': 'wolf',
   };
 
-  /// What an English word may be a form of: itself, without -s, -es, -ed, -ing (cried, crying, hoped,
-  /// stopped), or its irregular base (went → go).
+  /// What an English word may be a form of: itself, without -s, -es, -ing (cries, crying, hoping,
+  /// stopping), or its irregular base (children → child). Not a past form (Jun 12/31).
   static Set<String> _englishBases(String w) {
     final out = {w, ?_irregular[w]};
     void cut(String end, [String add = '']) {
@@ -662,10 +650,6 @@ class QuizBuilder {
     cut('s');
     cut('es');
     cut('ies', 'y');
-    cut('ed');
-    cut('ed', 'e');
-    cut('d');
-    cut('ied', 'y');
     cut('ing');
     cut('ing', 'e');
     return out;

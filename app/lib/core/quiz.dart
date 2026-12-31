@@ -2408,14 +2408,15 @@ class _Maker {
     },
   );
 
-  QuizQuestion? _grammarMeaning() => _verbForm() ?? _cardMeaning();
+  /// 06: the card meaning first, on any line the cards were found in (Korean, and English by
+  /// en_grammar_ko); E1 only when no card fits (12/31).
+  QuizQuestion? _grammarMeaning() => _cardMeaning() ?? _verbForm();
 
   /// 06 (K1): what the marked part means, by the line's grammar cards.
   QuizQuestion? _cardMeaning() => _best(
     [
       for (final l in _pool)
-        if (!_english(l))
-          for (final h in _hitsOf(l)) (l, h),
+        for (final h in _hitsOf(l)) (l, h),
     ],
     (x) => -_cardCost(x.$2.card) * 2 + _value(x.$1) * 0.2,
     (x) => _otherCardMeanings(x.$2.card, 3).length < 3 ? null : ('grammar ${x.$1.src.index} ${x.$2.card.id}', () => _askGrammarMeaning(x.$1, x.$2, null)),

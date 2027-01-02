@@ -1,0 +1,35 @@
+word	how	ko	es	ja
+af	first	완전/존나	un montón	めちゃくちゃ
+asf	first	완전/존나	un montón	めちゃくちゃ
+tf	first	도대체	qué coño	いったい何
+leng	first	아주 매력적인	buenísimo	超イケてる
+peng	first	아주 매력적인	buenísimo	超イケてる
+aura	add	카리스마	carisma	オーラ
+merk	first	죽이다/박살 내다	cargarse a alguien	やっつける
+drill	add	시카고식 갱스터 랩	drill	ドリル（ラップ）
+curve	add	철벽 치다	dar calabazas	そっけなくふる
+ice	add	다이아몬드	diamantes	ダイヤ
+kicks	first	차다/운동화	patear/zapatillas	蹴る/スニーカー
+zip	add	마약 1온스	una onza de droga	ヤク1オンス
+fly	add	멋진	guay	イケてる
+ting	add	매력적인 여자	chica guapa	イケてる子
+fit	add	옷차림	conjunto	コーデ
+slapper	add	신나는 노래	temazo	ノリのいい曲
+glazing	first	과하게 칭찬하기/유리 끼우기	hacer la pelota/acristalamiento	持ち上げすぎ/ガラスの取りつけ
+glaze	add	과하게 칭찬하다	hacer la pelota	持ち上げる
+pressed	first	누르다/열받은	presionar/picado	押す/イラついた
+snatched	first	낚아채다/완벽하게 예쁜	arrebatar/espectacular	ひったくる/完璧にキマった
+triggered	first	유발하다/발끈한	provocar/alterado	引き起こす/カチンときた
+curved	first	구부리다/철벽 치다	curvar/dar calabazas	曲げる/そっけなくふる
+slumped	first	약에 취해 뻗은/축 늘어진	fuera de combate/desplomado	ぶっ倒れた/ぐったりした
+faded	first	희미해지다/취한	desvanecerse/colocado	色あせる/酔った
+stoned	first	약에 취한	colocado	ラリった
+hammered	first	고주망태가 된	borracho perdido	泥酔した
+plastered	first	고주망태가 된	borracho perdido	泥酔した
+shook	first	흔들다/충격받은	sacudir/en shock	揺さぶる/動揺した
+lit	first	불을 켜다/신나는/취한	encender/a tope/colocado	火をつける/盛り上がった/酔った
+ballin	first	잘나가는/호화롭게 사는	viviendo a lo grande	羽振りがいい
+geeked	first	잔뜩 들뜬/약에 취한	eufórico/colocado	ハイになった
+bih	first	년/녀석	tía	ビッチ
+cooked	first	요리하다/망한	cocinar/acabado	料理する/終わった
+ate	first	먹다/완벽하게 해내다	comer/bordarlo	食べる/完璧にやる

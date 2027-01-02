@@ -66,7 +66,7 @@ void main() {
   });
 
   test('without one, a single word that may be wrong here', () async {
-    final p = await picks('She ate and left no crumbs', '그녀는 완벽하게 해냈어');
+    final p = await picks('She ate and left no crumbs', '그 애 무대는 흠잡을 데 없었어');
     expect(p, hasLength(1));
     expect(p.single.sure, isFalse);
   });
@@ -176,7 +176,7 @@ void main() {
   });
 
   testWidgets('a line always has a word while the AI works, though it may be wrong until then', (t) async {
-    final (_, engine, _) = await open(t, 'She ate and left no crumbs', '그녀는 완벽하게 해냈어');
+    final (_, engine, _) = await open(t, 'She ate and left no crumbs', '그 애 무대는 흠잡을 데 없었어');
     expect(find.text('이 줄의 단어와 표현'), findsOneWidget);
     expect(find.text('crumb'), findsOneWidget);
     await shot(t, '5-slang-waiting');
@@ -200,7 +200,7 @@ void main() {
   });
 
   testWidgets('a retry hides nothing: not the words, nor what the AI had found', (t) async {
-    final (_, engine, _) = await open(t, 'She ate and left no crumbs', '그녀는 완벽하게 해냈어');
+    final (_, engine, _) = await open(t, 'She ate and left no crumbs', '그 애 무대는 흠잡을 데 없었어');
     engine.answer.completeError(const LLMError(LLMErrorKind.unavailable));
     await settle(t);
     expect(find.text('crumb'), findsOneWidget);

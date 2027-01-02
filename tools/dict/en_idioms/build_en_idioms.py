@@ -34,6 +34,35 @@ def meanings(s):
     return list(dict.fromkeys(m.strip() for m in s.split('/') if m.strip()))[:3]
 
 
+def table(name):
+    return csv.DictReader(open(os.path.join(HERE, name), encoding='utf-8'), delimiter='\t', quoting=csv.QUOTE_NONE)
+
+
+def slang(ko, es, ja, levels):
+    """words.txt: slang words the dictionary lacked. senses.txt: slang senses of words it has; "first" gives the
+    whole card, "add" puts the sense after the word's own."""
+    for r in table('words.txt'):
+        for d in (ko, es, ja, levels):
+            d.pop(r['word'], None)  # always last, so that a rerun writes the same files
+        ko[r['word']] = {'p': r['pos'], 'm': meanings(r['ko'])}
+        es[r['word']], ja[r['word']] = [*meanings(r['es']), 2], [*meanings(r['ja']), 2]
+        levels[r['word']] = int(r['level'])
+    for r in table('senses.txt'):
+        w = r['word']
+        if r['how'] == 'first':
+            if w in ('leng', 'merk'):  # read as forms of other words
+                ko[w].pop('b', None)
+            ko[w]['m'] = meanings(r['ko'])
+            es[w], ja[w] = [*meanings(r['es']), 2], [*meanings(r['ja']), 2]
+            continue
+        for d, n in ((es, 'es'), (ja, 'ja')):
+            old = [m for m in d.get(w, []) if isinstance(m, str)]
+            if r[n] not in old:
+                d[w] = [*old[:2], r[n], 2]
+        if r['ko'] not in ko[w]['m']:
+            ko[w]['m'] = [*ko[w]['m'], r['ko']]
+
+
 def main():
     ko, es, ja, levels = (read(n) for n in ('en_ko', 'en_es', 'en_ja', 'en_levels'))
     for k in (open(ADDED, encoding='utf-8').read().split('\n') if os.path.exists(ADDED) else []):
@@ -58,6 +87,7 @@ def main():
         hard = {k: sorted((levels.get(w, 30) for w in k.split()), reverse=True) for k in ks}
         for i, k in enumerate(sorted(ks, key=lambda k: (hard[k], k))):
             levels[k] = levels[rows[k]['idiom']] = (int(band) - 1) * 10 + 1 + i * 10 // len(ks)
+    slang(ko, es['m'], ja['m'], levels)
     for n, d in (('en_ko', ko), ('en_es', es), ('en_ja', ja), ('en_levels', levels)):
         write(n, d)
     open(ADDED, 'w', encoding='utf-8').write('\n'.join(sorted(rows)) + '\n')

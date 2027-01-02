@@ -1,0 +1,29 @@
+word	pos	ko	es	ja	level
+gyatt	감탄사	세상에/엉덩이가 큰	madre mía	なんてこった/尻がデカい	29
+goated	형용사	역대 최고의	el mejor de todos	史上最高の	28
+bandz	명사	돈뭉치	fajos de billetes	札束	27
+rari	명사	페라리	Ferrari	フェラーリ	28
+percs	명사	진통제 알약	pastillas de Percocet	鎮痛剤の錠剤	29
+fr	부사	진짜로	de verdad	マジで	26
+frfr	부사	진짜 진짜로	muy en serio	マジでマジで	28
+bouji	형용사	부티 나는/속물적인	pijo	セレブ気取りの	29
+clouted	형용사	영향력 있는/잘나가는	con mucha influencia	影響力のある	29
+finesser	명사	수완 좋은 사기꾼	estafador hábil	口のうまい詐欺師	29
+juug	동사	한탕 벌다/사기 치다	sacar dinero rápido	ひと稼ぎする	29
+clapback	명사	맞받아치기	respuesta cortante	切り返し	28
+gatekeep	동사	혼자만 알고 안 알려 주다	guardárselo para uno	独り占めして教えない	28
+yassify	동사	화려하게 꾸미다	poner divino	派手に盛る	29
+shooketh	형용사	충격받은	en shock	ショックを受けた	29
+himbo	명사	몸 좋고 머리는 빈 남자	guapo pero tonto	顔だけの男	29
+zaddy	명사	섹시한 연상남	maduro atractivo	セクシーな年上男性	28
+chula	형용사	예쁜	guapa	かわいい	27
+finsta	명사	비공개 인스타 계정	cuenta secreta de Instagram	インスタの裏アカ	29
+foenem	명사	우리 패거리	mi gente	うちの仲間	30
+wagwan	감탄사	잘 지내/무슨 일이야	qué tal	調子どう	29
+wasteman	명사	쓸모없는 놈	inútil	役立たず	29
+yute	명사	젊은이	chaval	若者	29
+trapstar	명사	거리에서 성공한 마약상	estrella del trapicheo	ストリートで成り上がった売人	29
+crashout	명사	앞뒤 안 가리고 폭주하는 사람	alguien que pierde la cabeza	キレて暴走する人	29
+unalive	동사	죽이다	matar	殺す	28
+nepo	형용사	부모 덕 본	enchufado por familia	親の七光りの	28
+situationships	명사	애매한 관계/썸	casi algo	友達以上恋人未満	28

@@ -319,6 +319,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     _hint = false;
     _showTr = false;
     _readWords = 0;
+    _readingNow = -1;
     _readDone = false;
     _voicePending = false;
     _byVoice = false;
@@ -1187,7 +1188,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
               Widget bubble(String line) {
                 final n = seen++;
                 final heard = ready || n < _readWords;
-                final now = !ready && n == _readWords - 1;
+                final now = n == _readingNow;
                 return Container(
                   width: double.infinity,
                   margin: const EdgeInsets.only(bottom: 8),
@@ -1204,7 +1205,11 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
                           style: TextStyle(fontSize: 17, height: 24 / 17, fontWeight: FontWeight.w700, color: heard ? t.textPrimary : (t.isDark ? t.textTertiary : const Color(0xFFD1D3D8))),
                         ),
                       ),
-                      if (now) Padding(padding: const EdgeInsets.only(left: 6, top: 2), child: Icon(Icons.volume_up_rounded, size: 18, color: t.isDark ? t.brandInk : _mint)),
+                      // its place kept, so the bubble doesn't grow when it shows
+                      Padding(
+                        padding: const EdgeInsets.only(left: 6, top: 2),
+                        child: Opacity(opacity: now ? 1 : 0, child: Icon(Icons.volume_up_rounded, size: 18, color: t.isDark ? t.brandInk : _mint)),
+                      ),
                     ]),
                     if (_readingOfLine(line) case final r?) Text(r, style: TextStyle(fontSize: 12, height: 16 / 12, color: t.textTertiary)),
                   ]),
@@ -2116,20 +2121,33 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   /// 11: the lines before read one by one, a second between them, each marked as it is read
   /// (Jun 1/3: they ran into one, and the words' timing was off). [slow] for 🐢.
   int _readTurn = 0;
+
+  /// The line being read now, -1 when none.
+  int _readingNow = -1;
   Future<void> _readLines(int step, {bool slow = false}) async {
     final turn = ++_readTurn; // heard again: the reading before stops
     bool still() => mounted && !finished && run?.step == step && turn == _readTurn;
     final lines = q.before;
     for (final (k, line) in lines.indexed) {
       if (!still()) return;
-      setState(() => _readWords = k + 1);
+      setState(() {
+        _readWords = max(_readWords, k + 1);
+        _readingNow = k;
+      });
       final language = _spoken(line);
+      // the next line made while this one is read, so the pause stays a second
+      if (k + 1 < lines.length) Speech.instance.prepare(lines[k + 1], _voice, language: _spoken(lines[k + 1]));
       if (!await Speech.instance.say(line, voice: _voice, language: language, slow: slow) && still() && Speech.instance.pending.value == null) {
         await Speech.instance.say(line, voice: _voice, language: language, slow: slow);
       }
       if (k + 1 < lines.length) await Future<void>.delayed(const Duration(seconds: 1));
     }
-    if (still()) setState(() => _readDone = true);
+    if (still()) {
+      setState(() {
+        _readDone = true;
+        _readingNow = -1;
+      });
+    }
   }
 
   /// Where the translation says the asked words, when the dictionary can tell for every one of
@@ -3122,7 +3140,8 @@ class _RowsBoardState extends State<_RowsBoard> {
                   },
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
                     _row(t, i),
-                    if (i == focus ? widget.lineReading?.call(widget.rows[i].line) : null case final r?)
+                    // not before it is answered: the 발음 would give the word away
+                    if (i == focus && (picked.containsKey(i) || widget.over) ? widget.lineReading?.call(widget.rows[i].line) : null case final r?)
                       Text(r, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, height: 16 / 12, color: t.textTertiary)),
                     if (i == focus && widget.rows[i].translation != null) ...[
                       const SizedBox(height: 4),

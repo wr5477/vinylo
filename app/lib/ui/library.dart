@@ -10,6 +10,7 @@ import '../app/i18n.dart';
 import '../app/platform_services.dart';
 import '../app/theme.dart';
 import '../core/models.dart';
+import 'browse.dart';
 import 'coin_sheet.dart';
 import 'components.dart';
 import 'song_actions.dart';
@@ -30,6 +31,29 @@ class LibraryView extends StatefulWidget {
 
 class _LibraryViewState extends State<LibraryView> {
   int focus = 0;
+
+  /// 내 컬렉션 (0) or 둘러보기 (1), by the words at the top or a swipe (E2, 1/3).
+  final _pages = PageController();
+  int _page = 0;
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
+
+  Widget _tab(AppTheme t, String label, int i) {
+    final on = _page == i;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => _pages.animateToPage(i, duration: const Duration(milliseconds: 250), curve: Curves.easeOutCubic),
+      child: AnimatedDefaultTextStyle(
+        duration: const Duration(milliseconds: 200),
+        style: TextStyle(fontSize: on ? 18 : 14, height: 1.2, fontWeight: FontWeight.w800, letterSpacing: -0.3, color: on ? t.textPrimary : t.textTertiary),
+        child: Text(label),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -60,10 +84,14 @@ class _LibraryViewState extends State<LibraryView> {
           // Figma "head": title + count.
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-            child: Row(children: [
+            child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
               ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.65),
-                child: Text(tr('내 컬렉션'), style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w700, letterSpacing: -0.24, color: t.textPrimary)),
+                child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+                  Flexible(child: _tab(t, tr('내 컬렉션'), 0)),
+                  const SizedBox(width: 16),
+                  Flexible(child: _tab(t, tr('둘러보기'), 1)),
+                ]),
               ),
               const SizedBox(width: 8),
               // Shrinks before it overflows (a long language, large text).
@@ -71,12 +99,24 @@ class _LibraryViewState extends State<LibraryView> {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerRight,
-                  child: Text(conquered > 0 ? tr('{0}곡 · 정복 {1}곡', [songs.length, conquered]) : tr('{0}곡', [songs.length]),
-                      style: TextStyle(fontSize: 13, letterSpacing: -0.2, color: t.textSecondary)),
+                  child: AnimatedOpacity(
+                    duration: const Duration(milliseconds: 200),
+                    opacity: _page == 0 ? 1 : 0,
+                    child: Text(conquered > 0 ? tr('{0}곡 · 정복 {1}곡', [songs.length, conquered]) : tr('{0}곡', [songs.length]),
+                        style: TextStyle(fontSize: 13, letterSpacing: -0.2, color: t.textSecondary)),
+                  ),
                 ),
               ),
             ]),
           ),
+          Expanded(
+            child: PageView(
+              controller: _pages,
+              // by the words only: the stack, carousel and shelves all swipe sideways
+              physics: const NeverScrollableScrollPhysics(),
+              onPageChanged: (i) => setState(() => _page = i),
+              children: [
+                Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (model.showMusicAppPrompt) const _MusicAppCard(),
           if (songs.isNotEmpty)
             Padding(
@@ -113,6 +153,11 @@ class _LibraryViewState extends State<LibraryView> {
                       ),
                     },
                   ),
+          ),
+                ]),
+                const BrowseView(),
+              ],
+            ),
           ),
         ]),
       ),

@@ -60,9 +60,12 @@ String _under(ShelfEntry e) => [?_latin(e), e.artist].join(' · ');
 class RecommendShelf extends StatelessWidget {
   final CuratedShelf shelf;
   final void Function(ShelfEntry)? onSelect;
-  const RecommendShelf(this.shelf, {super.key, this.onSelect});
 
-  static const _size = 128.0;
+  /// Smaller, for 둘러보기 (E2): covers of 86, a title of 13 and no line under it.
+  final bool compact;
+  const RecommendShelf(this.shelf, {super.key, this.onSelect, this.compact = false});
+
+  double get _size => compact ? 86.0 : 128.0;
 
   @override
   Widget build(BuildContext context) {
@@ -87,9 +90,9 @@ class RecommendShelf extends StatelessWidget {
             Row(children: [
               Icon(icon, size: 18, color: t.brandInk),
               const SizedBox(width: 6),
-              Expanded(child: Text(tr(shelf.title), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: -0.3, color: t.textPrimary))),
+              Expanded(child: Text(tr(shelf.title), style: TextStyle(fontSize: compact ? 13 : 17, fontWeight: FontWeight.w800, letterSpacing: -0.3, color: t.textPrimary))),
             ]),
-            if (why.isNotEmpty) ...[
+            if (why.isNotEmpty && !compact) ...[
               const SizedBox(height: 2),
               Text(why, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: t.textTertiary)),
             ],

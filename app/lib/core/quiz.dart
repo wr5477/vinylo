@@ -123,6 +123,10 @@ class QuizWord {
   /// Whether the first of [meanings] can be taken for the line's: [at] is where the one its [translation] says stands.
   static bool sureOf(List<String> meanings, int? at, String? translation) => at != null || meanings.length < 2 || (translation ?? '').isEmpty;
 
+  /// The same for an idiom, also one with a single meaning: its words may stand there as they are, so the
+  /// translation has to say it.
+  static bool sureIdiom(int? at, String? translation) => at != null || (translation ?? '').isEmpty;
+
   /// [meanings], the one at [at] first.
   static List<String> lineFirst(List<String> meanings, int? at) =>
       at == null || at == 0 ? meanings : [meanings[at], for (final (i, m) in meanings.indexed) if (i != at) m];

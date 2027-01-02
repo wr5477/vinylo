@@ -66,6 +66,12 @@ void main() {
     expect(at(l, 1, 'night')!.meanings, at(base, 1, 'night')!.meanings);
   });
 
+  test('an idiom is sure only when the translation says it, also with one meaning', () {
+    expect(QuizWord.sureIdiom(null, '나를 들어 올려'), isFalse);
+    expect(QuizWord.sureIdiom(0, '포기하지 마'), isTrue);
+    expect(QuizWord.sureIdiom(null, null), isTrue);
+  });
+
   test('a song is asked about once and kept; a failure is left alone for a while', () async {
     final dir = Directory.systemTemp.createTempSync();
     addTearDown(() => dir.deleteSync(recursive: true));

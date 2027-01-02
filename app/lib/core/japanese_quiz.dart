@@ -143,7 +143,7 @@ class JaQuiz {
       final span = [for (var p = pieceAt(from); p <= pieceAt(to - 1); p++) p - here];
       final at = JaDict.lineIndex(phrase.meanings, translation);
       if (span.length > 1) {
-        idiom = (key: phrase.text, meanings: _plain(QuizWord.lineFirst(phrase.meanings, at)), span: span, level: level(phrase.text), sure: QuizWord.sureOf(phrase.meanings, at, translation));
+        idiom = (key: phrase.text, meanings: _plain(QuizWord.lineFirst(phrase.meanings, at)), span: span, level: level(phrase.text), sure: QuizWord.sureIdiom(at, translation));
       }
     }
     return QuizWord(

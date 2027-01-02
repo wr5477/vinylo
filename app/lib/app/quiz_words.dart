@@ -96,14 +96,14 @@ Future<QuizLookup?> quizLookup(List<LyricLine> lines, String target) async {
             final found = ko?.idiomIn(word, before: before, after: after);
             if (found case (final key, final span)) {
               final at = ko!.lineIndex(ko.idioms[key]!, translation);
-              idiom = (key: key, meanings: QuizWord.lineFirst(ko.idioms[key]!, at), span: span, level: dicts.levelNow(key), sure: QuizWord.sureOf(ko.idioms[key]!, at, translation));
+              idiom = (key: key, meanings: QuizWord.lineFirst(ko.idioms[key]!, at), span: span, level: dicts.levelNow(key), sure: QuizWord.sureIdiom(at, translation));
             }
           } else if (en != null && (before != null || after != null)) {
             final pre = (before ?? '').trim().isEmpty ? <String>[] : before!.trim().split(RegExp(r'\s+'));
             final post = (after ?? '').trim().isEmpty ? <String>[] : after!.trim().split(RegExp(r'\s+'));
             final phrase = en.card(word, translation: translation, before: before, after: after);
             if (phrase != null && phrase.span.isNotEmpty && phrase.meanings.isNotEmpty && pre.length + post.length > 0) {
-              idiom = (key: phrase.headword, meanings: QuizWord.lineFirst(phrase.meanings, phrase.lineIndex), span: phrase.span, level: dicts.levelNow(phrase.headword, plain: true), sure: QuizWord.sureOf(phrase.meanings, phrase.lineIndex, translation));
+              idiom = (key: phrase.headword, meanings: QuizWord.lineFirst(phrase.meanings, phrase.lineIndex), span: phrase.span, level: dicts.levelNow(phrase.headword, plain: true), sure: QuizWord.sureIdiom(phrase.lineIndex, translation));
             }
           }
           // "better not forget it was", 잊지 마: the words as they are, no idiom (Jun 1/2).
@@ -133,7 +133,7 @@ QuizWord? _spanish(EsDict es, String word, String? translation, String? before, 
     // baby, sexy, normal: the same word in English gives its own meaning away
     content: !(es.english && own.meanings.first.toLowerCase().split(', ').contains(own.headword)) &&
         RegExp('명사|동사|형용사|부사').hasMatch(es.kind(own.headword).replaceAll('대명사', '')) && !RegExp('전치사|한정사').hasMatch(es.kind(own.headword)),
-    idiom: phrase == null ? null : (key: phrase.headword, meanings: QuizWord.lineFirst(phrase.meanings, phrase.lineIndex), span: phrase.span, level: level(phrase.headword), sure: QuizWord.sureOf(phrase.meanings, phrase.lineIndex, translation)),
+    idiom: phrase == null ? null : (key: phrase.headword, meanings: QuizWord.lineFirst(phrase.meanings, phrase.lineIndex), span: phrase.span, level: level(phrase.headword), sure: QuizWord.sureIdiom(phrase.lineIndex, translation)),
   );
 }
 
@@ -155,7 +155,7 @@ List<CheckLine> wordsToCheck(QuizLookup base, List<LyricLine> lines, Map<int, St
             if (w == null || !w.content) continue;
             final (meanings, sure) = w.idiom == null ? (w.meanings, w.sure) : (w.idiom!.meanings, w.idiom!.sure);
             // One the translation confirmed among several is settled; the only meaning there is may still be wrong.
-            if (meanings.isEmpty || sure && meanings.length > 1) continue;
+            if (meanings.isEmpty || sure && (w.idiom != null || meanings.length > 1)) continue;
             final name = _checkName(t.word, w), key = QuizCheck.keyOf(l.text, name);
             items.putIfAbsent(key, () => CheckItem(key, name, meanings));
           }

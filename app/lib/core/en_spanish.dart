@@ -16,7 +16,8 @@ EnDict enDictInSpanish(Map<String, dynamic> korean, Map<String, dynamic> spanish
         w: <String, dynamic>{
           'b': ?e['b'],
           'h': ?e['h'],
-          'x': ?e['x'],
+          for (final f in const ['x', 'g', 'a', 'v', 'n', 'c'])
+            if (e[f] != null) f: e[f],
           'f': ?forms[e['f']],
           'p': ?enPosInSpanish(e['p'] as String?),
           // a form without meanings of its own (held) shows its base's

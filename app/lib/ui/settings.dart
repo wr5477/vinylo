@@ -246,7 +246,6 @@ class _TrialGroupState extends State<_TrialGroup> {
         _choice(tr('퀴즈 미니 플레이어'), s.quizMiniPlayer, const {false: 'Off', true: 'On'}, (v) => model.updateSettings((x) => x.quizMiniPlayer = v)),
         _choice(tr('쓰기 문제'), s.quizWriteChips, {false: tr('키보드'), true: tr('칩')}, (v) => model.updateSettings((x) => x.quizWriteChips = v)),
         _choice(tr('단어 쓰기 칸'), s.quizWriteBoxes, const {false: 'A1', true: 'A3'}, (v) => model.updateSettings((x) => x.quizWriteBoxes = v)),
-        _choice(tr('말해서 채우기'), s.quizSayButton, const {false: 'Off', true: 'On'}, (v) => model.updateSettings((x) => x.quizSayButton = v)),
         // The quiz's sounds are set here only, not on its top bar (12/31).
         _choice(tr('퀴즈 효과음'), model.prefs.getBool(QuizSounds.prefKey) ?? true, const {false: 'Off', true: 'On'}, (v) {
           model.prefs.setBool(QuizSounds.prefKey, v);

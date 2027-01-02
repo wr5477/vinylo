@@ -954,7 +954,8 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
               // v3 (12/31): the cover in the middle, the translation in a bubble under it, the asked
               // part in mint. 04 shows its idiom's meaning only as a hint.
               _AlbumBubble(
-                cover: _cover(60),
+                side: q.kind == QuizKind.write,
+                cover: _cover(q.kind == QuizKind.write ? 44 : 60),
                 child: _translation(
                   t,
                   q,
@@ -963,7 +964,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
                   markStyle: TextStyle(fontWeight: FontWeight.w800, color: t.isDark ? t.brandInk : _mint, backgroundColor: t.isDark ? t.marker : _mintPale),
                 ),
               ),
-              const SizedBox(height: 24),
+              SizedBox(height: q.kind == QuizKind.write ? 16 : 24),
             ],
             ..._body(t, q),
           ];
@@ -1437,7 +1438,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
                 decoration: BoxDecoration(color: slow ? t.background : const Color(0xFF1DF2CB), borderRadius: BorderRadius.circular(10)),
                 child: Center(
                   child: slow
-                      ? Text('🐢', style: const TextStyle(fontSize: 18, height: 1))
+                      ? const CustomPaint(size: Size(24, 18), painter: _Turtle(Color(0xFF1A1C20)))
                       : const Icon(Icons.volume_up_rounded, size: 22, color: Color(0xFF1A1C20)),
                 ),
               ),
@@ -2632,12 +2633,38 @@ class _NoteLines extends CustomPainter {
 class _AlbumBubble extends StatelessWidget {
   final Widget cover;
   final Widget child;
-  const _AlbumBubble({required this.cover, required this.child});
+
+  /// The cover at the left and the bubble beside it, its tail to the left (v3 12, over the keyboard).
+  final bool side;
+  const _AlbumBubble({required this.cover, required this.child, this.side = false});
 
   @override
   Widget build(BuildContext context) {
     final t = context.theme;
     final fill = t.isDark ? t.surface : const Color(0xFFF7F8F9), edge = t.isDark ? t.stroke : const Color(0xFFDCDEE3);
+    if (side) {
+      return Row(children: [
+        cover,
+        const SizedBox(width: 14),
+        Expanded(
+          child: Stack(clipBehavior: Clip.none, alignment: Alignment.centerLeft, children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+              decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(16), border: Border.all(color: edge, width: 1.5)),
+              child: child,
+            ),
+            Positioned(
+              left: -7,
+              child: Transform.rotate(
+                angle: -pi / 4,
+                child: Container(width: 13, height: 13, decoration: BoxDecoration(color: fill, border: Border(top: BorderSide(color: edge, width: 1.5), left: BorderSide(color: edge, width: 1.5)))),
+              ),
+            ),
+          ]),
+        ),
+      ]);
+    }
     return Column(children: [
       cover,
       const SizedBox(height: 12),
@@ -3434,4 +3461,36 @@ class _DesignScale extends StatelessWidget {
       );
     });
   }
+}
+
+
+/// The slow sound's turtle as a line drawing (v3 08-10), not the emoji.
+class _Turtle extends CustomPainter {
+  final Color color;
+  const _Turtle(this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width, h = size.height;
+    final p = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.8
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    // the shell, a dome on a line
+    final shell = Rect.fromLTRB(w * 0.08, h * 0.12, w * 0.74, h * 1.1);
+    canvas.drawArc(shell, pi, pi, false, p);
+    canvas.drawLine(Offset(w * 0.02, h * 0.62), Offset(w * 0.8, h * 0.62), p);
+    // the pattern on it
+    canvas.drawLine(Offset(w * 0.41, h * 0.14), Offset(w * 0.41, h * 0.62), p);
+    canvas.drawArc(Rect.fromLTRB(w * 0.2, h * 0.3, w * 0.62, h * 0.9), pi, pi, false, p);
+    // the head and the feet
+    canvas.drawCircle(Offset(w * 0.88, h * 0.5), h * 0.13, p);
+    canvas.drawLine(Offset(w * 0.2, h * 0.62), Offset(w * 0.16, h * 0.88), p);
+    canvas.drawLine(Offset(w * 0.6, h * 0.62), Offset(w * 0.64, h * 0.88), p);
+  }
+
+  @override
+  bool shouldRepaint(_Turtle old) => old.color != color;
 }

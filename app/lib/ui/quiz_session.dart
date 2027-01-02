@@ -1368,13 +1368,12 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   /// The line on ruled lines: the words given (the start of 03 Lv3) and those put there, a tap
   /// taking one back.
   Widget _noteSentence(AppTheme t, QuizQuestion q) {
-    const pitch = 56.0;
+    const pitch = 50.0;
     final missed = answered && !right! ? {for (final n in _missed) n} : const <int>{};
     final items = <Widget>[
       for (final (i, w) in q.tokens.indexed)
         if (!q.slots.contains(i))
-          // the words given stand as chips too (v3 03 Lv3)
-          _Chip(QuizToken.shown(w.raw), look: _ChipLook.idle)
+          SizedBox(height: 42, child: Center(widthFactor: 1, child: Text(QuizToken.shown(w.raw), style: TextStyle(fontSize: 17, height: 1.3, fontWeight: FontWeight.w700, color: t.textPrimary))))
         else if (_wordAt(q.slots.indexOf(i)) case final word?)
           _noteChip(q, q.slots.indexOf(i), _Chip(
             word,
@@ -1397,7 +1396,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
         Positioned.fill(child: CustomPaint(painter: _NoteLines(pitch: pitch, color: _faint(t)))),
         ConstrainedBox(
           constraints: BoxConstraints(minHeight: pitch * rows),
-          child: Wrap(spacing: 8, runSpacing: pitch - 50, children: items),
+          child: Wrap(spacing: 8, runSpacing: pitch - 42, crossAxisAlignment: WrapCrossAlignment.center, children: items),
         ),
       ]);
     });
@@ -1430,16 +1429,16 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
           child: GestureDetector(
             onTap: () => Speech.instance.say(text, voice: _voice, language: language, slow: slow),
             child: Container(
-              width: slow ? 62 : 92,
-              height: 62,
+              width: slow ? 44 : 66,
+              height: 44,
               padding: const EdgeInsets.fromLTRB(2, 2, 2, 5),
-              decoration: BoxDecoration(color: slow ? const Color(0xFFDCDEE3) : const Color(0xFF00C9A3), borderRadius: BorderRadius.circular(16)),
+              decoration: BoxDecoration(color: slow ? const Color(0xFFDCDEE3) : const Color(0xFF00C9A3), borderRadius: BorderRadius.circular(12)),
               child: Container(
-                decoration: BoxDecoration(color: slow ? t.background : const Color(0xFF1DF2CB), borderRadius: BorderRadius.circular(14)),
+                decoration: BoxDecoration(color: slow ? t.background : const Color(0xFF1DF2CB), borderRadius: BorderRadius.circular(10)),
                 child: Center(
                   child: slow
-                      ? Text('🐢', style: const TextStyle(fontSize: 24, height: 1))
-                      : const Icon(Icons.volume_up_rounded, size: 30, color: Color(0xFF1A1C20)),
+                      ? Text('🐢', style: const TextStyle(fontSize: 18, height: 1))
+                      : const Icon(Icons.volume_up_rounded, size: 22, color: Color(0xFF1A1C20)),
                 ),
               ),
             ),
@@ -1447,32 +1446,32 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
         );
     return Column(children: [
       SizedBox(
-        height: 104,
+        height: 70,
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          _cover(104, radius: 12),
+          _cover(70, radius: 10),
           Transform.translate(
             offset: const Offset(-10, 0),
             child: Container(
-              width: 160,
-              height: 72,
+              width: 120,
+              height: 50,
               padding: const EdgeInsets.only(left: 20, right: 16),
               decoration: BoxDecoration(
                 color: t.isDark ? t.surface : const Color(0xFFF7F8F9),
-                borderRadius: const BorderRadius.horizontal(right: Radius.circular(36)),
+                borderRadius: const BorderRadius.horizontal(right: Radius.circular(25)),
                 border: Border.all(color: t.isDark ? t.stroke : const Color(0xFFDCDEE3), width: 1.5),
               ),
               child: ValueListenableBuilder(
                 valueListenable: Speech.instance.pending,
                 builder: (_, now, _) => FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: SoundWave(color: _mint, height: 30, bars: 13, playing: now != null && now.$1 == text.trim()),
+                  child: SoundWave(color: _mint, height: 22, bars: 11, playing: now != null && now.$1 == text.trim()),
                 ),
               ),
             ),
           ),
         ]),
       ),
-      const SizedBox(height: 14),
+      const SizedBox(height: 10),
       Row(mainAxisAlignment: MainAxisAlignment.center, children: [push(false), const SizedBox(width: 12), push(true)]),
     ]);
   }
@@ -2708,14 +2707,15 @@ class _Chip extends StatelessWidget {
                       onTap!();
                     },
               child: Container(
-                constraints: const BoxConstraints(minHeight: 46, minWidth: 46),
-                padding: EdgeInsets.symmetric(horizontal: gone ? 16 : 14, vertical: gone ? 10 : 8),
+                // the word chips are smaller than the 2×2 choices, as drawn
+                constraints: BoxConstraints(minHeight: wide ? 46 : 36, minWidth: wide ? 46 : 36),
+                padding: EdgeInsets.symmetric(horizontal: gone ? (wide ? 16 : 14) : (wide ? 14 : 12), vertical: wide ? (gone ? 10 : 8) : (gone ? 8 : 6)),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Text(text, textAlign: TextAlign.center, style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w700, color: ink)),
+                    Text(text, textAlign: TextAlign.center, style: TextStyle(fontSize: wide ? 16 : 15, height: 22 / 16, fontWeight: FontWeight.w700, color: ink)),
                     if (reading != null && reading!.isNotEmpty)
                       Text(reading!, style: TextStyle(fontSize: 11, height: 14 / 11, color: gone ? Colors.transparent : t.textTertiary)),
                   ],

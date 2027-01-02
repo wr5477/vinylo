@@ -941,8 +941,9 @@ class EnDict {
 
   /// The card for a tapped word. With the line around it ([before], [after]), a phrase the word
   /// is part of (give you up) gets the phrase's card. The meaning the line's Korean translation
-  /// uses is marked, not moved.
-  DictCard? card(String word, {String? translation, String? before, String? after}) {
+  /// uses is marked, not moved. An idiom that is [literal] in the line, its words meaning just what they say
+  /// (left on the table), gives way to the word's card.
+  DictCard? card(String word, {String? translation, String? before, String? after, bool Function(String idiom)? literal}) {
     if (before != null || after != null) {
       final pre = (before ?? '').trim().isEmpty ? <String>[] : (before ?? '').trim().split(_spaces);
       final post = (after ?? '').trim().isEmpty ? <String>[] : (after ?? '').trim().split(_spaces);
@@ -950,7 +951,10 @@ class EnDict {
       if (phraseAt(words, pre.length) case (final k, final idx)) {
         final e = entries[k] as Map<String, dynamic>;
         final meanings = [for (final m in (e['m'] as List? ?? const [])) m as String];
-        if (meanings.isNotEmpty) {
+        final at = _lineIndex(meanings, translation);
+        // one of several meanings that the translation shows stays: the AI may have been asked about another
+        final out = (literal?.call((e['h'] as String?) ?? k) ?? false) && !(at != null && meanings.length > 1);
+        if (meanings.isNotEmpty && !out) {
           final own = card(word, translation: translation);
           return DictCard(
             word: word.replaceAll(RegExp(r"[^\p{L}'’]", unicode: true), ''),
@@ -958,7 +962,7 @@ class EnDict {
             parts: const [],
             pos: (e['p'] as String?) ?? phrase,
             meanings: meanings,
-            lineIndex: _lineIndex(meanings, translation),
+            lineIndex: at,
             // the tapped word's own meaning, under "more": give · 주다
             own: own == null ? null : (own.headword, own.meanings.first),
             span: [for (final i in idx) i - pre.length],

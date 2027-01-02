@@ -76,6 +76,8 @@ class _LineDetailViewState extends State<LineDetailView> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _load(engine: widget.engine);
       _findPicks();
+      // for a song translated before its words were checked, or when that failed
+      unawaited(context.readModel.checkSong(widget.songID));
     });
   }
 
@@ -95,6 +97,7 @@ class _LineDetailViewState extends State<LineDetailView> {
         translation: model.translationSkipped(widget.songID) ? null : model.collection.translationText(widget.songID, widget.index, target),
         // the hardest one alone, as the AI adds up to three of its own (Jun, 2026-12-30)
         most: model.currentEngine().isAvailable ? 1 : 3,
+        check: model.songCheck(widget.songID),
       );
       if (mounted) setState(() => _picks = picks);
     } catch (e) {

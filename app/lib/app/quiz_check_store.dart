@@ -8,7 +8,7 @@ import '../core/llm.dart';
 import '../core/models.dart';
 import '../core/quiz_check.dart';
 
-/// The words of each song as the AI checked them for the quiz, a small file a song. Asked once; again
+/// The words of each song as the AI checked them for the quiz and the word cards, a small file a song. Asked once; again
 /// only when the lyrics, the translation, the language or the prompt has changed.
 class QuizCheckStore {
   final Directory dir;
@@ -24,9 +24,10 @@ class QuizCheckStore {
   File _file(String songID) => File('${dir.path}/${songID.replaceAll(RegExp('[^A-Za-z0-9-]'), '_')}.json');
 
   static String _from(List<LyricLine> lines, Map<int, String> translations, String target) {
+    // by its letters: the quiz parts Japanese lines into words
     var h = 0x811c9dc5;
     for (final l in lines) {
-      for (final c in '${l.text}\n${translations[l.index] ?? ''}\n'.codeUnits) {
+      for (final c in '${QuizCheck.squash(l.text)}\n${translations[l.index] ?? ''}\n'.codeUnits) {
         h = ((h ^ c) * 0x01000193) & 0xffffffff;
       }
     }
@@ -52,12 +53,12 @@ class QuizCheckStore {
   }
 
   /// Asks [engine] about the song, unless it is being asked already or has just failed. Null when nothing came.
-  Future<QuizCheck?> ask(String songID, List<LyricLine> lines, Map<int, String> translations, Language target, CloudChatEngine engine, List<CheckLine> Function() words) {
+  Future<QuizCheck?> ask(String songID, List<LyricLine> lines, Map<int, String> translations, Language target, CloudChatEngine engine, FutureOr<List<CheckLine>> Function() words) {
     final from = _from(lines, translations, target.code), at = '$songID $from';
     if (_failed[at] case final at? when DateTime.now().difference(at) < rest) return Future.value();
     return _asking[at] ??= () async {
       try {
-        final asked = words();
+        final asked = await words();
         final check = asked.every((l) => l.items.isEmpty) ? const QuizCheck({}) : await engine.checkWords(asked, target);
         _known[songID] = (from, check);
         try {

@@ -178,14 +178,14 @@ void main() {
   testWidgets('a line always has a word while the AI works, though it may be wrong until then', (t) async {
     final (_, engine, _) = await open(t, 'She ate and left no crumbs', '그 애 무대는 흠잡을 데 없었어');
     expect(find.text('이 줄의 단어와 표현'), findsOneWidget);
-    expect(find.text('crumb'), findsOneWidget);
+    expect(find.text('eat and leave no crumbs'), findsOneWidget);
     await shot(t, '5-slang-waiting');
     engine.answer.complete(Explanation(
       expressions: const [Expression(phrase: 'ate and left no crumbs', meaning: '완벽하게 해내다', note: '무대나 옷차림이 흠잡을 데 없을 때 쓰는 슬랭이에요.')],
     ));
     await settle(t);
     expect(find.text('완벽하게 해내다'), findsOneWidget);
-    expect(find.text('crumb'), findsNothing);
+    expect(find.text('eat and leave no crumbs'), findsNothing);
     expect(find.textContaining('Lv.'), findsOneWidget); // the engine gave none: estimated
     await shot(t, '5-slang');
     await close(t);
@@ -203,11 +203,11 @@ void main() {
     final (_, engine, _) = await open(t, 'She ate and left no crumbs', '그 애 무대는 흠잡을 데 없었어');
     engine.answer.completeError(const LLMError(LLMErrorKind.unavailable));
     await settle(t);
-    expect(find.text('crumb'), findsOneWidget);
+    expect(find.text('eat and leave no crumbs'), findsOneWidget);
     engine.answer = Completer();
     await t.tap(find.text('다시 시도'));
     await t.pump(const Duration(milliseconds: 50));
-    expect(find.text('crumb'), findsOneWidget);
+    expect(find.text('eat and leave no crumbs'), findsOneWidget);
     await settle(t);
     await close(t);
   });

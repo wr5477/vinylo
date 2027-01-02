@@ -2128,40 +2128,26 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
                     style: TextStyle(fontSize: 18, height: 24 / 18, fontWeight: FontWeight.w800, color: ink2),
                   ),
                 ),
+                if (speakable != null && (Dictionaries.covers(speakable, 'ko') || _isJapanese(speakable)))
+                  SayButton(speakable, voice: _voice, language: _spoken(speakable), color: ink, visualDensity: VisualDensity.compact),
               ]),
             ),
           ),
-          if (speakable != null && (Dictionaries.covers(speakable, 'ko') || _isJapanese(speakable)))
-            SayButton(speakable, voice: _voice, language: _spoken(speakable), color: ink, visualDensity: VisualDensity.compact),
-        ]),
-        // The line to the saved lines, right or wrong (QA #33), and its explanation (QA 12/29): a
-        // row of their own, so a small phone with large text still has room for them.
-        if (q.lineIndex >= 0)
-          Wrap(spacing: 4, children: [
-            Builder(builder: (_) {
-              final lineSaved = model.collection.isSaved(widget.songID, q.lineIndex);
-              return TextButton.icon(
-                style: TextButton.styleFrom(
-                  foregroundColor: lineSaved ? t.brandInk : t.textPrimary,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  visualDensity: VisualDensity.compact,
-                ),
-                icon: Icon(lineSaved ? Icons.star_rounded : Icons.star_outline_rounded, size: 20),
-                label: Text(lineSaved ? tr('저장됨') : tr('문장 저장'), style: const TextStyle(fontSize: 13)),
-                onPressed: () => model.toggleSaved(widget.songID, q.lineIndex),
-              );
-            }),
-            TextButton.icon(
-              style: TextButton.styleFrom(
-                foregroundColor: t.textPrimary,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
+          if (ok ? null : _whyAsk(picks) case final ask?)
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: t.brandInk,
+                backgroundColor: t.brandInk.withValues(alpha: 0.1),
+                side: BorderSide(color: t.brandInk.withValues(alpha: 0.4)),
+                shape: const StadiumBorder(),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
                 visualDensity: VisualDensity.compact,
               ),
-              icon: const Icon(Icons.menu_book_rounded, size: 18),
-              label: Text(tr('세부 설명'), style: const TextStyle(fontSize: 13)),
-              onPressed: () => showLineDetail(context, songID: widget.songID, index: q.lineIndex, canReplay: false),
+              icon: const Icon(Icons.auto_awesome, size: 14),
+              label: Text(tr('AI 해설'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+              onPressed: () => _showWhy(q, ask),
             ),
-          ]),
+        ]),
         Flexible(
           child: SingleChildScrollView(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -2171,27 +2157,9 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
                   padding: const EdgeInsets.only(top: 2, bottom: 2),
                   child: Text(slip, style: TextStyle(fontSize: 15, height: 22 / 15, fontWeight: FontWeight.w700, color: ink2)),
                 ),
-              // Words out of order: the line itself is the answer, with the missed places marked.
-              if (ordered && !ok)
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: _lyric(
-                    q,
-                    style: TextStyle(fontSize: 20, height: 30 / 20, fontWeight: FontWeight.w600, color: t.textPrimary),
-                    mark: misplaced.contains,
-                    markStyle: TextStyle(fontWeight: FontWeight.w800, color: t.brandInk, backgroundColor: t.marker),
-                  ),
-                ),
-              if (q.translation != null && !q.translationFirst)
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: _translation(t, q, TextStyle(fontSize: 15, height: 22 / 15, color: t.textSecondary)),
-                ),
-              if (ok ? null : _whyAsk(picks) case final ask?) ...[
-                const SizedBox(height: 10),
-                _WhyBox(key: ValueKey((q, ask.picked)), ask: () => _whys[(q, ask.picked)] ??= _askWhy(q, ask), again: () => _whys.remove((q, ask.picked))),
-              ],
-                  if (q.grammar case final g?) ...[const SizedBox(height: 10), _grammarBox(t, g)],
+              // The line, with what belongs to it: save it, or its explanation (Jun 1/2).
+              if (q.lineIndex >= 0) ...[const SizedBox(height: 8), _lineCard(t, q, misplaced: misplaced)],
+              if (q.grammar case final g?) ...[const SizedBox(height: 10), _grammarBox(t, g)],
               for (final i in _explained) ...[const SizedBox(height: 10), card(q.tokens[i].word, _info(i)!, (at) => _bigCard(q, i, at))],
               // an idiom asked (M, or its meaning in F) has its card like a word (QA, 2026-12-22)
               if (q.idiomMeanings.isNotEmpty && q.prompt.isNotEmpty) ...[
@@ -2213,6 +2181,64 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   }
 
 
+
+  /// The line of the question under its answer, with its translation, its star and its explanation.
+  /// [misplaced]: the words put in the wrong place, marked instead of the words asked.
+  Widget _lineCard(AppTheme t, QuizQuestion q, {required Set<int> misplaced}) {
+    final model = context.model;
+    final saved = model.collection.isSaved(widget.songID, q.lineIndex);
+    final asked = misplaced.isNotEmpty ? misplaced : (_asked.length < q.tokens.length ? _asked.toSet() : const <int>{});
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 8, 4, 8),
+      decoration: BoxDecoration(color: t.background, borderRadius: BorderRadius.circular(12)),
+      child: Row(children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            _lyric(
+              q,
+              style: TextStyle(fontSize: 15, height: 22 / 15, fontWeight: FontWeight.w600, color: t.textPrimary),
+              mark: asked.contains,
+              markStyle: TextStyle(fontWeight: FontWeight.w800, color: t.brandInk, backgroundColor: misplaced.isEmpty ? null : t.marker),
+            ),
+            if (q.translation != null) ...[
+              const SizedBox(height: 3),
+              _translation(t, q, TextStyle(fontSize: 14, height: 20 / 14, color: t.textSecondary)),
+            ],
+          ]),
+        ),
+        IconButton(
+          tooltip: saved ? tr('저장한 문장에서 빼기') : tr('문장 저장'),
+          icon: Icon(saved ? Icons.star_rounded : Icons.star_outline_rounded, size: 22, color: saved ? t.brandInk : t.textPrimary),
+          onPressed: () => model.toggleSaved(widget.songID, q.lineIndex),
+        ),
+        IconButton(
+          tooltip: tr('세부 설명'),
+          icon: Icon(Icons.menu_book_rounded, size: 20, color: t.textPrimary),
+          onPressed: () => showLineDetail(context, songID: widget.songID, index: q.lineIndex, canReplay: false),
+        ),
+      ]),
+    );
+  }
+
+  /// Why the pick is wrong, in a sheet from below: the AI is asked only when the button is tapped (Jun 1/2).
+  void _showWhy(QuizQuestion q, ({String asked, String picked, String? of}) ask) {
+    final key = (q, ask.picked);
+    showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: context.theme.surface,
+      builder: (_) => _WhySheet(
+        answer: _whyAnswer(q),
+        picked: ask.picked,
+        ask: () => _whys[key] ??= _askWhy(q, ask),
+        again: () => _whys.remove(key),
+      ),
+    );
+  }
+
+  String _whyAnswer(QuizQuestion q) => q.kind == QuizKind.meaning || q.kind == QuizKind.grammarMeaning ? q.answer : q.slotWords.join(', ');
 
   /// The AI's reasons for the wrong answers of this go, kept for 이전 문제.
   final _whys = <(QuizQuestion, String), Future<QuizWhy>>{};
@@ -2238,9 +2264,8 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
 
   Future<QuizWhy> _askWhy(QuizQuestion q, ({String asked, String picked, String? of}) ask) {
     final model = context.readModel;
-    final answer = q.kind == QuizKind.meaning || q.kind == QuizKind.grammarMeaning ? q.answer : q.slotWords.join(', ');
     return (model.currentEngine() as CloudChatEngine)
-        .quizWhy(line: q.line, translation: q.translation, asked: ask.asked, answer: answer, picked: ask.picked, pickedOf: ask.of, target: model.targetFor(widget.songID))
+        .quizWhy(line: q.line, translation: q.translation, asked: ask.asked, answer: _whyAnswer(q), picked: ask.picked, pickedOf: ask.of, target: model.targetFor(widget.songID))
         .timeout(const Duration(seconds: 15));
   }
 
@@ -2695,61 +2720,85 @@ class _Push extends StatelessWidget {
   }
 }
 
-/// Why the answer picked is wrong, from the AI (Jun 1/2): it comes a moment after the answer.
-class _WhyBox extends StatefulWidget {
+/// The AI's reasons for a wrong answer: why the answer is right, and why the pick isn't.
+class _WhySheet extends StatefulWidget {
+  final String answer, picked;
   final Future<QuizWhy> Function() ask;
 
   /// Forgets a failed try, before another.
   final VoidCallback again;
-  const _WhyBox({super.key, required this.ask, required this.again});
+  const _WhySheet({required this.answer, required this.picked, required this.ask, required this.again});
 
   @override
-  State<_WhyBox> createState() => _WhyBoxState();
+  State<_WhySheet> createState() => _WhySheetState();
 }
 
-class _WhyBoxState extends State<_WhyBox> {
+class _WhySheetState extends State<_WhySheet> {
   late Future<QuizWhy> _why = widget.ask();
 
   @override
   Widget build(BuildContext context) {
     final t = context.theme;
-    final small = TextStyle(fontSize: 13, height: 18 / 13, color: t.textSecondary);
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-      decoration: BoxDecoration(color: t.background, borderRadius: BorderRadius.circular(12)),
+    return SafeArea(
+      top: false,
       child: FutureBuilder<QuizWhy>(
         future: _why,
         builder: (_, s) {
-          final why = s.connectionState == ConnectionState.done ? s.data : null;
-          final text = TextStyle(fontSize: 14, height: 21 / 14, color: t.textPrimary);
-          return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Icon(Icons.auto_awesome, size: 14, color: t.brandInk, semanticLabel: 'AI'),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  s.connectionState != ConnectionState.done ? tr('왜 틀렸는지 찾는 중이에요') : (why == null ? tr('해설을 못 가져왔어요') : tr('왜 틀렸을까요?')),
-                  style: why == null ? small : small.copyWith(color: t.brandInk, fontWeight: FontWeight.w600),
+          final busy = s.connectionState != ConnectionState.done;
+          final why = busy ? null : s.data;
+          Widget bar(double width) => FractionallySizedBox(
+                widthFactor: width,
+                child: Container(height: 13, margin: const EdgeInsets.only(top: 8), decoration: BoxDecoration(color: t.textTertiary.withValues(alpha: 0.25), borderRadius: BorderRadius.circular(6))),
+              );
+          Widget part(String label, Color color, String word, String? text) => Padding(
+                padding: const EdgeInsets.only(top: 14),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text.rich(TextSpan(children: [
+                    TextSpan(text: '$label  ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color)),
+                    TextSpan(text: word, style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w700, color: t.textPrimary)),
+                  ])),
+                  if (busy) ...[bar(1), bar(0.6)],
+                  if (text != null && text.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(text, style: TextStyle(fontSize: 15, height: 23 / 15, color: t.textPrimary)),
+                  ],
+                ]),
+              );
+          return SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Row(children: [
+                Icon(Icons.auto_awesome, size: 17, color: t.brandInk, semanticLabel: 'AI'),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    busy ? tr('왜 틀렸는지 찾는 중이에요') : (why == null ? tr('해설을 못 가져왔어요') : tr('왜 틀렸을까요?')),
+                    style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w700, color: t.brandInk),
+                  ),
                 ),
-              ),
-              if (s.connectionState == ConnectionState.done && why == null)
-                TextButton(
-                  style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8), visualDensity: VisualDensity.compact),
-                  onPressed: () => setState(() {
-                    widget.again();
-                    _why = widget.ask();
-                  }),
-                  child: Text(tr('다시 시도'), style: TextStyle(fontSize: 13, color: t.textPrimary)),
+                if (!busy && why == null)
+                  TextButton(
+                    onPressed: () => setState(() {
+                      widget.again();
+                      _why = widget.ask();
+                    }),
+                    child: Text(tr('다시 시도'), style: TextStyle(fontSize: 14, color: t.textPrimary)),
+                  ),
+                IconButton(
+                  tooltip: tr('닫기'),
+                  visualDensity: VisualDensity.compact,
+                  icon: Icon(Icons.close_rounded, size: 22, color: t.textSecondary),
+                  onPressed: () => Navigator.pop(context),
                 ),
+              ]),
+              part(tr('정답'), t.brandInk, widget.answer, why?.right),
+              part(tr('내가 고른 답'), _wrong, widget.picked, why?.wrong),
+              if (why != null) ...[
+                const SizedBox(height: 16),
+                Text(tr('AI 해설은 틀릴 수 있어요.'), style: TextStyle(fontSize: 11, height: 14 / 11, color: t.textTertiary)),
+              ],
             ]),
-            if (why != null) ...[
-              if (why.right.isNotEmpty) ...[const SizedBox(height: 6), Text(why.right, style: text)],
-              if (why.wrong.isNotEmpty) ...[const SizedBox(height: 4), Text(why.wrong, style: text)],
-              const SizedBox(height: 6),
-              Text(tr('AI 해설은 틀릴 수 있어요.'), style: TextStyle(fontSize: 10, height: 13 / 10, color: t.textTertiary)),
-            ],
-          ]);
+          );
         },
       ),
     );
@@ -2782,25 +2831,24 @@ class _FocusWord extends StatelessWidget {
           onTap: Haptics.tap,
           onTapUp: (d) => onTap(d.globalPosition),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+            padding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
             child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
               Text(form, style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w700, color: t.textPrimary)),
               if (info.reading case final reading?) Text(reading, style: TextStyle(fontSize: 13, height: 18 / 13, color: t.textSecondary)),
-              LevelChip(info.headword, language: language),
               Icon(Icons.open_in_full_rounded, size: 13, color: t.textTertiary),
             ]),
             const SizedBox(height: 2),
             Text(info.meanings.take(2).join(', '), style: TextStyle(fontSize: 14, height: 20 / 14, color: t.textSecondary)),
           ]),
         ),
+        LevelChip(info.headword, language: language),
         if (onSave != null)
-          TextButton.icon(
-            style: TextButton.styleFrom(foregroundColor: saved ? t.brandInk : t.textPrimary, padding: const EdgeInsets.symmetric(horizontal: 8)),
-            icon: Icon(saved ? Icons.star_rounded : Icons.star_outline_rounded, size: 20),
-            label: Text(saved ? tr('저장됨') : tr('단어장에 저장'), style: const TextStyle(fontSize: 13)),
+          IconButton(
+            tooltip: saved ? tr('단어장에서 빼기') : tr('단어장에 저장'),
+            icon: Icon(saved ? Icons.star_rounded : Icons.star_outline_rounded, size: 22, color: saved ? t.brandInk : t.textPrimary),
             onPressed: onSave,
           ),
             ]),

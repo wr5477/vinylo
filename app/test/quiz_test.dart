@@ -940,7 +940,7 @@ void main() {
       await tester.tap(find.text(blank.chips[blank.answerChips.first]).last);
       await tester.pump();
       expect(state2.right, isTrue);
-      expect(find.text('단어장에 저장'), findsOneWidget);
+      expect(find.byTooltip('단어장에 저장'), findsOneWidget);
       await tester.pump(const Duration(seconds: 5));
     });
 
@@ -952,7 +952,7 @@ void main() {
         await tester.pump();
       }
       expect(state.right, isFalse); // every blank filled by hand and wrong: wrong at once (QA 12/29)
-      expect(find.text('단어장에 저장'), findsNWidgets(2)); // both words asked have their card
+      expect(find.byTooltip('단어장에 저장'), findsNWidgets(2)); // both words asked have their card
       final at = [for (final w in two.slotWords) tester.getTopLeft(find.text(w).first)];
       expect(at[0].dy > at[1].dy || at[0].dy == at[1].dy && at[0].dx > at[1].dx, isTrue);
       state.goOn();

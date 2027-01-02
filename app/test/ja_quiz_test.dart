@@ -249,7 +249,7 @@ void main() {
           await t.tap(find.text(q.answer).last);
           await t.pump();
           expect(state.right, isTrue);
-          expect(find.text('단어장에 저장'), findsOneWidget);
+          expect(find.byTooltip('단어장에 저장'), findsOneWidget);
         } else if (speakingKinds.contains(kind)) {
           // L reads its line first; the microphone waits for it (QA #147).
           await t.pump(const Duration(seconds: 9));

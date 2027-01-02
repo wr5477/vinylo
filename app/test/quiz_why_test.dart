@@ -102,6 +102,13 @@ void main() {
     for (var i = 0; i < 12; i++) {
       await t.pump(const Duration(milliseconds: 200));
     }
+    // Nothing is asked before the button is tapped.
+    expect(engine.asked, isEmpty);
+    await shot('answer');
+    await t.tap(find.text('AI 해설'));
+    for (var i = 0; i < 4; i++) {
+      await t.pump(const Duration(milliseconds: 200));
+    }
     expect(find.text('해설을 못 가져왔어요'), findsOneWidget);
     engine.fails = false;
     await t.tap(find.text('다시 시도'));
@@ -112,7 +119,29 @@ void main() {
     expect(find.text('도시는 city예요. 이 줄에서는 강을 따라가서 닿는 곳이에요.'), findsOneWidget);
     expect(engine.asked.last, allOf(contains('Correct answer: ${q.answer}'), contains('Picked: $wrong')));
     expect(model.energy, before);
-    await shot('quiz-why');
+    await shot('sheet');
+    // Opened again, it isn't asked again.
+    final asked = engine.asked.length;
+    await t.tap(find.byTooltip('닫기').last);
+    for (var i = 0; i < 4; i++) {
+      await t.pump(const Duration(milliseconds: 200));
+    }
+    expect(find.text('왜 틀렸을까요?'), findsNothing);
+    await t.tap(find.text('AI 해설'));
+    for (var i = 0; i < 4; i++) {
+      await t.pump(const Duration(milliseconds: 200));
+    }
+    expect(find.text('왜 틀렸을까요?'), findsOneWidget);
+    expect(engine.asked.length, asked);
+    await t.tap(find.byTooltip('닫기').last);
+    for (var i = 0; i < 4; i++) {
+      await t.pump(const Duration(milliseconds: 200));
+    }
+    await t.tap(find.byTooltip('문장 저장'));
+    await t.pump();
+    expect(model.collection.isSaved(song.id, q.lineIndex), isTrue);
+    await t.tap(find.byTooltip('저장한 문장에서 빼기'));
+    await t.pump();
 
     await t.ensureVisible(find.byIcon(Icons.open_in_full_rounded).first);
     await t.tap(find.byIcon(Icons.open_in_full_rounded).first);

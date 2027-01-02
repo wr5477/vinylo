@@ -38,6 +38,7 @@ void main() {
     expect(at(l, 2, 'subs')!.sure, isFalse);
     expect((at(l, 1, 'turn')!.idiom!.meanings.first, at(l, 1, 'turn')!.idiom!.sure), ('소리를 키우다', true)); // 음악을 키고
     expect((at(l, 4, 'courtesy')!.idiom!.key, at(l, 4, 'courtesy')!.idiom!.sure), ('courtesy of', true)); // 덕분이었어
+    expect((at(l, 3, "foldin'")!.idiom!.key, at(l, 3, "foldin'")!.idiom!.sure), ('fold up', false)); // 무릎 꿇게
     expect((at(l, 6, 'forget')!.idiom, at(l, 6, 'forget')!.meanings.first), (null, '잊다')); // not "forget it"
     expect(at(l, 7, 'You')!.idiom!.meanings.first, '알잖아');
     expect(at(l, 8, 'pick')!.idiom!.meanings.first, '전화를 받다');

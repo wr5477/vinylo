@@ -69,7 +69,7 @@ class Matcher:
             v.sort(key=len, reverse=True)
 
     def base(self, t):
-        e = self.en.get(t)
+        e = self.en.get(t) or (self.en.get(t + 'g') if len(t) > 4 and t.endswith('in') else None)  # foldin'
         return (e.get('b') or t) if e else t
 
     def _word_ok(self, want, tok, base):  # noqa: D102

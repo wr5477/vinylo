@@ -839,7 +839,8 @@ class EnDict {
   }();
 
   String _base(String t) {
-    final e = entries[t];
+    // foldin' up is fold up, also where the list has folding alone
+    final e = entries[t] ?? (t.length > 4 && t.endsWith('in') ? entries['${t}g'] : null);
     return e is Map && !t.contains(' ') ? (e['b'] as String? ?? t) : t;
   }
 

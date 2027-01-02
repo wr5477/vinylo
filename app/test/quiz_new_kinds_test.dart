@@ -78,10 +78,12 @@ void main() {
     final qs = QuizBuilder.practice(lines: _lines(), translations: _tr(), lookup: _lookup, kind: QuizKind.idiom, band: 1, rng: Random(1));
     expect(qs, isNotEmpty);
     for (final q in qs) {
-      expect(q.slotWords.map(QuizBuilder.fold), ['give', 'up']);
+      // v3 (1/2): one blank for the whole idiom, idioms to choose from
+      expect(q.slotWords.map(QuizBuilder.fold), [QuizBuilder.fold('give up')]);
       expect(q.idiomMeanings, ['포기하다']);
-      expect(q.chips.length, lessThanOrEqualTo(4));
-      expect(q.checkWords(['give', 'up']), isTrue);
+      expect(q.chips.length, 4);
+      expect(q.chips.every((c) => c.split(' ').length == 2), isTrue);
+      expect(q.checkWords(['give up']), isTrue);
     }
     final m = qs.firstWhere((q) => q.lineIndex == 0, orElse: () => qs.first);
     if (m.lineIndex == 0) expect(QuizBuilder.meaningSpan(m.translation!, m.idiomMeanings), isNotNull);

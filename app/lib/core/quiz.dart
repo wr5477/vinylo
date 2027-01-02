@@ -2273,8 +2273,63 @@ class _Maker {
     );
   }
 
+  /// English phrases that can stand beside an idiom of the same length as its wrong choices.
+  static const _phrases = [
+    'used to', 'have to', 'want to', 'got to', 'going to', 'need to', 'all night', 'all day', 'right now', 'come on', 'let go',
+    'give up', 'hold on', 'wake up', 'look at', 'turn around', 'so much', 'too much', 'let me', 'fall apart',
+    'a lot of', 'in love with', 'all the time', 'out of time', 'on my mind', 'one more time', 'all night long',
+  ];
+
+  /// v3 04 (1/2): the idiom is one blank and the choices are idioms, as drawn; on an English line
+  /// whose idiom's words stand together. Null where there aren't three others.
+  QuizQuestion? _oneIdiomBlank(_Line l, ({QuizIdiom idiom, List<int> places}) x, (int, int)? lv) {
+    final p = x.places;
+    if (p.length < 2 || !_english(l)) return null;
+    for (var k = 1; k < p.length; k++) {
+      if (p[k] != p[k - 1] + 1) return null;
+    }
+    final words = [for (final i in p) l.tokens[i].word];
+    final answer = show(words.join(' '));
+    final key = QuizBuilder.fold(answer);
+    final inLine = QuizBuilder.fold(l.src.text);
+    final shared = {for (final w in words) QuizBuilder.fold(w)};
+    final seen = <String>{key};
+    final others = <(String, double)>[];
+    void add(String o) {
+      final f = QuizBuilder.fold(o);
+      if (o.split(' ').length != words.length || !seen.add(f) || inLine.contains(f)) return;
+      others.add((o, -o.split(' ').where((w) => shared.contains(QuizBuilder.fold(w))).length + r.nextDouble()));
+    }
+
+    for (final m in _pool) {
+      for (final y in m.idioms) {
+        add(y.idiom.key);
+      }
+    }
+    for (final o in _phrases) {
+      add(o);
+    }
+    if (others.length < 3) return null;
+    others.sort((a, b) => a.$2.compareTo(b.$2));
+    l.used++;
+    final first = l.tokens[p.first], last = l.tokens[p.last];
+    return QuizQuestion(
+      kind: QuizKind.idiom,
+      lineIndex: l.src.index,
+      tokens: [...l.tokens.take(p.first), QuizToken(first.prefix, words.join(' '), last.suffix), ...l.tokens.skip(p.last + 1)],
+      slots: [p.first],
+      chips: [answer, for (final o in others.take(3)) o.$1]..shuffle(r),
+      translation: translations[l.src.index],
+      translationFirst: true,
+      lv: lv,
+      prompt: x.idiom.key,
+      idiomMeanings: x.idiom.meanings,
+    );
+  }
+
   QuizQuestion _askIdiom(_Line l, ({QuizIdiom idiom, List<int> places}) x, (int, int)? lv) {
     _asked.add(QuizBuilder.fold(x.idiom.key));
+    if (_oneIdiomBlank(l, x, lv) case final q?) return q;
     final others = _others(l, [for (final i in x.places) l.tokens[i].word], 4 - x.places.length);
     final q = _fillIn(QuizKind.idiom, l, x.places, others, lv: lv);
     return QuizQuestion(

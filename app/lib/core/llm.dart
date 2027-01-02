@@ -188,7 +188,11 @@ Rules:
 ${target.code == 'ko' ? '- Example for the Japanese line 君の名前を呼んだ: {"i":0,"t":"너의 이름을 불렀어","r":"키미노 나마에오 욘다"}\n' : ''}- Profanity, slurs and crude sexual words: keep what the line means and how strong the feeling is, but write it in milder words a general audience can read (e.g. "fucking" used as an intensifier → "really"; a slur → a neutral word for the person). Never use asterisks or blanks; never leave a line untranslated because of its words.
 Respond only with JSON: {"lines":[{"i":0,"t":"...","r":"..."},{"i":1,"copy":true}]}''';
 
-  static String translationUser(List<LyricLine> lines) => lines.map((l) => '${l.index}\t${l.text}').join('\n');
+  /// With [whole], [lines] are a part of that song, which is given to be read only.
+  static String translationUser(List<LyricLine> lines, {List<LyricLine>? whole}) => [
+        if (whole != null) 'The whole song, for context only:\n${whole.map((l) => l.text).join('\n')}\n\nTranslate only these lines:',
+        for (final l in lines) '${l.index}\t${l.text}',
+      ].join('\n');
 
   /// [line] is the lyric, when known: small models keep to its language better when it is named.
   static String explanationSystem(Language target, {String line = '', bool hidden = true}) =>
@@ -703,15 +707,46 @@ abstract class CloudChatEngine implements TranslationEngine {
   /// Lines are handed on as soon as the model has written them (streamed responses), so the song
   /// fills in line by line. Lines the stream did not deliver are validated from the full text and
   /// retried individually, as before.
+  ///
+  /// A long song goes in [parts], one after the other, each with the whole song to read: asked for a hundred lines
+  /// of rap at once a light model gets more of them wrong (11 of 102, in parts 3 to 5; 2027-01-02).
   @override
   Stream<LineResult> translateSong(List<LyricLine> lines, Language target) async* {
     final toTranslate = lines.where((l) => l.text.isNotEmpty).toList();
+    final all = parts(toTranslate);
+    // A part that can't be had ends the job: what has arrived is kept, and the rest is asked for again later.
+    for (final part in all) {
+      yield* _translatePart(part, lines, target, whole: all.length > 1 ? toTranslate : null);
+    }
+  }
+
+  /// A song of up to this many lines and characters is asked for at once.
+  static const _wholeLines = 50, _wholeChars = 2500;
+  static const _partLines = 30, _partChars = 1400;
+
+  /// [lines] as they are asked for: all at once, or in parts of about the same size.
+  static List<List<LyricLine>> parts(List<LyricLine> lines) {
+    final chars = lines.fold(0, (n, l) => n + l.text.length);
+    if (lines.length <= _wholeLines && chars <= _wholeChars) return [lines];
+    final n = max((lines.length / _partLines).ceil(), (chars / _partChars).ceil());
+    final out = [<LyricLine>[]];
+    var so = 0;
+    for (final l in lines) {
+      // by what a line weighs, its letters and being a line at all
+      if (out.length < n && out.last.isNotEmpty && so >= out.length * (chars + lines.length * 20) / n) out.add([]);
+      out.last.add(l);
+      so += l.text.length + 20;
+    }
+    return out;
+  }
+
+  Stream<LineResult> _translatePart(List<LyricLine> toTranslate, List<LyricLine> lines, Language target, {List<LyricLine>? whole}) async* {
     final parser = StreamingLineParser({for (final l in toTranslate) l.index});
     final delivered = <int>{};
     for (var attempt = 0;; attempt++) {
       try {
         await for (final piece in completeStream(
-            system: Prompts.translationSystem(target), user: Prompts.translationUser(toTranslate), maxTokens: 4096)) {
+            system: Prompts.translationSystem(target), user: Prompts.translationUser(toTranslate, whole: whole), maxTokens: 4096)) {
           for (final r in parser.feed(piece)) {
             delivered.add(r.index);
             yield r;

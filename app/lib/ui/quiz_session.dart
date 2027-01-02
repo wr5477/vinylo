@@ -33,6 +33,7 @@ import 'conquer/conquer_celebration.dart';
 import 'covers.dart' show GeneratedCover;
 import 'gallery.dart';
 import 'gallery/gallery_styles.dart';
+import 'grammar_section.dart';
 import 'quiz_kinds.dart';
 import 'quiz_mini_player.dart';
 import 'recommend/recommend_widgets.dart';
@@ -319,7 +320,6 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     _showTr = false;
     _readWords = 0;
     _readDone = false;
-    _wordTimer?.cancel();
     _voicePending = false;
     _byVoice = false;
     placed = [];
@@ -340,7 +340,6 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     Speech.instance.busy.removeListener(_onSpeaking);
     _speechTimer?.cancel();
     _voiceTimer?.cancel();
-    _wordTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _pause?.cancel();
     _cheerTimer?.cancel();
@@ -895,7 +894,8 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
           constraints: BoxConstraints(minHeight: max(0, box.maxHeight - 24)),
           child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: top),
-            Padding(padding: const EdgeInsets.only(top: 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: bottom)),
+            // not pressed to the bottom (Jun 1/3)
+            Padding(padding: EdgeInsets.only(top: 16, bottom: box.maxHeight * 0.06), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: bottom)),
           ]),
         ),
       ),
@@ -929,7 +929,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
                   maxLines: 1,
                   softWrap: false,
                   overflow: TextOverflow.fade,
-                  style: TextStyle(fontSize: _titleOf(q).length > 18 ? 15 : 17, height: 24 / 17, fontWeight: FontWeight.w700, color: t.textPrimary),
+                  style: TextStyle(fontSize: _titleOf(q).length > 18 ? 17 : 20, height: 26 / 20, fontWeight: FontWeight.w700, color: t.textPrimary),
                 ),
               ),
               if (!context.model.settings.quizMiniPlayer && readings.isNotEmpty)
@@ -957,7 +957,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
               // part in mint. 04 shows its idiom's meaning only as a hint.
               _AlbumBubble(
                 side: q.kind == QuizKind.write,
-                cover: _cover(q.kind == QuizKind.write ? 44 : 60),
+                cover: _cover(q.kind == QuizKind.write ? 60 : 96),
                 child: _translation(
                   t,
                   q,
@@ -1181,11 +1181,13 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
             Builder(builder: (context) {
               final fill = t.isDark ? t.surface : const Color(0xFFF7F8F9);
               final ready = _readDone || answered || option != null || _back != null;
+              // Read a line at a time (Jun 1/3): a line not read yet is grey, the one read now has a
+              // sound mark.
               var seen = 0;
               Widget bubble(String line) {
-                final words = line.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
-                final from = seen;
-                seen += words.length;
+                final n = seen++;
+                final heard = ready || n < _readWords;
+                final now = !ready && n == _readWords - 1;
                 return Container(
                   width: double.infinity,
                   margin: const EdgeInsets.only(bottom: 8),
@@ -1195,16 +1197,15 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
                     borderRadius: const BorderRadius.only(topLeft: Radius.circular(14), topRight: Radius.circular(14), bottomRight: Radius.circular(14), bottomLeft: Radius.circular(4)),
                   ),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text.rich(
-                      TextSpan(children: [
-                        for (final (k, w) in words.indexed)
-                          TextSpan(
-                            text: '$w ',
-                            style: TextStyle(color: ready || from + k < _readWords ? t.textPrimary : (t.isDark ? t.textTertiary : const Color(0xFFD1D3D8))),
-                          ),
-                      ]),
-                      style: const TextStyle(fontSize: 17, height: 24 / 17, fontWeight: FontWeight.w700),
-                    ),
+                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Expanded(
+                        child: Text(
+                          line,
+                          style: TextStyle(fontSize: 17, height: 24 / 17, fontWeight: FontWeight.w700, color: heard ? t.textPrimary : (t.isDark ? t.textTertiary : const Color(0xFFD1D3D8))),
+                        ),
+                      ),
+                      if (now) Padding(padding: const EdgeInsets.only(left: 6, top: 2), child: Icon(Icons.volume_up_rounded, size: 18, color: t.isDark ? t.brandInk : _mint)),
+                    ]),
                     if (_readingOfLine(line) case final r?) Text(r, style: TextStyle(fontSize: 12, height: 16 / 12, color: t.textTertiary)),
                   ]),
                 );
@@ -1212,11 +1213,21 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
 
               final picked = option != null && q.checkOption(option!);
               return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                _cover(40, radius: 8),
+                _cover(64, radius: 10),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(children: [
                     for (final b in q.before) bubble(b),
+                    // heard again, at the usual speed or slow (Jun 1/3)
+                    if (!answered)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Row(children: [
+                          _soundPush(t, false, () => _readLines(run!.step)),
+                          const SizedBox(width: 10),
+                          _soundPush(t, true, () => _readLines(run!.step, slow: true)),
+                        ]),
+                      ),
                     const SizedBox(height: 4),
                     CustomPaint(
                       painter: picked ? null : _Dashed(color: t.isDark ? t.stroke : const Color(0xFFDCDEE3)),
@@ -1266,6 +1277,8 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
               rows: q.rows,
               over: answered,
               onDone: (slips) => _answer(slips == 0),
+              lineReading: _readingOfLine,
+              wordReading: (w) => showReading ? _wordReading(w) : null,
             ),
           ],
         QuizKind.pairs => [
@@ -1364,12 +1377,12 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   /// The line on ruled lines: the words given (the start of 03 Lv3) and those put there, a tap
   /// taking one back.
   Widget _noteSentence(AppTheme t, QuizQuestion q) {
-    const pitch = 50.0;
+    const pitch = 58.0;
     final missed = answered && !right! ? {for (final n in _missed) n} : const <int>{};
     final items = <Widget>[
       for (final (i, w) in q.tokens.indexed)
         if (!q.slots.contains(i))
-          SizedBox(height: 42, child: Center(widthFactor: 1, child: Text(QuizToken.shown(w.raw), style: TextStyle(fontSize: 17, height: 1.3, fontWeight: FontWeight.w700, color: t.textPrimary))))
+          SizedBox(height: 48, child: Center(widthFactor: 1, child: Text(QuizToken.shown(w.raw), style: TextStyle(fontSize: 19, height: 1.3, fontWeight: FontWeight.w700, color: t.textPrimary))))
         else if (_wordAt(q.slots.indexOf(i)) case final word?)
           _noteChip(q, q.slots.indexOf(i), _Chip(
             word,
@@ -1384,15 +1397,20 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
                       }
                       placed = left;
                     }),
-          )),
+          ))
+        else
+          // an empty place for each word to come, so that "For on" doesn't read as one (Jun 1/3)
+          Container(width: 52, height: 48, decoration: BoxDecoration(color: _faint(t), borderRadius: BorderRadius.circular(12))),
     ];
     return LayoutBuilder(builder: (context, box) {
-      final rows = max(2, (q.line.length * 11 / box.maxWidth).ceil() + 1);
+      // as many lines as the words take, guessed from their length: two mostly (Jun 1/3)
+      final wide = q.tokens.fold<double>(0, (w, tk) => w + tk.raw.length * 9.5 + 36);
+      final rows = max(2, (wide / box.maxWidth).ceil());
       return Stack(children: [
         Positioned.fill(child: CustomPaint(painter: _NoteLines(pitch: pitch, color: _faint(t)))),
         ConstrainedBox(
           constraints: BoxConstraints(minHeight: pitch * rows),
-          child: Wrap(spacing: 8, runSpacing: pitch - 42, crossAxisAlignment: WrapCrossAlignment.center, children: items),
+          child: Wrap(spacing: 8, runSpacing: pitch - 48, crossAxisAlignment: WrapCrossAlignment.center, children: items),
         ),
       ]);
     });
@@ -1416,14 +1434,13 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
 
   /// S4 (08, 09, 10): the cover with a band of the line's wave, and under it the sound, the usual
   /// speed in mint and the slow one in white, both standing up.
-  Widget _sleeve(AppTheme t, String text) {
-    final language = _spoken(text);
-    Widget push(bool slow) => Semantics(
+  /// 🔊 in mint and 🐢 in white, standing up (S4).
+  Widget _soundPush(AppTheme t, bool slow, VoidCallback onTap) => Semantics(
           button: true,
           label: slow ? tr('천천히 듣기') : tr('다시 듣기'),
           excludeSemantics: true,
           child: GestureDetector(
-            onTap: () => Speech.instance.say(text, voice: _voice, language: language, slow: slow),
+            onTap: onTap,
             child: Container(
               width: slow ? 44 : 66,
               height: 44,
@@ -1440,6 +1457,10 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
             ),
           ),
         );
+
+  Widget _sleeve(AppTheme t, String text) {
+    final language = _spoken(text);
+    Widget push(bool slow) => _soundPush(t, slow, () => Speech.instance.say(text, voice: _voice, language: language, slow: slow));
     return Column(children: [
       SizedBox(
         height: 70,
@@ -1535,11 +1556,12 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   Widget _sentence(AppTheme t, QuizQuestion q, {double size = 0, bool Function(int token)? bold, bool Function(int token)? marked, Color? ink}) {
     final sounds = _lineReading(q);
     // v3: the line in the middle, 18 to 19, smaller when long.
-    if (size == 0) size = q.line.length > 48 ? 16 : 17;
+    if (size == 0) size = q.line.length > 48 ? 17 : 19;
     final style = TextStyle(fontSize: size, height: 1.4, fontWeight: bold == null ? FontWeight.w700 : FontWeight.w400, color: ink ?? (bold == null ? t.textPrimary : t.textSecondary));
     final small = TextStyle(fontSize: 12, height: 16 / 12, color: t.textTertiary);
     final strong = TextStyle(fontWeight: FontWeight.w800, color: t.isDark ? t.brandInk : _mint), said = TextStyle(fontWeight: FontWeight.w700, color: t.isDark ? t.brandInk : _mint);
-    final words = Wrap(spacing: 6, runSpacing: 8, alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.end, children: [
+    // left aligned, as before (Jun 1/3)
+    final words = Wrap(spacing: 6, runSpacing: 8, alignment: WrapAlignment.start, crossAxisAlignment: WrapCrossAlignment.end, children: [
       for (final (i, w) in q.tokens.indexed)
         Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
               if (q.slots.contains(i) || q.typed.contains(i))
@@ -1899,11 +1921,11 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
       return Column(children: [
         for (var i = 0; i < q.chips.length; i += 2)
           Padding(
-            padding: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.only(bottom: 8),
             child: IntrinsicHeight(
               child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Expanded(child: one(i)),
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
                 Expanded(child: i + 1 < q.chips.length ? one(i + 1) : const SizedBox()),
               ]),
             ),
@@ -1957,11 +1979,11 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     return [
       for (var i = 0; i < q.options.length; i += 2)
         Padding(
-          padding: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.only(bottom: 8),
           child: IntrinsicHeight(
             child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Expanded(child: one(q.options[i])),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               Expanded(child: i + 1 < q.options.length ? one(q.options[i + 1]) : const SizedBox()),
             ]),
           ),
@@ -2040,8 +2062,9 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     for (var k = 1; k <= 2 && k < left.length; k++) {
       final next = left[k];
       if (!readAloudKinds.contains(next.kind)) continue;
-      final text = next.kind == QuizKind.next ? next.before.join('\n') : next.line;
-      Speech.instance.prepare(text, (run!.step + k).isEven ? Voice.f1 : Voice.m2, language: _spoken(text));
+      for (final text in next.kind == QuizKind.next ? next.before : [next.line]) {
+        Speech.instance.prepare(text, (run!.step + k).isEven ? Voice.f1 : Voice.m2, language: _spoken(text));
+      }
       return;
     }
   }
@@ -2052,13 +2075,16 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   /// J, K and L read their line (J: the two before it) as soon as they are shown (QA, 2026-12-22).
   void _readAloud() {
     if (finished || run!.done || _back != null || !readAloudKinds.contains(q.kind)) return;
-    final text = q.kind == QuizKind.next ? q.before.join('\n') : q.line;
+    final isNext = q.kind == QuizKind.next;
+    final text = isNext ? q.before.join('\n') : q.line;
     final step = run!.step;
     _voicePending = true;
     void done() {
       if (!mounted || run?.step != step || !_voicePending) return;
       _voiceTimer?.cancel();
       _voicePending = false;
+      // a voice that never ends doesn't keep 11's choices asleep
+      if (isNext && !_readDone) setState(() => _readDone = true);
       _tune();
     }
 
@@ -2067,7 +2093,11 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     _voiceTimer = Timer(voiceWait, done);
     Future<void>.delayed(const Duration(milliseconds: 350), () async {
       bool still() => mounted && !finished && run?.step == step && !answered;
-      if (still() && q.kind == QuizKind.next) _followWords(step);
+      if (isNext) {
+        if (still()) await _readLines(step);
+        done();
+        return;
+      }
       // Once more when no sound came (the voice wasn't ready, QA 12/29).
       if (still() && !await Speech.instance.say(text, voice: _voice, language: _spoken(text)) && still() && Speech.instance.pending.value == null) {
         await Speech.instance.say(text, voice: _voice, language: _spoken(text));
@@ -2082,32 +2112,24 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   /// it is done; the choices wait for it (v3, 12/31).
   int _readWords = 0;
   bool _readDone = false;
-  Timer? _wordTimer;
 
-  /// The words turn from grey to black as they are read: each for as long as its letters take, a
-  /// pause of 0.6 s between the lines.
-  void _followWords(int step) {
-    _wordTimer?.cancel();
-    final lines = [for (final b in q.before) b.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList()];
-    final waits = <int>[
-      for (final (n, words) in lines.indexed)
-        for (final (k, w) in words.indexed) 110 + 62 * w.length + (k == 0 && n > 0 ? 600 : 0),
-    ];
-    var i = 0;
-    void tick() {
-      if (!mounted || run?.step != step) return;
-      if (i >= waits.length) {
-        setState(() => _readDone = true);
-        return;
+  /// 11: the lines before read one by one, a second between them, each marked as it is read
+  /// (Jun 1/3: they ran into one, and the words' timing was off). [slow] for 🐢.
+  int _readTurn = 0;
+  Future<void> _readLines(int step, {bool slow = false}) async {
+    final turn = ++_readTurn; // heard again: the reading before stops
+    bool still() => mounted && !finished && run?.step == step && turn == _readTurn;
+    final lines = q.before;
+    for (final (k, line) in lines.indexed) {
+      if (!still()) return;
+      setState(() => _readWords = k + 1);
+      final language = _spoken(line);
+      if (!await Speech.instance.say(line, voice: _voice, language: language, slow: slow) && still() && Speech.instance.pending.value == null) {
+        await Speech.instance.say(line, voice: _voice, language: language, slow: slow);
       }
-      _wordTimer = Timer(Duration(milliseconds: waits[i]), () {
-        if (!mounted || run?.step != step) return;
-        setState(() => _readWords = ++i);
-        tick();
-      });
+      if (k + 1 < lines.length) await Future<void>.delayed(const Duration(seconds: 1));
     }
-
-    tick();
+    if (still()) setState(() => _readDone = true);
   }
 
   /// Where the translation says the asked words, when the dictionary can tell for every one of
@@ -2224,7 +2246,10 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
                   child: Text(slip, style: TextStyle(fontSize: 15, height: 22 / 15, fontWeight: FontWeight.w700, color: ink2)),
                 ),
               // The line, with what belongs to it: save it, or its explanation (Jun 1/2).
-              if (q.lineIndex >= 0) ...[const SizedBox(height: 8), _lineCard(t, q, misplaced: misplaced)],
+              // 05: a card for each of its lines (Jun 1/3)
+              if (q.rows.isNotEmpty)
+                for (final r in q.rows) ...[const SizedBox(height: 8), _lineCard(t, r, misplaced: const {}, marked: r.slots.toSet())]
+              else if (q.lineIndex >= 0) ...[const SizedBox(height: 8), _lineCard(t, q, misplaced: misplaced)],
               if (q.grammar case final g?) ...[const SizedBox(height: 10), _grammarBox(t, g)],
               for (final i in _explained) ...[const SizedBox(height: 10), card(q.tokens[i].word, _info(i)!, (at) => _bigCard(q, i, at))],
               // an idiom asked (M, or its meaning in F) has its card like a word (QA, 2026-12-22)
@@ -2250,10 +2275,10 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
 
   /// The line of the question under its answer, with its translation, its star and its explanation.
   /// [misplaced]: the words put in the wrong place, marked instead of the words asked.
-  Widget _lineCard(AppTheme t, QuizQuestion q, {required Set<int> misplaced}) {
+  Widget _lineCard(AppTheme t, QuizQuestion q, {required Set<int> misplaced, Set<int>? marked}) {
     final model = context.model;
     final saved = model.collection.isSaved(widget.songID, q.lineIndex);
-    final asked = misplaced.isNotEmpty ? misplaced : (_asked.length < q.tokens.length ? _asked.toSet() : const <int>{});
+    final asked = misplaced.isNotEmpty ? misplaced : (marked ?? (_asked.length < q.tokens.length ? _asked.toSet() : const <int>{}));
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 6, 2, 6),
       decoration: BoxDecoration(color: t.background, borderRadius: BorderRadius.circular(12)),
@@ -2304,7 +2329,11 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     );
   }
 
-  String _whyAnswer(QuizQuestion q) => q.kind == QuizKind.meaning || q.kind == QuizKind.grammarMeaning ? q.answer : q.slotWords.join(', ');
+  String _whyAnswer(QuizQuestion q) => q.isWrite
+      ? q.typedWords.join(', ')
+      : (q.kind == QuizKind.meaning || q.kind == QuizKind.grammarMeaning) && !q.isFill
+          ? q.answer
+          : q.slotWords.join(', ');
 
   /// The AI's reasons for the wrong answers of this go, kept for 이전 문제.
   final _whys = <(QuizQuestion, String), Future<QuizWhy>>{};
@@ -2313,16 +2342,24 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   ({String asked, String picked, String? of})? _whyAsk(List<(String, QuizWord)> picks) {
     final e = context.readModel.currentEngine();
     if (e is! CloudChatEngine || !e.isAvailable || q.lineIndex < 0) return null;
-    if (q.kind == QuizKind.meaning || q.kind == QuizKind.grammarMeaning) {
+    if ((q.kind == QuizKind.meaning || q.kind == QuizKind.grammarMeaning) && !q.isFill) {
       final picked = option;
       if (picked == null) return null;
       return (asked: 'What does "${q.prompt}" mean in this line?', picked: picked, of: picks.firstOrNull?.$1);
     }
-    if (!(_asksWords || q.kind == QuizKind.idiom)) return null;
+    // AI 해설 where a wrong pick can be told why (Jun 1/3): 01, 03 Lv1·2, 04, 06, 07, 09, 12; not
+    // where it is the order (03 Lv3·4, 08), the pairs or the voice.
+    final blank = [for (final (i, t) in q.tokens.indexed) q.slots.contains(i) ? '___' : t.raw].join(' ');
+    if (q.isWrite) {
+      final written = [for (final c in _fieldsFor(q)) c.text.trim()].where((w) => w.isNotEmpty).join(', ');
+      if (written.isEmpty) return null;
+      return (asked: 'Which word goes in the blank: $blank', picked: written, of: null);
+    }
+    if (!(_asksWords || q.kind == QuizKind.idiom || (q.isFill && (q.kind == QuizKind.grammarMeaning || q.kind == QuizKind.grammarFind)))) return null;
     final words = [for (var n = 0; n < q.slots.length; n++) _wordAt(n) ?? '-'];
     if (words.every((w) => w == '-')) return null;
     return (
-      asked: 'Which word goes in the blank: ${[for (final (i, t) in q.tokens.indexed) q.slots.contains(i) ? '___' : t.raw].join(' ')}',
+      asked: 'Which word goes in the blank: $blank',
       picked: words.join(', '),
       of: null
     );
@@ -2358,15 +2395,21 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   /// The grammar card asked about, in short, and the way to all of the line's cards.
   Widget _grammarBox(AppTheme t, GrammarCard g) => Container(
     width: double.infinity,
-    padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
+    padding: const EdgeInsets.fromLTRB(14, 6, 2, 4),
     decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(12)),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          '${g.title} · ${g.meaning}',
-          style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w700, color: t.textPrimary),
-        ),
+        // its star, as a word's (Jun 1/3)
+        Row(children: [
+          Expanded(
+            child: Text(
+              '${g.title} · ${g.meaning}',
+              style: TextStyle(fontSize: 15, height: 21 / 15, fontWeight: FontWeight.w700, color: t.textPrimary),
+            ),
+          ),
+          GrammarStar(g, language: Dictionaries.grammarLanguage(q.line, target) ?? 'ko', songID: widget.songID, index: q.lineIndex),
+        ]),
         if (g.note.isNotEmpty) ...[
           const SizedBox(height: 4),
           Text(
@@ -2688,11 +2731,12 @@ class _AlbumBubble extends StatelessWidget {
       cover,
       const SizedBox(height: 12),
       Stack(clipBehavior: Clip.none, alignment: Alignment.topCenter, children: [
-        // as wide as its words (v3)
+        // the width of the screen, as before (Jun 1/3)
         Container(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
           decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(16), border: Border.all(color: edge, width: 1.5)),
-          child: child,
+          child: Center(child: child),
         ),
         // the tail: a square turned, its top half above the bubble, over its edge
         Positioned(
@@ -2754,14 +2798,14 @@ class _Chip extends StatelessWidget {
                     },
               child: Container(
                 // the word chips are smaller than the 2×2 choices, as drawn
-                constraints: BoxConstraints(minHeight: wide ? 40 : 34, minWidth: wide ? 40 : 34),
-                padding: EdgeInsets.symmetric(horizontal: gone ? (wide ? 16 : 14) : (wide ? 14 : 12), vertical: wide ? (gone ? 10 : 8) : (gone ? 8 : 6)),
+                constraints: BoxConstraints(minHeight: wide ? 54 : 42, minWidth: wide ? 54 : 42),
+                padding: EdgeInsets.symmetric(horizontal: gone ? (wide ? 16 : 16) : (wide ? 14 : 14), vertical: gone ? 10 : 8),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Text(text, textAlign: TextAlign.center, style: TextStyle(fontSize: wide ? 15 : 14, height: 20 / 15, fontWeight: FontWeight.w600, color: ink)),
+                    Text(text, textAlign: TextAlign.center, style: TextStyle(fontSize: wide ? 17 : 16, height: 22 / 17, fontWeight: FontWeight.w600, color: ink)),
                     if (reading != null && reading!.isNotEmpty)
                       Text(reading!, style: TextStyle(fontSize: 11, height: 14 / 11, color: gone ? Colors.transparent : t.textTertiary)),
                   ],
@@ -2796,7 +2840,7 @@ class _Push extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       child: Container(
-        height: 48,
+        height: 52,
         padding: const EdgeInsets.only(bottom: 4),
         decoration: BoxDecoration(color: edge, borderRadius: BorderRadius.circular(14)),
         child: Material(
@@ -2805,7 +2849,7 @@ class _Push extends StatelessWidget {
           child: InkWell(
             borderRadius: BorderRadius.circular(14),
             onTap: onPressed,
-            child: Center(child: Text(label, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: ink))),
+            child: Center(child: Text(label, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: ink))),
           ),
         ),
       ),
@@ -2960,7 +3004,10 @@ class _RowsBoard extends StatefulWidget {
 
   /// How many lines were missed.
   final ValueChanged<int> onDone;
-  const _RowsBoard({super.key, required this.rows, this.over = false, required this.onDone});
+  /// 발음 of a line and of a word, while it is on (Jun 1/3: the switch did nothing here).
+  final String? Function(String line)? lineReading;
+  final String? Function(String word)? wordReading;
+  const _RowsBoard({super.key, required this.rows, this.over = false, required this.onDone, this.lineReading, this.wordReading});
 
   @override
   State<_RowsBoard> createState() => _RowsBoardState();
@@ -3075,6 +3122,8 @@ class _RowsBoardState extends State<_RowsBoard> {
                   },
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
                     _row(t, i),
+                    if (i == focus ? widget.lineReading?.call(widget.rows[i].line) : null case final r?)
+                      Text(r, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, height: 16 / 12, color: t.textTertiary)),
                     if (i == focus && widget.rows[i].translation != null) ...[
                       const SizedBox(height: 4),
                       Text(widget.rows[i].translation!, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, height: 18 / 13, color: t.textSecondary)),
@@ -3099,6 +3148,7 @@ class _RowsBoardState extends State<_RowsBoard> {
                         : _Chip(
                             q.chips[j],
                             wide: true,
+                            reading: widget.wordReading?.call(q.chips[j]),
                             look: !picked.containsKey(at)
                                 ? _ChipLook.idle
                                 : (QuizBuilder.same(q.chips[j], q.slotWords.single)
@@ -3146,6 +3196,7 @@ class _PairsBoardState extends State<_PairsBoard> {
   int slips = 0;
   int? _pop; // the pair just made, a little bigger for a moment (QA 12/29)
   Timer? _popTimer;
+  final _lit = <int>{}; // pairs just made, bright for a moment before they go grey (Jun 1/3)
 
   @override
   void dispose() {
@@ -3161,6 +3212,11 @@ class _PairsBoardState extends State<_PairsBoard> {
       if (word == null || meaning == null) return;
       if (word == meaning) {
         done.add(word!);
+        final made = word!;
+        _lit.add(made);
+        Timer(const Duration(milliseconds: 700), () {
+          if (mounted) setState(() => _lit.remove(made));
+        });
         _pop = word;
         _popTimer?.cancel();
         _popTimer = Timer(const Duration(milliseconds: 220), () {
@@ -3181,9 +3237,9 @@ class _PairsBoardState extends State<_PairsBoard> {
 
   @override
   Widget build(BuildContext context) {
-    // A pair made turns green and stays so (QA 12/29), with a pop as it is made.
+    // A pair made lights up with a pop, then goes grey (Jun 1/3).
     _ChipLook look(int i, int? picked, int? missed) => done.contains(i)
-        ? _ChipLook.right
+        ? (_lit.contains(i) ? _ChipLook.right : _ChipLook.dim)
         : (missed == i ? _ChipLook.wrong : (picked == i ? _ChipLook.picked : _ChipLook.idle));
     return Column(children: [
       for (final (row, w) in left.indexed)

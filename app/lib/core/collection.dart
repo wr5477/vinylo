@@ -88,7 +88,7 @@ class CollectionSnapshot {
     // A line already in the target language that the model wrote out again unchanged shows
     // nothing either. Any change, however small, is the model's translation and is shown.
     final l = line(songID, index);
-    if (l != null && sameWords(l.text, text)) return null;
+    if (l != null && !t!.isByReader && sameWords(l.text, text)) return null;
     return text;
   }
 
@@ -210,6 +210,13 @@ class CollectionSnapshot {
         Failed() => Outcome.failed,
       },
     ));
+    touch();
+  }
+
+  /// [t] in place of what its line had in that language.
+  void replaceTranslation(Translation t) {
+    translations.removeWhere((x) => x.songID == t.songID && x.index == t.index && x.targetLanguage == t.targetLanguage);
+    translations.add(t);
     touch();
   }
 

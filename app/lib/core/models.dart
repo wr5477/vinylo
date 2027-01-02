@@ -244,6 +244,10 @@ class Translation {
   final Outcome outcome;
   final DateTime createdAt;
 
+  /// The [engineID] of a translation the reader wrote (직접 수정).
+  static const byReader = 'reader';
+  bool get isByReader => engineID == byReader;
+
   Translation({
     required this.songID,
     required this.index,

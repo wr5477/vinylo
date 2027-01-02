@@ -23,6 +23,7 @@ import 'word_card.dart';
 /// Resolves to true when the user taps "이 줄 다시 듣기".
 Future<bool?> showLineDetail(BuildContext context, {required String songID, required int index, required bool canReplay}) {
   final h = MediaQuery.of(context).size.height;
+  final sheet = DraggableScrollableController();
   return showModalBottomSheet<bool>(
     context: context,
     useRootNavigator: true,
@@ -33,6 +34,7 @@ Future<bool?> showLineDetail(BuildContext context, {required String songID, requ
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
     clipBehavior: Clip.antiAlias,
     builder: (_) => DraggableScrollableSheet(
+      controller: sheet,
       expand: false,
       // Tall enough at first for the line, part of the explanation and the fixed controls.
       initialChildSize: (540 / h).clamp(0.5, 0.75),
@@ -40,7 +42,7 @@ Future<bool?> showLineDetail(BuildContext context, {required String songID, requ
       maxChildSize: (760 / h).clamp(0.75, 0.95),
       snap: true,
       snapSizes: [(540 / h).clamp(0.5, 0.75)],
-      builder: (_, scroll) => LineDetailView(songID: songID, index: index, canReplay: canReplay, scroll: scroll),
+      builder: (_, scroll) => LineDetailView(songID: songID, index: index, canReplay: canReplay, scroll: scroll, sheet: sheet),
     ),
   );
 }
@@ -53,10 +55,13 @@ class LineDetailView extends StatefulWidget {
   final bool canReplay;
   final ScrollController? scroll;
 
+  /// Moves the sheet up, out of the keyboard's way, while the translation is being written.
+  final DraggableScrollableController? sheet;
+
   /// The engine for the first explanation; null uses the cache, then the current engine.
   @visibleForTesting
   final TranslationEngine? engine;
-  const LineDetailView({super.key, required this.songID, required this.index, required this.canReplay, this.scroll, this.engine});
+  const LineDetailView({super.key, required this.songID, required this.index, required this.canReplay, this.scroll, this.sheet, this.engine});
 
   @override
   State<LineDetailView> createState() => _LineDetailViewState();
@@ -105,8 +110,127 @@ class _LineDetailViewState extends State<LineDetailView> {
     }
   }
 
+  /// What the reader is writing over the translation; null when they are not.
+  TextEditingController? _writing;
+  double? _heightBefore;
+  String? _lineNote;
+
+  Future<void> _retranslate() async {
+    HapticFeedback.lightImpact();
+    setState(() => _lineNote = null);
+    String? note;
+    try {
+      if (!await context.readModel.retranslateLine(widget.songID, widget.index)) note = tr('다시 번역해도 같은 결과예요.');
+    } on LLMError catch (e) {
+      note = e.kind == LLMErrorKind.refused ? tr('새 번역을 받지 못했어요.') : tr(e.userMessage);
+    }
+    if (!mounted) return;
+    setState(() => _lineNote = note);
+    if (note == null) unawaited(_findPicks());
+  }
+
+  void _undo() {
+    HapticFeedback.lightImpact();
+    context.readModel.undoLine(widget.songID, widget.index);
+    setState(() => _lineNote = null);
+    unawaited(_findPicks());
+  }
+
+  void _write(String translation) {
+    setState(() {
+      _lineNote = null;
+      _writing = TextEditingController(text: translation)..selection = TextSelection.collapsed(offset: translation.length);
+    });
+    final sheet = widget.sheet;
+    if (sheet == null || !sheet.isAttached) return;
+    _heightBefore = sheet.size;
+    unawaited(sheet.animateTo(1, duration: const Duration(milliseconds: 250), curve: Curves.easeOut)); // as far as it goes
+  }
+
+  void _endWriting({required bool keep}) {
+    final field = _writing;
+    if (field == null) return;
+    if (keep) context.readModel.writeLine(widget.songID, widget.index, field.text);
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => _writing = null);
+    WidgetsBinding.instance.addPostFrameCallback((_) => field.dispose());
+    if (keep) unawaited(_findPicks());
+    final sheet = widget.sheet, before = _heightBefore;
+    if (sheet != null && before != null && sheet.isAttached) unawaited(sheet.animateTo(before, duration: const Duration(milliseconds: 250), curve: Curves.easeOut));
+  }
+
+  /// The line's translation with what can be done about it: once more by the AI, by hand, back, or a report (Jun 1/2).
+  List<Widget> _translation(AppModel model, AppTheme t, String translation) {
+    final id = widget.songID, i = widget.index;
+    if (_writing case final field?) {
+      final border = OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: t.brandInk));
+      return [
+        const SizedBox(height: 8),
+        TextField(
+          controller: field,
+          autofocus: true,
+          minLines: 1,
+          maxLines: 3,
+          maxLength: 300,
+          textInputAction: TextInputAction.done,
+          onSubmitted: (v) => _endWriting(keep: v.trim().isNotEmpty),
+          style: TextStyle(fontSize: 14, height: 18 / 14, letterSpacing: -0.21, color: t.textPrimary),
+          cursorColor: t.brandInk,
+          decoration: InputDecoration(
+            isDense: true,
+            counterText: '',
+            filled: true,
+            fillColor: t.surfaceRaised,
+            enabledBorder: border,
+            focusedBorder: border,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(children: [
+          ValueListenableBuilder(
+            valueListenable: field,
+            builder: (_, v, _) => FilledButton(
+              onPressed: v.text.trim().isEmpty ? null : () => _endWriting(keep: true),
+              style: FilledButton.styleFrom(
+                backgroundColor: t.accent,
+                foregroundColor: t.onAccent,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                minimumSize: const Size(0, 36),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+              child: Text(tr('저장'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            ),
+          ),
+          const SizedBox(width: 8),
+          TextButton(
+            onPressed: () => _endWriting(keep: false),
+            style: TextButton.styleFrom(foregroundColor: t.textSecondary, minimumSize: const Size(0, 36)),
+            child: Text(tr('취소'), style: const TextStyle(fontSize: 13)),
+          ),
+        ]),
+      ];
+    }
+    if (model.isRetranslatingLine(id, i)) return [const SizedBox(height: 8), _LineLoader(like: translation)];
+    final reported = model.wasReported(id, i), byReader = model.collection.translation(id, i, model.targetFor(id).code)?.isByReader ?? false;
+    return [
+      const SizedBox(height: 8),
+      Text(translation, style: TextStyle(fontSize: 14, height: 18 / 14, letterSpacing: -0.21, color: t.textSecondary)),
+      const SizedBox(height: 4),
+      Row(children: [
+        if (model.canUndoLine(id, i)) _LineAction(Icons.undo_rounded, tr('되돌리기'), _undo, color: t.brandInk),
+        _LineAction(Icons.refresh_rounded, tr('이 줄 다시 번역'), _retranslate),
+        _LineAction(Icons.edit_outlined, tr('번역 직접 수정'), () => _write(translation)),
+        // Report this line's AI translation (Notion 11/19); the reader's own is none.
+        if (!byReader) _LineAction(reported ? Icons.flag_rounded : Icons.flag_outlined, reported ? tr('신고함') : tr('번역 신고'), reported ? null : () => showReport(context, id, lineIndex: i)),
+      ]),
+      if (_lineNote case final note?) Text(note, style: TextStyle(fontSize: 12, height: 16 / 12, color: t.textTertiary)),
+    ];
+  }
+
   @override
   void dispose() {
+    _writing?.dispose();
     _explanation.dispose();
     super.dispose();
   }
@@ -208,25 +332,7 @@ class _LineDetailViewState extends State<LineDetailView> {
                     index: widget.index,
                     explanation: _explanation,
                   ),
-                  if (translation != null) ...[
-                    const SizedBox(height: 8),
-                    Text(translation, style: TextStyle(fontSize: 14, height: 18 / 14, letterSpacing: -0.21, color: t.textSecondary)),
-                    const SizedBox(height: 4),
-                    // Report this line's AI translation (Notion 11/19).
-                    TextButton.icon(
-                      onPressed: model.wasReported(widget.songID, widget.index)
-                          ? null
-                          : () => showReport(context, widget.songID, lineIndex: widget.index),
-                      style: TextButton.styleFrom(
-                        foregroundColor: t.textTertiary,
-                        padding: EdgeInsets.zero,
-                        minimumSize: const Size(0, 32),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      icon: const Icon(Icons.flag_outlined, size: 16),
-                      label: Text(model.wasReported(widget.songID, widget.index) ? tr('신고함') : tr('번역 신고'), style: const TextStyle(fontSize: 12)),
-                    ),
-                  ],
+                  if (translation != null) ..._translation(model, t, translation),
                 ]),
               ),
               if (line != null)
@@ -500,6 +606,89 @@ class _LineDetailViewState extends State<LineDetailView> {
         onPressed: () => model.toggleWord(p.card.headword, savedMeaning(p.card) ?? p.meaning, songID: widget.songID, index: widget.index, lang: p.language),
       ),
     );
+  }
+}
+
+/// An icon under the line's translation; its name shows on a long press and is read aloud.
+class _LineAction extends StatelessWidget {
+  final IconData icon;
+  final String name;
+  final VoidCallback? onTap;
+  final Color? color;
+  const _LineAction(this.icon, this.name, this.onTap, {this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.theme;
+    return IconButton(
+      tooltip: name,
+      onPressed: onTap,
+      // the first one lines up with the text above
+      alignment: Alignment.centerLeft,
+      padding: EdgeInsets.zero,
+      style: IconButton.styleFrom(
+        fixedSize: const Size(40, 36),
+        minimumSize: const Size(40, 36),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        foregroundColor: color ?? t.textTertiary,
+        disabledForegroundColor: t.textTertiary,
+        highlightColor: Colors.transparent,
+        splashFactory: NoSplash.splashFactory,
+      ),
+      icon: Icon(icon, size: 18),
+    );
+  }
+}
+
+/// In the translation's place while the line is translated again. As tall as what it stands for, so nothing moves.
+class _LineLoader extends StatefulWidget {
+  final String like;
+  const _LineLoader({required this.like});
+
+  @override
+  State<_LineLoader> createState() => _LineLoaderState();
+}
+
+class _LineLoaderState extends State<_LineLoader> with SingleTickerProviderStateMixin {
+  late final _turn = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.of(context).disableAnimations) {
+      _turn.stop();
+    } else if (!_turn.isAnimating) {
+      _turn.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _turn.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.theme;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Stack(alignment: Alignment.centerLeft, children: [
+        ExcludeSemantics(child: Text(widget.like, style: const TextStyle(fontSize: 14, height: 18 / 14, letterSpacing: -0.21, color: Colors.transparent))),
+        FractionallySizedBox(
+          widthFactor: 0.7,
+          child: Container(height: 12, decoration: BoxDecoration(color: t.stroke, borderRadius: BorderRadius.circular(6))),
+        ),
+      ]),
+      const SizedBox(height: 4),
+      SizedBox(
+        height: 36,
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          RotationTransition(turns: _turn, child: Icon(Icons.refresh_rounded, size: 18, color: t.brandInk)),
+          const SizedBox(width: 6),
+          Text(tr('번역하는 중'), style: TextStyle(fontSize: 12, color: t.brandInk)),
+        ]),
+      ),
+    ]);
   }
 }
 

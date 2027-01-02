@@ -1119,6 +1119,7 @@ class AppModel extends ChangeNotifier {
       });
       if (lyricsChanged) {
         s.replaceLyrics(songID, LRCParser.parse(lyrics));
+        _lineBefore.removeWhere((k, _) => k.startsWith('$songID#'));
         for (final l in s.lines.where((l) => l.songID == songID)) {
           l.detectedLanguage = LanguageGuess.detect(l.text);
         }
@@ -1145,8 +1146,100 @@ class AppModel extends ChangeNotifier {
 
   void retranslate(String songID) {
     _jobs.remove(songID)?.cancel();
-    _mutate((s) => s.translations.removeWhere((t) => t.songID == songID && t.targetLanguage == targetFor(songID).code));
+    // What the reader wrote stays: it can't be had back.
+    _mutate((s) => s.translations.removeWhere((t) => t.songID == songID && t.targetLanguage == targetFor(songID).code && !t.isByReader));
+    _lineBefore.removeWhere((k, _) => k.startsWith('$songID#'));
     startTranslation(songID, skipSameLanguage: false);
+  }
+
+  // ── One line's translation: again, by hand, and back (Jun 1/2) ──
+
+  /// What a line's translation was before each change, newest last, until the app is closed.
+  final _lineBefore = <String, List<Translation>>{};
+  final _linesAsked = <String>{};
+  String _lineKey(String songID, int index) => '$songID#$index#${targetFor(songID).code}';
+
+  bool isRetranslatingLine(String songID, int index) => _linesAsked.contains(_lineKey(songID, index));
+  bool canUndoLine(String songID, int index) => _lineBefore[_lineKey(songID, index)]?.isNotEmpty ?? false;
+
+  /// Longest the sheet waits for a line; an answer after that is dropped.
+  static const lineWait = Duration(seconds: 40);
+
+  /// Translates one line again by the song around it. False when the answer is the translation there already was.
+  /// Throws [LLMError]; the old translation stays then.
+  Future<bool> retranslateLine(String songID, int index) async {
+    final key = _lineKey(songID, index), target = targetFor(songID);
+    final lines = collection.linesFor(songID), line = collection.line(songID, index), song = collection.song(songID);
+    if (line == null || song == null || !_linesAsked.add(key)) return true;
+    notifyListeners();
+    try {
+      final e = currentEngine();
+      final now = collection.translation(songID, index, target.code)?.text;
+      final seen = {for (final t in _lineBefore[key] ?? const <Translation>[]) ?t.text, ?now}.toList();
+      final pending = e is CloudChatEngine
+          ? e.retranslateLine(line, lines, target,
+              translations: translationsFor(songID),
+              turnedDown: seen.length > 4 ? seen.sublist(seen.length - 4) : seen,
+              song: song.title.isEmpty ? null : [song.title, song.artist].where((s) => s.isNotEmpty).join(' — '))
+          // one that takes no instructions reads the stanza
+          : e.translateSong(Prompts.context(line, lines), target).firstWhere((r) => r.index == index, orElse: () => Failed(index, 'missing'));
+      final r = await pending.timeout(lineWait, onTimeout: () => throw const LLMError(LLMErrorKind.server, status: 504));
+      if (r is! Translated) throw const LLMError(LLMErrorKind.malformedOutput, detail: 'line');
+      if (r.text.trim() == now?.trim()) return false;
+      // the song may be gone, or its lyrics changed, by now
+      if (collection.line(songID, index)?.text == line.text) {
+        _setLine(Translation(
+          songID: songID,
+          index: index,
+          targetLanguage: target.code,
+          engineID: e.id,
+          promptVersion: Prompts.version,
+          text: r.text,
+          // how the line sounds has not changed
+          reading: collection.translation(songID, index, target.code)?.reading ?? r.reading,
+          outcome: Outcome.translated,
+        ));
+      }
+      return true;
+    } on LLMError {
+      rethrow;
+    } catch (e) {
+      throw LLMError(LLMErrorKind.unavailable, detail: '$e');
+    } finally {
+      _linesAsked.remove(key);
+      notifyListeners();
+    }
+  }
+
+  /// The reader's own translation of a line.
+  void writeLine(String songID, int index, String text) {
+    final target = targetFor(songID).code, now = collection.translation(songID, index, target), written = text.trim();
+    if (written.isEmpty || written == now?.text) return;
+    _setLine(Translation(
+      songID: songID,
+      index: index,
+      targetLanguage: target,
+      engineID: Translation.byReader,
+      promptVersion: Prompts.version,
+      text: written,
+      reading: now?.reading,
+      outcome: Outcome.translated,
+    ));
+  }
+
+  /// Back to the translation before the last change of the line.
+  void undoLine(String songID, int index) {
+    final before = _lineBefore[_lineKey(songID, index)];
+    if (before == null || before.isEmpty) return;
+    _setLine(before.removeLast(), undo: true);
+  }
+
+  void _setLine(Translation t, {bool undo = false}) {
+    final check = songCheck(t.songID);
+    final now = collection.translation(t.songID, t.index, t.targetLanguage);
+    if (!undo && now != null) (_lineBefore['${t.songID}#${t.index}#${t.targetLanguage}'] ??= []).add(now);
+    _mutate((s) => s.replaceTranslation(t));
+    if (check != null) quizChecks.carry(t.songID, check, collection.linesFor(t.songID), translationsFor(t.songID), t.targetLanguage);
   }
 
   // ── Explanations (RQ-11) ──
@@ -1829,9 +1922,9 @@ class AppModel extends ChangeNotifier {
     if (song == null) return;
     final target = targetFor(songID).code;
     final picked = (lines.toSet().toList()..sort()).take(reportLines).toList();
-    final first = picked.isEmpty ? null : collection.translation(songID, picked.first, target);
+    final first = [for (final i in picked) ?collection.translation(songID, i, target)].where((x) => !x.isByReader).firstOrNull;
     final engineID = first?.engineID ??
-        collection.translations.where((x) => x.songID == songID && x.targetLanguage == target).map((x) => x.engineID).firstOrNull ??
+        collection.translations.where((x) => x.songID == songID && x.targetLanguage == target && !x.isByReader).map((x) => x.engineID).firstOrNull ??
         currentEngine().id;
     final text = {for (final l in collection.linesFor(songID)) l.index: l.text};
     String? cut(String? s) => s == null ? null : (s.length <= 300 ? s : s.substring(0, 300));

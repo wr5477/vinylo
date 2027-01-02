@@ -40,7 +40,7 @@ void main() {
     expect(held.level, isNotNull);
     expect(hangul.hasMatch(held.meanings.join()), isFalse);
     final give = find('give', _tr[0], 'I will never ', ' up on this town')!;
-    expect(give.idiom!.key, 'give up');
+    expect(give.idiom!.key, 'give up on'); // the longer phrase: give up on this town
     expect(find('the', null)!.content, isFalse);
   });
 

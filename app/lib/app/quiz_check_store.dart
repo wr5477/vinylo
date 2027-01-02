@@ -45,7 +45,7 @@ class QuizCheckStore {
       final f = _file(songID);
       if (!f.existsSync()) return ('', null);
       final j = jsonDecode(f.readAsStringSync()) as Map;
-      return (j['from'] as String, QuizCheck((j['words'] as Map).cast<String, String>()));
+      return (j['from'] as String, QuizCheck({...(j['wrong'] as List).cast<String>()}));
     } catch (_) {
       return ('', null);
     }
@@ -62,7 +62,7 @@ class QuizCheckStore {
         _known[songID] = (from, check);
         try {
           dir.createSync(recursive: true);
-          _file(songID).writeAsStringSync(jsonEncode({'from': from, 'words': check.meanings}));
+          _file(songID).writeAsStringSync(jsonEncode({'from': from, 'wrong': check.wrong.toList()}));
         } on FileSystemException catch (e) {
           debugPrint('quiz check not kept: ${e.message}');
         }

@@ -775,10 +775,10 @@ abstract class CloudChatEngine implements TranslationEngine {
     return QuizWhy.parse(text);
   }
 
-  /// What the words of a song's quiz mean in their lines.
+  /// Which meanings of a song's quiz are wrong in their lines.
   Future<QuizCheck> checkWords(List<CheckLine> lines, Language target) async {
     final (user, asked) = QuizCheck.user(lines);
-    return QuizCheck.parse(await complete(system: QuizCheck.system(target), user: user, maxTokens: 800 + 32 * asked.length), asked, target.code);
+    return QuizCheck.parse(await complete(system: QuizCheck.system(target), user: user, maxTokens: 800 + 32 * asked.length), asked);
   }
 
   /// One minimal request for "Verify key" (RQ-14).

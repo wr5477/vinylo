@@ -46,24 +46,25 @@ void main() {
     return l(word, korean[line], QuizQuestion.textUpTo(ts, i), QuizQuestion.textAfter(ts, i));
   }
 
-  test('the answer is read by id, and one for another word, or not in the reader\'s letters, is left out', () {
-    const asked = [CheckItem('a|high', 'high', ['높은', '취한']), CheckItem('b|go', 'go', ['바둑']), CheckItem('c|off', 'off', ['떨어져']), CheckItem('d|ice', 'ice', ['얼음']), CheckItem("e|livin'", "livin'", ['살다'])];
-    final c = QuizCheck.parse('{"w":{"1":["high","쾌감",0],"2":[],"3":["ice","다이아몬드",0],"4":["ice","diamonds",0],"5":["Livin\'","살다",1]}}', asked, 'ko');
-    expect(c.meanings, {'a|high': '쾌감', 'b|go': '', "e|livin'": '살다'});
-    expect(() => QuizCheck.parse('{"x":1}', asked, 'ko'), throwsA(isA<LLMError>()));
-    expect(() => QuizCheck.parse('{"w":{}}', asked, 'ko'), throwsA(isA<LLMError>()));
+  test('the wrong ones are read by id, and one for another word is left out', () {
+    const asked = [CheckItem('a|high', 'high', '높은'), CheckItem('b|go', 'go', '바둑'), CheckItem('c|off', 'off', '떨어져'), CheckItem("d|livin'", "livin'", '살다')];
+    expect(QuizCheck.parse('{"w":{"1":["high","쾌감",0],"#2":["Go","가자",0],"3":["ice","얼음",0],"4":["livin\'","살다",0],"9":["x","y",0]}}', asked).wrong, {'a|high', 'b|go'});
+    expect(QuizCheck.parse('{"w":{"1":["high","높은",1]}}', asked).wrong, isEmpty);
+    expect(() => QuizCheck.parse('{"x":1}', asked), throwsA(isA<LLMError>()));
+    final many = [for (var i = 0; i < 10; i++) CheckItem('$i', 'w$i', 'm')];
+    expect(() => QuizCheck.parse('{"w":{${[for (var i = 0; i < 10; i++) '"${i + 1}":["w$i","z",0]'].join(',')}}}', many), throwsA(isA<LLMError>()));
   });
 
-  test('only open words are asked about, and the checked meaning goes first', () async {
+  test('only what the quiz would ask is shown, and a wrong one is not asked; nothing is added', () async {
     final base = (await quizLookup(lines, 'ko'))!;
-    expect(at(base, 0, 'high')!.sure, isFalse);
     final items = {for (final l in wordsToCheck(base, lines, korean)) for (final x in l.items) x.word: x};
-    expect(items.keys, containsAll(['high', 'subs']));
-    final l = withCheck(base, QuizCheck({items['high']!.key: '쾌감', items['subs']!.key: ''}));
-    expect((at(l, 0, 'high')!.meanings.first, at(l, 0, 'high')!.sure), ('쾌감', true));
-    expect(at(l, 0, 'high')!.meanings.length, greaterThan(1));
-    expect(at(l, 1, 'subs')!.sure, isFalse);
+    expect(at(base, 0, 'high')!.sure, isFalse);
+    expect(items.keys, isNot(contains('high')));
+    expect(items['night']!.meaning, at(base, 1, 'night')!.meanings.first);
+    final l = withCheck(base, QuizCheck({items['night']!.key}));
+    expect(at(l, 1, 'night')!.sure, isFalse);
     expect(at(l, 1, 'night')!.meanings, at(base, 1, 'night')!.meanings);
+    expect(at(l, 0, 'high')!.sure, isFalse);
   });
 
   test('an idiom is sure only when the translation says it, also with one meaning', () {
@@ -76,12 +77,12 @@ void main() {
     final dir = Directory.systemTemp.createTempSync();
     addTearDown(() => dir.deleteSync(recursive: true));
     final ko = Language.korean;
-    List<CheckLine> words() => [(text: text[0], translation: korean[0], items: const [CheckItem('k', 'high', ['높은'])])];
+    List<CheckLine> words() => [(text: text[0], translation: korean[0], items: const [CheckItem('k', 'high', '높은')])];
     final e = _Engine((_) => '{"w":{"1":["high","쾌감",0]}}');
     final store = QuizCheckStore(dir);
     await Future.wait([store.ask('s', lines, korean, ko, e, words), store.ask('s', lines, korean, ko, e, words)]);
     expect(e.asked, 1);
-    expect(QuizCheckStore(dir).known('s', lines, korean, 'ko')!.meanings, {'k': '쾌감'});
+    expect(QuizCheckStore(dir).known('s', lines, korean, 'ko')!.wrong, {'k'});
     expect(QuizCheckStore(dir).known('s', lines, {...korean, 0: '다른 번역'}, 'ko'), isNull);
     store.forget('s');
     expect(QuizCheckStore(dir).known('s', lines, korean, 'ko'), isNull);
@@ -140,14 +141,15 @@ void main() {
     final first = state.q as QuizQuestion;
     final before = (state.run as QuizRun).count;
     expect(engine.asked, 1);
-    final id = RegExp(r'#(\d+) high:').firstMatch(prompt)![1];
-    wait.complete('{"w":{"$id":["high","쾌감",0]}}');
+    final coming = (state.run as QuizRun).left.skip(1).firstWhere((x) => x.prompt != first.prompt && !x.prompt.contains(' '));
+    final id = RegExp('#(\\d+) ${coming.prompt}:', caseSensitive: false).firstMatch(prompt)![1];
+    wait.complete('{"w":{"$id":["${coming.prompt}","x",0]}}');
     for (var i = 0; i < 4; i++) {
       await t.pump(const Duration(milliseconds: 100));
     }
     expect(state.q, same(first));
-    expect((state.run as QuizRun).count, before);
-    expect((state.lookup as QuizLookup)('high', said[4], 'The ', ' was worth the quiet pain')!.meanings.first, '쾌감');
+    expect((state.run as QuizRun).count, lessThanOrEqualTo(before));
+    expect([for (final x in (state.run as QuizRun).left.skip(1)) x.prompt], isNot(contains(coming.prompt)));
     expect(model.quizChecks.known(song.id, ls, model.translationsFor(song.id), 'ko'), isNotNull);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 6));

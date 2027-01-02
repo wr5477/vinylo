@@ -141,7 +141,7 @@ QuizWord? _spanish(EsDict es, String word, String? translation, String? before, 
 /// How a word is named to the AI that checks it: a Japanese one by its base form, as its pieces are cut finely.
 String _checkName(String word, QuizWord w) => w.idiom?.key ?? (w.language == 'ja' || hasJapaneseLetters(word) ? w.headword : QuizBuilder.fold(word));
 
-/// The words of a song whose meaning the dictionary and the translation leave open.
+/// What the quiz of a song can ask by its meaning, each with the meaning it would show.
 List<CheckLine> wordsToCheck(QuizLookup base, List<LyricLine> lines, Map<int, String> translations) {
   final seen = <String>{};
   return [
@@ -154,37 +154,33 @@ List<CheckLine> wordsToCheck(QuizLookup base, List<LyricLine> lines, Map<int, St
             final w = base(t.word, translations[l.index], QuizQuestion.textUpTo(ts, i), QuizQuestion.textAfter(ts, i));
             if (w == null || !w.content) continue;
             final (meanings, sure) = w.idiom == null ? (w.meanings, w.sure) : (w.idiom!.meanings, w.idiom!.sure);
-            // One the translation confirmed among several is settled; the only meaning there is may still be wrong.
-            if (meanings.isEmpty || sure && (w.idiom != null || meanings.length > 1)) continue;
+            if (!sure || meanings.isEmpty) continue;
             final name = _checkName(t.word, w), key = QuizCheck.keyOf(l.text, name);
-            items.putIfAbsent(key, () => CheckItem(key, name, meanings));
+            items.putIfAbsent(key, () => CheckItem(key, name, meanings.first));
           }
           return (text: QuizToken.join(ts).replaceAll(QuizToken.glue, ''), translation: translations[l.index], items: items.values.toList());
         }(),
   ];
 }
 
-/// The quiz's word lookup with the meanings the AI [check]ed: the one a word has in its line goes first
-/// and may be asked; a word it found nothing to ask in is not.
+/// The quiz's word lookup without the meanings the AI [check] found wrong: those words are not asked by their meaning.
 QuizLookup withCheck(QuizLookup base, QuizCheck? check) {
-  if (check == null || check.meanings.isEmpty) return base;
+  if (check == null || check.wrong.isEmpty) return base;
   return (word, translation, [before, after]) {
     final w = base(word, translation, before, after);
     if (w == null || before == null && after == null) return w;
-    final found = check.meanings[QuizCheck.keyOf('${before ?? ''}$word${after ?? ''}', _checkName(word, w))];
-    if (found == null) return w;
-    List<String> first(List<String> all) => found.isEmpty ? all : [found, for (final m in all) if (m != found) m];
+    if (!check.wrong.contains(QuizCheck.keyOf('${before ?? ''}$word${after ?? ''}', _checkName(word, w)))) return w;
     final x = w.idiom;
     return QuizWord(
       headword: w.headword,
       pos: w.pos,
-      meanings: x == null ? first(w.meanings) : w.meanings,
+      meanings: w.meanings,
       level: w.level,
       content: w.content,
       reading: w.reading,
       language: w.language,
-      sure: x == null ? found.isNotEmpty : w.sure,
-      idiom: x == null ? null : (key: x.key, meanings: first(x.meanings), span: x.span, level: x.level, sure: found.isNotEmpty),
+      sure: x != null && w.sure,
+      idiom: x == null ? null : (key: x.key, meanings: x.meanings, span: x.span, level: x.level, sure: false),
     );
   };
 }

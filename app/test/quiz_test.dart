@@ -810,7 +810,9 @@ void main() {
         collection: CollectionSnapshot()
           ..songs.add(song)
           ..lines.addAll([for (final (i, s) in _text.indexed) LyricLine(songID: song.id, index: i, text: s)]),
-        settings: AppSettings()..hasOnboarded = true,
+        settings: AppSettings()
+          ..hasOnboarded = true
+          ..quizSayButton = true,
         prefs: await SharedPreferences.getInstance(),
         baseDir: Directory.systemTemp.createTempSync(),
       );

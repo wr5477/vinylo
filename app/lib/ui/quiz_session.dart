@@ -1000,7 +1000,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           if (micBlocked) Padding(padding: const EdgeInsets.only(bottom: 10), child: _blockedNote(t)),
           Row(children: [
-            if (_canDictate(q)) ...[
+            if (_canDictate(q) && context.model.settings.quizSayButton) ...[
               IconButton.outlined(
                 tooltip: micOn ? tr('그만 듣기') : tr('말해서 채우기'),
                 style: IconButton.styleFrom(

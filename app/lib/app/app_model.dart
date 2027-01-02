@@ -232,6 +232,9 @@ class AppSettings {
 
   /// 12 단어 쓰기 with a box for each letter (A3) instead of the word written in its blank (A1, 12/31).
   bool quizWriteBoxes = false;
+
+  /// The 말해서 채우기 button beside 확인; not in the v3 drawings, so off unless tried (1/2).
+  bool quizSayButton = false;
   bool quizByKind = false; // the tab asks for a kind of question first (for trying them out)
 
   // Onboarding answers. Only on this phone.
@@ -288,6 +291,7 @@ class AppSettings {
         'quizMiniPlayer': quizMiniPlayer,
         'quizWriteChips': quizWriteChips,
         'quizWriteBoxes': quizWriteBoxes,
+        'quizSayButton': quizSayButton,
         'quizByKind': quizByKind,
         'certificateName': certificateName,
         'studiesKorean': studiesKorean,
@@ -348,6 +352,7 @@ class AppSettings {
     s.quizMiniPlayer = j['quizMiniPlayer'] == true;
     s.quizWriteChips = j['quizWriteChips'] == true;
     s.quizWriteBoxes = j['quizWriteBoxes'] == true;
+    s.quizSayButton = j['quizSayButton'] == true;
     s.quizByKind = j['quizByKind'] == true;
     return s;
   }

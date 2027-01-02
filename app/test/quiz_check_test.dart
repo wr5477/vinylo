@@ -60,10 +60,10 @@ void main() {
     final items = {for (final l in wordsToCheck(base, lines, korean)) for (final x in l.items) x.word: x};
     expect(at(base, 0, 'high')!.sure, isFalse);
     expect(items.keys, isNot(contains('high')));
-    expect(items['night']!.meaning, at(base, 1, 'night')!.meanings.first);
-    final l = withCheck(base, QuizCheck({items['night']!.key}));
-    expect(at(l, 1, 'night')!.sure, isFalse);
-    expect(at(l, 1, 'night')!.meanings, at(base, 1, 'night')!.meanings);
+    expect(items['read']!.meaning, at(base, 1, 'read')!.meanings.first);
+    final l = withCheck(base, QuizCheck({items['read']!.key}));
+    expect(at(l, 1, 'read')!.sure, isFalse);
+    expect(at(l, 1, 'read')!.meanings, at(base, 1, 'read')!.meanings);
     expect(at(l, 0, 'high')!.sure, isFalse);
   });
 

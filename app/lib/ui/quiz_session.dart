@@ -762,7 +762,9 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
             )
           : Scaffold(
               body: SafeArea(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [_topBar(t, song), Expanded(child: body)]),
+                child: _DesignScale(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [_topBar(t, song), Expanded(child: body)]),
+                ),
               ),
             ),
     );
@@ -878,10 +880,27 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     ]);
   }
 
-  Widget _questionList(AppTheme t, QuizRun run, QuizQuestion q) => ListView(
-          key: ValueKey((_back, _step)),
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-          children: [
+  Widget _questionList(AppTheme t, QuizRun run, QuizQuestion q) {
+    final bottom = _bottom(q);
+    final top = _top(t, run, q);
+    if (bottom.isEmpty) return ListView(key: ValueKey((_back, _step)), padding: const EdgeInsets.fromLTRB(20, 16, 20, 20), children: top);
+    // The question at the top, the choices at the bottom; all of it scrolls when it doesn't fit.
+    return LayoutBuilder(
+      builder: (context, box) => SingleChildScrollView(
+        key: ValueKey((_back, _step)),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: max(0, box.maxHeight - 24)),
+          child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: top),
+            Padding(padding: const EdgeInsets.only(top: 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: bottom)),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _top(AppTheme t, QuizRun run, QuizQuestion q) => [
             if (q.kind == QuizKind.build && widget.kind == null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
@@ -947,8 +966,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
               const SizedBox(height: 24),
             ],
             ..._body(t, q),
-          ],
-        );
+          ];
 
   int get _step => _back == null ? run!.step : _past[_back!].step;
 
@@ -1114,9 +1132,9 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   bool _onNote(QuizQuestion q) => q.kind == QuizKind.build || q.kind == QuizKind.half || q.kind == QuizKind.listen && level != 2;
 
   List<Widget> _body(AppTheme t, QuizQuestion q) => switch (q.kind) {
-        QuizKind.half || QuizKind.build => [_noteSentence(t, q), const SizedBox(height: 28), _chips(q)],
-        QuizKind.blank || QuizKind.blanks => [_sentence(t, q), const SizedBox(height: 32), _chips(q)],
-        QuizKind.idiom => [_sentence(t, q), const SizedBox(height: 14), _idiomHint(t, q), const SizedBox(height: 22), _chips(q)],
+        QuizKind.half || QuizKind.build => [_noteSentence(t, q)],
+        QuizKind.blank || QuizKind.blanks => [_sentence(t, q)],
+        QuizKind.idiom => [_sentence(t, q), const SizedBox(height: 14), _idiomHint(t, q)],
     QuizKind.listen => [
       _sleeve(t, q.line),
       const SizedBox(height: 22),
@@ -1125,10 +1143,8 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
         const SizedBox(height: 16),
       ],
       _onNote(q) ? _noteSentence(t, q) : _sentence(t, q),
-      const SizedBox(height: 28),
-      _chips(q),
     ],
-    QuizKind.listenBlank => [_sleeve(t, q.line), const SizedBox(height: 24), _sentence(t, q), const SizedBox(height: 32), _chips(q)],
+    QuizKind.listenBlank => [_sleeve(t, q.line), const SizedBox(height: 24), _sentence(t, q)],
     QuizKind.write || QuizKind.dictate => [
       if (q.kind == QuizKind.dictate) ...[_again(t, q.line), const SizedBox(height: 16)],
       _sentence(t, q),
@@ -1136,8 +1152,8 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
       _writePanel(t, q),
     ],
     // 06 E1, 07 E2 and K2 (12/31 draft): a blank like 03's.
-    QuizKind.grammarMeaning || QuizKind.grammarFind when q.isFill => [_sentence(t, q), const SizedBox(height: 32), _chips(q)],
-    QuizKind.grammarMeaning => [_sentence(t, q, marked: q.marked.contains), const SizedBox(height: 28), ..._options(q)],
+    QuizKind.grammarMeaning || QuizKind.grammarFind when q.isFill => [_sentence(t, q)],
+    QuizKind.grammarMeaning => [_sentence(t, q, marked: q.marked.contains)],
     QuizKind.grammarFind => [
       Container(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
@@ -1274,10 +1290,16 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
             Container(
               width: double.infinity,
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
+              // white and raised like the chips (v3 01-C)
               decoration: BoxDecoration(
-                color: t.isDark ? t.surface : const Color(0xFFF7F8F9),
+                color: t.isDark ? t.surface : Colors.white,
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: t.isDark ? t.stroke : const Color(0xFFDCDEE3), width: 1.5),
+                border: Border(
+                  top: BorderSide(color: t.isDark ? t.stroke : const Color(0xFFDCDEE3), width: 2),
+                  left: BorderSide(color: t.isDark ? t.stroke : const Color(0xFFDCDEE3), width: 2),
+                  right: BorderSide(color: t.isDark ? t.stroke : const Color(0xFFDCDEE3), width: 2),
+                  bottom: BorderSide(color: t.isDark ? t.stroke : const Color(0xFFDCDEE3), width: 4),
+                ),
               ),
               child: Column(children: [
                 if (q.idiomMeanings.isNotEmpty || q.prompt.contains(' '))
@@ -1317,16 +1339,12 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
                 ],
               ]),
             ),
-            const SizedBox(height: 24),
-            ..._options(q),
           ],
         QuizKind.echo => [
             _sleeve(t, q.line),
             const SizedBox(height: 26),
             // what is still to say in grey, what was said in mint
             _sentence(t, q, ink: answered ? null : (t.isDark ? t.textTertiary : const Color(0xFFD1D3D8))),
-            const SizedBox(height: 32),
-            if (!answered) _speakPanel(t),
           ],
         QuizKind.speak => [
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1334,21 +1352,29 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
               if (!answered)
                 SoundButtons(q.line, voice: _voice, language: _spoken(q.line), color: t.textPrimary),
             ]),
-            const SizedBox(height: 40),
-            if (!answered) _speakPanel(t),
           ],
+      };
+
+  /// v3 (1/2): the choices sit at the bottom, right over 확인, as drawn; the question scrolls
+  /// above them when long.
+  List<Widget> _bottom(QuizQuestion q) => switch (q.kind) {
+        QuizKind.half || QuizKind.build || QuizKind.blank || QuizKind.blanks || QuizKind.idiom || QuizKind.listen || QuizKind.listenBlank => [_chips(q)],
+        QuizKind.grammarMeaning || QuizKind.grammarFind when q.isFill => [_chips(q)],
+        QuizKind.meaning || QuizKind.grammarMeaning => _options(q),
+        QuizKind.echo || QuizKind.speak when !answered => [_speakPanel(context.theme)],
+        _ => const [],
       };
 
   /// The line on ruled lines: the words given (the start of 03 Lv3) and those put there, a tap
   /// taking one back.
   Widget _noteSentence(AppTheme t, QuizQuestion q) {
     const pitch = 56.0;
-    final style = TextStyle(fontSize: 18, height: 1.3, fontWeight: FontWeight.w700, color: t.textPrimary);
     final missed = answered && !right! ? {for (final n in _missed) n} : const <int>{};
     final items = <Widget>[
       for (final (i, w) in q.tokens.indexed)
         if (!q.slots.contains(i))
-          SizedBox(height: 50, child: Center(widthFactor: 1, child: Text(QuizToken.shown(w.raw), style: style)))
+          // the words given stand as chips too (v3 03 Lv3)
+          _Chip(QuizToken.shown(w.raw), look: _ChipLook.idle)
         else if (_wordAt(q.slots.indexOf(i)) case final word?)
           _noteChip(q, q.slots.indexOf(i), _Chip(
             word,
@@ -2617,11 +2643,11 @@ class _AlbumBubble extends StatelessWidget {
       cover,
       const SizedBox(height: 12),
       Stack(clipBehavior: Clip.none, alignment: Alignment.topCenter, children: [
+        // as wide as its words (v3)
         Container(
-          width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
           decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(16), border: Border.all(color: edge, width: 1.5)),
-          child: Center(child: child),
+          child: child,
         ),
         // the tail: a square turned, its top half above the bubble, over its edge
         Positioned(
@@ -3366,4 +3392,46 @@ class _ConfettiPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ConfettiPainter old) => old.time != time;
+}
+
+
+/// v3 (1/2): the quiz screens were drawn on a phone 312 wide; on a phone they are laid out at that
+/// width and made bigger to fill it, so they look as drawn. Wider screens (tablets, tests) are as
+/// they are. The quiz's letters are Pretendard, the drawings' font.
+class _DesignScale extends StatelessWidget {
+  const _DesignScale({required this.child});
+
+  final Widget child;
+
+  static const width = 312.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final inFont = Theme(
+      data: theme.copyWith(textTheme: theme.textTheme.apply(fontFamily: 'Pretendard'), primaryTextTheme: theme.primaryTextTheme.apply(fontFamily: 'Pretendard')),
+      child: DefaultTextStyle.merge(style: const TextStyle(fontFamily: 'Pretendard'), child: child),
+    );
+    return LayoutBuilder(builder: (context, c) {
+      final s = c.maxWidth > 520 || !c.maxHeight.isFinite ? 1.0 : (c.maxWidth / width).clamp(1.0, 1.45);
+      if (s == 1.0) return inFont;
+      final mq = MediaQuery.of(context);
+      return SizedBox(
+        width: c.maxWidth,
+        height: c.maxHeight,
+        child: FittedBox(
+        fit: BoxFit.fill,
+        alignment: Alignment.topLeft,
+        child: SizedBox(
+          width: c.maxWidth / s,
+          height: c.maxHeight / s,
+          child: MediaQuery(
+            data: mq.copyWith(size: Size(c.maxWidth / s, c.maxHeight / s), padding: EdgeInsets.zero, viewPadding: EdgeInsets.zero, viewInsets: EdgeInsets.zero),
+            child: inFont,
+          ),
+        ),
+        ),
+      );
+    });
+  }
 }

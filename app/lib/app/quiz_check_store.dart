@@ -60,13 +60,7 @@ class QuizCheckStore {
       try {
         final asked = await words();
         final check = asked.every((l) => l.items.isEmpty) ? const QuizCheck({}) : await engine.checkWords(asked, target);
-        _known[songID] = (from, check);
-        try {
-          dir.createSync(recursive: true);
-          _file(songID).writeAsStringSync(jsonEncode({'from': from, 'wrong': check.wrong.toList()}));
-        } on FileSystemException catch (e) {
-          debugPrint('quiz check not kept: ${e.message}');
-        }
+        _keep(songID, from, check);
         return check;
       } catch (e) {
         // The quiz goes by the dictionary, as before.
@@ -77,6 +71,21 @@ class QuizCheckStore {
         unawaited(_asking.remove(at));
       }
     }();
+  }
+
+  /// Keeps [check] for the song with one of its lines translated anew: the words were judged by the line itself, so
+  /// a single line is no reason to ask about the whole song again.
+  void carry(String songID, QuizCheck check, List<LyricLine> lines, Map<int, String> translations, String target) =>
+      _keep(songID, _from(lines, translations, target), check);
+
+  void _keep(String songID, String from, QuizCheck check) {
+    _known[songID] = (from, check);
+    try {
+      dir.createSync(recursive: true);
+      _file(songID).writeAsStringSync(jsonEncode({'from': from, 'wrong': check.wrong.toList()}));
+    } on FileSystemException catch (e) {
+      debugPrint('quiz check not kept: ${e.message}');
+    }
   }
 
   void forget(String songID) {

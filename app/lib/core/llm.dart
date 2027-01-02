@@ -194,6 +194,23 @@ Respond only with JSON: {"lines":[{"i":0,"t":"...","r":"..."},{"i":1,"copy":true
         for (final l in lines) '${l.index}\t${l.text}',
       ].join('\n');
 
+  /// One line asked for again (Jun 1/2): the whole song to read, how the lines around it were put so that the tone
+  /// stays, and the translations the reader has turned down.
+  static String retranslationUser(LyricLine line, List<LyricLine> lines, {Map<int, String> translations = const {}, List<String> turnedDown = const [], String? song}) {
+    final around = [
+      for (final l in context(line, lines))
+        if (l.index != line.index && translations[l.index] != null) '${l.text} = ${translations[l.index]}',
+    ];
+    return [
+      if (song != null) 'Song: $song',
+      'The whole song, for context only. The line to translate is marked with >:\n${[for (final l in lines) if (l.text.isNotEmpty) '${l.index == line.index ? '> ' : '  '}${l.text}'].join('\n')}',
+      if (around.isNotEmpty) 'How the lines around it are translated (keep the same speaker, tone and politeness):\n${around.join('\n')}',
+      if (turnedDown.isNotEmpty)
+        'The reader was not happy with this translation of the line. Read the lines around it again, look for what it got wrong or put awkwardly, and write a better one that is not the same:\n${turnedDown.map((t) => '- $t').join('\n')}',
+      'Translate only this line:\n${line.index}\t${line.text}',
+    ].join('\n\n');
+  }
+
   /// [line] is the lyric, when known: small models keep to its language better when it is named.
   static String explanationSystem(Language target, {String line = '', bool hidden = true}) =>
       '''You are a language-learning AI that helps a learner whose native language is ${target.englishName} understand one line of song lyrics. You pick the expressions a dictionary alone would not explain${hidden ? ', and the hidden meaning a translation would miss' : ''}.
@@ -782,6 +799,20 @@ abstract class CloudChatEngine implements TranslationEngine {
     for (final r in results) {
       yield r;
     }
+  }
+
+  /// [line] once more, by what the song around it says, and unlike the [turnedDown] ones.
+  Future<LineResult> retranslateLine(LyricLine line, List<LyricLine> lines, Language target,
+      {Map<int, String> translations = const {}, List<String> turnedDown = const [], String? song}) async {
+    Future<LineResult> ask() async => OutputValidator.translationResults(
+        await withBackoff(() => complete(
+            system: '${Prompts.translationSystem(target)}\nReturn exactly one entry, for the index given.',
+            user: Prompts.retranslationUser(line, lines, translations: translations, turnedDown: turnedDown, song: song),
+            maxTokens: 512)),
+        [line]).first;
+    final r = await ask();
+    // one line in ten comes back without its index or its words
+    return r is Translated ? r : await ask();
   }
 
   // Streaming is used for translations; explanations stay single requests.
@@ -1501,6 +1532,15 @@ class LocalLlamaEngine extends CloudChatEngine {
     for (final l in lines.where((l) => l.text.isNotEmpty)) {
       yield LanguageGuess.isLikely(l.text, target.code) ? Copied(l.index) : await translateLine(l, target);
     }
+  }
+
+  /// The small model knows only the prompt it was trained on, so it gets the stanza and nothing else.
+  @override
+  Future<LineResult> retranslateLine(LyricLine line, List<LyricLine> lines, Language target,
+      {Map<int, String> translations = const {}, List<String> turnedDown = const [], String? song}) async {
+    final around = Prompts.context(line, lines).map((l) => l.text).join('\n');
+    final out = await runner(gemmaPrompt(translationSystem(target), '${Prompts.translationUser([line])}\n\nContext:\n$around'), maxLineTokens);
+    return OutputValidator.translationResults(out, [line]).first;
   }
 
   /// One line. A failed answer is asked for once more without the forced opening (greedy decoding

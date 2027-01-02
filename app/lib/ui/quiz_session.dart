@@ -22,6 +22,7 @@ import '../core/energy.dart';
 import '../core/grammar.dart';
 import '../core/japanese.dart';
 import '../core/japanese_quiz.dart';
+import '../core/llm.dart';
 import '../core/models.dart';
 import '../core/quiz.dart';
 import '../core/reading.dart';
@@ -167,8 +168,9 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
         QuizBuilder.clean(l.text): ?readings[l.index],
     };
     setState(() => run = null);
-    lookup ??= await widget.words(lines, target);
+    final found = await widget.words(lines, target);
     if (!mounted) return;
+    lookup = found == null ? null : withExplanations(found, explainedLines(model, widget.songID));
     await _findGrammar(lines);
     if (!mounted) return;
     final kind = widget.kind;
@@ -523,7 +525,8 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
 
   void _answer(bool ok, {bool retry = true}) {
     // A question costs one energy; a mistake asked again is free (레벨제도 확정안, 2026-12-22).
-    final paid = !run!.isRetry;
+    // 유형별 보기 is for trying the kinds out: it costs none and gives none (Jun 1/2).
+    final trying = widget.kind != null, paid = !run!.isRetry && !trying;
     setState(() {
       run!.answer(ok, retry: retry);
       right = ok;
@@ -533,7 +536,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     if (paid) model.spendEnergy();
     _feel(ok);
     // A run of right answers in the stage gives some back.
-    final gift = ok ? Energy.streakGifts[run!.combo] : null;
+    final gift = ok && !trying ? Energy.streakGifts[run!.combo] : null;
     if (gift != null) {
       model.giveEnergy(gift);
       Haptics.light();
@@ -599,7 +602,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   /// No energy for a new question: the energy sheet, and the quiz ends unless some was got.
   Future<void> _checkEnergy() async {
     final run = this.run;
-    if (run == null || finished || run.done || run.isRetry || context.readModel.energy > 0) return;
+    if (widget.kind != null || run == null || finished || run.done || run.isRetry || context.readModel.energy > 0) return;
     await showEnergySheet(context, source: 'out_of_energy');
     if (mounted && context.readModel.energy <= 0) Navigator.of(context).maybePop();
   }
@@ -1025,17 +1028,35 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
 
   /// The small dictionary card for a word of the question. [of] is the other language's side of
   /// the line, which picks the meaning.
-  void _card(String word, String before, Offset at, {required String? of, required int index}) {
+  /// [big] opens the full one, from the short card under an answer.
+  void _card(String word, String before, Offset at, {required String? of, required int index, String? after, bool big = false}) {
     if (target == 'ko' && _isJapanese(word)) {
-      unawaited(_japaneseCard(word, QuizToken.shown(before), at, of: of, index: index));
+      unawaited(_japaneseCard(word, QuizToken.shown(before), at, of: of, index: index, big: big));
       return;
     }
     showWordCard(context,
-        at: at, word: word, before: QuizToken.shown(before), target: target, translation: of, songID: widget.songID, index: index, compact: true);
+        at: at, word: word, before: QuizToken.shown(before), after: after == null ? null : QuizToken.shown(after), target: target, translation: of, songID: widget.songID, index: index, compact: !big,
+        explanation: big && of != null ? ValueNotifier(context.readModel.cachedExplanation(widget.songID, index)) : noExplanation);
   }
 
+  /// The full card of the word at [i] of the question's line.
+  void _bigCard(QuizQuestion q, int i, Offset at) => _card(q.tokens[i].word, QuizQuestion.textUpTo(q.tokens, i), at,
+      of: q.translation, index: q.lineIndex, after: QuizQuestion.textAfter(q.tokens, i), big: true);
+
+  /// The full card of the idiom asked about, by the first of its words in the line.
+  void _idiomCard(QuizQuestion q, Offset at) {
+    for (final (i, t) in q.tokens.indexed) {
+      final found = lookup?.call(t.word, q.translation, QuizQuestion.textUpTo(q.tokens, i), QuizQuestion.textAfter(q.tokens, i));
+      if (found?.idiom?.key == q.prompt) return _bigCard(q, i, at);
+    }
+    _otherCard(q.prompt, at);
+  }
+
+  /// The full card of a word of another line (an answer picked instead): its meaning isn't marked.
+  void _otherCard(String word, Offset at) => _card(word, '', at, of: null, index: q.lineIndex, big: true);
+
   /// The card of a Japanese piece (君に): of its word, read in the line.
-  Future<void> _japaneseCard(String piece, String before, Offset at, {required String? of, required int index}) async {
+  Future<void> _japaneseCard(String piece, String before, Offset at, {required String? of, required int index, bool big = false}) async {
     final text = q.line.startsWith('$before$piece') ? q.line : '$before$piece';
     final JaWord? word;
     try {
@@ -1051,7 +1072,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
         translation: of,
         songID: widget.songID,
         index: index,
-        compact: true,
+        compact: !big,
         language: 'ja',
         cards: Dictionaries.instance.japaneseCard(text, word.start));
   }
@@ -1885,7 +1906,7 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   // ── The feedback ──
 
   /// What the dictionary says of the line's word [i], read in the line.
-  QuizWord? _info(int i) => lookup?.call(q.tokens[i].word, q.translation, QuizQuestion.textUpTo(q.tokens, i));
+  QuizWord? _info(int i) => lookup?.call(q.tokens[i].word, q.translation, QuizQuestion.textUpTo(q.tokens, i), QuizQuestion.textAfter(q.tokens, i));
 
   /// The slots filled with another word.
   List<int> get _missed => [
@@ -2074,7 +2095,8 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
               for (final n in _missed)
                 ?q.known[_wordAt(n)],
           ];
-    Widget card(String shown, QuizWord info) => _FocusWord(
+    Widget card(String shown, QuizWord info, ValueChanged<Offset> open) => _FocusWord(
+          onTap: open,
           word: shown,
           info: info,
           // Nothing is saved to the word book by itself.
@@ -2165,17 +2187,21 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
                   padding: const EdgeInsets.only(top: 2),
                   child: _translation(t, q, TextStyle(fontSize: 15, height: 22 / 15, color: t.textSecondary)),
                 ),
+              if (ok ? null : _whyAsk(picks) case final ask?) ...[
+                const SizedBox(height: 10),
+                _WhyBox(key: ValueKey((q, ask.picked)), ask: () => _whys[(q, ask.picked)] ??= _askWhy(q, ask), again: () => _whys.remove((q, ask.picked))),
+              ],
                   if (q.grammar case final g?) ...[const SizedBox(height: 10), _grammarBox(t, g)],
-              for (final i in _explained) ...[const SizedBox(height: 10), card(q.tokens[i].word, _info(i)!)],
+              for (final i in _explained) ...[const SizedBox(height: 10), card(q.tokens[i].word, _info(i)!, (at) => _bigCard(q, i, at))],
               // an idiom asked (M, or its meaning in F) has its card like a word (QA, 2026-12-22)
               if (q.idiomMeanings.isNotEmpty && q.prompt.isNotEmpty) ...[
                 const SizedBox(height: 10),
-                card(q.prompt, QuizWord(headword: q.prompt, pos: '숙어', meanings: q.idiomMeanings)),
+                card(q.prompt, QuizWord(headword: q.prompt, pos: '숙어', meanings: q.idiomMeanings), (at) => _idiomCard(q, at)),
               ],
               if (picks.isNotEmpty) ...[
                 const SizedBox(height: 10),
                 Text(tr('내가 고른 답'), style: TextStyle(fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w600, color: t.textTertiary)),
-                for (final (shown, info) in picks) ...[const SizedBox(height: 6), card(shown, info)],
+                for (final (shown, info) in picks) ...[const SizedBox(height: 6), card(shown, info, (at) => _otherCard(shown, at))],
               ],
             ]),
           ),
@@ -2187,6 +2213,36 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
   }
 
 
+
+  /// The AI's reasons for the wrong answers of this go, kept for 이전 문제.
+  final _whys = <(QuizQuestion, String), Future<QuizWhy>>{};
+
+  /// What to ask the AI about a wrong answer: only where one of several was picked, and with an AI in the cloud.
+  ({String asked, String picked, String? of})? _whyAsk(List<(String, QuizWord)> picks) {
+    final e = context.readModel.currentEngine();
+    if (e is! CloudChatEngine || !e.isAvailable || q.lineIndex < 0) return null;
+    if (q.kind == QuizKind.meaning || q.kind == QuizKind.grammarMeaning) {
+      final picked = option;
+      if (picked == null) return null;
+      return (asked: 'What does "${q.prompt}" mean in this line?', picked: picked, of: picks.firstOrNull?.$1);
+    }
+    if (!(_asksWords || q.kind == QuizKind.idiom)) return null;
+    final words = [for (var n = 0; n < q.slots.length; n++) _wordAt(n) ?? '-'];
+    if (words.every((w) => w == '-')) return null;
+    return (
+      asked: 'Which word goes in the blank: ${[for (final (i, t) in q.tokens.indexed) q.slots.contains(i) ? '___' : t.raw].join(' ')}',
+      picked: words.join(', '),
+      of: null
+    );
+  }
+
+  Future<QuizWhy> _askWhy(QuizQuestion q, ({String asked, String picked, String? of}) ask) {
+    final model = context.readModel;
+    final answer = q.kind == QuizKind.meaning || q.kind == QuizKind.grammarMeaning ? q.answer : q.slotWords.join(', ');
+    return (model.currentEngine() as CloudChatEngine)
+        .quizWhy(line: q.line, translation: q.translation, asked: ask.asked, answer: answer, picked: ask.picked, pickedOf: ask.of, target: model.targetFor(widget.songID))
+        .timeout(const Duration(seconds: 15));
+  }
 
   /// The answer, for "정답: …".
   String _answerText(QuizQuestion q) {
@@ -2639,6 +2695,67 @@ class _Push extends StatelessWidget {
   }
 }
 
+/// Why the answer picked is wrong, from the AI (Jun 1/2): it comes a moment after the answer.
+class _WhyBox extends StatefulWidget {
+  final Future<QuizWhy> Function() ask;
+
+  /// Forgets a failed try, before another.
+  final VoidCallback again;
+  const _WhyBox({super.key, required this.ask, required this.again});
+
+  @override
+  State<_WhyBox> createState() => _WhyBoxState();
+}
+
+class _WhyBoxState extends State<_WhyBox> {
+  late Future<QuizWhy> _why = widget.ask();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.theme;
+    final small = TextStyle(fontSize: 13, height: 18 / 13, color: t.textSecondary);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+      decoration: BoxDecoration(color: t.background, borderRadius: BorderRadius.circular(12)),
+      child: FutureBuilder<QuizWhy>(
+        future: _why,
+        builder: (_, s) {
+          final why = s.connectionState == ConnectionState.done ? s.data : null;
+          final text = TextStyle(fontSize: 14, height: 21 / 14, color: t.textPrimary);
+          return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Icon(Icons.auto_awesome, size: 14, color: t.brandInk, semanticLabel: 'AI'),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  s.connectionState != ConnectionState.done ? tr('왜 틀렸는지 찾는 중이에요') : (why == null ? tr('해설을 못 가져왔어요') : tr('왜 틀렸을까요?')),
+                  style: why == null ? small : small.copyWith(color: t.brandInk, fontWeight: FontWeight.w600),
+                ),
+              ),
+              if (s.connectionState == ConnectionState.done && why == null)
+                TextButton(
+                  style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8), visualDensity: VisualDensity.compact),
+                  onPressed: () => setState(() {
+                    widget.again();
+                    _why = widget.ask();
+                  }),
+                  child: Text(tr('다시 시도'), style: TextStyle(fontSize: 13, color: t.textPrimary)),
+                ),
+            ]),
+            if (why != null) ...[
+              if (why.right.isNotEmpty) ...[const SizedBox(height: 6), Text(why.right, style: text)],
+              if (why.wrong.isNotEmpty) ...[const SizedBox(height: 4), Text(why.wrong, style: text)],
+              const SizedBox(height: 6),
+              Text(tr('AI 해설은 틀릴 수 있어요.'), style: TextStyle(fontSize: 10, height: 13 / 10, color: t.textTertiary)),
+            ],
+          ]);
+        },
+      ),
+    );
+  }
+}
+
 /// The explained word in the feedback: what it is, its level, its meaning, and the word book.
 class _FocusWord extends StatelessWidget {
   final String word;
@@ -2646,23 +2763,34 @@ class _FocusWord extends StatelessWidget {
   final VoidCallback? onSave;
   final bool saved;
   final String? language;
-  const _FocusWord({required this.word, required this.info, required this.onSave, required this.saved, this.language});
+
+  /// Opens the full word card, by where it was tapped.
+  final ValueChanged<Offset> onTap;
+  const _FocusWord({required this.word, required this.info, required this.onSave, required this.saved, this.language, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     final t = context.theme;
     final form = info.headword.toLowerCase() == word.toLowerCase() ? word : '$word → ${info.headword}';
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
-      decoration: BoxDecoration(color: t.background, borderRadius: BorderRadius.circular(12)),
-      child: Row(children: [
+    return Semantics(
+      button: true,
+      child: Material(
+        color: t.background,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: Haptics.tap,
+          onTapUp: (d) => onTap(d.globalPosition),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+            child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
               Text(form, style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w700, color: t.textPrimary)),
               if (info.reading case final reading?) Text(reading, style: TextStyle(fontSize: 13, height: 18 / 13, color: t.textSecondary)),
               LevelChip(info.headword, language: language),
+              Icon(Icons.open_in_full_rounded, size: 13, color: t.textTertiary),
             ]),
             const SizedBox(height: 2),
             Text(info.meanings.take(2).join(', '), style: TextStyle(fontSize: 14, height: 20 / 14, color: t.textSecondary)),
@@ -2675,7 +2803,10 @@ class _FocusWord extends StatelessWidget {
             label: Text(saved ? tr('저장됨') : tr('단어장에 저장'), style: const TextStyle(fontSize: 13)),
             onPressed: onSave,
           ),
-      ]),
+            ]),
+          ),
+        ),
+      ),
     );
   }
 }

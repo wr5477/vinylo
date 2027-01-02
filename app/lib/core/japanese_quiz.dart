@@ -141,12 +141,16 @@ class JaQuiz {
     QuizIdiom? idiom;
     if (dict.phraseAt(line, head.start) case (final phrase, final from, final to)?) {
       final span = [for (var p = pieceAt(from); p <= pieceAt(to - 1); p++) p - here];
-      if (span.length > 1) idiom = (key: phrase.text, meanings: _plain(phrase.meanings), span: span, level: level(phrase.text));
+      final at = JaDict.lineIndex(phrase.meanings, translation);
+      if (span.length > 1) {
+        idiom = (key: phrase.text, meanings: _plain(QuizWord.lineFirst(phrase.meanings, at)), span: span, level: level(phrase.text), sure: QuizWord.sureOf(phrase.meanings, at, translation));
+      }
     }
     return QuizWord(
       headword: card.headword,
       pos: card.pos,
-      meanings: _plain(card.meanings),
+      meanings: _plain(QuizWord.lineFirst(card.meanings, card.lineIndex)),
+      sure: QuizWord.sureOf(card.meanings, card.lineIndex, translation),
       level: level(card.headword),
       content: const {'n', 'v', 'adj', 'adv'}.contains(card.pos) && !_light.contains(card.headword),
       idiom: idiom,

@@ -58,7 +58,7 @@ QuizWord? _lookup(String word, String? translation, [String? before, String? aft
   final m = _words[k];
   if (m == null) return null;
   // give up: an idiom when "up" comes next
-  final idiom = k == 'give' && (after ?? '').startsWith('up') ? (key: 'give up', meanings: ['포기하다'], span: [0, 1], level: 12) : null;
+  final idiom = k == 'give' && (after ?? '').startsWith('up') ? (key: 'give up', meanings: ['포기하다'], span: [0, 1], level: 12, sure: true) : null;
   return QuizWord(headword: k, pos: '명사', meanings: [m], level: 1 + _order.indexOf(k) % 30, idiom: idiom);
 }
 

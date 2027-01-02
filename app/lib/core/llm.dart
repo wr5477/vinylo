@@ -152,6 +152,21 @@ class Prompts {
   /// the line's structure, usage and example; p7 gives each a level.
   static const explanationVersion = 'p7';
 
+  /// Why a quiz answer was wrong (Jun 1/2): one sentence on the answer, one on what was picked instead.
+  static String quizWhySystem(Language target) => '''You are a kind tutor in a quiz made from song lyrics. The learner, whose language is ${target.englishName}, picked a wrong answer. Explain it in ${target.englishName}${target.code == 'ko' ? ", in the friendly 해요 style" : ""}.
+- "right": one short sentence, why the correct answer fits this line. Point to the words of the line that show it.
+- "wrong": one short sentence, what the picked one means and why it does not fit here.
+Use easy words and no grammar terms. Do not greet, praise or scold. Do not repeat the question. Explain the words as they are used in this line. If the correct answer is only the word's basic meaning and the line uses it in another way, say so and give the meaning it has here.
+Respond only with JSON: {"right":"...","wrong":"..."}''';
+
+  static String quizWhyUser({required String line, String? translation, required String asked, required String answer, required String picked, String? pickedOf}) => [
+        'Line: $line',
+        if (translation != null && translation.isNotEmpty) 'Translation: $translation',
+        'Question: $asked',
+        'Correct answer: $answer',
+        'Picked: $picked${pickedOf == null || pickedOf == picked ? '' : ' (the meaning of "$pickedOf", another word of the song)'}',
+      ].join('\n');
+
   /// The script a reader of [target] uses to read how a foreign line sounds (발음).
   static String readingScript(Language target) => switch (target.code) {
         'ko' => 'Hangul letters that spell the sound (발음)',
@@ -201,10 +216,13 @@ ${hidden ? _hiddenRules(target) : ''}Respond only with JSON:
 {"expressions":[{"phrase":"...","level":<1-30, always>,"full":"<whole form of a shortened word, else leave out>","meaning":"<${target.englishName}>","note":"<${target.englishName}>","example":"<whole sentence in ${_scriptLanguage(line) ?? "the lyric's language"}, with the expression in [ ]>","exampleMeaning":"<that sentence in ${target.englishName}>"}]${hidden ? ',"hidden":null or {"kind":"punchline" or "context","quote":"...","text":"<${target.englishName}>"}' : ''}}''';
 
   static String _hiddenRules(Language target) =>
-      '''HIDDEN MEANING: "hidden" is null for most lines. Only these two count:
+      '''HIDDEN MEANING: "hidden" is what a learner would still not get after reading a good translation. It is null for most lines. Only these count:
 - "punchline": wordplay, one word or sound with two meanings at once. Explain both and what joins them.
-- "context": a reference to something outside the song: a real person, place, brand, event, film, book, saying or custom. Explain what it is and what it means here.
-Not plain metaphors, feelings, mood or paradox, nor what an idiom or slang means. Do not retell the line or guess what the singer intended. Only facts you are sure of, else null.
+- "context", one of two:
+  a reference to something outside the song: a real person, place, brand, event, film, book, saying or custom. Explain what it is and what it means here.
+  a line whose translation is clear word by word but leaves the listener asking "so what does that mean?", because a step is left out. Use the lines around it, fill in the step and say plainly what happened or what the singer means (My pillow is mascara → she cried all night and her makeup came off on it).
+When a brand or name is used that way, do both: what it is, then what the whole line tells.
+Test: if your text would only say the translation again, say what the singer feels, or comment on the style, it is null. I feel like nobody hears me, We fight and you won't listen, You are my sunshine: null. What an idiom or slang means belongs in "expressions", not here. Only what the words and the lines around them support, else null.
 - "quote": the shortest words of the marked line that carry it, copied exactly.
 - "text": one or two easy sentences in ${target.englishName}${target.code == 'ko' ? ', in the friendly 해요 style' : ''}. Put a sexual second meaning mildly.
 
@@ -746,8 +764,40 @@ abstract class CloudChatEngine implements TranslationEngine {
     }
   }
 
+  /// Why [answer] is right and [picked] is not, in a quiz question on [line].
+  Future<QuizWhy> quizWhy(
+      {required String line, String? translation, required String asked, required String answer, required String picked, String? pickedOf, required Language target}) async {
+    final text = await withBackoff(() => complete(
+        system: Prompts.quizWhySystem(target),
+        user: Prompts.quizWhyUser(line: line, translation: translation, asked: asked, answer: answer, picked: picked, pickedOf: pickedOf),
+        maxTokens: 400));
+    return QuizWhy.parse(text);
+  }
+
   /// One minimal request for "Verify key" (RQ-14).
   Future<void> verifyKey() => complete(system: 'Reply with OK.', user: 'ping', maxTokens: 5);
+}
+
+/// The AI's word on a wrong quiz answer.
+class QuizWhy {
+  final String right, wrong;
+  const QuizWhy(this.right, this.wrong);
+
+  factory QuizWhy.parse(String text) {
+    const bad = LLMError(LLMErrorKind.malformedOutput, detail: 'why');
+    final json = OutputValidator.extractJSON(text);
+    if (json == null) throw bad;
+    try {
+      final m = jsonDecode(json) as Map;
+      final right = '${m['right'] ?? ''}'.trim(), wrong = '${m['wrong'] ?? ''}'.trim();
+      if (right.isEmpty && wrong.isEmpty) throw bad;
+      return QuizWhy(right, wrong);
+    } on FormatException {
+      throw bad;
+    } on TypeError {
+      throw bad;
+    }
+  }
 }
 
 /// Claude Messages API adapter (SIR-9).

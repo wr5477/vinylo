@@ -94,17 +94,20 @@ Future<QuizLookup?> quizLookup(List<LyricLine> lines, String target) async {
           if (korean) {
             final found = ko?.idiomIn(word, before: before, after: after);
             if (found case (final key, final span)) {
-              idiom = (key: key, meanings: ko!.idioms[key]!, span: span, level: dicts.levelNow(key));
+              final at = ko!.lineIndex(ko.idioms[key]!, translation);
+              idiom = (key: key, meanings: QuizWord.lineFirst(ko.idioms[key]!, at), span: span, level: dicts.levelNow(key), sure: QuizWord.sureOf(ko.idioms[key]!, at, translation));
             }
           } else if (en != null && (before != null || after != null)) {
             final pre = (before ?? '').trim().isEmpty ? <String>[] : before!.trim().split(RegExp(r'\s+'));
             final post = (after ?? '').trim().isEmpty ? <String>[] : after!.trim().split(RegExp(r'\s+'));
             final phrase = en.card(word, translation: translation, before: before, after: after);
             if (phrase != null && phrase.span.isNotEmpty && phrase.meanings.isNotEmpty && pre.length + post.length > 0) {
-              idiom = (key: phrase.headword, meanings: phrase.meanings, span: phrase.span, level: dicts.levelNow(phrase.headword, plain: true));
+              idiom = (key: phrase.headword, meanings: QuizWord.lineFirst(phrase.meanings, phrase.lineIndex), span: phrase.span, level: dicts.levelNow(phrase.headword, plain: true), sure: QuizWord.sureOf(phrase.meanings, phrase.lineIndex, translation));
             }
           }
-          return QuizWord.of(card, level, idiom: idiom);
+          // "better not forget it was", 잊지 마: the words as they are, no idiom (Jun 1/2).
+          if (idiom != null && !idiom.sure && card.lineIndex != null) idiom = null;
+          return QuizWord.of(card, level, idiom: idiom, translation: translation);
         });
   } catch (_) {
     return null;
@@ -122,12 +125,82 @@ QuizWord? _spanish(EsDict es, String word, String? translation, String? before, 
   return QuizWord(
     headword: own.headword,
     pos: es.kind(own.headword),
-    meanings: own.meanings,
+    meanings: QuizWord.lineFirst(own.meanings, own.lineIndex),
+    sure: QuizWord.sureOf(own.meanings, own.lineIndex, translation),
     level: level(own.headword),
     language: 'es',
     // baby, sexy, normal: the same word in English gives its own meaning away
     content: !(es.english && own.meanings.first.toLowerCase().split(', ').contains(own.headword)) &&
         RegExp('명사|동사|형용사|부사').hasMatch(es.kind(own.headword).replaceAll('대명사', '')) && !RegExp('전치사|한정사').hasMatch(es.kind(own.headword)),
-    idiom: phrase == null ? null : (key: phrase.headword, meanings: phrase.meanings, span: phrase.span, level: level(phrase.headword)),
+    idiom: phrase == null ? null : (key: phrase.headword, meanings: QuizWord.lineFirst(phrase.meanings, phrase.lineIndex), span: phrase.span, level: level(phrase.headword), sure: QuizWord.sureOf(phrase.meanings, phrase.lineIndex, translation)),
   );
 }
+
+
+/// The quiz's word lookup with what the AI explained of the song's lines (Jun 1/2): the meaning it found
+/// goes before the dictionary's, and a word of an expression it picked ("foldin' up", "courtesy of") is
+/// asked as the expression. [told] are the explained lines.
+QuizLookup withExplanations(QuizLookup base, Iterable<(String line, Explanation explanation)> told) {
+  final byLine = <String, List<Expression>>{
+    for (final (line, e) in told)
+      if (e.expressions.isNotEmpty) _squash(line): e.expressions,
+  };
+  if (byLine.isEmpty) return base;
+  return (word, translation, [before, after]) {
+    final own = base(word, translation, before, after);
+    if (before == null && after == null) return own;
+    final pieces = [
+      for (final p in [...(before ?? '').split(_gaps), word, ...(after ?? '').split(_gaps)])
+        if (p.isNotEmpty) p,
+    ];
+    final here = (before ?? '').split(_gaps).where((p) => p.isNotEmpty).length;
+    final parts = [for (final p in pieces) _squash(p)];
+    final line = parts.join();
+    final found = byLine[line];
+    if (found == null || parts[here].isEmpty) return own;
+    final starts = <int>[];
+    var at = 0;
+    for (final p in parts) {
+      starts.add(at);
+      at += p.length;
+    }
+    for (final x in found) {
+      final phrase = _squash(x.phrase);
+      if (phrase.isEmpty || x.meaning.isEmpty) continue;
+      for (var from = line.indexOf(phrase); from >= 0; from = line.indexOf(phrase, from + 1)) {
+        final to = from + phrase.length;
+        final span = [for (var i = 0; i < parts.length; i++) if (parts[i].isNotEmpty && starts[i] < to && starts[i] + parts[i].length > from) i];
+        // "art" is not in "heart"; a Korean or Japanese piece may have more on it (눈치만)
+        final whole = starts[span.first] == from && (starts[span.last] + parts[span.last].length == to || !_latin.hasMatch(parts[span.last]));
+        if (!whole || !span.contains(here) || span.length > 5) continue;
+        final meanings = [x.meaning, if (span.length == 1) ...?own?.meanings.where((m) => m != x.meaning)];
+        if (span.length == 1) {
+          return QuizWord(
+            headword: own?.headword ?? word, pos: own?.pos ?? '', meanings: meanings, level: own?.level ?? x.level, reading: own?.reading, language: own?.language);
+        }
+        return QuizWord(
+          headword: own?.headword ?? word,
+          pos: own?.pos ?? '',
+          meanings: own?.meanings ?? meanings,
+          level: own?.level,
+          content: own?.content ?? true,
+          reading: own?.reading,
+          language: own?.language,
+          sure: own?.sure ?? false,
+          idiom: (
+            key: [for (final i in span) QuizToken.of(pieces[i]).word].join(_latin.hasMatch(phrase) || line.contains(RegExp('[가-힣]')) ? ' ' : ''),
+            meanings: meanings,
+            span: [for (final i in span) i - here],
+            level: x.level,
+            sure: true
+          ),
+        );
+      }
+    }
+    return own;
+  };
+}
+
+final _gaps = RegExp(r'\s+');
+final _latin = RegExp('[a-z]');
+String _squash(String s) => s.toLowerCase().replaceAll(RegExp(r'[^\p{L}\p{N}]', unicode: true), '');

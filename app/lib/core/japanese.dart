@@ -650,7 +650,7 @@ class JaDict {
     return null;
   }
 
-  static int? _lineIndex(List<String> meanings, String? translation) {
+  static int? lineIndex(List<String> meanings, String? translation) {
     if (translation == null || translation.isEmpty) return null;
     // "(비·눈이) 내리다", "그립다, 정겹다": what is in brackets isn't the meaning, and each part of it counts
     final i = meanings.indexWhere((m) => koreanMeaningIn(m.replaceAll(RegExp(r'\([^)]*\)|,'), ' '), translation));
@@ -663,7 +663,7 @@ class JaDict {
         parts: const [],
         pos: p.kind,
         meanings: p.meanings,
-        lineIndex: _lineIndex(p.meanings, translation),
+        lineIndex: lineIndex(p.meanings, translation),
         own: own,
         span: span,
         reading: p.reading,
@@ -682,7 +682,7 @@ class JaDict {
     final card = keys.isEmpty ? null : _entryCard(keys, w.surface, forms, translation);
     if (phrase == null || phrase.$1.text == card?.headword) return card;
     final (p, first, last) = phrase;
-    final shows = _lineIndex(p.meanings, translation) != null;
+    final shows = lineIndex(p.meanings, translation) != null;
     if (card != null && !shows && w.kind != 'p') {
       return DictCard(
         word: card.word,
@@ -741,7 +741,7 @@ class JaDict {
       form: forms.isEmpty ? null : forms.join(' · '),
       pos: e.pos,
       meanings: e.meanings,
-      lineIndex: _lineIndex(e.meanings, translation),
+      lineIndex: lineIndex(e.meanings, translation),
       others: [
         for (final k in keys.skip(1).take(2))
           if (shown(k) != shown(key)) (shown(k), entries[k]!.meanings.first)

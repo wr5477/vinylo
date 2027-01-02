@@ -96,7 +96,7 @@ void main() {
     });
   }
 
-  Future<(AppModel, _Engine, String)> open(WidgetTester t, String text, String translation) async {
+  Future<(AppModel, _Engine, String)> open(WidgetTester t, String text, String translation, {bool ready = false}) async {
     if (shots.isNotEmpty) {
       await t.runAsync(() async {
         final suit = FontLoader('SUIT');
@@ -120,6 +120,7 @@ void main() {
     snap.translations.add(Translation(songID: song.id, index: 0, targetLanguage: 'ko', text: translation, engineID: 'x', promptVersion: 'x', outcome: Outcome.translated));
     final model = AppModel.test(collection: snap, settings: AppSettings()..hasOnboarded = true, prefs: await SharedPreferences.getInstance(), baseDir: Directory.systemTemp.createTempSync());
     final engine = _Engine();
+    if (ready) model.engineForTest = engine;
     await t.pumpWidget(AppScope(
       model: model,
       child: MaterialApp(
@@ -191,7 +192,7 @@ void main() {
   });
 
   testWidgets('one card before the AI answers: the hardest', (t) async {
-    final (_, engine, _) = await open(t, "I'm a baker, I need that dough", '난 제빵사야, 그 돈이 필요해');
+    final (_, engine, _) = await open(t, "I'm a baker, I need that dough", '난 제빵사야, 그 돈이 필요해', ready: true);
     expect(find.textContaining('Lv.'), findsOneWidget);
     engine.answer.complete(Explanation(expressions: const []));
     await settle(t);

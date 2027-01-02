@@ -652,7 +652,7 @@ class KoDict {
     final asIdiom = word.trim().split(_spaces).join(' ');
     final whole = asIdiom.contains(' ') ? idioms[asIdiom] : null;
     if (whole case final meanings?) {
-      return DictCard(word: asIdiom, headword: asIdiom, parts: const [], pos: phrase, meanings: meanings, lineIndex: _lineIndex(meanings, translation));
+      return DictCard(word: asIdiom, headword: asIdiom, parts: const [], pos: phrase, meanings: meanings, lineIndex: lineIndex(meanings, translation));
     }
     final cands = read(word, translation: translation, before: before);
     final ki = idiomIn(word, before: before, after: after);
@@ -679,7 +679,7 @@ class KoDict {
         parts: const [],
         pos: phrase,
         meanings: meanings,
-        lineIndex: _lineIndex(meanings, translation),
+        lineIndex: lineIndex(meanings, translation),
         own: c == null ? null : (c.lemma, c.senses.first.meanings[c.line ?? 0]),
         others: c == null ? const [] : _others(c, cands),
         span: span,
@@ -709,7 +709,7 @@ class KoDict {
   /// "putting my hope in you"). A meaning of small words only (be it) has to be there as written.
   bool _shows(List<String> meanings, String? translation) {
     if (translation == null || translation.isEmpty) return false;
-    if (_lineIndex(meanings, translation) != null) return true;
+    if (lineIndex(meanings, translation) != null) return true;
     if (meaningIn != null) return false;
     final words = RegExp(r"[a-z']+").allMatches(translation.toLowerCase()).map((m) => m[0]!).toList();
     for (final m in meanings) {
@@ -724,7 +724,8 @@ class KoDict {
   static const _enBlank = {'someone', "someone's", 'something', "one's", 'oneself'};
 
   /// The idiom meaning the line's translation uses, if any.
-  int? _lineIndex(List<String> meanings, String? translation) {
+  /// The place in [meanings] of the one the [translation] says.
+  int? lineIndex(List<String> meanings, String? translation) {
     if (translation == null || translation.isEmpty) return null;
     if (meaningIn case final found?) {
       final i = meanings.indexWhere((m) => found(m, translation));
@@ -848,7 +849,25 @@ class EnDict {
         _ => tok == want || base == want,
       };
 
-  (String, List<int>)? _matchAt(List<String> toks, List<String> bases, int i) {
+  /// Phrasal verbs whose object may be a noun in the middle: turn the music up.
+  static const _parts = {
+    'turn up', 'turn down', 'turn on', 'turn off', 'take off', 'put on', 'put down', 'pick up', 'throw away', 'shut down',
+    'let down', 'give away', 'bring back', 'burn down', 'tear down', 'light up', 'call off', 'cut off', 'lock up',
+  };
+  static const _determiner = {'the', 'my', 'your', 'his', 'her', 'our', 'their', 'this', 'that', 'these', 'those'};
+
+  /// Where the small word [want] of a phrasal verb at [i] stands after its object, a determiner and a
+  /// noun or two. Only where a clause [ends] with it: "turn the lights down low" says something else.
+  static int? _pastObject(List<String> toks, List<bool> ends, int i, String want) {
+    if (i + 1 >= toks.length || ends[i] || !_determiner.contains(toks[i + 1])) return null;
+    for (var j = i + 2; j < toks.length && j <= i + 4; j++) {
+      if (ends[j - 1]) return null;
+      if (toks[j] == want) return j > i + 2 && ends[j] ? j : null;
+    }
+    return null;
+  }
+
+  (String, List<int>)? _matchAt(List<String> toks, List<String> bases, List<bool> ends, int i) {
     var cands = _byFirst[bases[i]] ?? const <List<String>>[];
     if (toks[i] != bases[i] && _byFirst.containsKey(toks[i])) {
       cands = [...cands, ..._byFirst[toks[i]]!]..sort((a, b) => b.length.compareTo(a.length));
@@ -860,8 +879,8 @@ class EnDict {
       final idx = [i];
       var ok = true;
       for (final want in ws.skip(1)) {
-        int? found;
-        for (var j = at + 1; j < toks.length && j <= at + 1 + _maxGap; j++) {
+        int? found = at == i && ws.length == 2 && _parts.contains('${ws[0]} $want') ? _pastObject(toks, ends, i, want) : null;
+        for (var j = at + 1; found == null && j < toks.length && j <= at + 1 + _maxGap; j++) {
           if (_wordOk(want, toks[j], bases[j])) {
             found = j;
             break;
@@ -891,10 +910,11 @@ class EnDict {
   List<(String, List<int>)> phrases(List<String> words) {
     final toks = [for (final w in words) token(w)];
     final bases = [for (final t in toks) _base(t)];
+    final ends = [for (final (i, w) in words.indexed) i == words.length - 1 || RegExp(r'[,.!?;:)]["”’]*$').hasMatch(w)];
     final cands = <(String, List<int>)>[];
     for (var i = 0; i < toks.length; i++) {
       if (toks[i].isEmpty) continue;
-      if (_matchAt(toks, bases, i) case final m?) cands.add(m);
+      if (_matchAt(toks, bases, ends, i) case final m?) cands.add(m);
     }
     cands.sort((a, b) => a.$2.length != b.$2.length ? b.$2.length.compareTo(a.$2.length) : a.$2.first.compareTo(b.$2.first));
     final used = <int>{};
@@ -982,24 +1002,89 @@ class EnDict {
   }
 }
 
-/// Whether a Korean meaning ("잡다", "호들갑 떨다") shows up in a Korean translation line.
+/// Whether a Korean meaning ("잡다", "호들갑 떨다") shows up in a Korean translation line, in any of its
+/// forms (올리다: 올려, 올린) or as a word that says the same (기르다: 키우는).
 /// A one-syllable verb stem (잡) counts only at the start of a word, and not the commonest ones.
 bool koreanMeaningIn(String meaning, String translation) {
   const tooCommon = {'가', '하', '되', '보', '오', '이', '주', '나', '자', '서', '사', '내', '두', '지', '있', '없', '말', '알'};
-  for (var t in meaning.replaceAll(RegExp(r'[~()\[\]·]'), ' ').split(RegExp(r'\s+'))) {
-    if (t.isEmpty) continue;
-    var verb = false;
-    if (t.endsWith('하다') && t.length > 3) {
-      t = t.substring(0, t.length - 2);
-    } else if (t.endsWith('다') && t.length >= 2) {
-      t = t.substring(0, t.length - 1);
-      verb = true;
-    }
-    if (t.length >= 2) {
-      if (translation.contains(t)) return true;
-    } else if (t.length == 1 && verb && !tooCommon.contains(t)) {
-      if (RegExp('(^|\\s)${RegExp.escape(t)}').hasMatch(translation)) return true;
+  bool starts(String t) => RegExp('(^|\\s)${RegExp.escape(t)}').hasMatch(translation);
+  bool noun(String t) =>
+      RegExp('(^|\\s)${RegExp.escape(t)}(과|와|을|를|이|가|은|는|의|도|만|에|로|으로|처럼|이야|이지)?(\\s|[,.!?]|\$)').hasMatch(translation);
+  for (final same in [meaning, ...?_sameKorean[meaning]]) {
+    for (var t in same.replaceAll(RegExp(r'[~()\[\]·]'), ' ').split(RegExp(r'\s+'))) {
+      if (t.isEmpty) continue;
+      var verb = false;
+      if (t.endsWith('하다') && t.length > 3) {
+        t = t.substring(0, t.length - 2);
+      } else if (t.endsWith('다') && t.length >= 2) {
+        t = t.substring(0, t.length - 1);
+        verb = true;
+      }
+      if (t.length >= 2) {
+        if (translation.contains(t)) return true;
+        if (verb && koreanStemForms(t).any(starts)) return true;
+        // 뻔한: 뻔해졌어. 잘못된: 잘못돼
+        final stem = t.substring(0, t.length - 1);
+        if (!verb && t.endsWith('한') && const ['하', '해', '했', '할', '함'].any((e) => starts('$stem$e'))) return true;
+        if (!verb && t.endsWith('된') && const ['되', '돼', '됐', '될'].any((e) => starts('$stem$e'))) return true;
+        if (!verb && t.endsWith('스러운') && starts(t.substring(0, t.length - 1))) return true;
+      } else if (t.length == 1 && verb && !tooCommon.contains(t)) {
+        // 켰, 썼: the past alone, as the other forms are the start of other words too (친구, 커피)
+        if (starts(t) || koreanStemForms(t, pastOnly: true).any(starts)) return true;
+      } else if (t.length == 1 && !verb && t == same.trim() && noun(t)) {
+        return true; // 살: 살과 피
+      }
     }
   }
   return false;
+}
+
+/// Verbs and words a translation uses for one another. 키다 is how 켜다 is often written.
+const _sameGroups = [
+  ['기르다', '키우다'],
+  ['켜다', '키다', '틀다'],
+  ['예쁘다', '이쁘다', '아름답다'],
+  ['무섭다', '두렵다'],
+  ['원하다', '바라다'],
+  ['말하다', '얘기하다', '이야기하다'],
+  ['바라보다', '쳐다보다'],
+  ['숨기다', '감추다'],
+  ['그리워하다', '그립다'],
+  ['혼자', '홀로'],
+  ['항상', '언제나', '늘'],
+  ['진짜', '정말'],
+  ['마음', '맘'],
+];
+final Map<String, List<String>> _sameKorean = {
+  for (final g in _sameGroups)
+    for (final w in g) w: [for (final o in g) if (o != w) o],
+};
+
+/// How the stem of a Korean verb starts its other forms: 올리 → 올린, 올릴, 올려, 올렸; 부르 → 불러; 아름답 → 아름다운.
+Set<String> koreanStemForms(String stem, {bool pastOnly = false}) {
+  const a = 0, eo = 4, yeo = 6, o = 8, wa = 9, wae = 10, oe = 11, u = 13, wo = 14, eu = 18, i = 20;
+  const noFinal = 0, n = 4, l = 8, m = 16, b = 17, ss = 20;
+  final c = stem.runes.last - 0xAC00;
+  if (c < 0 || c >= 11172) return const {};
+  final head = stem.substring(0, stem.length - 1);
+  final lead = c ~/ 588, vowel = c % 588 ~/ 28, last = c % 28;
+  String syl(int lead, int vowel, int last) => String.fromCharCode(0xAC00 + lead * 588 + vowel * 28 + last);
+  // 아 after ㅏ or ㅗ, else 어: 바빠, 예뻐
+  final before = head.isEmpty ? -1 : head.runes.last - 0xAC00;
+  final bright = before >= 0 && const {a, o}.contains(before % 588 ~/ 28);
+  final out = <String>{};
+  void past(String head, int lead, int vowel) => out.addAll([if (!pastOnly) head + syl(lead, vowel, noFinal), head + syl(lead, vowel, ss)]);
+  if (last == noFinal) {
+    if (!pastOnly) out.addAll([for (final f in const [n, l, m, b]) head + syl(lead, vowel, f)]);
+    if (vowel == eu && lead == 5 && before >= 0 && before % 28 == 0) {
+      past(head.substring(0, head.length - 1) + String.fromCharCode(head.runes.last + l), 5, bright ? a : eo); // 부르 → 불러
+    } else {
+      past(head, lead, switch (vowel) { i => yeo, o => wa, u => wo, oe => wae, eu => bright ? a : eo, _ => vowel });
+    }
+  } else if (!pastOnly) {
+    if (last == l) out.addAll([for (final f in const [noFinal, n, b]) head + syl(lead, vowel, f)]); // 만들 → 만드는, 만든
+    if (last == b) out.addAll([for (final x in const ['우', '운', '울', '워', '웠', '와', '왔']) head + syl(lead, vowel, noFinal) + x]); // 아름다운
+    if (last == 7) out.add(head + syl(lead, vowel, l)); // 깨닫 → 깨달아
+  }
+  return out;
 }

@@ -88,7 +88,7 @@ final practiceKinds = QuizKind.values.toSet().difference(grammarKinds);
 const writingKinds = {QuizKind.write, QuizKind.dictate};
 /// An idiom of a line (give up, 기대를 걸다): its key, its meanings, and its words' places
 /// counted from the looked-up word, as the line splits at spaces.
-typedef QuizIdiom = ({String key, List<String> meanings, List<int> span, int? level});
+typedef QuizIdiom = ({String key, List<String> meanings, List<int> span, int? level, bool sure});
 
 /// What the dictionary knows of a lyric word, for choosing and explaining answers.
 class QuizWord {
@@ -112,7 +112,20 @@ class QuizWord {
 
   /// The word's language when its letters don't tell: 'es', 'ja'; else null.
   final String? language;
-  const QuizWord({required this.headword, required this.pos, required this.meanings, this.level, this.content = true, this.idiom, this.reading, this.language});
+
+  /// Its first meaning is the one it has in its line: the line's translation says it, or the word has
+  /// no other. An unsure one is never asked by its meaning: "turn" in "turn the music up" is not 돌다
+  /// (Jun 1/2).
+  final bool sure;
+  const QuizWord(
+      {required this.headword, required this.pos, required this.meanings, this.level, this.content = true, this.idiom, this.reading, this.language, this.sure = true});
+
+  /// Whether the first of [meanings] can be taken for the line's: [at] is where the one its [translation] says stands.
+  static bool sureOf(List<String> meanings, int? at, String? translation) => at != null || meanings.length < 2 || (translation ?? '').isEmpty;
+
+  /// [meanings], the one at [at] first.
+  static List<String> lineFirst(List<String> meanings, int? at) =>
+      at == null || at == 0 ? meanings : [meanings[at], for (final (i, m) in meanings.indexed) if (i != at) m];
 
   /// A word of the reader's own language, never asked: baby in a Spanish song read in English.
   const QuizWord.own(String word, String this.language)
@@ -122,18 +135,20 @@ class QuizWord {
         level = null,
         content = false,
         idiom = null,
-        reading = null;
+        reading = null,
+        sure = false;
 
   static const _contentPos = {'명사', '동사', '형용사', '부사', '명사/동사', '동사/명사', 'n', 'v', 'adj', 'adv', //
     'sustantivo', 'verbo', 'adjetivo', 'adverbio', 'sustantivo/verbo', 'verbo/sustantivo',
     '名詞', '動詞', '形容詞', '副詞', '名詞/動詞', '動詞/名詞'};
 
-  factory QuizWord.of(DictCard card, int? level, {QuizIdiom? idiom}) => QuizWord(
+  factory QuizWord.of(DictCard card, int? level, {QuizIdiom? idiom, String? translation}) => QuizWord(
         headword: card.headword,
         pos: card.pos,
-        meanings: card.meanings,
+        meanings: lineFirst(card.meanings, card.lineIndex),
         level: level,
         idiom: idiom,
+        sure: sureOf(card.meanings, card.lineIndex, translation),
         // "newed", "trued": a past form of an adjective is a slip of the word list, not a word.
         content: _contentPos.contains(card.pos) && !(const {'형용사', 'adjetivo', '形容詞'}.contains(card.pos) && (card.form ?? '').contains(RegExp('과거|pasado|過去'))),
       );
@@ -1175,6 +1190,7 @@ class _Vocab {
   /// 0 (the song's easiest word) to 1 (its hardest).
   double rank = 0.5;
   _Vocab(this.shown, this.info, this.said);
+  bool get sure => info?.sure ?? true;
 }
 
 class _Maker {
@@ -1296,6 +1312,8 @@ class _Maker {
 
   static int _difficulty(_Vocab v) => v.info?.level ?? min(30, v.shown.length * 2);
 
+  static QuizWord _ofIdiom(QuizIdiom x) => QuizWord(headword: x.key, pos: '숙어', meanings: x.meanings, level: x.level, sure: x.sure);
+
   void _fill(List<LyricLine> eligible, Map<int, List<QuizToken>> tokens) {
     final repeats = <String, int>{};
     for (final l in all) {
@@ -1327,8 +1345,8 @@ class _Maker {
             inIdiom.addAll(places);
             final k = QuizBuilder.fold(idiom.key);
             final said = translation != null && QuizBuilder.meaningSpan(translation, idiom.meanings, language: info!.language, target: target) != null;
-            if (vocab[k] == null || (said && !vocab[k]!.said)) {
-              vocab[k] = _Vocab(idiom.key, QuizWord(headword: idiom.key, pos: '숙어', meanings: idiom.meanings, level: idiom.level), said);
+            if (vocab[k] == null || (said && !vocab[k]!.said) || (idiom.sure && !vocab[k]!.sure)) {
+              vocab[k] = _Vocab(idiom.key, _ofIdiom(idiom), said);
             }
           }
           continue;
@@ -1345,7 +1363,7 @@ class _Maker {
         if (clear) said.add(i);
         final k = QuizBuilder.fold(t.word);
         // Of a word's lines, one whose translation shows the meaning speaks for it.
-        if (vocab[k] == null || (clear && !vocab[k]!.said)) vocab[k] = _Vocab(show(t.word), info, clear);
+        if (vocab[k] == null || (clear && !vocab[k]!.said) || (info != null && info.sure && !vocab[k]!.sure)) vocab[k] = _Vocab(show(t.word), info, clear);
       }
       final words = ts.where((t) => t.isWord).toList();
       final key = QuizBuilder.clean(l.text);
@@ -1611,12 +1629,12 @@ class _Maker {
         ...switch (k) {
           QuizKind.meaning || QuizKind.pairs => [
               for (final i in l.content)
-                if (l.infos[i] case final info? when info.level != null && info.meanings.isNotEmpty)
+                if (l.infos[i] case final info? when info.level != null && info.meanings.isNotEmpty && info.sure)
                   (key: info.headword, lv: info.level!, line: l, slots: [i]),
             // idioms come up as words do (QA, 2026-12-22)
             if (k == QuizKind.meaning)
               for (final x in l.idioms)
-                if (x.idiom.meanings.isNotEmpty) (key: x.idiom.key, lv: x.idiom.level ?? _lineLv(l), line: l, slots: x.places),
+                if (x.idiom.meanings.isNotEmpty && x.idiom.sure) (key: x.idiom.key, lv: x.idiom.level ?? _lineLv(l), line: l, slots: x.places),
             ],
           QuizKind.blank || QuizKind.listenBlank || QuizKind.write => [
               if (_canBlank(l, 1))
@@ -1641,7 +1659,7 @@ class _Maker {
           QuizKind.grammarMeaning || QuizKind.grammarFind => [for (final h in _hitsOf(l)) (key: h.card.id, lv: h.card.level, line: l, slots: h.tokens)],
           QuizKind.idiom => [
               for (final x in l.idioms)
-                if (_canIdiom(l, x.places)) (key: x.idiom.key, lv: x.idiom.level ?? _lineLv(l), line: l, slots: x.places),
+                if (x.idiom.sure && _canIdiom(l, x.places)) (key: x.idiom.key, lv: x.idiom.level ?? _lineLv(l), line: l, slots: x.places),
             ],
         },
     ];
@@ -1698,8 +1716,8 @@ class _Maker {
       case QuizKind.meaning:
         if (slots.length > 1) {
           final x = l.idioms.where((x) => x.places.join(' ') == slots.join(' ')).firstOrNull;
-          final info = x == null ? null : vocab[QuizBuilder.fold(x.idiom.key)]?.info;
-          if (x == null || info == null) return null;
+          if (x == null) return null;
+          final info = _ofIdiom(x.idiom);
           final wrong = _otherMeanings(info, 3);
           return wrong.length < 3 ? null : _askIdiomMeaning(l, x, info, wrong, lv);
         }
@@ -1958,7 +1976,7 @@ class _Maker {
   void _teach(_Line l, int i) {
     final k = _key(l, i);
     _asked.add(k);
-    if (l.infos[i] case final info? when info.meanings.isNotEmpty) _taught[k] = (show(l.tokens[i].word), info);
+    if (l.infos[i] case final info? when info.meanings.isNotEmpty && info.sure) _taught[k] = (show(l.tokens[i].word), info);
   }
 
   QuizQuestion _fillIn(QuizKind kind, _Line l, List<int> slots, List<String> others, {(int, int)? lv}) {
@@ -2068,8 +2086,8 @@ class _Maker {
       },
       (x) {
         final (l, i, idiom) = x;
-        final info = idiom == null ? l.infos[i] : vocab[QuizBuilder.fold(idiom.idiom.key)]?.info;
-        if (info == null || info.meanings.isEmpty) return null;
+        final info = idiom == null ? l.infos[i] : _ofIdiom(idiom.idiom);
+        if (info == null || info.meanings.isEmpty || !info.sure) return null;
         final wrong = _otherMeanings(info, 3);
         if (wrong.length < 3) return null;
         return ('meaning ${info.headword}', () => idiom == null ? _askMeaning(l, i, wrong, null) : _askIdiomMeaning(l, idiom, info, wrong, null));
@@ -2242,7 +2260,7 @@ class _Maker {
     final items = [
       for (final l in _pool)
         for (final x in l.idioms)
-          if (_canIdiom(l, x.places)) (l, x),
+          if (x.idiom.sure && _canIdiom(l, x.places)) (l, x),
     ];
     return _best(
       items,
@@ -2572,7 +2590,7 @@ class _Maker {
     for (final w in [
       ...[..._taught.values]..shuffle(r),
       for (final k in rest)
-        if (vocab[k]!.info case final info? when info.meanings.isNotEmpty) (vocab[k]!.shown, info),
+        if (vocab[k]!.info case final info? when info.meanings.isNotEmpty && info.sure) (vocab[k]!.shown, info),
     ]) {
       if (out.length == 4) break;
       final m = w.$2.meanings.first;

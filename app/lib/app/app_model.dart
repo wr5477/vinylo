@@ -3604,3 +3604,10 @@ class _ManualPick {
   AppBanner? banner, offer;
   _ManualPick(this.songID, this.at, this.lastAsked, this.service);
 }
+
+/// The lines of a song the AI has explained, for the quiz.
+Iterable<(String, Explanation)> explainedLines(AppModel model, String songID) sync* {
+  for (final l in model.collection.linesFor(songID)) {
+    if (model.cachedExplanation(songID, l.index) case final e?) yield (l.text, e);
+  }
+}

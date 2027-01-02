@@ -4,6 +4,7 @@
 
 | 단계 | 문서 | QA | 상태 |
 |---|---|---|---|
+| ★ | [CURRENT-main-2027-01-02.md](CURRENT-main-2027-01-02.md) | 지금 main 기준 남은 것·롤백된 것 | **먼저 읽기** |
 | 1 | [stage-1-phrase-box.md](stage-1-phrase-box.md) | 96, 76 | 구현 v2 완료 → **v3 노랑 빈티지 리디자인 중** |
 | 2 | [stage-2-gallery.md](stage-2-gallery.md) | 140 | 구현 v2 완료 → **v3 디깅 랙으로 전면 교체 중** |
 | 3 | [stage-3-my-page.md](stage-3-my-page.md) | 82, 40, 120, 37, 131 | 구현 완료, P2 잔여 |

@@ -35,6 +35,7 @@ import 'natural_voice.dart';
 import 'reminders.dart';
 import 'platform_services.dart';
 import 'push.dart';
+import 'quiz_check_store.dart';
 import 'song_level_store.dart';
 import 'spotify_library.dart';
 import 'web_artwork.dart';
@@ -1134,6 +1135,7 @@ class AppModel extends ChangeNotifier {
     }
     _mutate((s) => s.deleteSong(songID, keepPhrases: keepPhrases));
     quiz.forget(songID);
+    quizChecks.forget(songID);
     if (song?.sourceProvider != DemoSong.provider) _toServer((api, token) => api.deleteSong(token, songID));
   }
 
@@ -3284,6 +3286,9 @@ class AppModel extends ChangeNotifier {
   }
 
   // ── Levels of songs (레벨제도 구체화, 2026-12-29) ──
+
+  /// The words of a song as the AI checked them for its quiz.
+  late final quizChecks = QuizCheckStore(baseDir);
 
   late final SongLevelStore _songLevels = SongLevelStore(prefs, () {
     _songLevel.clear();

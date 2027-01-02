@@ -194,7 +194,7 @@ class _KindSongRow extends StatelessWidget {
         lines: lines,
         translations: model.translationsFor(song.id),
         readings: text.readings,
-        lookup: found == null ? null : withExplanations(found, explainedLines(model, song.id)),
+        lookup: found == null ? null : withExplanations(withCheck(found, model.quizChecks.known(song.id, lines, model.translationsFor(song.id), target)), explainedLines(model, song.id)),
         target: target,
       );
     }();

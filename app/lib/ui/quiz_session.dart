@@ -25,6 +25,7 @@ import '../core/japanese_quiz.dart';
 import '../core/llm.dart';
 import '../core/models.dart';
 import '../core/quiz.dart';
+import '../core/quiz_check.dart';
 import '../core/reading.dart';
 import 'coin_sheet.dart' show EnergyChip, showEnergySheet;
 import 'components.dart';
@@ -170,11 +171,45 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     setState(() => run = null);
     final found = await widget.words(lines, target);
     if (!mounted) return;
-    lookup = found == null ? null : withExplanations(found, explainedLines(model, widget.songID));
+    final translations = model.translationsFor(widget.songID);
+    final checked = model.quizChecks.known(widget.songID, lines, translations, target);
+    void look(QuizCheck? check) => lookup = found == null ? null : withExplanations(withCheck(found, check), explainedLines(model, widget.songID));
+    look(checked);
     await _findGrammar(lines);
     if (!mounted) return;
+    final started = QuizRun(_questions(lines), rng: widget.rng);
+    final engine = model.currentEngine();
+    if (found != null && checked == null && engine is CloudChatEngine && engine.isAvailable) {
+      // The quiz doesn't wait: the questions to come are made again when the answer is here (Jun 1/2).
+      unawaited(model.quizChecks.ask(widget.songID, lines, translations, model.targetFor(widget.songID), engine, () => wordsToCheck(found, lines, translations)).then((check) {
+        if (!mounted || check == null || finished || run != started || started.done) return;
+        look(check);
+        started.renew(_questions(lines));
+        setState(() {});
+        _prepareVoice();
+      }));
+    }
+    setState(() {
+      run = started;
+      finished = false;
+      conqueredNow = false;
+      _startedAt = DateTime.now();
+      _past.clear();
+      _back = null;
+      _halfCheered = false;
+      _cheer = null;
+      _clear();
+    });
+    _prepareVoice();
+    _tune();
+    _checkEnergy();
+  }
+
+  /// The questions, by what is known of the words now.
+  List<QuizQuestion> _questions(List<LyricLine> lines) {
+    final model = context.readModel;
     final kind = widget.kind;
-    final questions = widget.review
+    return widget.review
         ? QuizBuilder.review(
             lines: lines,
             translations: model.translationsFor(widget.songID),
@@ -213,20 +248,6 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
             grammar: _grammar,
             grammarCards: _grammarCards,
           );
-    setState(() {
-      run = QuizRun(questions, rng: widget.rng);
-      finished = false;
-      conqueredNow = false;
-      _startedAt = DateTime.now();
-      _past.clear();
-      _back = null;
-      _halfCheered = false;
-      _cheer = null;
-      _clear();
-    });
-    _prepareVoice();
-    _tune();
-    _checkEnergy();
   }
 
 

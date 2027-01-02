@@ -3,6 +3,7 @@ import '../core/japanese.dart';
 import '../core/japanese_quiz.dart';
 import '../core/models.dart';
 import '../core/quiz.dart';
+import '../core/quiz_check.dart';
 import 'dictionaries.dart';
 
 /// The lines and their 발음 as the quiz takes them: a Japanese line is parted into words, with a 발음 for
@@ -136,6 +137,57 @@ QuizWord? _spanish(EsDict es, String word, String? translation, String? before, 
   );
 }
 
+
+/// How a word is named to the AI that checks it: a Japanese one by its base form, as its pieces are cut finely.
+String _checkName(String word, QuizWord w) => w.idiom?.key ?? (w.language == 'ja' || hasJapaneseLetters(word) ? w.headword : QuizBuilder.fold(word));
+
+/// The words of a song whose meaning the dictionary and the translation leave open.
+List<CheckLine> wordsToCheck(QuizLookup base, List<LyricLine> lines, Map<int, String> translations) {
+  final seen = <String>{};
+  return [
+    for (final l in lines)
+      if (l.text.trim().isNotEmpty && seen.add(QuizCheck.squash(l.text)))
+        () {
+          final ts = QuizToken.split(l.text);
+          final items = <String, CheckItem>{};
+          for (final (i, t) in ts.indexed) {
+            final w = base(t.word, translations[l.index], QuizQuestion.textUpTo(ts, i), QuizQuestion.textAfter(ts, i));
+            if (w == null || !w.content) continue;
+            final (meanings, sure) = w.idiom == null ? (w.meanings, w.sure) : (w.idiom!.meanings, w.idiom!.sure);
+            // One the translation confirmed among several is settled; the only meaning there is may still be wrong.
+            if (meanings.isEmpty || sure && meanings.length > 1) continue;
+            final name = _checkName(t.word, w), key = QuizCheck.keyOf(l.text, name);
+            items.putIfAbsent(key, () => CheckItem(key, name, meanings));
+          }
+          return (text: QuizToken.join(ts).replaceAll(QuizToken.glue, ''), translation: translations[l.index], items: items.values.toList());
+        }(),
+  ];
+}
+
+/// The quiz's word lookup with the meanings the AI [check]ed: the one a word has in its line goes first
+/// and may be asked; a word it found nothing to ask in is not.
+QuizLookup withCheck(QuizLookup base, QuizCheck? check) {
+  if (check == null || check.meanings.isEmpty) return base;
+  return (word, translation, [before, after]) {
+    final w = base(word, translation, before, after);
+    if (w == null || before == null && after == null) return w;
+    final found = check.meanings[QuizCheck.keyOf('${before ?? ''}$word${after ?? ''}', _checkName(word, w))];
+    if (found == null) return w;
+    List<String> first(List<String> all) => found.isEmpty ? all : [found, for (final m in all) if (m != found) m];
+    final x = w.idiom;
+    return QuizWord(
+      headword: w.headword,
+      pos: w.pos,
+      meanings: x == null ? first(w.meanings) : w.meanings,
+      level: w.level,
+      content: w.content,
+      reading: w.reading,
+      language: w.language,
+      sure: x == null ? found.isNotEmpty : w.sure,
+      idiom: x == null ? null : (key: x.key, meanings: first(x.meanings), span: x.span, level: x.level, sure: found.isNotEmpty),
+    );
+  };
+}
 
 /// The quiz's word lookup with what the AI explained of the song's lines (Jun 1/2): the meaning it found
 /// goes before the dictionary's, and a word of an expression it picked ("foldin' up", "courtesy of") is

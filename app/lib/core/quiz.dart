@@ -2674,6 +2674,19 @@ class QuizRun {
     answered = false;
   }
 
+  /// Puts the questions of [fresh] in place of those not seen yet: the words have been checked since the quiz was
+  /// made. What was asked already is not asked again, second tries stay, and there are never more than before.
+  void renew(List<QuizQuestion> fresh) {
+    if (done) return;
+    String id(QuizQuestion q) => '${q.kind} ${q.lineIndex} ${q.prompt} ${q.slots}';
+    final seen = {for (final e in _queue.take(_at + 1)) id(e.q)};
+    final ahead = [for (final e in _queue.skip(_at + 1)) if (e.attempt == 0) e], again = [for (final e in _queue.skip(_at + 1)) if (e.attempt > 0) e];
+    // From the same place on, so the quiz keeps getting harder; the first ones fill up what was asked already.
+    final rest = [for (final q in [...fresh.skip(_at + 1), ...fresh.take(_at + 1)]) if (!seen.contains(id(q))) (q: q, attempt: 0)].take(ahead.length).toList();
+    _queue.replaceRange(_at + 1, _queue.length, [...rest, ...again]);
+    _total -= ahead.length - rest.length;
+  }
+
   /// The question on screen goes away, at no cost.
   void skip() {
     if (!done) _drop(_at);

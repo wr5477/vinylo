@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:http/http.dart' as http;
 
 import 'models.dart';
+import 'quiz_check.dart';
 
 /// User-facing engine choice (FG-00, FG-09).
 enum EngineKind {
@@ -774,6 +775,12 @@ abstract class CloudChatEngine implements TranslationEngine {
     return QuizWhy.parse(text);
   }
 
+  /// What the words of a song's quiz mean in their lines.
+  Future<QuizCheck> checkWords(List<CheckLine> lines, Language target) async {
+    final (user, asked) = QuizCheck.user(lines);
+    return QuizCheck.parse(await complete(system: QuizCheck.system(target), user: user, maxTokens: 800 + 32 * asked.length), asked, target.code);
+  }
+
   /// One minimal request for "Verify key" (RQ-14).
   Future<void> verifyKey() => complete(system: 'Reply with OK.', user: 'ping', maxTokens: 5);
 }
@@ -1097,6 +1104,22 @@ class GeminiEngine extends CloudChatEngine {
       }
     }
     return super.explain(line, context, target, song: song);
+  }
+
+  /// 3.1 Flash-Lite finds the meaning in the line more often than the newer 3.5, which tends to take the
+  /// dictionary's first (8 songs, 2027-01-02); then the usual models.
+  @override
+  Future<QuizCheck> checkWords(List<CheckLine> lines, Language target) async {
+    if (_fixedModel == null && (await _models()).contains(japaneseModel)) {
+      try {
+        return await GeminiEngine(apiKey, model: japaneseModel, client: client).checkWords(lines, target).timeout(const Duration(seconds: 40));
+      } on TimeoutException {
+        // the usual models answer
+      } on LLMError catch (e) {
+        if (e.kind == LLMErrorKind.invalidKey || e.kind == LLMErrorKind.refused) rethrow;
+      }
+    }
+    return super.checkWords(lines, target);
   }
 
   Future<String> _ask(String model, String system, String user, int maxTokens) async {

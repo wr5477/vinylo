@@ -33,6 +33,7 @@ class _Engine extends CloudChatEngine {
   EngineKind get kind => EngineKind.gemini;
   @override
   Future<String> complete({required String system, required String user, required int maxTokens}) async {
+    if (!user.contains('Picked: ')) throw LLMError.refused; // the check of the song's words
     asked.add(user);
     await wait?.future;
     if (fails) throw LLMError.refused;

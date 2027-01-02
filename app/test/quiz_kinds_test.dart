@@ -144,7 +144,7 @@ void main() {
     final dynamic state = tester.state(find.byType(QuizSessionView));
     final run = state.run as QuizRun;
     final total = run.count;
-    expect(find.textContaining('1 / $total  ·  Lv '), findsOneWidget);
+    expect(find.textContaining(' / $total'), findsNothing); // no count on screen (Jun 1/3)
     expect(tester.widget<TextButton>(find.widgetWithText(TextButton, '이전 문제')).onPressed, isNull);
 
     final first = state.q as QuizQuestion;
@@ -176,7 +176,7 @@ void main() {
     }
     expect(state.finished, isTrue);
     expect(run.count, total + 1, reason: 'the miss came back');
-    expect(find.text('${total - 1} / $total'), findsOneWidget);
+    expect(find.text('${total - 1} / $total'), findsOneWidget); // the score at the end
     expect(model.quiz.level(song.id), 0);
     expect(model.streak, 0);
     expect(model.collection.song(song.id)!.isConquered, isFalse);

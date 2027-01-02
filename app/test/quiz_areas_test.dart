@@ -286,7 +286,7 @@ void main() {
     var q = state.q as QuizQuestion;
     expect(q.kind, QuizKind.multiBlank);
     expect(find.text('줄마다 빈칸을 채우세요'), findsOneWidget);
-    expect(find.text('확인'), findsNothing); // a tap answers
+    expect(find.text('확인'), findsOneWidget); // a tap answers; 확인 stands there greyed (Jun 1/3)
     for (final row in q.rows) {
       await tester.tap(find.text(row.slotWords.single).last);
       await tester.pump(const Duration(milliseconds: 700));

@@ -1014,6 +1014,8 @@ bool koreanMeaningIn(String meaning, String translation) {
     for (var t in same.replaceAll(RegExp(r'[~()\[\]·]'), ' ').split(RegExp(r'\s+'))) {
       if (t.isEmpty) continue;
       var verb = false;
+      // 덕분에: 덕분이었지
+      if (const {'덕분에', '때문에', '대신에'}.contains(t)) t = t.substring(0, t.length - 1);
       if (t.endsWith('하다') && t.length > 3) {
         t = t.substring(0, t.length - 2);
       } else if (t.endsWith('다') && t.length >= 2) {
@@ -1043,6 +1045,7 @@ bool koreanMeaningIn(String meaning, String translation) {
 const _sameGroups = [
   ['기르다', '키우다'],
   ['켜다', '키다', '틀다'],
+  ['소리를 키우다', '볼륨을 높이다', '음악을 틀다'],
   ['예쁘다', '이쁘다', '아름답다'],
   ['무섭다', '두렵다'],
   ['원하다', '바라다'],

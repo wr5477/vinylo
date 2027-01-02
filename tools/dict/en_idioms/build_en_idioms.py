@@ -63,6 +63,21 @@ def slang(ko, es, ja, levels):
             ko[w]['m'] = [*ko[w]['m'], r['ko']]
 
 
+def rules(ko):
+    """rules.tsv: where an idiom's words only mean what they say. a: one of the words has to stand right before it; v: none
+    may; n: forms of its words that don't count; c: it opens (s) or ends (e) a clause; x: as in the other files, added."""
+    for k, e in ko.items():
+        if ' ' in k:
+            for f in 'avnc':
+                e.pop(f, None)
+    for r in table('rules.tsv'):
+        e = ko[r['idiom']]
+        if r['rule'] == 'c':
+            e['c'] = r['words']
+        else:
+            e[r['rule']] = list(dict.fromkeys([*(e.get('x', []) if r['rule'] == 'x' else []), *r['words'].split(',')]))
+
+
 def main():
     ko, es, ja, levels = (read(n) for n in ('en_ko', 'en_es', 'en_ja', 'en_levels'))
     for k in (open(ADDED, encoding='utf-8').read().split('\n') if os.path.exists(ADDED) else []):
@@ -70,7 +85,7 @@ def main():
         es['m'].pop(k, None), ja['m'].pop(k, None), levels.pop(k, None), levels.pop(h, None)
     rows = {}
     # written.tsv, by hand, before the others
-    for path in sorted(glob.glob(os.path.join(HERE, '*.tsv')), key=lambda p: (not p.endswith('written.tsv'), p)):
+    for path in sorted((p for p in glob.glob(os.path.join(HERE, '*.tsv')) if not p.endswith('rules.tsv')), key=lambda p: (not p.endswith('written.tsv'), p)):
         for r in csv.DictReader(open(path, encoding='utf-8'), delimiter='\t', quoting=csv.QUOTE_NONE):
             ws = phrase_words(r['idiom'])
             if ws and ' '.join(ws) not in ko:
@@ -88,6 +103,7 @@ def main():
         for i, k in enumerate(sorted(ks, key=lambda k: (hard[k], k))):
             levels[k] = levels[rows[k]['idiom']] = (int(band) - 1) * 10 + 1 + i * 10 // len(ks)
     slang(ko, es['m'], ja['m'], levels)
+    rules(ko)
     for n, d in (('en_ko', ko), ('en_es', es), ('en_ja', ja), ('en_levels', levels)):
         write(n, d)
     open(ADDED, 'w', encoding='utf-8').write('\n'.join(sorted(rows)) + '\n')

@@ -14,6 +14,7 @@ import '../core/ko_japanese.dart';
 import '../core/ko_spanish.dart';
 import '../core/models.dart';
 import '../core/quiz.dart';
+import '../core/quiz_check.dart';
 import '../core/word_language.dart';
 import '../core/japanese.dart';
 import '../core/japanese_meaning.dart';
@@ -109,7 +110,8 @@ class Dictionaries {
   /// word in a phrase (give you up) gets the phrase's card.
   /// [language] ('es', 'en') says how to read a word in Latin letters; see [languageOf]. Left out, it
   /// is read as English. With 'ja' the word is a Japanese one on its own; one in a line has [japaneseCard].
-  Future<DictCard? Function(String? context)> cardMaker(String word, String target, {String? before, String? after, String? language}) async {
+  /// With the song's [check], an idiom the AI found to be none in this line gives way to the word's card.
+  Future<DictCard? Function(String? context)> cardMaker(String word, String target, {String? before, String? after, String? language, QuizCheck? check}) async {
     if (language == 'ja' && target == 'ko') {
       final d = await ja();
       return (c) => d.card(word, translation: c);
@@ -134,12 +136,13 @@ class Dictionaries {
     }
     if (target == 'en') return (_) => null; // an English word, or a Spanish one the dictionary lacks
     final d = await en(target);
+    final literal = check == null || after == null ? null : (String idiom) => check.literal('${before ?? ''}$word$after', idiom);
     if (target == 'ko') {
       // should has its grammar card, if has the one of this line below its own
       final g = await _enGrammarOr();
-      if (g != null) return (c) => g.of(d.card(word, translation: c, before: after == null ? null : before, after: after), word, translation: c, before: before, after: after);
+      if (g != null) return (c) => g.of(d.card(word, translation: c, before: after == null ? null : before, after: after, literal: literal), word, translation: c, before: before, after: after);
     }
-    return (c) => d.card(word, translation: c, before: after == null ? null : before, after: after);
+    return (c) => d.card(word, translation: c, before: after == null ? null : before, after: after, literal: literal);
   }
 
   /// The English grammar, or null when it can't be read: the word cards do without.
@@ -245,7 +248,7 @@ class Dictionaries {
   ///
   /// With a [translation], the words whose meaning it shows come alone; when there are none, a single one comes that is not
   /// [DictionaryPick.sure]: "crumb: 빵 부스러기" may be wrong in "left no crumbs", until the AI's takes its place.
-  Future<List<DictionaryPick>> picks(String line, String target, {required List<String> song, String? translation, int most = 3}) async {
+  Future<List<DictionaryPick>> picks(String line, String target, {required List<String> song, String? translation, int most = 3, QuizCheck? check}) async {
     final found = <(int, DictionaryPick, int)>[]; // place, pick, how much it is worth: 3 most, 0 a sung sound
     final heads = <String>{};
     Future<void> add(int at, int end, String word, DictCard? card, {required bool start}) async {
@@ -274,7 +277,7 @@ class Dictionaries {
         if (word.isEmpty || taken.contains(i) || !covers(word, target)) continue;
         final language = await languageOf(word, song: song, line: line);
         if (target != 'ko' && !opens(word, target, song: song, line: line)) continue;
-        final card = (await cardMaker(m[0]!, target, before: line.substring(0, m.start), after: line.substring(m.end), language: language))(translation);
+        final card = (await cardMaker(m[0]!, target, before: line.substring(0, m.start), after: line.substring(m.end), language: language, check: check))(translation);
         if (card != null && card.span.length > 1) taken.addAll([for (final d in card.span) i + d]);
         final last = card == null || card.span.length < 2 ? i : i + card.span.reduce((a, b) => a > b ? a : b);
         await add(m.start, all[last < all.length ? last : i].end, word, card, start: i == 0);

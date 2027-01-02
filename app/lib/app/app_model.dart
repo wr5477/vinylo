@@ -22,6 +22,7 @@ import '../core/models.dart';
 import '../core/music_service.dart';
 import '../core/playback.dart';
 import '../core/quiz.dart';
+import '../core/quiz_check.dart';
 import '../core/recommend.dart';
 import '../core/song_level.dart';
 import '../core/song_search.dart';
@@ -35,7 +36,9 @@ import 'natural_voice.dart';
 import 'reminders.dart';
 import 'platform_services.dart';
 import 'push.dart';
+import 'dictionaries.dart';
 import 'quiz_check_store.dart';
+import 'quiz_words.dart';
 import 'song_level_store.dart';
 import 'spotify_library.dart';
 import 'web_artwork.dart';
@@ -985,6 +988,7 @@ class AppModel extends ChangeNotifier {
       }
     }
     _rateRetries.remove(songID);
+    if (error == null && ok == lines) unawaited(checkSong(songID));
     _mutate((s) => s.updateSong(
         songID, (song) => song.status = (error == null && ok == lines) ? SongStatus.done : SongStatus.failed));
     if (error is LLMError) {
@@ -3289,6 +3293,32 @@ class AppModel extends ChangeNotifier {
 
   /// The words of a song as the AI checked them for its quiz.
   late final quizChecks = QuizCheckStore(baseDir);
+
+  /// What the AI found of the song's words, as it is translated now; null until it was asked.
+  QuizCheck? songCheck(String songID) => quizChecks.known(songID, collection.linesFor(songID), translationsFor(songID), targetFor(songID).code);
+
+  /// Has a light AI look once at the song's words and idioms in their lines, right after its translation (Jun
+  /// 1/2), or later for a song that has none yet: what it finds wrong is not asked in the quiz, nor shown on the
+  /// word cards. [lines] and [words] are the quiz's own, when it has them. Null when nothing came; never throws.
+  Future<QuizCheck?> checkSong(String songID, {List<LyricLine>? lines, QuizLookup? words}) async {
+    final engine = currentEngine();
+    if (engine is! CloudChatEngine || !engine.isAvailable || isDemo(songID) || translationSkipped(songID)) return null;
+    final target = targetFor(songID), translations = translationsFor(songID);
+    if (translations.isEmpty) return null;
+    try {
+      final asked = lines ?? (await quizText(collection.linesFor(songID), const {}, target.code)).lines;
+      if (quizChecks.known(songID, asked, translations, target.code) case final known?) return known;
+      return await quizChecks.ask(songID, asked, translations, target, engine, () async {
+        final base = words ?? await quizLookup(asked, target.code);
+        if (base == null) return const [];
+        final en = target.code != 'en' && asked.any((l) => RegExp('[A-Za-z]').hasMatch(l.text)) ? await Dictionaries.instance.en(target.code) : null;
+        return wordsToCheck(base, asked, translations, en: en);
+      });
+    } catch (e) {
+      debugPrint('song check: $e');
+      return null;
+    }
+  }
 
   late final SongLevelStore _songLevels = SongLevelStore(prefs, () {
     _songLevel.clear();

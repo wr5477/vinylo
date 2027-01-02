@@ -178,10 +178,9 @@ class _QuizSessionViewState extends State<QuizSessionView> with WidgetsBindingOb
     await _findGrammar(lines);
     if (!mounted) return;
     final started = QuizRun(_questions(lines), rng: widget.rng);
-    final engine = model.currentEngine();
-    if (found != null && checked == null && engine is CloudChatEngine && engine.isAvailable) {
+    if (found != null && checked == null) {
       // The quiz doesn't wait: the questions to come are made again when the answer is here (Jun 1/2).
-      unawaited(model.quizChecks.ask(widget.songID, lines, translations, model.targetFor(widget.songID), engine, () => wordsToCheck(found, lines, translations)).then((check) {
+      unawaited(model.checkSong(widget.songID, lines: lines, words: found).then((check) {
         if (!mounted || check == null || finished || run != started || started.done) return;
         look(check);
         started.renew(_questions(lines));

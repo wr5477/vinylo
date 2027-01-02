@@ -283,10 +283,11 @@ Future<void> showWordCard(
   final song = [for (final l in context.model.collection.linesFor(songID)) l.text];
   final line = after != null ? '${before ?? ''} $word $after' : context.model.collection.line(songID, index)?.text;
   final latin = Dictionaries.latinWord(word);
+  final check = latin ? context.readModel.songCheck(songID) : null;
   // The quiz also opens cards on the translation's words: those are Korean or English as before.
   final inSong = song.isNotEmpty && line != null && line.contains(word.trim());
   final guessed = latin && inSong ? dicts.languageOf(word, song: song, line: line) : null;
-  Future<DictCard? Function(String? context)> make(String? l) => dicts.cardMaker(word, target, before: before, after: after, language: l);
+  Future<DictCard? Function(String? context)> make(String? l) => dicts.cardMaker(word, target, before: before, after: after, language: l, check: check);
   final future = cards ?? (guessed == null ? make(language) : guessed.then(make));
   final other = guessed?.then((l) async {
     if (l == null) return null;

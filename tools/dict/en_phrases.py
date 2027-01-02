@@ -29,6 +29,8 @@ REFLEXIVE = {'myself', 'yourself', 'himself', 'herself', 'ourselves', 'themselve
 # Wiktionary placeholders: a possessive, a reflexive, or a short object
 PLACE = {"one's": POSSESSIVE, 'oneself': REFLEXIVE, "someone's": POSSESSIVE}
 SLOT = {'someone', 'something', 'somebody', 'sb', 'sth'}
+# words before which a clause may be said to open: oh see you
+OPENING = {'oh', 'well', 'and', 'but', 'so', 'yeah', 'okay', 'ok', 'no', 'hey', 'now', 'baby'}
 KEEP_POS = {'verb', 'phrase', 'prep_phrase', 'adv', 'adj', 'intj', 'prep', 'conj', 'det', 'pron', 'noun'}
 def token(w):
     """A word of the line as phrases are matched (EnDict.token in the app)."""
@@ -56,8 +58,9 @@ def phrase_words(p):
 class Matcher:
     """Phrases indexed by their first word's base form."""
 
-    def __init__(self, phrases, en, not_before=None, inside=None):
+    def __init__(self, phrases, en, not_before=None, inside=None, rules=None):
         self.en = en
+        self.rules = rules or {}  # phrase -> its dictionary entry, whose a, v, n and c say where it is none (en_idioms/rules.tsv)
         self.not_before = not_before or {}  # phrase -> words that may not follow it (look up | at)
         self.inside = inside or {}  # phrase -> words of which one has to stand inside it (do me wrong)
         self.by_first = collections.defaultdict(list)
@@ -77,7 +80,15 @@ class Matcher:
             return tok in PLACE[want]
         return tok == want or base == want
 
-    def match_at(self, toks, bases, i):
+    def _ruled_out(self, e, toks, idx, ends):
+        i, at = idx[0], idx[-1]
+        before = toks[i - 1] if i else ''
+        c = e.get('c', '')
+        return ('a' in e and before not in e['a'] or before in e.get('v', ()) or any(toks[j] in e.get('n', ()) for j in idx)
+                or 's' in c and before and before not in OPENING and not ends[i - 1]
+                or 'e' in c and at + 1 < len(toks) and not ends[at])
+
+    def match_at(self, toks, bases, i, ends):
         """The longest phrase starting at toks[i]: (phrase, [token indexes]) or None."""
         best = None
         cands = self.by_first.get(bases[i], [])
@@ -107,19 +118,22 @@ class Matcher:
             if need and not any(t in need for t in toks[i:at]):
                 continue
             nb = self.not_before.get(' '.join(ws))
-            if nb and at + 1 < len(toks) and toks[at + 1] in nb:
+            if nb and at + 1 < len(toks) and not ends[at] and toks[at + 1] in nb:
                 continue  # read literally: look up | at the sky
+            if self._ruled_out(self.rules.get(' '.join(ws), {}), toks, idx, ends):
+                continue
             best = (' '.join(ws), idx)
         return best
 
-    def find(self, toks):
-        """Non-overlapping phrases in a line, longer first: [(phrase, [indexes])]."""
+    def find(self, toks, words=None):
+        """Non-overlapping phrases in a line, longer first: [(phrase, [indexes])]. [words] as written tell where a clause ends."""
+        ends = [bool(re.search(r'[,.!?;:)]["”’]*$', w)) for w in words] if words else [False] * len(toks)
         bases = [self.base(t) for t in toks]
         cands = []
         for i in range(len(toks)):
             if not toks[i]:
                 continue
-            m = self.match_at(toks, bases, i)
+            m = self.match_at(toks, bases, i, ends)
             if m:
                 cands.append(m)
         cands.sort(key=lambda m: (-len(m[1]), m[1][0]))
@@ -228,12 +242,12 @@ def judge(counts, wikt, keys, out, top='1500'):
 def export(en_path, lines_path, out):
     en = json.load(gzip.open(en_path, 'rt', encoding='utf-8'))
     phrases = [k for k in en if ' ' in k]
-    m = Matcher(phrases, en, {k: set(en[k].get('x', [])) for k in phrases})
+    m = Matcher(phrases, en, {k: set(en[k].get('x', [])) for k in phrases}, {k: set(en[k]['g']) for k in phrases if 'g' in en[k]}, en)
     rows = []
     for line in open(lines_path, encoding='utf-8'):
         line = line.strip()
         if line and not line.startswith('#'):
-            rows.append({'line': line, 'phrases': [[p, idx] for p, idx in m.find(tokens(line))]})
+            rows.append({'line': line, 'phrases': [[p, idx] for p, idx in m.find(tokens(line), line.split())]})
     json.dump(rows, open(out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(f'{len(rows)} lines, {sum(len(r["phrases"]) for r in rows)} phrases')
 

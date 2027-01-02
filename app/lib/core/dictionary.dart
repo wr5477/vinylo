@@ -778,7 +778,9 @@ class EnDict {
   /// word -> {b: base form, f: inflection name, p: part of speech, m: meanings}; a phrase (give up)
   /// is a key with a space: {p: 숙어, m: meanings, h: how it is written when not as the key
   /// (used to), x: words that may not follow it (look up | at), g: words of which one has to stand inside it
-  /// (do me wrong, not do wrong)}.
+  /// (do me wrong, not do wrong), a: words of which one has to stand right before it (what | on earth), v: words that
+  /// may not (what | kind of), n: forms of its words that don't count (got to), c: it opens (s) or ends (e) a
+  /// clause (see you)}.
   final Map<String, dynamic> entries;
 
   /// The part of speech a phrase's card names, and how a meaning is found in the line's translation:
@@ -868,6 +870,9 @@ class EnDict {
     return null;
   }
 
+  /// Words before which a clause may be said to open: oh see you, and that's all.
+  static const _opening = {'oh', 'well', 'and', 'but', 'so', 'yeah', 'okay', 'ok', 'no', 'hey', 'now', 'baby'};
+
   (String, List<int>)? _matchAt(List<String> toks, List<String> bases, List<bool> ends, int i) {
     var cands = _byFirst[bases[i]] ?? const <List<String>>[];
     if (toks[i] != bases[i] && _byFirst.containsKey(toks[i])) {
@@ -901,7 +906,15 @@ class EnDict {
       if (entry?['g'] case final List inside when !toks.sublist(i, at).any(inside.contains)) continue;
       // a phrase read literally: look up | at the sky
       final notBefore = entry?['x'] as List?;
-      if (notBefore != null && at + 1 < toks.length && notBefore.contains(toks[at + 1])) continue;
+      if (notBefore != null && at + 1 < toks.length && !ends[at] && notBefore.contains(toks[at + 1])) continue;
+      final before = i == 0 ? '' : toks[i - 1];
+      if (entry?['a'] case final List need when !need.contains(before)) continue;
+      if (entry?['v'] case final List not when not.contains(before)) continue;
+      if (entry?['n'] case final List not when idx.any((j) => not.contains(toks[j]))) continue;
+      if (entry?['c'] case final String clause) {
+        if (clause.contains('s') && before.isNotEmpty && !ends[i - 1] && !_opening.contains(before)) continue;
+        if (clause.contains('e') && at + 1 < toks.length && !ends[at]) continue;
+      }
       best = (ws.join(' '), idx);
     }
     return best;
@@ -941,8 +954,9 @@ class EnDict {
 
   /// The card for a tapped word. With the line around it ([before], [after]), a phrase the word
   /// is part of (give you up) gets the phrase's card. The meaning the line's Korean translation
-  /// uses is marked, not moved.
-  DictCard? card(String word, {String? translation, String? before, String? after}) {
+  /// uses is marked, not moved. An idiom that is [literal] in the line, its words meaning just what they say
+  /// (left on the table), gives way to the word's card.
+  DictCard? card(String word, {String? translation, String? before, String? after, bool Function(String idiom)? literal}) {
     if (before != null || after != null) {
       final pre = (before ?? '').trim().isEmpty ? <String>[] : (before ?? '').trim().split(_spaces);
       final post = (after ?? '').trim().isEmpty ? <String>[] : (after ?? '').trim().split(_spaces);
@@ -950,7 +964,10 @@ class EnDict {
       if (phraseAt(words, pre.length) case (final k, final idx)) {
         final e = entries[k] as Map<String, dynamic>;
         final meanings = [for (final m in (e['m'] as List? ?? const [])) m as String];
-        if (meanings.isNotEmpty) {
+        final at = _lineIndex(meanings, translation);
+        // one of several meanings that the translation shows stays: the AI may have been asked about another
+        final out = (literal?.call((e['h'] as String?) ?? k) ?? false) && !(at != null && meanings.length > 1);
+        if (meanings.isNotEmpty && !out) {
           final own = card(word, translation: translation);
           return DictCard(
             word: word.replaceAll(RegExp(r"[^\p{L}'’]", unicode: true), ''),
@@ -958,7 +975,7 @@ class EnDict {
             parts: const [],
             pos: (e['p'] as String?) ?? phrase,
             meanings: meanings,
-            lineIndex: _lineIndex(meanings, translation),
+            lineIndex: at,
             // the tapped word's own meaning, under "more": give · 주다
             own: own == null ? null : (own.headword, own.meanings.first),
             span: [for (final i in idx) i - pre.length],

@@ -1,3 +1,4 @@
+import '../core/dictionary.dart';
 import '../core/es_dictionary.dart';
 import '../core/japanese.dart';
 import '../core/japanese_quiz.dart';
@@ -141,9 +142,11 @@ QuizWord? _spanish(EsDict es, String word, String? translation, String? before, 
 /// How a word is named to the AI that checks it: a Japanese one by its base form, as its pieces are cut finely.
 String _checkName(String word, QuizWord w) => w.idiom?.key ?? (w.language == 'ja' || hasJapaneseLetters(word) ? w.headword : QuizBuilder.fold(word));
 
-/// What the quiz of a song can ask by its meaning, each with the meaning it would show.
-List<CheckLine> wordsToCheck(QuizLookup base, List<LyricLine> lines, Map<int, String> translations) {
+/// What the quiz of a song can ask by its meaning, each with the meaning it would show. With [en], also the other
+/// idioms its word cards show, with all their meanings.
+List<CheckLine> wordsToCheck(QuizLookup base, List<LyricLine> lines, Map<int, String> translations, {EnDict? en}) {
   final seen = <String>{};
+  final song = [for (final l in lines) QuizToken.shown(l.text)];
   return [
     for (final l in lines)
       if (l.text.trim().isNotEmpty && seen.add(QuizCheck.squash(l.text)))
@@ -157,6 +160,17 @@ List<CheckLine> wordsToCheck(QuizLookup base, List<LyricLine> lines, Map<int, St
             if (!sure || meanings.isEmpty) continue;
             final name = _checkName(t.word, w), key = QuizCheck.keyOf(l.text, name);
             items.putIfAbsent(key, () => CheckItem(key, name, meanings.first));
+          }
+          final text = QuizToken.shown(l.text);
+          if (en != null && Dictionaries.instance.voiceNow(text, song: song) != 'es') {
+            final words = text.trim().split(RegExp(r'\s+'));
+            for (final (_, at) in en.phrases(words)) {
+              final i = at.first;
+              final card = en.card(words[i], translation: translations[l.index], before: words.take(i).join(' '), after: words.skip(i + 1).join(' '));
+              if (card == null || card.span.length < 2) continue;
+              final key = QuizCheck.keyOf(l.text, card.headword);
+              items.putIfAbsent(key, () => CheckItem(key, card.headword, card.meanings.join(' / '), sure: card.lineIndex != null));
+            }
           }
           return (text: QuizToken.join(ts).replaceAll(QuizToken.glue, ''), translation: translations[l.index], items: items.values.toList());
         }(),

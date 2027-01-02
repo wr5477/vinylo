@@ -2746,10 +2746,6 @@ class _WhySheetState extends State<_WhySheet> {
         builder: (_, s) {
           final busy = s.connectionState != ConnectionState.done;
           final why = busy ? null : s.data;
-          Widget bar(double width) => FractionallySizedBox(
-                widthFactor: width,
-                child: Container(height: 13, margin: const EdgeInsets.only(top: 8), decoration: BoxDecoration(color: t.textTertiary.withValues(alpha: 0.25), borderRadius: BorderRadius.circular(6))),
-              );
           Widget part(String label, Color color, String word, String? text) => Padding(
                 padding: const EdgeInsets.only(top: 14),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -2757,7 +2753,7 @@ class _WhySheetState extends State<_WhySheet> {
                     TextSpan(text: '$label  ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color)),
                     TextSpan(text: word, style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w700, color: t.textPrimary)),
                   ])),
-                  if (busy) ...[bar(1), bar(0.6)],
+                  if (busy) const Padding(padding: EdgeInsets.only(top: 8), child: SkeletonLines(count: 2)),
                   if (text != null && text.isNotEmpty) ...[
                     const SizedBox(height: 4),
                     Text(text, style: TextStyle(fontSize: 15, height: 23 / 15, color: t.textPrimary)),
@@ -2831,14 +2827,14 @@ class _FocusWord extends StatelessWidget {
           onTap: Haptics.tap,
           onTapUp: (d) => onTap(d.globalPosition),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
+            padding: const EdgeInsets.fromLTRB(14, 6, 4, 8),
             child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            Wrap(spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
               Text(form, style: TextStyle(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w700, color: t.textPrimary)),
               if (info.reading case final reading?) Text(reading, style: TextStyle(fontSize: 13, height: 18 / 13, color: t.textSecondary)),
-              Icon(Icons.open_in_full_rounded, size: 13, color: t.textTertiary),
+              Icon(Icons.open_in_full_rounded, size: 10, color: t.textTertiary),
             ]),
             const SizedBox(height: 2),
             Text(info.meanings.take(2).join(', '), style: TextStyle(fontSize: 14, height: 20 / 14, color: t.textSecondary)),
@@ -2848,6 +2844,7 @@ class _FocusWord extends StatelessWidget {
         if (onSave != null)
           IconButton(
             tooltip: saved ? tr('단어장에서 빼기') : tr('단어장에 저장'),
+            visualDensity: const VisualDensity(vertical: -2),
             icon: Icon(saved ? Icons.star_rounded : Icons.star_outline_rounded, size: 22, color: saved ? t.brandInk : t.textPrimary),
             onPressed: onSave,
           ),

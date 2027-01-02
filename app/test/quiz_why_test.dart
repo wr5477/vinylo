@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 import 'dart:ui' as ui;
@@ -23,6 +24,7 @@ const shots = String.fromEnvironment('SHOTS');
 
 class _Engine extends CloudChatEngine {
   var fails = false;
+  Completer<void>? wait;
   var asked = <String>[];
   _Engine() : super('k', 'm', null);
   @override
@@ -32,6 +34,7 @@ class _Engine extends CloudChatEngine {
   @override
   Future<String> complete({required String system, required String user, required int maxTokens}) async {
     asked.add(user);
+    await wait?.future;
     if (fails) throw LLMError.refused;
     return '{"right":"river는 도시로 이어지는 물길이라 강이 맞아요.","wrong":"도시는 city예요. 이 줄에서는 강을 따라가서 닿는 곳이에요."}';
   }
@@ -111,7 +114,14 @@ void main() {
     }
     expect(find.text('해설을 못 가져왔어요'), findsOneWidget);
     engine.fails = false;
+    final wait = engine.wait = Completer();
     await t.tap(find.text('다시 시도'));
+    for (var i = 0; i < 4; i++) {
+      await t.pump(const Duration(milliseconds: 200));
+    }
+    expect(find.text('왜 틀렸는지 찾는 중이에요'), findsOneWidget);
+    await shot('loading');
+    wait.complete();
     for (var i = 0; i < 4; i++) {
       await t.pump(const Duration(milliseconds: 200));
     }
